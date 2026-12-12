@@ -1,0 +1,136 @@
+const paths = {
+  gamepad: '<path d="M7.5 6h9c2.4 0 3.7 1.4 4.4 4.1l1 5.3c.7 3.8-2.5 4.6-4.5 2.5l-1.8-2h-7l-1.9 2c-2.1 2.1-5.2 1.3-4.5-2.5l1-5.3C3.9 7.4 5.1 6 7.5 6Z"/><path d="M6 10.8h4m-2-2v4"/><circle cx="16.5" cy="10" r=".7"/><circle cx="18.6" cy="12" r=".7"/>',
+  bars: '<path d="M4 20V13h3v7zm6.5 0V8h3v12zm6.5 0V3h3v17z"/>',
+  bolt: '<path d="m14 2-10 12h7l-1 8 10-13h-7z" fill="currentColor" stroke="none"/>',
+  star: '<path d="m12 2 2.8 6.4 7 .6-5.3 4.6 1.6 6.9-6.1-3.7-6.1 3.7 1.6-6.9L2.2 9l7-.6Z" fill="currentColor" stroke="none"/>',
+  crown: '<path d="m3 7 5 4 4-7 4 7 5-4-3 11H6Zm4 14h10"/>',
+  play: '<path d="M7 3.5 21 12 7 20.5z" fill="currentColor" stroke="none"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4 2c-1.2.7-1.6 1.3-1.6 2.7"/><path d="M12 16.7h.01"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  flag: '<path d="M4 21V4c5-4 11 4 16 0v10c-5 4-11-4-16 0"/>',
+  trophy: '<path d="M8 3h8v7a4 4 0 0 1-8 0zM8 5H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4m-4 2v5m-4 2h8"/>',
+  book: '<path d="M12 6C9 4 6 4 3 5v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v13"/>'
+};
+function icon(name) {
+  return '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+paths[name]+'</svg>';
+}
+document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon));
+const quests = [
+  {id:'crown-count',title:'Crown Count',topic:'Addition & subtraction',grades:'K–2',level:'Elementary',mascot:'assets/leo-royal.jpg',color:'#71dbff',art:0,hero:'Collect royal crowns with Leo as you add and subtract your way through the castle.'},
+  {id:'castle-climb',title:'Castle Climb',topic:'Multiplication & division',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffcf65',art:1,hero:'Climb the castle towers with Leo, one multiplication or division challenge at a time.'},
+  {id:'equation-forge',title:'Equation Forge',topic:'Two-step equations',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#ff9870',art:4,hero:'Enter the royal forge with Leo and solve two-step equations to finish your quest.'},
+  {id:'treasure-trail',title:'Treasure Trail',topic:'Fractions',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af',art:2},
+  {id:'ratio-rush',title:'Ratio Rush',topic:'Ratios & proportions',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#7bb7ff',art:3},
+  {id:'function-summit',title:'Function Summit',topic:'Functions & quadratics',grades:'9–12',level:'High school',mascot:'assets/leo-champion.jpg',color:'#c8a4ff',art:5}
+];
+const groups = ['All games','Elementary','Middle school','High school'];
+const main = document.querySelector('main');
+const modal = document.querySelector('#help');
+const key = 'kh-royals-arcade-progress-v1';
+let filter = 'All games';
+let featured = 0;
+let activeQuest = null;
+let player = null;
+let visit = '';
+let progress = readProgress();
+
+function readProgress() {
+  try {
+    const data = JSON.parse(localStorage.getItem(key));
+    return Object.fromEntries(quests.flatMap(q => {
+      const row = data?.[q.id];
+      return row && [row.rounds,row.correct,row.best].every(n => Number.isSafeInteger(n) && n >= 0) && row.best <= 5 && row.correct <= row.rounds * 5 ? [[q.id,row]] : [];
+    }));
+  } catch { return {}; }
+}
+function totals() {
+  return Object.values(progress).reduce((s,p) => ({rounds:s.rounds+p.rounds,xp:s.xp+p.correct*10}),{rounds:0,xp:0});
+}
+function updateXP() {
+  document.querySelector('#xp-value').textContent = totals().xp.toLocaleString()+' XP';
+}
+function saveScore(id,score) {
+  let disk;
+  try { disk = localStorage.getItem(key); } catch {}
+  if (disk) progress = readProgress();
+  const old = progress[id] || {rounds:0,correct:0,best:0};
+  progress[id] = {rounds:old.rounds+1, correct:old.correct+score, best:Math.max(score,old.best)};
+  try { localStorage.setItem(key,JSON.stringify(progress)); } catch {}
+  updateXP();
+}
+function artStyle(q) {
+  return '--tile-x:'+(q.art%2)*100+'%;--tile-y:'+Math.floor(q.art/2)*50+'%;--color:'+q.color;
+}
+function renderFeature() {
+  const q=quests[featured];
+  const feature=main.querySelector('.feature');
+  feature.innerHTML = '<div class="feature-image" style="background-image:url('+q.mascot+')"></div><div class="feature-shade"></div><div class="halftone"></div><div class="speed speed-one"></div><div class="speed speed-two"></div><div class="feature-copy"><div class="feature-label">'+icon('star')+' Featured quest</div><h1>'+q.title.split(' ')[0]+' <span>'+q.title.split(' ')[1]+'</span></h1><p>'+q.hero+'</p><div class="feature-actions"><a class="button gold" href="#play/'+q.id+'">'+icon('play')+'Play quest</a><span class="feature-grade">'+icon('book')+'Grades '+q.grades+'</span></div></div><div class="pager" role="group" aria-label="Featured quests">'+quests.slice(0,3).map((item,i)=>'<button aria-label="Feature '+item.title+'" aria-pressed="'+(featured===i)+'" data-slide="'+i+'"><span></span></button>').join('')+'</div>';
+}
+function drawCards() {
+  const grid=main.querySelector('.game-grid');
+  const filtered=quests.filter(q=>filter==='All games'||q.level===filter);
+  grid.innerHTML=filtered.map(q=>'<a class="game-card" href="#play/'+q.id+'" style="'+artStyle(q)+'" aria-label="Play '+q.title+', '+q.topic+', grades '+q.grades+'"><div class="game-cover"><span class="grade-chip"><i></i>Grades '+q.grades+'</span></div><div class="card-info"><div><h3>'+q.title+'</h3><p>'+q.topic+'</p></div><span class="card-play">'+icon('play')+'</span></div></a>').join('');
+  main.querySelector('.result-count').textContent=filtered.length+(filtered.length===1?' game':' games');
+  main.querySelectorAll('[data-filter]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.filter===filter)));
+}
+function library() {
+  main.innerHTML='<section class="feature" aria-label="Featured quest"></section><section class="library" aria-labelledby="library-title"><div class="library-heading"><div class="heading-group"><i class="gold-slash"></i><h2 id="library-title">Game library</h2><span class="result-count" aria-live="polite"></span></div><div class="filters" role="group" aria-label="School level">'+groups.map((g,i)=>'<button data-filter="'+g+'">'+(i===0?icon('grid'):'')+g+'</button>').join('')+'</div></div><div class="game-grid"></div></section>';
+  renderFeature();
+  drawCards();
+}
+function progressView() {
+  const t=totals();
+  const mastered=quests.filter(q=>progress[q.id]?.best===5).length;
+  const stats=[['bolt','Total XP',t.xp],['flag','Quests completed',t.rounds],['trophy','Perfect scores',mastered+' / 6']];
+  main.innerHTML='<section class="progress-view"><div class="heading-group"><i class="gold-slash"></i><h1>My progress</h1></div><p class="progress-note">Your quest scores on this device.</p><div class="stats">'+stats.map(([i,label,v])=>'<div class="stat">'+icon(i)+'<strong>'+v+'</strong><span>'+label+'</span></div>').join('')+'</div><h2>Quest records</h2><div class="records">'+quests.map(q=>{const r=progress[q.id];return '<div class="record"><div class="record-art" style="'+artStyle(q)+'"></div><div class="record-name"><h3>'+q.title+'</h3><small>Grades '+q.grades+'</small></div><span class="record-score">'+(r?'Best <b>'+r.best+' / 5</b>':'Unplayed')+'</span><a class="record-play" href="#play/'+q.id+'" aria-label="Play '+q.title+'">'+icon('play')+'</a></div>';}).join('')+'</div></section>';
+}
+async function route() {
+  const hash=location.hash.slice(1)||'library';
+  if(hash===visit) return;
+  const q=quests.find(item=>hash==='play/'+item.id);
+  const page=q?'play':hash==='progress'?'progress':'library';
+  activeQuest=q;
+  player=null;
+  visit=hash;
+  document.querySelectorAll('[data-page]').forEach(link=>{
+    if(link.dataset.page===page) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  });
+  document.querySelector('.foot').hidden=page==='play';
+  document.title=(q?q.title+' · ':page==='progress'?'My progress · ':'')+'Royals Math Arcade';
+  if(q) {
+    main.innerHTML='<p role="status">Opening quest…</p>';
+    const { launchQuest } = await import('./play.mjs');
+    if(visit!==hash) return;
+    player=launchQuest(main,q,{
+      onExit:()=>{location.hash='library';},
+      onComplete:score=>saveScore(q.id,score)
+    });
+  }
+  else if(page==='library') library();
+  else progressView();
+  window.scrollTo(0,0);
+}
+document.querySelector('.skip').addEventListener('click',event=>{
+  event.preventDefault();
+  main.focus();
+});
+document.querySelector('.mast').addEventListener('click',event=>{
+  const link=event.target.closest('a[href^="#"]');
+  if(!link || !player || !player.requestExit || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  event.preventDefault();
+  player.requestExit(()=>{location.hash=link.hash;});
+});
+main.addEventListener('click',event=>{
+  const slide=event.target.closest('[data-slide]');
+  if(slide){featured=Number(slide.dataset.slide);renderFeature();main.querySelector('[data-slide="'+featured+'"]').focus({preventScroll:true});}
+  const tab=event.target.closest('[data-filter]');
+  if(tab){filter=tab.dataset.filter;drawCards();}
+});
+document.querySelectorAll('.help-icon,.help-link').forEach(el=>el.addEventListener('click',()=>modal.showModal()));
+modal.addEventListener('click',event=>{if(event.target===modal && !event.target.closest('button')){const b=modal.getBoundingClientRect();if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)modal.close();}});
+window.addEventListener('hashchange',()=>{route();if(!activeQuest)main.focus({preventScroll:true});});
+window.addEventListener('storage',e=>{if(e.key===key){progress=readProgress();updateXP();if(visit==='progress')progressView();}});
+updateXP();
+route();
