@@ -149,7 +149,7 @@ main.addEventListener('click',event=>{
 const generalHelp = modal.querySelector('ol').innerHTML;
 const crownHelp = [
   'Read the equation. Move Leo left or right with the arrow keys or the movement buttons.',
-  'Jump with Space or the Jump button to touch the matching number. If you miss, try the same equation again.',
+  'Jump with Space or the Jump button. Land on ledges to climb higher, then jump into the matching number. A wrong number returns you to your takeoff spot.',
   'Fill all five power slots, approach the gate, then press X or tap Blast. Each first-try match earns 10 XP when the gate breaks.'
 ];
 const slasherHelp = [

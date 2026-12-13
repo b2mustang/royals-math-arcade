@@ -90,6 +90,61 @@ function path(c,s,w,t) {
     rect(c,n%2?'#ffe286':'#b1bbff',x+10,y-7,3,2);
   });
 }
+// The bright first row of pixels marks the exact landing height on every material.
+function ledge(c,platform,cam) {
+  const {kind,width:w}=platform;
+  c.save();
+  c.translate(cap(platform.x-cam),cap(platform.y));
+  if(kind==='turf') {
+    poly(c,'#453f38',[0,0,w,0,w,7,w-4,10,w-9,10,w-12,13,8,13,5,10,1,9]);
+    poly(c,'#976042',[2,4,w-2,4,w-3,7,w-9,8,w-13,11,9,11,6,8,2,8]);
+    rect(c,'#43643b',1,2,w-2,4);
+    for(let x=4;x<w-8;x+=12) {
+      rect(c,'#789b49',x,3,6,3);
+      rect(c,'#ce9960',x+2,8,3,1);
+    }
+    rect(c,'#b5d85a',0,0,w,2);
+    rect(c,'#e4efa3',1,0,w-2,1);
+  } else if(kind==='timber') {
+    rect(c,'#432f33',0,0,w,8);
+    for(let x=1;x<w-1;x+=13) {
+      const plank=Math.min(12,w-1-x);
+      rect(c,'#bf8147',x,1,plank,5);
+      rect(c,'#f0bd76',x,0,plank,2);
+      rect(c,'#774a36',x,5,plank,1);
+    }
+    for(const anchor of [5,w-10]) {
+      rect(c,'#583b32',anchor,6,5,6);
+      rect(c,'#d4a057',anchor,1,4,7);
+      rect(c,'#50414a',anchor+1,3,2,2);
+    }
+  } else if(kind==='stone') {
+    rect(c,'#393947',0,0,w,8);
+    for(let x=1;x<w-1;x+=17) {
+      const block=Math.min(16,w-x-1);
+      rect(c,'#9a9aaa',x,2,block,4);
+      rect(c,'#737487',x,5,block,2);
+    }
+    for(let x=4;x<w-8;x+=25) {
+      rect(c,'#505364',x,8,7,4);
+      rect(c,'#7f8290',x+1,8,4,3);
+    }
+    rect(c,'#e1d9bc',0,0,w,2);
+  } else {
+    rect(c,'#3e305c',0,0,w,6);
+    rect(c,'#8579af',1,2,w-2,3);
+    for(let x=2;x<w-7;x+=13) {
+      const end=Math.min(w-2,x+12);
+      const tip=7+Math.round(wave(platform.x+x)*5);
+      poly(c,'#614986',[x,5,end,5,x+5,tip]);
+      poly(c,'#b78bd3',[x+1,5,x+5,5,x+5,tip-1]);
+    }
+    rect(c,'#73d3d0',0,0,w,2);
+    rect(c,'#d3fff3',1,0,w-2,1);
+  }
+  c.restore();
+}
+
 function gem(c,x,y,value,time) {
   y=cap(y+Math.sin(time*3+x*.09)*1.3);
   c.save();c.translate(cap(x),y);
@@ -145,7 +200,16 @@ function gate(c,s,x) {
 function leo(c,s,x,time) {
   const p=s.player, moving=p.grounded&&Math.abs(p.vx)>1;
   const stride=moving?Math.sin(time*16):0, bob=moving?Math.abs(stride):0;
-  rect(c,'#495647',x-10,s.groundY-1,20,2);
+  let shadowY=s.groundY, left=p.x-9, right=p.x+9;
+  for(const platform of s.platforms) {
+    const end=platform.x+platform.width;
+    if(platform.y>=p.y && platform.y<shadowY && p.x+5>=platform.x && p.x-5<=end) {
+      shadowY=platform.y;
+      left=Math.max(p.x-9,platform.x);
+      right=Math.min(p.x+9,end);
+    }
+  }
+  rect(c,'#495647',left-s.camera,shadowY,Math.max(0,right-left),1);
   c.save();c.translate(cap(x),cap(p.y-bob));c.scale(p.facing||1,1);
   const ink='#3b2c37', gold='#f7ba43', cream='#ffe1a0', blue='#2f56a0';
   poly(c,ink,[-5,-22,-10,-19,-13,-10,-18,-8,-16,-5,-8,-6,-3,-12]);
@@ -187,6 +251,9 @@ export function drawWorld(c,s,{width,height},time){
     rect(c,'#947550',x+14,182,34,3);rect(c,'#715c47',x+14,188,34,2);
   });
   path(c,s,width,t);
+  for(const platform of s.platforms) {
+    if(platform.x+platform.width>cam && platform.x<cam+width)ledge(c,platform,cam);
+  }
   if(s.doorX-cam<width+26)gate(c,s,s.doorX-cam);
   for(const pickup of s.pickups)if(pickup.x-cam>-20&&pickup.x-cam<width+20)gem(c,pickup.x-cam,pickup.y,pickup.value,time);
   leo(c,s,s.player.x-cam,time);

@@ -1,9 +1,9 @@
-const FLOOR=195;
+import {buildCourse} from './crown-course.mjs';
+
+const FOOT_RADIUS=5;
 const RUN_SPEED=150;
 const JUMP_SPEED=302;
 const GRAVITY=810;
-const STATION_GAP=[285,315,345];
-const STEP=74;
 const choose=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 
@@ -31,17 +31,21 @@ function startStation(s) {
   s.equation=q.equation;
   s.answer=q.answer;
   s.retried=false;
-  const first=105+STATION_GAP[s.level-1]*s.collected;
-  s.pickups=q.choices.map((value,index)=>({x:first+index*STEP,y:122,value}));
-  s.nextTargetX=first+STEP;
+  const sites=s.stations[s.collected].choices;
+  s.pickups=q.choices.map((value,index)=>({...sites[index],value}));
+  s.nextTargetX=sites[1].x;
 }
 export function createLevel(level=1) {
   if(!Number.isInteger(level)||level<1||level>3)throw new RangeError('Crown Count has levels 1 through 3.');
-  const doorX=105+STATION_GAP[level-1]*4+2*STEP+164;
+  const course=buildCourse(level);
   const s={
-    level,groundY:FLOOR,doorX,doorPhase:0,nearDoor:false,charged:false,complete:false,
+    level,...course,doorPhase:0,nearDoor:false,charged:false,complete:false,
     collected:0,cleanMatches:0,effectTime:0,feedback:'',message:'',camera:0,cooldown:0,
-    player:{x:32,y:FLOOR,vx:0,vy:0,facing:1,grounded:true},
+    player:{
+      x:32,y:course.groundY,vx:0,vy:0,facing:1,grounded:true,support:null,
+      jumpGrace:0,queuedJump:0,jumping:false,
+      takeoff:{x:32,y:course.groundY,support:null}
+    },
     questions:Array.from({length:5},(_,i)=>question(level,i))
   };
   startStation(s);
@@ -54,8 +58,9 @@ function touchUpgrade(s,pick) {
     s.message=pick.value+' is a different number. '+s.questions[s.collected].hint;
     s.cooldown=.42;
     const p=s.player;
-    p.vx=0;p.vy=0;p.y=s.groundY;p.grounded=true;
-    p.x=clamp(p.x-14*p.facing,14,s.doorX-32);
+    // Return to the ledge where this jump started so the child can rethink and retry.
+    p.x=p.takeoff.x;p.y=p.takeoff.y;p.support=p.takeoff.support;
+    p.vx=0;p.vy=0;p.grounded=true;p.jumping=false;p.queuedJump=0;
     return;
   }
   const solved=s.equation.replace('?',String(s.answer));
@@ -66,6 +71,44 @@ function touchUpgrade(s,pick) {
     s.charged=true;s.pickups=[];s.nextTargetX=s.doorX;
     s.message='All five upgrades! Take your crown power to the gate.';
   } else startStation(s);
+}
+function overPlatform(x,platform) {
+  return x+FOOT_RADIUS>platform.x && x-FOOT_RADIUS<platform.x+platform.width;
+}
+function movePlayer(s,input,dt) {
+  const p=s.player;
+  const dir=clamp(input.direction||0,-1,1);
+  if(p.grounded) {
+    p.takeoff.x=p.x;p.takeoff.y=p.y;p.takeoff.support=p.support;
+    p.jumpGrace=.08;
+  } else p.jumpGrace=Math.max(0,p.jumpGrace-dt);
+  p.queuedJump=input.jump ? .1 : Math.max(0,p.queuedJump-dt);
+  p.vx=dir*RUN_SPEED;
+  if(dir)p.facing=dir;
+  p.x=clamp(p.x+p.vx*dt,14,s.doorX-32);
+
+  if(p.queuedJump>0 && p.jumpGrace>0 && !s.cooldown) {
+    p.vy=-JUMP_SPEED;p.grounded=false;p.jumping=true;p.support=null;
+    p.jumpGrace=0;p.queuedJump=0;
+  } else if(p.support && !overPlatform(p.x,p.support)) {
+    p.support=null;p.grounded=false;
+  }
+  if(p.grounded)return;
+
+  const oldY=p.y;
+  p.vy+=GRAVITY*dt;
+  p.y+=p.vy*dt;
+  if(p.vy<=0)return;
+  // Only descending feet land. Pick the highest crossed surface if two ledges overlap.
+  let landingY=s.groundY, support=null;
+  for(const platform of s.platforms) {
+    if(platform.y>=oldY && platform.y<=p.y && platform.y<landingY && overPlatform(p.x,platform)) {
+      landingY=platform.y;support=platform;
+    }
+  }
+  if(p.y>=landingY) {
+    p.y=landingY;p.vy=0;p.grounded=true;p.jumping=false;p.support=support;
+  }
 }
 export function stepWorld(s,input,dt,viewportWidth) {
   if(s.complete)return s;
@@ -78,19 +121,8 @@ export function stepWorld(s,input,dt,viewportWidth) {
     s.complete=s.doorPhase===1;
     return s;
   }
-  const dir=clamp(input.direction||0,-1,1);
-  p.vx=dir*RUN_SPEED;
-  if(dir)p.facing=dir;
-  if(input.jump && p.grounded && !s.cooldown) {
-    p.vy=-JUMP_SPEED;p.grounded=false;
-  }
-  p.x=clamp(p.x+p.vx*dt,14,s.doorX-32);
-  if(!p.grounded) {
-    p.vy+=GRAVITY*dt;
-    p.y+=p.vy*dt;
-    if(p.y>=s.groundY){p.y=s.groundY;p.vy=0;p.grounded=true;}
-  }
-  if(!p.grounded && !s.cooldown) {
+  movePlayer(s,input,dt);
+  if(p.jumping && !p.grounded && !s.cooldown) {
     const touched=s.pickups.find(pick=>Math.abs(p.x-pick.x)<=23 && p.y-31<=pick.y+12 && p.y>=pick.y-12);
     if(touched)touchUpgrade(s,touched);
   }

@@ -92,7 +92,7 @@ export function launchQuest(container,quest,{onComplete,onExit}) {
     if(state.effectTime>0 && state.message) return state.message;
     if(state.charged) return state.nearDoor?'Gate in range! Press X or tap Blast.':'Full power! Move right to the gate, then use Blast.';
     if(state.pickups.length && state.player.x>Math.max(...state.pickups.map(p=>p.x))+15) return 'The upgrades are behind Leo. Move left to find this match.';
-    return 'Move under the matching number, then jump to collect it.';
+    return 'Use the ledges to reach the matching number. Jump to collect it.';
   }
   function syncHud() {
     const text=displayMessage();
