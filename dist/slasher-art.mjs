@@ -238,9 +238,16 @@ function drawPopups(c, s) {
   for (const p of s.popups) {
     const k = p.life / p.max, grow = Math.min(1, (1 - k) * 6);
     c.globalAlpha = Math.min(1, k * 2.5);
-    c.font = 'italic 900 '+(22 + grow * 10).toFixed(1)+'px '+FONT;
+    const fill = p.tone === 'gold' ? '#ffd044' : '#bfe0ff';
+    c.font = 'italic 900 '+(24 + grow * 12).toFixed(1)+'px '+FONT;
     c.lineWidth = 6; c.strokeStyle = '#0b1022'; c.strokeText(p.text, p.x, p.y);
-    c.fillStyle = p.tone === 'gold' ? '#ffd044' : '#bfe0ff'; c.fillText(p.text, p.x, p.y);
+    c.fillStyle = fill; c.fillText(p.text, p.x, p.y);
+    if (p.sub) {
+      const y = p.y + 20 + grow * 6;
+      c.font = 'italic 900 '+(14 + grow * 5).toFixed(1)+'px '+FONT;
+      c.lineWidth = 5; c.strokeText(p.sub.toUpperCase(), p.x, y);
+      c.fillStyle = '#fff4c2'; c.fillText(p.sub.toUpperCase(), p.x, y);
+    }
   }
   c.globalAlpha = 1;
 }

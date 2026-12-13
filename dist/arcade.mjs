@@ -155,6 +155,7 @@ const crownHelp = [
 const slasherHelp = [
   'Read the equation at the top. Number medallions are tossed up into the arena.',
   'Swipe across the medallion with the answer using your finger or mouse. You can also type the number and press Enter.',
+  'Each answer scores 100 points, plus up to 100 more the faster you slash it before the clock runs down.',
   'A wrong slash costs one of your three crowns. Solve five equations to clear the level. Each first-try slash earns 10 XP.'
 ];
 const questHelp = {'crown-count':crownHelp,'number-slasher':slasherHelp};

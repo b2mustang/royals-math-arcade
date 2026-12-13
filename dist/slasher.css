@@ -22,6 +22,9 @@
 .ns-answer{display:inline-block;color:#1d1c19;background:var(--gold);border-radius:6px;padding:0 .18em;box-shadow:inset 0 -3px 0 #d8a529}
 .ns-solved small{color:var(--gold)!important}
 .ns-solved strong{animation:ns-pop .35s ease-out}
+.ns-score{display:grid;gap:2px;min-width:70px}
+.ns-score strong{font:italic 900 2rem/1 var(--display);color:var(--gold);font-variant-numeric:tabular-nums}
+.ns-score.ns-bump strong{animation:ns-pop .4s ease-out}
 .ns-meter{min-width:134px}
 .ns-meter>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .ns-meter span{font-size:.9rem;color:var(--gold);font-weight:800}
@@ -43,6 +46,14 @@
 .ns-stage{position:relative;height:clamp(320px,calc(100svh - 320px),620px);background:#1b2752;isolation:isolate;overflow:hidden}
 .ns-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;user-select:none;-webkit-user-select:none;
   cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3 3l17 17' stroke='%230b1022' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M3 3l17 17' stroke='%23fff8d6' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M15 24l9-9M20 20l6 6' stroke='%230b1022' stroke-width='5.5' stroke-linecap='round'/%3E%3Cpath d='M15 24l9-9M20 20l6 6' stroke='%23ffd044' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") 3 3,crosshair}
+.ns-clock{--clock:#ffd044;position:absolute;inset:0 0 auto;height:7px;z-index:1;pointer-events:none;background:#0b1022b0}
+.ns-clock i{display:block;height:100%;background:var(--clock);transform-origin:0 50%;box-shadow:0 0 10px var(--clock)}
+.ns-clock span{position:absolute;top:14px;left:12px;display:inline-flex;align-items:center;gap:5px;padding:3px 11px 3px 7px;border-radius:999px;
+  background:#0d1424d9;border:1px solid var(--clock);color:var(--clock);font:italic 900 1.3rem/1 var(--display);font-variant-numeric:tabular-nums;box-shadow:0 3px 10px #05091260}
+.ns-clock svg{width:18px;height:18px}
+.ns-clock.ns-hurry{--clock:#ff9f43}
+.ns-clock.ns-late{--clock:#ff5d6c}
+.ns-clock.ns-out{--clock:#7d879c}
 .ns-stage canvas:focus-visible{outline:2px solid #ffd044;outline-offset:-3px}
 .ns-typed{position:absolute;top:12px;left:50%;transform:translateX(-50%) skewX(-8deg);z-index:1;pointer-events:none;background:var(--gold);color:#201c11;border-radius:4px;padding:6px 13px;font-weight:850;font-size:.95rem;letter-spacing:.02em;box-shadow:0 4px 14px #05091270}
 .ns-overlay{position:absolute;inset:0;display:grid;place-items:center;background:#08122bba;line-height:1.35;text-align:center;z-index:2;padding:10px;overflow:auto}
@@ -59,6 +70,14 @@
 .ns-picker small{font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;color:#9fb0cc;font-weight:800}
 .ns-picker b{font:italic 900 1.25rem/1 var(--display);text-transform:uppercase}
 .ns-picker span{font-size:.72rem;line-height:1.25;color:#aab6cc}
+.ns-picker em{font-style:normal;font-size:.72rem;font-weight:800;color:var(--gold)}
+.ns-final{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:8px 0 0}
+.ns-final small{font-size:.78rem;letter-spacing:.09em;font-weight:800;text-transform:uppercase;color:#c4d0e4}
+.ns-final b{font:italic 900 clamp(2.6rem,6vw,3.4rem)/1 var(--display);color:var(--gold);font-variant-numeric:tabular-nums}
+.ns-final em{font-style:normal;font-weight:850;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:#201c11;background:var(--gold);padding:3px 9px;border-radius:4px;transform:skewX(-8deg)}
+.ns-final span{color:#c4d0e4;font-weight:700;font-size:.9rem}
+.ns-panel .ns-fastest{display:flex;justify-content:center;align-items:center;gap:6px;margin:6px 0 0;color:#bfe0ff;font-weight:700}
+.ns-fastest svg{width:17px;height:17px}
 .ns-picker button[aria-pressed=true]{border-color:var(--gold);background:#3a3320;box-shadow:inset 0 0 0 1px var(--gold)}
 .ns-picker button[aria-pressed=true] small{color:var(--gold)}
 .ns-comms{padding:11px clamp(14px,2.15vw,28px);gap:10px;background:#19243a;color:#e0e9f7;border-top:1px solid #405168;min-height:44px;transition:background .2s}
@@ -78,6 +97,8 @@
  .ns-hud{flex-wrap:wrap;gap:8px 12px;padding:10px}
  .ns-formula{flex:1 1 100%;gap:9px}.ns-formula img{width:38px;height:38px}
  .ns-hud small{font-size:.66rem;letter-spacing:.055em}
+ .ns-score{min-width:0}.ns-score strong{font-size:1.45rem}
+ .ns-clock span{top:12px;left:9px;font-size:1.1rem;padding:2px 9px 2px 6px}.ns-clock svg{width:15px;height:15px}
  .ns-meter{min-width:83px;margin-right:auto}.ns-meter span{font-size:.79rem}
  .ns-slots{gap:3px}.ns-slots i{width:15px;height:9px}
  .ns-lives svg{width:20px;height:20px}
@@ -85,8 +106,8 @@
  .ns-stage{height:clamp(320px,calc(100svh - 300px),560px)}
  .ns-comms{padding:9px 10px;gap:7px}.ns-comms p{font-size:.875rem}
  .ns-picker{grid-template-columns:1fr;gap:5px}
- .ns-picker button{grid-template-columns:auto 1fr;grid-template-areas:"level name" "level skill";text-align:left;column-gap:10px;padding:8px 10px;align-items:center}
- .ns-picker small{grid-area:level}.ns-picker b{grid-area:name}.ns-picker span{grid-area:skill}
+ .ns-picker button{grid-template-columns:auto 1fr;grid-template-areas:"level name" "level skill" "level best";text-align:left;column-gap:10px;padding:8px 10px;align-items:center}
+ .ns-picker small{grid-area:level}.ns-picker b{grid-area:name}.ns-picker span{grid-area:skill}.ns-picker em{grid-area:best}
  .ns-key-guide{gap:10px;margin-top:13px}
 }
 @media(pointer:coarse){.ns-key-guide{display:none}}
@@ -103,6 +124,12 @@
  .ns-formula div{display:flex;align-items:center;gap:10px}.ns-formula strong{font-size:1.45rem}
  .ns-meter{display:flex;align-items:center;gap:10px;margin:0}.ns-slots{margin:0}
  .ns-lives{display:flex;align-items:center;gap:8px}
+ .ns-score{display:flex;align-items:center;gap:8px}.ns-score strong{font-size:1.35rem}
+ .ns-hud{gap:14px}.ns-hud small{white-space:nowrap}.ns-formula small{display:none}
+ .ns-meter{min-width:0}.ns-slots{gap:3px}.ns-slots i{width:15px;height:9px}
+ .ns-panel p{font-size:.9rem}.ns-picker span{display:none}
+ .ns-clock span{top:10px;font-size:1rem;padding:1px 8px 1px 6px}.ns-clock svg{width:14px;height:14px}
+ .ns-final{margin:2px 0 0}.ns-final b{font-size:2.2rem}.ns-panel .ns-fastest{margin:2px 0 0}
  .ns-tool{min-height:32px;height:32px;width:36px}
  .ns-stage{height:calc(100svh - 118px);min-height:200px}
  .ns-comms{min-height:26px;padding:3px 10px}.ns-comms p{font-size:.85rem}
@@ -110,7 +137,7 @@
  .ns-panel h2{font-size:1.65rem}.ns-panel p{margin:5px 0 7px}
  .ns-picker{margin-bottom:8px}.ns-picker button{padding:6px}
 }
-@media(prefers-reduced-motion:reduce){.ns-lives.ns-hit>div,.ns-solved strong{animation:none}}
+@media(prefers-reduced-motion:reduce){.ns-lives.ns-hit>div,.ns-solved strong,.ns-score.ns-bump strong{animation:none}}
 
 /* Library card and progress thumbnail for Number Slasher. */
 .game-cover.slasher-cover,.record-art.slasher-cover{

@@ -1,13 +1,16 @@
-import {FIELD_HEIGHT, LEVELS, ROUND_LENGTH, START_LIVES, createRound, update, slash, slashValue, currentQuestion, notify} from './slasher-engine.mjs';
+import {FIELD_HEIGHT, LEVELS, ROUND_LENGTH, START_LIVES, BASE_POINTS, MAX_BONUS, createRound, update, slash, slashValue, currentQuestion, notify, timeLeft} from './slasher-engine.mjs';
 import {paintStage, drawField, TRAIL_LIFE} from './slasher-art.mjs';
 
 const CHECKPOINT = 'kh-royals-number-slasher-next-level-v1';
 const SOUND_KEY = 'kh-royals-number-slasher-sound-v1';
+const BEST_KEY = 'kh-royals-number-slasher-best-v1';
+const TOP_SCORE = ROUND_LENGTH * (BASE_POINTS + MAX_BONUS);
 const WIN_TITLES = ['Yard cleared!', 'Walls defended!', 'Throne room cleared!'];
 const artwork = {
   pause:'<path d="M7 5h3v14H7zm7 0h3v14h-3z" fill="currentColor" stroke="none"/>',
   crown:'<path d="m3 7 5 4 4-7 4 7 5-4-3 11H6zm4 14h10"/>',
   sword:'<path d="M21 3l-1.2 4.6L10.5 17 7 13.5l9.4-9.3z"/><path d="m5 12 7 7M7.6 16.4 3.5 20.5"/>',
+  clock:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.8M9.5 2.5h5M18.4 6.1l1.6-1.6"/>',
   sound:'<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
   mute:'<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path d="m16.5 9.5 5 5m0-5-5 5"/>'
 };
@@ -22,6 +25,23 @@ function savedLevel() {
 }
 function rememberLevel(n) {
   try {localStorage.setItem(CHECKPOINT, String(n));} catch {}
+}
+// Best scores per level, only counted when the level is cleared.
+function bestScores() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(BEST_KEY)) || {};
+    return Object.fromEntries(LEVELS.map((_, i) => {
+      const n = saved[i + 1];
+      return [i + 1, Number.isInteger(n) && n >= 0 && n <= TOP_SCORE ? n : 0];
+    }));
+  } catch {return {1:0, 2:0, 3:0};}
+}
+function rememberBest(level, score) {
+  const best = bestScores();
+  if (score <= best[level]) return false;
+  best[level] = score;
+  try {localStorage.setItem(BEST_KEY, JSON.stringify(best));} catch {}
+  return true;
 }
 
 // Small synthesized sounds: a sword swish, a bright slice, a dull clang and short fanfares.
@@ -87,6 +107,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   let lastFrame = 0, frameId = 0, strokeSerial = 0;
   let started = false, finished = false, disposed = false;
   let typed = '', typedLeft = 0, lastHud = '', shownLives = START_LIVES;
+  let shownScore = 0, shownSeconds = '', newBest = false;
   let trail = [];
   const strokes = new Map();
   const sound = createSound();
@@ -104,6 +125,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
         <div class="ns-hud">
           <div class="ns-formula"><img src="assets/leo-champion.jpg" alt="" width="54" height="54">
             <div><small data-prompt>Slash the answer</small><strong data-equation></strong></div></div>
+          <div class="ns-score"><small>Score</small><strong data-score>0</strong></div>
           <div class="ns-meter"><div><small>Slashed</small><span data-count></span></div><div class="ns-slots" aria-hidden="true">${'<i></i>'.repeat(ROUND_LENGTH)}</div></div>
           <div class="ns-lives"><small>Crowns</small><div data-lives role="img">${icon('crown').repeat(START_LIVES)}</div></div>
           <div class="ns-tools">
@@ -111,7 +133,8 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
             <button type="button" class="ns-tool" data-action="pause" aria-label="Pause game" title="Pause game (P)">${icon('pause')}</button>
           </div>
         </div>
-        <div class="ns-stage"><canvas tabindex="0" aria-label="Number Slasher arena" aria-describedby="ns-key-guide ns-world">Play Number Slasher using a browser that supports canvas.</canvas>
+        <div class="ns-stage"><div class="ns-clock" aria-hidden="true"><i></i><span>${icon('clock')}<b data-seconds></b></span></div>
+          <canvas tabindex="0" aria-label="Number Slasher arena" aria-describedby="ns-key-guide ns-world">Play Number Slasher using a browser that supports canvas.</canvas>
           <div class="ns-typed" aria-hidden="true" hidden></div>
           <div class="ns-overlay" hidden><div class="ns-panel" role="group" aria-labelledby="ns-overlay-title"></div></div>
         </div>
@@ -127,6 +150,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   const formula = el('.ns-formula'), equation = el('[data-equation]'), message = el('[data-message]');
   const lives = el('.ns-lives'), crowns = [...lives.querySelectorAll('svg')], slots = [...root.querySelectorAll('.ns-slots i')];
   const typedChip = el('.ns-typed'), world = el('#ns-world'), soundButton = el('[data-action="sound"]');
+  const clock = el('.ns-clock'), clockFill = el('.ns-clock i'), seconds = el('[data-seconds]'), score = el('.ns-score');
 
   function showSound() {
     soundButton.innerHTML = icon(sound.on ? 'sound' : 'mute');
@@ -157,12 +181,25 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   }
   function defaultMessage() {
     if (!started) return 'Pick a level, then press Start slashing.';
-    return 'Swipe through the medallion that solves the equation.';
+    return 'Swipe through the medallion that solves the equation. Faster slashes score more.';
+  }
+  // The clock bar drains every frame; colors step from gold to orange to red as time runs low.
+  function syncClock() {
+    const limit = s.cfg.time, left = timeLeft(s), part = left / limit;
+    clockFill.style.transform = 'scaleX('+part.toFixed(4)+')';
+    const text = String(Math.ceil(left - 1e-6));
+    if (text !== shownSeconds) {
+      shownSeconds = text;
+      seconds.textContent = text;
+      clock.classList.toggle('ns-hurry', part > 0 && part <= .5 && part > .25);
+      clock.classList.toggle('ns-late', part > 0 && part <= .25);
+      clock.classList.toggle('ns-out', part <= 0);
+    }
   }
   function syncHud() {
     const solving = s.index > 0 && (s.solvedTime > 0 || s.index >= ROUND_LENGTH);
     const text = s.messageTime > 0 ? s.message : defaultMessage();
-    const key = [level, s.index, solving, s.lives, s.results.join(), text, overlay, typed, started].join('|');
+    const key = [level, s.index, solving, s.lives, s.results.join(), s.score, text, overlay, typed, started].join('|');
     if (key === lastHud) return;
     lastHud = key;
     el('[data-level]').textContent = 'Level '+level+' of '+LEVELS.length;
@@ -172,6 +209,9 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     el('[data-prompt]').textContent = solving ? 'Solved!' : 'Slash the answer';
     formula.classList.toggle('ns-solved', solving);
     el('[data-count]').textContent = s.solved+' / '+ROUND_LENGTH;
+    el('[data-score]').textContent = s.score;
+    if (s.score > shownScore) {score.classList.remove('ns-bump'); void score.offsetWidth; score.classList.add('ns-bump');}
+    shownScore = s.score;
     slots.forEach((slot, i) => slot.className = s.results[i] || '');
     crowns.forEach((crown, i) => crown.classList.toggle('lost', i >= s.lives));
     el('[data-lives]').setAttribute('aria-label', s.lives+' of '+START_LIVES+' crowns left');
@@ -185,8 +225,16 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     el('[data-action="pause"]').disabled = Boolean(overlay) || !started;
   }
   function picker() {
+    const best = bestScores();
     return '<div class="ns-picker" role="group" aria-label="Choose a level">'+LEVELS.map((item, i) =>
-      '<button type="button" data-pick="'+(i + 1)+'" aria-pressed="'+(level === i + 1)+'"><small>Level '+(i + 1)+'</small><b>'+item.name+'</b><span>'+item.skill+'</span></button>').join('')+'</div>';
+      '<button type="button" data-pick="'+(i + 1)+'" aria-pressed="'+(level === i + 1)+'"><small>Level '+(i + 1)+'</small><b>'+item.name+'</b><span>'+item.skill+'</span>'+
+      (best[i + 1] ? '<em>Best '+best[i + 1]+'</em>' : '')+'</button>').join('')+'</div>';
+  }
+  function scoreCard() {
+    const best = bestScores()[level], fastest = s.times.length ? Math.min(...s.times) : 0;
+    const tag = s.outcome === 'won' && newBest ? '<em>New best!</em>' : best ? '<span>Best '+best+'</span>' : '';
+    return '<div class="ns-final"><small>Score</small><b>'+s.score+'</b>'+tag+'</div>'+
+      (s.times.length ? '<p class="ns-fastest">'+icon('clock')+' Fastest slash '+fastest.toFixed(1)+' seconds</p>' : '');
   }
   function changeOverlay(mode, focusSelector) {
     strokes.clear();
@@ -203,7 +251,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     if (mode === 'intro') {
       symbol = 'sword';
       title = 'Ready, slasher?';
-      detail = 'Equations appear at the top. Swipe across the flying number that solves each one. Slashing a wrong number costs a crown.';
+      detail = 'Swipe across the flying number that solves each equation. The faster you slash, the more points you score. A wrong number costs a crown.';
       extra = picker();
       actions = '<button class="button gold" data-action="start">'+icon('sword')+' Start slashing</button>';
     } else if (mode === 'pause') {
@@ -218,15 +266,18 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       symbol = 'crown';
       title = WIN_TITLES[level - 1];
       detail = s.clean+' of '+ROUND_LENGTH+' slashed on the first try · '+s.clean * 10+' XP';
+      extra = scoreCard();
       const next = level === LEVELS.length ? 'Play again' : 'Enter '+LEVELS[level].name;
       actions = '<button class="button gold" data-action="advance">'+next+'</button><button class="ns-secondary" data-action="exit">Game library</button>';
     } else {
       symbol = 'crown';
       title = 'Out of crowns!';
       detail = 'You solved '+s.solved+' of '+ROUND_LENGTH+'. Read each equation before you swing, then try again.';
+      extra = scoreCard();
       actions = '<button class="button gold" data-action="retry">Try again</button><button class="ns-secondary" data-action="exit">Game library</button>';
     }
-    panel.innerHTML = '<span class="ns-panel-icon">'+icon(symbol)+'</span><h2 id="ns-overlay-title">'+title+'</h2><p>'+detail+'</p>'+extra+'<div class="ns-panel-actions">'+actions+'</div>';
+    const body = mode === 'won' || mode === 'lost' ? extra+'<p>'+detail+'</p>' : '<p>'+detail+'</p>'+extra;
+    panel.innerHTML = '<span class="ns-panel-icon">'+icon(symbol)+'</span><h2 id="ns-overlay-title">'+title+'</h2>'+body+'<div class="ns-panel-actions">'+actions+'</div>';
     panel.querySelector(focusSelector || '.ns-panel-actions button').focus({preventScroll:true});
     syncHud();
   }
@@ -235,6 +286,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     s = createRound(level);
     s.width = width;
     finished = false; typed = ''; trail = []; lastHud = ''; shownLives = START_LIVES;
+    shownScore = 0; newBest = false;
     repaint();
   }
   function requestExit(callback = onExit) {
@@ -338,6 +390,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       finished = true;
       if (s.outcome === 'won') {
         rememberLevel(level === LEVELS.length ? 1 : level + 1);
+        newBest = rememberBest(level, s.score);
         onComplete(s.clean);
         sound.win();
       } else sound.lose();
@@ -359,6 +412,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     }
     if (typed && (typedLeft -= dt) <= 0) typed = '';
     syncHud();
+    syncClock();
     draw(now);
     frameId = requestAnimationFrame(tick);
   }

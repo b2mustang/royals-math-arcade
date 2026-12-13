@@ -3,10 +3,13 @@
 export const FIELD_HEIGHT = 540;
 export const ROUND_LENGTH = 5;
 export const START_LIVES = 3;
+// Every solve scores BASE_POINTS plus a speed bonus that drains as the question clock runs down.
+export const BASE_POINTS = 100;
+export const MAX_BONUS = 100;
 export const LEVELS = [
-  {name:'Training Yard', skill:'Addition & subtraction', count:3, gap:.55, gravity:430},
-  {name:'Castle Walls', skill:'Multiplication & division', count:4, gap:.42, gravity:490},
-  {name:'Throne Room', skill:'Missing numbers', count:5, gap:.32, gravity:550}
+  {name:'Training Yard', skill:'Addition & subtraction', count:3, gap:.55, gravity:430, time:10},
+  {name:'Castle Walls', skill:'Multiplication & division', count:4, gap:.42, gravity:490, time:10},
+  {name:'Throne Room', skill:'Missing numbers', count:5, gap:.32, gravity:550, time:12}
 ];
 const H = FIELD_HEIGHT;
 const RIMS = ['gold','sapphire','ruby','emerald','amethyst'];
@@ -72,6 +75,21 @@ export function equationText(q, solved = false) {
 export function currentQuestion(s) {
   return s.questions[Math.min(s.index, s.questions.length - 1)];
 }
+// Seconds left on the question clock. It starts with the first toss for a question,
+// and holds the value from the moment of the slash until the next question begins.
+export function timeLeft(s) {
+  if (s.askedAt === null) return s.heldLeft ?? s.cfg.time;
+  return Math.max(0, s.cfg.time - (s.clock - s.askedAt));
+}
+export function speedBonus(left, limit) {
+  return Math.round(MAX_BONUS * Math.max(0, Math.min(1, left / limit)) / 5) * 5;
+}
+// The front wall's top edge is 40 units above the bottom (see slasher-art.mjs). A medallion can be
+// hit once about two thirds of it shows above the wall, so nothing hidden can be slashed.
+const WALL_TOP = H - 40;
+export function inView(it) {
+  return it.y + it.r * .35 < WALL_TOP;
+}
 export function itemRadius(width) {
   return clamp(width / 8.2, 36, 46);
 }
@@ -87,6 +105,7 @@ export function createRound(level = 1) {
   return {
     level, cfg, questions:makeQuestions(level), index:0, solved:0, clean:0, lives:START_LIVES,
     retried:false, results:[], items:[], halves:[], sparks:[], splats:[], popups:[], queue:[],
+    score:0, times:[], askedAt:null, heldLeft:null, timeUp:false,
     clock:0, width:960, nextVolley:.8, solvedTime:0, flash:0, shake:0,
     outcome:'', outcomeDelay:0, message:'', tone:'', messageTime:0, events:[], serial:0
   };
@@ -96,6 +115,7 @@ function launchVolley(s) {
   const q = currentQuestion(s), n = s.cfg.count;
   const values = shuffle([q.answer, ...shuffle(q.decoys).slice(0, n - 1)]);
   const lanes = shuffle(values.map((_, k) => k));
+  if (s.askedAt === null) {s.askedAt = s.clock; s.heldLeft = null; s.timeUp = false;}
   values.forEach((value, k) => s.queue.push({at:s.clock + k * s.cfg.gap + Math.random() * .15, value, lane:lanes[k], lanes:n}));
   s.queue.sort((a, b) => a.at - b.at);
   s.events.push({type:'volley', values});
@@ -135,6 +155,11 @@ function finish(s, outcome) {
 }
 function cut(s, it, angle) {
   const q = currentQuestion(s), first = !s.retried;
+  const left = timeLeft(s), bonus = speedBonus(left, s.cfg.time), points = BASE_POINTS + bonus;
+  const speed = bonus >= 70 ? 'Lightning' : bonus >= 40 ? 'Quick' : '';
+  s.score += points;
+  s.times.push(s.cfg.time - left);
+  s.heldLeft = left; s.askedAt = null;
   const nx = -Math.sin(angle), ny = Math.cos(angle), tilt = itemTilt(it, s.clock);
   s.items = s.items.filter(i => i !== it);
   for (const side of [-1, 1]) s.halves.push({
@@ -143,13 +168,14 @@ function cut(s, it, angle) {
   });
   burst(s, it.x, it.y, 24, ['#ffd044','#fff4c2','#ffe27c','#ffffff'], 330);
   s.splats.push({x:it.x, y:it.y, r:it.r * 1.7, life:1.6, max:1.6, seed:Math.random() * 100});
-  s.popups.push({x:it.x, y:it.y - it.r, text:first ? '+10 XP' : 'Solved!', life:1.1, max:1.1, tone:first ? 'gold' : 'cool'});
+  s.popups.push({x:it.x, y:it.y - it.r, text:'+'+points, sub:speed ? speed+'!' : first ? 'Clean!' : 'Solved!', life:1.2, max:1.2, tone:first ? 'gold' : 'cool'});
   s.results.push(first ? 'clean' : 'retry');
   s.solved++;
   if (first) s.clean++;
   const solved = equationText(q, true);
-  notify(s, (first ? 'Clean slash! ' : 'Got it! ') + solved + '.', 'correct', 2.2);
-  s.events.push({type:'correct', first, equation:solved});
+  const praise = speed ? speed+' slash! ' : first ? 'Clean slash! ' : 'Got it! ';
+  notify(s, praise + solved + '. +' + points + ' points' + (bonus ? ' (' + bonus + ' speed bonus)' : '') + '.', 'correct', 2.4);
+  s.events.push({type:'correct', first, equation:solved, points, bonus});
   for (const other of s.items) other.state = 'fade';
   s.queue = [];
   s.retried = false;
@@ -178,7 +204,7 @@ export function slash(s, ax, ay, bx, by, stroke) {
   if (len2 < 1) return;
   const answer = currentQuestion(s).answer, hits = [];
   for (const it of s.items) {
-    if (it.state !== 'fly') continue;
+    if (it.state !== 'fly' || !inView(it)) continue;
     const t = clamp(((it.x - ax) * dx + (it.y - ay) * dy) / len2, 0, 1);
     const px = ax + dx * t - it.x, py = ay + dy * t - it.y;
     if (px * px + py * py <= (it.r * .95) ** 2) hits.push({it, t});
@@ -193,7 +219,7 @@ export function slash(s, ax, ay, bx, by, stroke) {
 // Keyboard players type a number; the highest medallion showing it is slashed.
 export function slashValue(s, value) {
   if (s.outcome) return null;
-  const it = s.items.filter(i => i.state === 'fly' && i.value === value).sort((a, b) => a.y - b.y)[0];
+  const it = s.items.filter(i => i.state === 'fly' && inView(i) && i.value === value).sort((a, b) => a.y - b.y)[0];
   if (!it) return null;
   const spot = {x:it.x, y:it.y, r:it.r, correct:value === currentQuestion(s).answer};
   if (spot.correct) cut(s, it, -.4);
@@ -242,6 +268,11 @@ export function update(s, dt, width) {
   while (s.queue.length && s.queue[0].at <= s.clock) toss(s, s.queue.shift());
   moveItems(s, dt);
   if (s.outcome) return s;
+  if (!s.timeUp && s.askedAt !== null && timeLeft(s) <= 0) {
+    s.timeUp = true;
+    if (s.messageTime <= 0) notify(s, 'The speed bonus ran out, but a slash still scores ' + BASE_POINTS + ' points.', 'time', 2.6);
+    s.events.push({type:'timeup'});
+  }
   // When the whole volley has landed without a correct slash, toss the same equation again.
   if (s.nextVolley === null && !s.queue.length && !s.items.length) s.nextVolley = .45;
   if (s.nextVolley !== null) {
