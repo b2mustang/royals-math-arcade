@@ -10,20 +10,42 @@ const paths = {
   grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   flag: '<path d="M4 21V4c5-4 11 4 16 0v10c-5 4-11-4-16 0"/>',
   trophy: '<path d="M8 3h8v7a4 4 0 0 1-8 0zM8 5H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4m-4 2v5m-4 2h8"/>',
-  book: '<path d="M12 6C9 4 6 4 3 5v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v13"/>'
+  book: '<path d="M12 6C9 4 6 4 3 5v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v13"/>',
+  math: '<path d="M7.5 4v7M4 7.5h7M14 7.5h6.5M4.5 15l5 5m0-5-5 5M14 15.5h6.5M14 19.5h6.5"/>',
+  quill: '<path d="M3 21h8"/><path d="M14.5 4.5 19.5 9.5 9 20H4v-5Z"/><path d="m12.5 6.5 5 5"/>',
+  column: '<path d="M3 9 12 4l9 5Z"/><path d="M5.5 9v9M9.8 9v9M14.2 9v9M18.5 9v9M4 18h16M3 21h18"/>',
+  hourglass: '<path d="M6 3h12M6 21h12"/><path d="M8 3v3.5L12 12l4-5.5V3M8 21v-3.5L12 12l4 5.5V21"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
 };
 function icon(name) {
   return '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+paths[name]+'</svg>';
 }
 document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon));
+// Each subject is a library tab. Subjects without games yet show their planned topics as coming-soon cards.
+const subjects = [
+  {id:'math',name:'Math',icon:'math',color:'#ffd044'},
+  {id:'grammar',name:'Grammar',icon:'quill',color:'#81e6af',mascot:'assets/leo-knight.jpg',
+    blurb:'Leo is sharpening his quill. Quests about parts of speech, sentences and punctuation are coming soon.',
+    soon:[['Parts of Speech','Nouns, verbs, adjectives and adverbs'],['Sentences','Subjects, predicates and sentence types'],['Punctuation','Commas, quotation marks and end marks']]},
+  {id:'latin',name:'Latin',icon:'column',color:'#c8a4ff',mascot:'assets/leo-royal.jpg',
+    blurb:'Salve! Leo is studying the language of ancient Rome. Quests about Latin words, noun endings and verbs are coming soon.',
+    soon:[['Vocabulary','Latin words and what they mean'],['Noun Endings','Declensions and cases'],['Verb Forms','Conjugations and tenses']]},
+  {id:'history',name:'History',icon:'hourglass',color:'#ff9870',mascot:'assets/leo-knight.jpg',
+    blurb:'Leo is opening the royal archives. Quests about famous people, great events and timelines are coming soon.',
+    soon:[['Famous People','Leaders, explorers and inventors'],['Great Events','Moments that changed the world'],['Timelines','Putting history in order']]},
+  {id:'geography',name:'Geography',icon:'globe',color:'#71dbff',mascot:'assets/leo-champion.jpg',
+    blurb:'Leo is unrolling the royal maps. Quests about continents, countries and map skills are coming soon.',
+    soon:[['Continents & Oceans','The seven continents and five oceans'],['Countries & Capitals','Nations and their capital cities'],['Map Skills','Compass directions, scales and map keys']]}
+];
 const quests = [
-  {id:'crown-count',title:'Crown Count',topic:'Addition & subtraction',grades:'K–2',level:'Elementary',mascot:'assets/leo-royal.jpg',color:'#71dbff',art:0,hero:'Jump for the number that solves each equation. Collect five crown upgrades to blast through the castle gate.'},
-  {id:'number-slasher',title:'Number Slasher',topic:'Speed math, all four operations',grades:'1–5',level:'Elementary',mascot:'assets/leo-champion.jpg',color:'#ff7a8a',art:0,cover:'slasher-cover',hero:'Equations flash and numbers fly. Swing Leo’s sword through the right answer before it drops!'},
-  {id:'castle-climb',title:'Castle Climb',topic:'Multiplication & division',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffcf65',art:1,hero:'Climb the castle towers with Leo, one multiplication or division challenge at a time.'},
-  {id:'equation-forge',title:'Equation Forge',topic:'Two-step equations',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#ff9870',art:4,hero:'Enter the royal forge with Leo and solve two-step equations to finish your quest.'},
-  {id:'treasure-trail',title:'Treasure Trail',topic:'Fractions',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af',art:2},
-  {id:'ratio-rush',title:'Ratio Rush',topic:'Ratios & proportions',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#7bb7ff',art:3},
-  {id:'function-summit',title:'Function Summit',topic:'Functions & quadratics',grades:'9–12',level:'High school',mascot:'assets/leo-champion.jpg',color:'#c8a4ff',art:5}
+  {id:'crown-count',subject:'math',title:'Crown Count',topic:'Addition & subtraction',grades:'K–2',level:'Elementary',mascot:'assets/leo-royal.jpg',color:'#71dbff',art:0,hero:'Jump for the number that solves each equation. Collect five crown upgrades to blast through the castle gate.'},
+  {id:'number-slasher',subject:'math',title:'Number Slasher',topic:'Speed math, all four operations',grades:'1–5',level:'Elementary',mascot:'assets/leo-champion.jpg',color:'#ff7a8a',art:0,cover:'slasher-cover',hero:'Equations flash and numbers fly. Swing Leo’s sword through the right answer before it drops!'},
+  {id:'castle-climb',subject:'math',title:'Castle Climb',topic:'Multiplication & division',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffcf65',art:1,hero:'Climb the castle towers with Leo, one multiplication or division challenge at a time.'},
+  {id:'equation-forge',subject:'math',title:'Equation Forge',topic:'Two-step equations',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#ff9870',art:4,hero:'Enter the royal forge with Leo and solve two-step equations to finish your quest.'},
+  {id:'treasure-trail',subject:'math',title:'Treasure Trail',topic:'Fractions',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af',art:2},
+  {id:'ratio-rush',subject:'math',title:'Ratio Rush',topic:'Ratios & proportions',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#7bb7ff',art:3},
+  {id:'function-summit',subject:'math',title:'Function Summit',topic:'Functions & quadratics',grades:'9–12',level:'High school',mascot:'assets/leo-champion.jpg',color:'#c8a4ff',art:5}
 ];
 const featuredQuests = quests.filter(q => q.hero);
 const groups = ['All games','Elementary','Middle school','High school'];
@@ -31,6 +53,7 @@ const main = document.querySelector('main');
 const modal = document.querySelector('#help');
 const key = 'kh-royals-arcade-progress-v1';
 let filter = 'All games';
+let subject = subjects[0];
 let featured = 0;
 let activeQuest = null;
 let player = null;
@@ -79,16 +102,30 @@ function renderFeature() {
   const feature=main.querySelector('.feature');
   feature.innerHTML = '<div class="feature-image" style="background-image:url('+q.mascot+')"></div><div class="feature-shade"></div><div class="halftone"></div><div class="speed speed-one"></div><div class="speed speed-two"></div><div class="feature-copy"><div class="feature-label">'+icon('star')+' Featured quest</div><h1>'+q.title.split(' ')[0]+' <span>'+q.title.split(' ')[1]+'</span></h1><p>'+q.hero+'</p><div class="feature-actions"><a class="button gold" href="#play/'+q.id+'">'+icon('play')+'Play quest</a><span class="feature-grade">'+icon('book')+'Grades '+q.grades+'</span></div></div><div class="pager" role="group" aria-label="Featured quests">'+featuredQuests.map((item,i)=>'<button aria-label="Feature '+item.title+'" aria-pressed="'+(featured===i)+'" data-slide="'+i+'"><span></span></button>').join('')+'</div>';
 }
-function drawCards() {
+function renderSoonFeature() {
+  const s=subject;
+  main.querySelector('.feature').innerHTML = '<div class="feature-image" style="background-image:url('+s.mascot+')"></div><div class="feature-shade"></div><div class="halftone"></div><div class="speed speed-one"></div><div class="speed speed-two"></div><div class="feature-copy"><div class="feature-label">'+icon('lock')+' Coming soon</div><h1>'+s.name+' <span>Quests</span></h1><p>'+s.blurb+'</p><div class="feature-actions"><span class="feature-grade">'+icon(s.icon)+s.soon.length+' quests in the works</span></div></div>';
+}
+function drawSoonCards() {
   const grid=main.querySelector('.game-grid');
-  const filtered=quests.filter(q=>filter==='All games'||q.level===filter);
+  grid.innerHTML=subject.soon.map(([title,topic])=>'<div class="game-card soon-card" style="--color:'+subject.color+'" role="group" aria-label="'+title+', '+topic+', coming soon"><div class="game-cover soon-cover"><span class="grade-chip"><i></i>Coming soon</span><span class="soon-mark">'+icon(subject.icon)+'</span></div><div class="card-info"><div><h3>'+title+'</h3><p>'+topic+'</p></div><span class="card-lock">'+icon('lock')+'</span></div></div>').join('');
+  main.querySelector('.result-count').textContent=subject.soon.length+' coming soon';
+}
+function drawCards() {
+  if(subject.soon) {drawSoonCards();return;}
+  const grid=main.querySelector('.game-grid');
+  const filtered=quests.filter(q=>q.subject===subject.id&&(filter==='All games'||q.level===filter));
   grid.innerHTML=filtered.map(q=>'<a class="game-card" href="#play/'+q.id+'" style="'+artStyle(q)+'" aria-label="Play '+q.title+', '+q.topic+', grades '+q.grades+'"><div class="game-cover'+coverClass(q)+'"><span class="grade-chip"><i></i>Grades '+q.grades+'</span>'+coverArt(q)+'</div><div class="card-info"><div><h3>'+q.title+'</h3><p>'+q.topic+'</p></div><span class="card-play">'+icon('play')+'</span></div></a>').join('');
   main.querySelector('.result-count').textContent=filtered.length+(filtered.length===1?' game':' games');
   main.querySelectorAll('[data-filter]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.filter===filter)));
 }
+function subjectTabs() {
+  return '<nav class="subjects" aria-label="Subjects">'+subjects.map(s=>'<a href="#library/'+s.id+'" style="--color:'+s.color+'"'+(s===subject?' aria-current="page"':'')+'>'+icon(s.icon)+'<span>'+s.name+'</span></a>').join('')+'</nav>';
+}
 function library() {
-  main.innerHTML='<section class="feature" aria-label="Featured quest"></section><section class="library" aria-labelledby="library-title"><div class="library-heading"><div class="heading-group"><i class="gold-slash"></i><h2 id="library-title">Game library</h2><span class="result-count" aria-live="polite"></span></div><div class="filters" role="group" aria-label="School level">'+groups.map((g,i)=>'<button data-filter="'+g+'">'+(i===0?icon('grid'):'')+g+'</button>').join('')+'</div></div><div class="game-grid"></div></section>';
-  renderFeature();
+  const filters=subject.soon?'':'<div class="filters" role="group" aria-label="School level">'+groups.map((g,i)=>'<button data-filter="'+g+'">'+(i===0?icon('grid'):'')+g+'</button>').join('')+'</div>';
+  main.innerHTML=subjectTabs()+'<div class="subject-page" style="--accent:'+subject.color+'"><section class="feature" aria-label="'+(subject.soon?subject.name+' coming soon':'Featured quest')+'"></section><section class="library" aria-labelledby="library-title"><div class="library-heading"><div class="heading-group"><i class="gold-slash"></i><h2 id="library-title">'+subject.name+' games</h2><span class="result-count" aria-live="polite"></span></div>'+filters+'</div><div class="game-grid"></div></section></div>';
+  if(subject.soon) renderSoonFeature(); else renderFeature();
   drawCards();
 }
 function progressView() {
@@ -103,6 +140,10 @@ async function route() {
   const version=++routeVersion;
   const q=quests.find(item=>hash==='play/'+item.id);
   const page=q?'play':hash==='progress'?'progress':'library';
+  // #library/<subject> picks a tab and remembers it; plain #library reopens the last tab.
+  const tab=hash.startsWith('library/')&&subjects.find(s=>'library/'+s.id===hash);
+  if(tab) subject=tab;
+  else if(page==='library'&&hash!=='library') subject=subjects[0];
   player?.destroy?.();
   activeQuest=q;
   player=null;
@@ -112,7 +153,7 @@ async function route() {
     else link.removeAttribute('aria-current');
   });
   document.querySelector('.foot').hidden=page==='play';
-  document.title=(q?q.title+' · ':page==='progress'?'My progress · ':'')+'Royals Math Arcade';
+  document.title=(q?q.title+' · ':page==='progress'?'My progress · ':subject.name+' · ')+'Royals Arcade';
   if(q) {
     main.innerHTML='<p role="status">Opening quest…</p>';
     const { launchQuest } = q.id === 'crown-count'
@@ -122,7 +163,7 @@ async function route() {
         : await import('./play.mjs');
     if(version!==routeVersion) return;
     player=launchQuest(main,q,{
-      onExit:()=>{location.hash='library';},
+      onExit:()=>{location.hash='library/'+q.subject;},
       onComplete:score=>saveScore(q.id,score)
     });
   }
@@ -165,7 +206,14 @@ document.querySelectorAll('.help-icon,.help-link').forEach(button=>button.addEve
   modal.showModal();
 }));
 modal.addEventListener('click',event=>{if(event.target===modal && !event.target.closest('button')){const b=modal.getBoundingClientRect();if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)modal.close();}});
-window.addEventListener('hashchange',()=>{route();if(!activeQuest)main.focus({preventScroll:true});});
+window.addEventListener('hashchange',event=>{
+  const fromLibrary=/#library(\/|$)/.test(new URL(event.oldURL).hash||'#library');
+  route();
+  // Switching subject tabs keeps focus on the tab bar; other page changes move focus to the page.
+  const tab=fromLibrary&&visit.startsWith('library')&&main.querySelector('.subjects [aria-current]');
+  if(tab) tab.focus({preventScroll:true});
+  else if(!activeQuest) main.focus({preventScroll:true});
+});
 window.addEventListener('storage',e=>{if(e.key===key){progress=readProgress();updateXP();if(visit==='progress')progressView();}});
 updateXP();
 route();
