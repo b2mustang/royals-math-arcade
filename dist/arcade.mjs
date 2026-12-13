@@ -18,12 +18,14 @@ function icon(name) {
 document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon));
 const quests = [
   {id:'crown-count',title:'Crown Count',topic:'Addition & subtraction',grades:'K–2',level:'Elementary',mascot:'assets/leo-royal.jpg',color:'#71dbff',art:0,hero:'Jump for the number that solves each equation. Collect five crown upgrades to blast through the castle gate.'},
+  {id:'number-slasher',title:'Number Slasher',topic:'Speed math, all four operations',grades:'1–5',level:'Elementary',mascot:'assets/leo-champion.jpg',color:'#ff7a8a',art:0,cover:'slasher-cover',hero:'Equations flash and numbers fly. Swing Leo’s sword through the right answer before it drops!'},
   {id:'castle-climb',title:'Castle Climb',topic:'Multiplication & division',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffcf65',art:1,hero:'Climb the castle towers with Leo, one multiplication or division challenge at a time.'},
   {id:'equation-forge',title:'Equation Forge',topic:'Two-step equations',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#ff9870',art:4,hero:'Enter the royal forge with Leo and solve two-step equations to finish your quest.'},
   {id:'treasure-trail',title:'Treasure Trail',topic:'Fractions',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af',art:2},
   {id:'ratio-rush',title:'Ratio Rush',topic:'Ratios & proportions',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#7bb7ff',art:3},
   {id:'function-summit',title:'Function Summit',topic:'Functions & quadratics',grades:'9–12',level:'High school',mascot:'assets/leo-champion.jpg',color:'#c8a4ff',art:5}
 ];
+const featuredQuests = quests.filter(q => q.hero);
 const groups = ['All games','Elementary','Middle school','High school'];
 const main = document.querySelector('main');
 const modal = document.querySelector('#help');
@@ -63,15 +65,24 @@ function saveScore(id,score) {
 function artStyle(q) {
   return '--tile-x:'+(q.art%2)*100+'%;--tile-y:'+Math.floor(q.art/2)*50+'%;--color:'+q.color;
 }
+function coverClass(q) {
+  return q.cover ? ' '+q.cover : '';
+}
+function coverArt(q) {
+  if(q.cover!=='slasher-cover') return '';
+  return '<span class="sc-coin" style="--x:2%;--y:60%;--r:-10deg;--rim:#5b8cff" aria-hidden="true">7</span>'
+    +'<span class="sc-coin sc-cut-a" style="--x:28%;--y:32%" aria-hidden="true">12</span><span class="sc-coin sc-cut-b" style="--x:28%;--y:32%" aria-hidden="true">12</span>'
+    +'<span class="sc-coin" style="--x:50%;--y:56%;--r:8deg;--rim:#ff5d73" aria-hidden="true">9</span><i class="sc-slash" aria-hidden="true"></i>';
+}
 function renderFeature() {
-  const q=quests[featured];
+  const q=featuredQuests[featured];
   const feature=main.querySelector('.feature');
-  feature.innerHTML = '<div class="feature-image" style="background-image:url('+q.mascot+')"></div><div class="feature-shade"></div><div class="halftone"></div><div class="speed speed-one"></div><div class="speed speed-two"></div><div class="feature-copy"><div class="feature-label">'+icon('star')+' Featured quest</div><h1>'+q.title.split(' ')[0]+' <span>'+q.title.split(' ')[1]+'</span></h1><p>'+q.hero+'</p><div class="feature-actions"><a class="button gold" href="#play/'+q.id+'">'+icon('play')+'Play quest</a><span class="feature-grade">'+icon('book')+'Grades '+q.grades+'</span></div></div><div class="pager" role="group" aria-label="Featured quests">'+quests.slice(0,3).map((item,i)=>'<button aria-label="Feature '+item.title+'" aria-pressed="'+(featured===i)+'" data-slide="'+i+'"><span></span></button>').join('')+'</div>';
+  feature.innerHTML = '<div class="feature-image" style="background-image:url('+q.mascot+')"></div><div class="feature-shade"></div><div class="halftone"></div><div class="speed speed-one"></div><div class="speed speed-two"></div><div class="feature-copy"><div class="feature-label">'+icon('star')+' Featured quest</div><h1>'+q.title.split(' ')[0]+' <span>'+q.title.split(' ')[1]+'</span></h1><p>'+q.hero+'</p><div class="feature-actions"><a class="button gold" href="#play/'+q.id+'">'+icon('play')+'Play quest</a><span class="feature-grade">'+icon('book')+'Grades '+q.grades+'</span></div></div><div class="pager" role="group" aria-label="Featured quests">'+featuredQuests.map((item,i)=>'<button aria-label="Feature '+item.title+'" aria-pressed="'+(featured===i)+'" data-slide="'+i+'"><span></span></button>').join('')+'</div>';
 }
 function drawCards() {
   const grid=main.querySelector('.game-grid');
   const filtered=quests.filter(q=>filter==='All games'||q.level===filter);
-  grid.innerHTML=filtered.map(q=>'<a class="game-card" href="#play/'+q.id+'" style="'+artStyle(q)+'" aria-label="Play '+q.title+', '+q.topic+', grades '+q.grades+'"><div class="game-cover"><span class="grade-chip"><i></i>Grades '+q.grades+'</span></div><div class="card-info"><div><h3>'+q.title+'</h3><p>'+q.topic+'</p></div><span class="card-play">'+icon('play')+'</span></div></a>').join('');
+  grid.innerHTML=filtered.map(q=>'<a class="game-card" href="#play/'+q.id+'" style="'+artStyle(q)+'" aria-label="Play '+q.title+', '+q.topic+', grades '+q.grades+'"><div class="game-cover'+coverClass(q)+'"><span class="grade-chip"><i></i>Grades '+q.grades+'</span>'+coverArt(q)+'</div><div class="card-info"><div><h3>'+q.title+'</h3><p>'+q.topic+'</p></div><span class="card-play">'+icon('play')+'</span></div></a>').join('');
   main.querySelector('.result-count').textContent=filtered.length+(filtered.length===1?' game':' games');
   main.querySelectorAll('[data-filter]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.filter===filter)));
 }
@@ -83,8 +94,8 @@ function library() {
 function progressView() {
   const t=totals();
   const mastered=quests.filter(q=>progress[q.id]?.best===5).length;
-  const stats=[['bolt','Total XP',t.xp],['flag','Quests completed',t.rounds],['trophy','Perfect scores',mastered+' / 6']];
-  main.innerHTML='<section class="progress-view"><div class="heading-group"><i class="gold-slash"></i><h1>My progress</h1></div><p class="progress-note">Your quest scores on this device.</p><div class="stats">'+stats.map(([i,label,v])=>'<div class="stat">'+icon(i)+'<strong>'+v+'</strong><span>'+label+'</span></div>').join('')+'</div><h2>Quest records</h2><div class="records">'+quests.map(q=>{const r=progress[q.id];return '<div class="record"><div class="record-art" style="'+artStyle(q)+'"></div><div class="record-name"><h3>'+q.title+'</h3><small>Grades '+q.grades+'</small></div><span class="record-score">'+(r?'Best <b>'+r.best+' / 5</b>':'Unplayed')+'</span><a class="record-play" href="#play/'+q.id+'" aria-label="Play '+q.title+'">'+icon('play')+'</a></div>';}).join('')+'</div></section>';
+  const stats=[['bolt','Total XP',t.xp],['flag','Quests completed',t.rounds],['trophy','Perfect scores',mastered+' / '+quests.length]];
+  main.innerHTML='<section class="progress-view"><div class="heading-group"><i class="gold-slash"></i><h1>My progress</h1></div><p class="progress-note">Your quest scores on this device.</p><div class="stats">'+stats.map(([i,label,v])=>'<div class="stat">'+icon(i)+'<strong>'+v+'</strong><span>'+label+'</span></div>').join('')+'</div><h2>Quest records</h2><div class="records">'+quests.map(q=>{const r=progress[q.id];return '<div class="record"><div class="record-art'+coverClass(q)+'" style="'+artStyle(q)+'"></div><div class="record-name"><h3>'+q.title+'</h3><small>Grades '+q.grades+'</small></div><span class="record-score">'+(r?'Best <b>'+r.best+' / 5</b>':'Unplayed')+'</span><a class="record-play" href="#play/'+q.id+'" aria-label="Play '+q.title+'">'+icon('play')+'</a></div>';}).join('')+'</div></section>';
 }
 async function route() {
   const hash=location.hash.slice(1)||'library';
@@ -106,7 +117,9 @@ async function route() {
     main.innerHTML='<p role="status">Opening quest…</p>';
     const { launchQuest } = q.id === 'crown-count'
       ? await import('./crown-game.mjs')
-      : await import('./play.mjs');
+      : q.id === 'number-slasher'
+        ? await import('./slasher-game.mjs')
+        : await import('./play.mjs');
     if(version!==routeVersion) return;
     player=launchQuest(main,q,{
       onExit:()=>{location.hash='library';},
@@ -139,9 +152,15 @@ const crownHelp = [
   'Jump with Space or the Jump button to touch the matching number. If you miss, try the same equation again.',
   'Fill all five power slots, approach the gate, then press X or tap Blast. Each first-try match earns 10 XP when the gate breaks.'
 ];
+const slasherHelp = [
+  'Read the equation at the top. Number medallions are tossed up into the arena.',
+  'Swipe across the medallion with the answer using your finger or mouse. You can also type the number and press Enter.',
+  'A wrong slash costs one of your three crowns. Solve five equations to clear the level. Each first-try slash earns 10 XP.'
+];
+const questHelp = {'crown-count':crownHelp,'number-slasher':slasherHelp};
 document.querySelectorAll('.help-icon,.help-link').forEach(button=>button.addEventListener('click',()=>{
-  modal.querySelector('ol').innerHTML = activeQuest?.id === 'crown-count'
-    ? crownHelp.map(line=>'<li>'+line+'</li>').join('') : generalHelp;
+  const lines = questHelp[activeQuest?.id];
+  modal.querySelector('ol').innerHTML = lines ? lines.map(line=>'<li>'+line+'</li>').join('') : generalHelp;
   modal.showModal();
 }));
 modal.addEventListener('click',event=>{if(event.target===modal && !event.target.closest('button')){const b=modal.getBoundingClientRect();if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)modal.close();}});
