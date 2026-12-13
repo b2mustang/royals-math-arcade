@@ -17,7 +17,7 @@ function icon(name) {
 }
 document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon));
 const quests = [
-  {id:'crown-count',title:'Crown Count',topic:'Addition & subtraction',grades:'K–2',level:'Elementary',mascot:'assets/leo-royal.jpg',color:'#71dbff',art:0,hero:'Collect royal crowns with Leo as you add and subtract your way through the castle.'},
+  {id:'crown-count',title:'Crown Count',topic:'Addition & subtraction',grades:'K–2',level:'Elementary',mascot:'assets/leo-royal.jpg',color:'#71dbff',art:0,hero:'Jump for the number that solves each equation. Collect five crown upgrades to blast through the castle gate.'},
   {id:'castle-climb',title:'Castle Climb',topic:'Multiplication & division',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffcf65',art:1,hero:'Climb the castle towers with Leo, one multiplication or division challenge at a time.'},
   {id:'equation-forge',title:'Equation Forge',topic:'Two-step equations',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#ff9870',art:4,hero:'Enter the royal forge with Leo and solve two-step equations to finish your quest.'},
   {id:'treasure-trail',title:'Treasure Trail',topic:'Fractions',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af',art:2},
@@ -33,6 +33,7 @@ let featured = 0;
 let activeQuest = null;
 let player = null;
 let visit = '';
+let routeVersion=0;
 let progress = readProgress();
 
 function readProgress() {
@@ -88,8 +89,10 @@ function progressView() {
 async function route() {
   const hash=location.hash.slice(1)||'library';
   if(hash===visit) return;
+  const version=++routeVersion;
   const q=quests.find(item=>hash==='play/'+item.id);
   const page=q?'play':hash==='progress'?'progress':'library';
+  player?.destroy?.();
   activeQuest=q;
   player=null;
   visit=hash;
@@ -101,8 +104,10 @@ async function route() {
   document.title=(q?q.title+' · ':page==='progress'?'My progress · ':'')+'Royals Math Arcade';
   if(q) {
     main.innerHTML='<p role="status">Opening quest…</p>';
-    const { launchQuest } = await import('./play.mjs');
-    if(visit!==hash) return;
+    const { launchQuest } = q.id === 'crown-count'
+      ? await import('./crown-game.mjs')
+      : await import('./play.mjs');
+    if(version!==routeVersion) return;
     player=launchQuest(main,q,{
       onExit:()=>{location.hash='library';},
       onComplete:score=>saveScore(q.id,score)
@@ -128,7 +133,17 @@ main.addEventListener('click',event=>{
   const tab=event.target.closest('[data-filter]');
   if(tab){filter=tab.dataset.filter;drawCards();}
 });
-document.querySelectorAll('.help-icon,.help-link').forEach(el=>el.addEventListener('click',()=>modal.showModal()));
+const generalHelp = modal.querySelector('ol').innerHTML;
+const crownHelp = [
+  'Read the equation. Move Leo left or right with the arrow keys or the movement buttons.',
+  'Jump with Space or the Jump button to touch the matching number. If you miss, try the same equation again.',
+  'Fill all five power slots, approach the gate, then press X or tap Blast. Each first-try match earns 10 XP when the gate breaks.'
+];
+document.querySelectorAll('.help-icon,.help-link').forEach(button=>button.addEventListener('click',()=>{
+  modal.querySelector('ol').innerHTML = activeQuest?.id === 'crown-count'
+    ? crownHelp.map(line=>'<li>'+line+'</li>').join('') : generalHelp;
+  modal.showModal();
+}));
 modal.addEventListener('click',event=>{if(event.target===modal && !event.target.closest('button')){const b=modal.getBoundingClientRect();if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)modal.close();}});
 window.addEventListener('hashchange',()=>{route();if(!activeQuest)main.focus({preventScroll:true});});
 window.addEventListener('storage',e=>{if(e.key===key){progress=readProgress();updateXP();if(visit==='progress')progressView();}});
