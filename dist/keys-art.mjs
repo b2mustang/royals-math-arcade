@@ -51,8 +51,40 @@ export function shownSprite(name, store) {
 // ---------- Loading real art ----------
 
 // Loads each picture once. Missing files fall back to the drawn stand-ins.
+// Story clips (assets/keys/clips/NAME.mp4) load here too; a beat whose clip is
+// missing or still loading shows its drawn scene instead.
 export function createArtStore() {
-  const ready = new Map(), tried = new Set();
+  const ready = new Map(), tried = new Set(), clips = new Map();
+  let wanted = [], loadingClips = false;
+  async function pumpClips() {
+    if (loadingClips) return;
+    loadingClips = true;
+    try {
+      for (let name; (name = wanted.find(n => !clips.has(n)));) {
+        const rec = {video:null, url:'', ready:false, failed:false};
+        clips.set(name, rec);
+        try {
+          const res = await fetch(ART_DIR + 'clips/' + name + '.mp4');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          // A clip played from memory can always seek, even from a server that ignores
+          // range requests (which would pin a streamed clip to its first frame).
+          rec.url = URL.createObjectURL(await res.blob());
+          const video = document.createElement('video');
+          video.muted = true; video.playsInline = true; video.preload = 'auto';
+          await new Promise((resolve, reject) => {
+            video.addEventListener('loadeddata', resolve, {once:true});
+            video.addEventListener('error', reject, {once:true});
+            video.src = rec.url;
+          });
+          rec.video = video; rec.ready = true;
+        } catch {
+          rec.failed = true;
+        }
+      }
+    } finally {
+      loadingClips = false;
+    }
+  }
   function attempt(name, files) {
     if (!files.length) return;
     const img = new Image();
@@ -75,7 +107,20 @@ export function createArtStore() {
       }
     },
     get: name => ready.get(name),
-    count: () => ready.size
+    count: () => ready.size,
+    // Keeps the named clips loaded (or loading) and frees the rest. Clips load one at a
+    // time, in the order given, so the next beat's clip arrives first.
+    keepClips(names) {
+      wanted = names;
+      for (const [name, rec] of clips) {
+        if (names.includes(name) || !rec.ready) continue;
+        URL.revokeObjectURL(rec.url);
+        rec.video.removeAttribute('src'); rec.video.load();
+        clips.delete(name);
+      }
+      pumpClips();
+    },
+    clip: name => clips.get(name)
   };
 }
 

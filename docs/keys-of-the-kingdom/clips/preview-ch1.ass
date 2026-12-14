@@ -1,0 +1,67 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1248
+PlayResY: 720
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Story,Georgia,34,&H00FFFFFF,&H00FFFFFF,&H90201008,&H90201008,-1,0,0,0,100,100,0,0,3,12,0,2,90,90,30,1
+Style: Tag,Arial,21,&H0048CCF2,&H0048CCF2,&H90201008,&H90201008,-1,0,0,0,100,100,1,0,3,8,0,7,22,22,20,1
+Style: Title,Georgia,72,&H0048CCF2,&H0048CCF2,&H00201008,&H00000000,-1,0,0,0,100,100,1,0,1,4,3,5,40,40,0,1
+Style: Sub,Georgia,34,&H00FFFFFF,&H00FFFFFF,&H00201008,&H00000000,-1,0,0,0,100,100,0,0,1,3,2,5,40,40,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.30,0:00:03.40,Title,,0,0,0,,{\fad(500,300)\pos(624,300)}Keys of the Kingdom
+Dialogue: 0,0:00:00.70,0:00:03.40,Sub,,0,0,0,,{\fad(500,300)\pos(624,385)}Chapter 1 · The Farm Below the Heights
+Dialogue: 0,0:00:01.10,0:00:03.40,Sub,,0,0,0,,{\fad(500,300)\pos(624,440)\fs26\c&HDDDDDD&}All 24 story clips, in order
+Dialogue: 0,0:00:03.62,0:00:08.48,Story,,0,0,0,,{\fad(200,150)}Far below the castle of Kingdom Heights, night is ending at Meadowbrook Farm.
+Dialogue: 0,0:00:03.62,0:00:08.48,Tag,,0,0,0,,{\fad(200,150)}BEAT 1 OF 24  ·  TYPES: f j
+Dialogue: 0,0:00:08.68,0:00:13.54,Story,,0,0,0,,{\fad(200,150)}Leo yawns, stretches and hops outside.
+Dialogue: 0,0:00:08.68,0:00:13.54,Tag,,0,0,0,,{\fad(200,150)}BEAT 2 OF 24  ·  TYPES: d k
+Dialogue: 0,0:00:13.74,0:00:18.61,Story,,0,0,0,,{\fad(200,150)}The lambs see Leo coming and bleat good morning!
+Dialogue: 0,0:00:13.74,0:00:18.61,Tag,,0,0,0,,{\fad(200,150)}BEAT 3 OF 24  ·  TYPES: s l
+Dialogue: 0,0:00:18.81,0:00:23.67,Story,,0,0,0,,{\fad(200,150)}All eight fingers are home. You are ready!
+Dialogue: 0,0:00:18.81,0:00:23.67,Tag,,0,0,0,,{\fad(200,150)}BEAT 4 OF 24  ·  TYPES: a ;
+Dialogue: 0,0:00:23.87,0:00:28.73,Story,,0,0,0,,{\fad(200,150)}Leo brings the hungry lambs their breakfast: an armful of fresh alfalfa.
+Dialogue: 0,0:00:23.87,0:00:28.73,Tag,,0,0,0,,{\fad(200,150)}BEAT 5 OF 24  ·  TYPES: alfalfa
+Dialogue: 0,0:00:28.93,0:00:33.80,Story,,0,0,0,,{\fad(200,150)}Trumpets ring out! The knights of Kingdom Heights are marching down the road.
+Dialogue: 0,0:00:28.93,0:00:33.80,Tag,,0,0,0,,{\fad(200,150)}BEAT 6 OF 24  ·  TYPES: flag
+Dialogue: 0,0:00:33.99,0:00:38.86,Story,,0,0,0,,{\fad(200,150)}Leo waves his flag high. The biggest knight, a huge bear in silver armor, waves back!
+Dialogue: 0,0:00:33.99,0:00:38.86,Tag,,0,0,0,,{\fad(200,150)}BEAT 7 OF 24  ·  TYPES: glad
+Dialogue: 0,0:00:39.06,0:00:43.92,Story,,0,0,0,,{\fad(200,150)}The knights march on toward the mountain. Leo swings his flag like a sword.
+Dialogue: 0,0:00:39.06,0:00:43.92,Tag,,0,0,0,,{\fad(200,150)}BEAT 8 OF 24  ·  TYPES: g h
+Dialogue: 0,0:00:44.12,0:00:48.98,Story,,0,0,0,,{\fad(200,150)}Suddenly, dark clouds roll over the hills. The wind howls. Lightning flashes!
+Dialogue: 0,0:00:44.12,0:00:48.98,Tag,,0,0,0,,{\fad(200,150)}BEAT 9 OF 24  ·  TYPES: flash
+Dialogue: 0,0:00:49.18,0:00:54.04,Story,,0,0,0,,{\fad(200,150)}The frightened lambs scatter! Leo dashes after the first one.
+Dialogue: 0,0:00:49.18,0:00:54.04,Tag,,0,0,0,,{\fad(200,150)}BEAT 10 OF 24  ·  TYPES: dash
+Dialogue: 0,0:00:54.24,0:00:59.11,Story,,0,0,0,,{\fad(200,150)}Another lamb is running all the way down the road!
+Dialogue: 0,0:00:54.24,0:00:59.11,Tag,,0,0,0,,{\fad(200,150)}BEAT 11 OF 24  ·  TYPES: dash
+Dialogue: 0,0:00:59.31,0:01:04.17,Story,,0,0,0,,{\fad(200,150)}The last one is hiding in the wildflowers.
+Dialogue: 0,0:00:59.31,0:01:04.17,Tag,,0,0,0,,{\fad(200,150)}BEAT 12 OF 24  ·  TYPES: dash
+Dialogue: 0,0:01:04.37,0:01:09.23,Story,,0,0,0,,{\fad(200,150)}Leo counts the lambs. The littlest lamb is missing! Shh. Leo listens.
+Dialogue: 0,0:01:04.37,0:01:09.23,Tag,,0,0,0,,{\fad(200,150)}BEAT 13 OF 24  ·  TYPES: shh
+Dialogue: 0,0:01:09.43,0:01:14.30,Story,,0,0,0,,{\fad(200,150)}The littlest lamb is stuck on a crumbling ledge in the ravine!
+Dialogue: 0,0:01:09.43,0:01:14.30,Tag,,0,0,0,,{\fad(200,150)}BEAT 14 OF 24  ·  TYPES: space bar
+Dialogue: 0,0:01:14.50,0:01:19.36,Story,,0,0,0,,{\fad(200,150)}The ledge is slippery. Leo creeps forward, one careful step at a time.
+Dialogue: 0,0:01:14.50,0:01:19.36,Tag,,0,0,0,,{\fad(200,150)}BEAT 15 OF 24  ·  TYPES: the home row
+Dialogue: 0,0:01:19.56,0:01:24.42,Story,,0,0,0,,{\fad(200,150)}Leo lies flat and stretches out his paw. Reach... reach...
+Dialogue: 0,0:01:19.56,0:01:24.42,Tag,,0,0,0,,{\fad(200,150)}BEAT 16 OF 24  ·  TYPES: j k l ;
+Dialogue: 0,0:01:24.62,0:01:29.48,Story,,0,0,0,,{\fad(200,150)}Crack! The ledge is crumbling! Hurry back!
+Dialogue: 0,0:01:24.62,0:01:29.48,Tag,,0,0,0,,{\fad(200,150)}BEAT 17 OF 24  ·  TYPES: the whole home row
+Dialogue: 0,0:01:29.68,0:01:34.54,Story,,0,0,0,,{\fad(200,150)}Leo carries the littlest lamb home. Now they are all safe.
+Dialogue: 0,0:01:29.68,0:01:34.54,Tag,,0,0,0,,{\fad(200,150)}BEAT 18 OF 24  ·  TYPES: all
+Dialogue: 0,0:01:34.74,0:01:39.61,Story,,0,0,0,,{\fad(200,150)}The bear knight was watching. “Show me, young one.”
+Dialogue: 0,0:01:34.74,0:01:39.61,Tag,,0,0,0,,{\fad(200,150)}BEAT 19 OF 24  ·  TYPES: asdf jkl;
+Dialogue: 0,0:01:39.81,0:01:44.67,Story,,0,0,0,,{\fad(200,150)}“I am Sir Barnabas. Come to Kingdom Heights and train as a page!”
+Dialogue: 0,0:01:39.81,0:01:44.67,Tag,,0,0,0,,{\fad(200,150)}BEAT 20 OF 24  ·  TYPES: space bar
+Dialogue: 0,0:01:44.87,0:01:49.73,Story,,0,0,0,,{\fad(200,150)}But first, Leo must ask his mom and dad.
+Dialogue: 0,0:01:44.87,0:01:49.73,Tag,,0,0,0,,{\fad(200,150)}BEAT 21 OF 24  ·  TYPES: ask dad
+Dialogue: 0,0:01:49.93,0:01:54.80,Story,,0,0,0,,{\fad(200,150)}At sunset, Mom and Dad say yes. Leo laughs and hugs them both.
+Dialogue: 0,0:01:49.93,0:01:54.80,Tag,,0,0,0,,{\fad(200,150)}BEAT 22 OF 24  ·  TYPES: ha ha
+Dialogue: 0,0:01:55.00,0:01:59.86,Story,,0,0,0,,{\fad(200,150)}That night, Leo plants his little blue flag by the gate, facing the mountain.
+Dialogue: 0,0:01:55.00,0:01:59.86,Tag,,0,0,0,,{\fad(200,150)}BEAT 23 OF 24  ·  TYPES: flag
+Dialogue: 0,0:02:00.06,0:02:04.92,Story,,0,0,0,,{\fad(200,150)}High on the mountain, the castle glows. “Tomorrow,” Leo whispers, “the climb begins.”
+Dialogue: 0,0:02:00.06,0:02:04.92,Tag,,0,0,0,,{\fad(200,150)}BEAT 24 OF 24  ·  TYPES: space bar

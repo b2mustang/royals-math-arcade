@@ -172,6 +172,33 @@ The art is made as separate pictures: backgrounds with no characters, and charac
 
 The game runs before the art exists. Any missing picture is drawn as a labeled placeholder, so the story can be built and tested while the art is being made.
 
+### Story clips (Chapter 1)
+
+Every beat of Chapter 1 has a short animated clip in place of its drawn scene. Typing plays the clip forward, so each correct key moves the story on.
+
+**In the game**
+- The beat names its clip with `clip:'ch1-b01'`. The file is `dist/assets/keys/clips/ch1-b01.mp4`.
+- The clip's position follows typing progress. It never runs more than 1.25 times faster than real time, so a fast typist sees smooth motion, not a jump.
+- When the line is finished, the clip plays to its end before the next beat starts. A pause beat (press the space bar) plays its clip on its own while the narration is read.
+- The clip fills the stage. Rain, lightning flashes, word pops, sounds and the keyboard guide still draw on top. Effects tied to a spot in the world (sparkles, hearts, dust) don't, because the game can't tell where a character is in the video.
+- A clip carries its own light. Only light that follows typing (`light:[from, to]`, the sunrise in beat 1) is laid over it.
+- A character's speech bubble moves to the screen edge on that character's side, and bubbles on one side stack. If the clip puts a character on the other side, the beat says so with `speakers:{leo:'right'}`.
+- If a clip is missing or hasn't loaded yet, the beat shows its drawn scene, so the game always works without clips.
+- Clips are downloaded whole and played from memory, four beats ahead, and freed once played. (Some servers, including Python's simple test server, can't jump into the middle of a file, which would pin a streamed clip to its first frame.) Each clip is about 3.5 MB.
+
+**Making the clips.** The scripts are in `docs/keys-of-the-kingdom/clips/`:
+1. `cutout.py` cuts the game's character pictures from the design sheets; `cutout_frames.py` cuts extra side and front views used only for start pictures.
+2. `compose_frames.py` builds each start picture on a Mac at 832 × 480. It places the cut-outs on the farm painting at game-world positions, then gives the picture the light of its moment: storm, sunset, dusk or night. It can also place characters on a finished picture, which is how the ravine was made.
+3. `chapter1.sh` runs on Panzer (in WSL) and lists every beat's start picture and motion prompt. A start of `after:ch1-b06` begins from the last frame of clip 6, so a scene that continues across beats has no jump. `pilot.sh` made beats 1 to 3.
+4. `clip.py` sends one start picture and prompt to SimpliGen's local "Wan 2.2 I2V Local" preset (`backend: local`, no cloud credits) and saves the result in SimpliGen's "Keys of the Kingdom" project. It re-encodes the clip with every frame as a keyframe, so the game can jump to any frame instantly, and saves the clip's last frame.
+5. `sheet.sh NAME` makes a contact sheet of six frames for checking a clip. `still.py` makes a still picture with SimpliGen's local SDXL preset.
+
+`api.sh` reads the SimpliGen agent token from a header file on Panzer (`C:\Users\b2mus\.simpligen-agent\auth-header.txt`). The token itself is never written into these scripts.
+
+**New places keep the painting's style.** SDXL (the only local still-picture preset) can't copy a painting's style, so its pictures didn't match the farm. The ravine was made instead by a clip that pans the camera from the farm's right edge to a gorge in the storm; its last frame is the ravine background. Use the same trick for other new places next to ones that exist.
+
+**Prompts.** Follow SimpliGen's Wan 2.2 guide: describe only the motion, not what the picture already shows. Use one simple action per clip, plus one background movement (clouds, grass, rain). Start every prompt with the same style line so the clips match.
+
 ## Technical notes
 
 - **Files**, all in `dist/` with no build step, like the other games:

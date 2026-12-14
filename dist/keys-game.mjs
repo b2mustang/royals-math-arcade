@@ -1,7 +1,7 @@
 import {KEY_ROWS, SPECIAL_KEYS, KEYBOARD_WIDTH, keyFor, fingerName, createLine, nextChar, press, createTally, startLine, record,
   accuracy, wordsPerMinute, starsFor, arcadeScore} from './keys-engine.mjs';
 import {CHAPTERS, typeFor} from './keys-story.mjs';
-import {createScene, beginBeat, setProgress, keyEffects, finishBeat, showTitle, updateScene, drawScene} from './keys-scene.mjs';
+import {createScene, beginBeat, setProgress, keyEffects, finishBeat, showTitle, updateScene, drawScene, clipTimeLeft} from './keys-scene.mjs';
 import {createArtStore} from './keys-art.mjs';
 
 const RECORDS_KEY = 'kh-royals-keys-records-v1';
@@ -269,6 +269,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     tally = createTally();
     beatIndex = 0;
     art.load(chapter.art);
+    wantClips(0);
     buildBoard();
     showChapter();
     beginBeat(scene, chapter.beats[0]);
@@ -280,9 +281,14 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     showProgress();
     markKeys();
   }
+  // Story clips load a few beats ahead; clips already played are freed.
+  function wantClips(from) {
+    art.keepClips(chapter.beats.slice(from, from + 4).map(b => b.clip).filter(Boolean));
+  }
   function startBeat(index) {
     beatIndex = index;
     const beat = chapter.beats[index];
+    wantClips(index);
     if (index > 0) beginBeat(scene, beat);
     line = createLine(typeFor(beat, level), {strict:Boolean(chapter.shift)});
     startLine(tally);
@@ -296,7 +302,8 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     const beat = chapter.beats[beatIndex];
     finishBeat(scene);
     sound.play('chime');
-    mode = 'hold'; timer = beat.hold ?? 1;
+    // A beat with a clip waits for the clip to finish playing.
+    mode = 'hold'; timer = Math.max(beat.hold ?? 1, clipTimeLeft(scene) + .25);
     showPrompt();
     showProgress();
     markKeys();
@@ -498,6 +505,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   // The menu shows the farm at dawn behind it.
   beginBeat(scene, chapter.beats[0]);
   art.load(chapter.art);
+  wantClips(0);
   buildBoard();
   showChapter();
   showTools();

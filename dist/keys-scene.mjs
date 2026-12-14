@@ -21,9 +21,12 @@ export function createScene() {
     light:{from:LIGHTS.day, to:LIGHTS.day, f:1, dur:0, time:0},
     rain:0, rainGoal:0, wind:0, windGoal:0, speed:0, speedGoal:0, bars:0, barsGoal:0,
     particles:[], pops:[], bubbles:[], flash:0, flashColor:'#ffffff', shake:0, bolt:null, nextFlicker:4,
-    beat:null, events:[], title:null
+    beat:null, events:[], title:null, clip:null
   };
 }
+
+// A story clip runs at most this much faster than real time while it catches up with typing.
+const CLIP_SPEED = 1.25;
 
 function ground(scene) {
   return BACKGROUNDS[scene.bg]?.ground ?? 482;
@@ -158,6 +161,8 @@ export function beginBeat(scene, beat) {
   const now = lightNow(scene);
   scene.light = {from:now, to:now, f:1, dur:0, time:0};
   scene.beat = beat;
+  // A pause beat has nothing to type along with, so its clip plays on its own.
+  scene.clip = beat.clip ? {name:beat.clip, pos:0, target:beat.type === ' ' ? 1 : 0, duration:5} : null;
   runAll(scene, beat.start);
   for (const id of Object.keys(beat.path || {})) {
     const a = actorOf(scene, id);
@@ -176,6 +181,13 @@ export function setProgress(scene, p) {
   if (beat.cam) {scene.follow = null; scene.goal.x = lerp(beat.cam[0], beat.cam[1], p);}
   if (beat.zoom) scene.goal.zoom = lerp(beat.zoom[0], beat.zoom[1], p);
   if (beat.light) scene.light = {from:LIGHTS[beat.light[0]], to:LIGHTS[beat.light[1]], f:p, dur:0, time:0};
+  if (scene.clip) scene.clip.target = Math.max(scene.clip.target, p);
+}
+
+// Seconds the beat's clip still needs to reach its end (0 without a clip).
+export function clipTimeLeft(scene) {
+  const c = scene.clip;
+  return c ? (1 - c.pos) * c.duration / CLIP_SPEED : 0;
 }
 export function keyEffects(scene) {
   runAll(scene, scene.beat?.key);
@@ -191,6 +203,10 @@ export function showTitle(scene, label, text) {
 
 export function updateScene(scene, dt) {
   scene.t += dt;
+  if (scene.clip) {
+    const c = scene.clip;
+    c.pos = Math.min(c.target, c.pos + dt * CLIP_SPEED / c.duration);
+  }
   const ease = rate => 1 - Math.exp(-dt * rate);
   for (const a of scene.actors.values()) {
     if (a.walk) {
@@ -289,27 +305,34 @@ export function drawScene(ctx, scene, store, view) {
   const jolt = view.reduced ? 0 : scene.shake;
   const sx = (Math.random() - .5) * jolt * k, sy = (Math.random() - .5) * jolt * k;
   const world = () => ctx.setTransform(k, 0, 0, k, w / 2 - cx * k + sx, h / 2 - cy * k + sy);
-  world();
-  if (scene.bgFade > 0 && scene.oldBg) {
-    paintBackground(ctx, scene.oldBg, store, k, view.labels);
-    ctx.globalAlpha = 1 - scene.bgFade;
+  const clipRec = scene.clip && store.clip?.(scene.clip.name);
+  const filmed = Boolean(clipRec && clipRec.ready && !clipRec.failed);
+  if (filmed) drawClip(ctx, scene.clip, clipRec.video, w, h, sx, sy);
+  else drawWorld();
+  function drawWorld() {
+    world();
+    if (scene.bgFade > 0 && scene.oldBg) {
+      paintBackground(ctx, scene.oldBg, store, k, view.labels);
+      ctx.globalAlpha = 1 - scene.bgFade;
+    }
+    paintBackground(ctx, scene.bg, store, k, view.labels);
+    ctx.globalAlpha = 1;
+    // Actors further down the screen stand in front; props marked front always do.
+    const actors = [...scene.actors.values()].filter(a => a.alpha > .02).sort((a, b) => (a.front ? 1e4 : a.y) - (b.front ? 1e4 : b.y));
+    // Soft shadows under everyone.
+    for (const a of actors) {
+      const hh = heightOf(a), lift = clamp(1 + a.hopY / 120, .4, 1);
+      ctx.fillStyle = `rgba(20,16,40,${.22 * a.alpha * lift})`;
+      ctx.beginPath(); ctx.ellipse(a.x, a.y + 2, Math.min(120, hh * .24) * lift, Math.min(16, hh * .045), 0, 0, Math.PI * 2); ctx.fill();
+    }
+    for (const f of scene.flags) drawFlagpole(ctx, f, t);
+    for (const a of actors) drawActor(ctx, a, store, t, view);
+    for (const p of scene.particles) if (p.kind === 'dust' || p.kind === 'rock') drawParticle(ctx, p);
   }
-  paintBackground(ctx, scene.bg, store, k, view.labels);
-  ctx.globalAlpha = 1;
-  // Actors further down the screen stand in front; props marked front always do.
-  const actors = [...scene.actors.values()].filter(a => a.alpha > .02).sort((a, b) => (a.front ? 1e4 : a.y) - (b.front ? 1e4 : b.y));
-  // Soft shadows under everyone.
-  for (const a of actors) {
-    const hh = heightOf(a), lift = clamp(1 + a.hopY / 120, .4, 1);
-    ctx.fillStyle = `rgba(20,16,40,${.22 * a.alpha * lift})`;
-    ctx.beginPath(); ctx.ellipse(a.x, a.y + 2, Math.min(120, hh * .24) * lift, Math.min(16, hh * .045), 0, 0, Math.PI * 2); ctx.fill();
-  }
-  for (const f of scene.flags) drawFlagpole(ctx, f, t);
-  for (const a of actors) drawActor(ctx, a, store, t, view);
-  for (const p of scene.particles) if (p.kind === 'dust' || p.kind === 'rock') drawParticle(ctx, p);
   // Lighting.
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  const [r, g, b, s] = lightNow(scene);
+  // A clip has its own light, so only light that follows typing (beat.light) goes over it.
+  const [r, g, b, s] = !filmed || scene.beat?.light ? lightNow(scene) : [255, 255, 255, 0];
   if (s > .005) {
     ctx.globalCompositeOperation = 'multiply';
     ctx.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${s})`;
@@ -318,15 +341,24 @@ export function drawScene(ctx, scene, store, view) {
   }
   const dark = s * (1 - (r + g + b) / 765);
   if (dark > .32) drawStars(ctx, w, h, clamp((dark - .32) / .15), t);
-  world();
-  for (const a of actors) if (a.glow) drawGlow(ctx, a, t);
-  for (const p of scene.particles) if (p.kind !== 'dust' && p.kind !== 'rock') drawParticle(ctx, p);
-  if (scene.bolt) drawBolt(ctx, scene, spec.width);
+  if (!filmed) {
+    world();
+    for (const a of scene.actors.values()) if (a.glow && a.alpha > .02) drawGlow(ctx, a, t);
+    for (const p of scene.particles) if (p.kind !== 'dust' && p.kind !== 'rock') drawParticle(ctx, p);
+    if (scene.bolt) drawBolt(ctx, scene, spec.width);
+  }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (scene.rain > .02) drawRain(ctx, w, h, scene.rain, scene.wind, t);
   if (scene.wind > .02) drawWind(ctx, w, h, scene.wind, t);
   if (scene.speed > .02 && !view.reduced) drawSpeedLines(ctx, w, h, scene.speed, t);
-  for (const b of scene.bubbles) drawBubble(ctx, scene, b, {w, h, k, cx, cy, sx, sy});
+  // Over a clip the game can't see where anyone stands, so a character's bubble goes to the
+  // screen edge on their side (or the side the beat names in speakers); bubbles on one side stack.
+  const slots = {left:0, right:0};
+  for (const b of scene.bubbles) {
+    let side = b.id === 'left' || b.id === 'right' ? b.id : null;
+    if (!side && filmed) side = scene.beat?.speakers?.[b.id] || ((scene.actors.get(b.id)?.x ?? cx) < cx ? 'left' : 'right');
+    drawBubble(ctx, scene, b, {w, h, k, cx, cy, sx, sy}, side, side ? slots[side]++ : 0);
+  }
   for (const p of scene.pops) drawPop(ctx, p, w, h);
   if (scene.bars > .01) {
     const bar = scene.bars * h * .1;
@@ -336,6 +368,20 @@ export function drawScene(ctx, scene, store, view) {
     ctx.globalAlpha = scene.flash * (view.reduced ? .35 : .75); ctx.fillStyle = scene.flashColor; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1;
   }
   if (scene.title) drawTitle(ctx, scene.title, w, h, view.reduced);
+}
+
+// Shows the clip frame for the clip's position, filling the stage. Wide stages crop
+// more from the sky than from the ground.
+function drawClip(ctx, clip, video, w, h, sx, sy) {
+  const dur = video.duration;
+  if (dur > 0) {
+    clip.duration = dur;
+    const want = Math.min(clip.pos * dur, dur - .05);
+    if (!video.seeking && Math.abs(video.currentTime - want) > 1 / 40) video.currentTime = Math.max(0, want);
+  }
+  const vw = video.videoWidth || 16, vh = video.videoHeight || 9;
+  const s = Math.max(w / vw, h / vh), dw = vw * s, dh = vh * s;
+  ctx.drawImage(video, (w - dw) / 2 + sx, (h - dh) * .65 + sy, dw, dh);
 }
 
 function drawActor(ctx, a, store, t, view) {
@@ -476,10 +522,10 @@ function drawPop(ctx, p, w, h) {
   ctx.restore();
 }
 
-function drawBubble(ctx, scene, b, cam) {
+function drawBubble(ctx, scene, b, cam, side, slot) {
   const {w, h, k, cx, cy, sx, sy} = cam;
   let x, y;
-  if (b.id === 'left' || b.id === 'right') {x = b.id === 'left' ? w * .16 : w * .84; y = h * .3;}
+  if (side) {x = side === 'left' ? w * .16 : w * .84; y = h * (.3 + slot * .14);}
   else {
     const a = scene.actors.get(b.id);
     if (!a || a.alpha < .2) return;
