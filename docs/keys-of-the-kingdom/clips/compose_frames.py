@@ -27,26 +27,34 @@ SPRITES = {
 
 # Actors: (sprite, x, feet y, facing[, size]), listed back to front.
 FRAMES = {
-    'ch1-b01-start': {'bg': 'ch1-farm-dawn.jpg', 'view': (300, 0, 960),
-                      'actors': [('lamb-stand', 610, 476, -1), ('lamb-stand', 668, 480, 1),
-                                 ('lamb-stand', 735, 474, -1), ('lamb-stand', 800, 478, -1)]},
+    # Wide shot with the cottage at the left: the lambs come in from the meadow and trot toward
+    # it, stopping where beat 2 (the same left edge, closer in) picks them up.
+    'ch1-b01-start': {'bg': 'ch1-farm-dawn.jpg', 'view': (160, 0, 935),
+                      'actors': [('lamb-stand', 880, 474, -1), ('lamb-stand', 935, 480, -1),
+                                 ('lamb-stand', 990, 472, -1), ('lamb-stand', 1040, 478, -1)]},
+    # Picks up where beat 1 leaves the lambs (measured from its last frame), with Leo at his door.
     'ch1-b02-start': {'bg': 'ch1-farm-dawn.jpg', 'view': (150, 165, 640),
-                      'actors': [('leo-cub-idle', 262, 470, 1), ('lamb-stand', 585, 476, -1),
-                                 ('lamb-stand', 642, 480, 1), ('lamb-stand', 700, 474, -1),
-                                 ('lamb-stand', 752, 478, -1)]},
+                      'actors': [('lamb-stand', 388, 454, -1), ('lamb-stand', 507, 461, -1),
+                                 ('lamb-stand', 438, 464, -1), ('leo-cub-idle', 262, 470, 1),
+                                 ('lamb-stand', 560, 472, -1)]},
     # The knights come down the road from the left; Leo turns to watch.
-    'ch1-b06-start': {'bg': 'ch1-farm-dawn.jpg', 'view': (100, 165, 640),
-                      'actors': [('barnabas-side', 398, 420, 1, .56), ('leo-cub-idle', 560, 482, -1),
-                                 ('lamb-stand', 625, 470, -1), ('lamb-other', 675, 476, -1),
-                                 ('lamb-stand', 720, 472, -1), ('lamb-stand', 655, 486, -1)]},
+    # The last frame of beat 5, with the bear knight arriving on the road by the barn, so the
+    # cut into the knights' beat changes nothing else.
+    'ch1-b06-start': {'plate': 'ch1-b05-last.png', 'actors': [('barnabas-side', 232, 302, 1, 176)]},
     # Wide shot before the storm: the storm rolls in during the clip.
-    'ch1-b09-start': {'bg': 'ch1-farm-dawn.jpg', 'view': (300, 0, 960),
-                      'actors': [('leo-cub-idle', 560, 480, 1), ('lamb-stand', 640, 474, -1),
-                                 ('lamb-stand', 700, 478, 1), ('lamb-stand', 760, 472, -1),
-                                 ('lamb-stand', 820, 477, -1)]},
+    # Wide shot before the storm, with Leo and the lambs where beat 8 leaves them (measured from
+    # its last frame) and Leo still holding his flag. Same window as beat 1, so the farm reads the same.
+    'ch1-b09-start': {'bg': 'ch1-farm-dawn.jpg', 'view': (160, 0, 935),
+                      'actors': [('lamb-stand', 550, 502, -1, 1.3), ('lamb-stand', 504, 506, -1, 1.3),
+                                 ('lamb-stand', 462, 509, -1, 1.3), ('lamb-stand', 419, 510, -1, 1.3),
+                                 ('leo-cub-idle', 677, 520, -1, 1.1)],
+                      'props': [('flag', (477, 462), (472, 327), (475, 409, 5), .75)]},
     'ch1-b11-start': {'bg': 'ch1-farm-dawn.jpg', 'view': (560, 165, 640), 'grade': 'storm',
                       'actors': [('lamb-other', 960, 482, 1), ('leo-side', 720, 486, 1)]},
-    'ch1-b12-start': {'bg': 'ch1-farm-dawn.jpg', 'view': (700, 200, 560), 'grade': 'storm',
+    # The last frame of beat 11 (Leo holding the lamb he caught), with the last lamb by the bush.
+    'ch1-b12-start': {'plate': 'ch1-b11-last.png', 'tint': (110, 112, 135),
+                      'actors': [('lamb-scared', 660, 352, -1, 66)]},
+    'ch1-b12-start-v1': {'bg': 'ch1-farm-dawn.jpg', 'view': (700, 200, 560), 'grade': 'storm',
                       'actors': [('lamb-scared', 1150, 452, -1, .9), ('leo-side', 930, 488, 1)]},
     'ch1-b13-start': {'bg': 'ch1-farm-dawn.jpg', 'view': (150, 165, 640), 'grade': 'storm',
                       'actors': [('lamb-stand', 430, 462, -1), ('lamb-stand', 470, 470, -1),
@@ -64,8 +72,10 @@ FRAMES = {
                       'actors': [('leo-side', 560, 474, 1)],
                       # Leo holds his little flag (frame pixels: pole x, top, bottom, paw grip).
                       'props': [('flag', (334, 386), (428, 208), (352, 349, 11))]},
-    'ch1-b24-start': {'bg': 'ch1-farm-dawn.jpg', 'view': (300, 0, 960), 'grade': 'night',
-                      'actors': [('leo-side', 580, 480, 1)]},
+    # Leo and his flag where beat 23 leaves them (measured from its last frame), seen wider.
+    'ch1-b24-start': {'bg': 'ch1-farm-dawn.jpg', 'view': (310, 0, 935), 'grade': 'night',
+                      'actors': [('leo-side', 523, 477, 1)],
+                      'props': [('flag', (304, 421), (303, 287), None, .684)]},
     # The ravine: the last frame of the camera move from the farm, with Leo and the lamb
     # placed in frame pixels (x, feet y, facing, height in pixels) and darkened for the storm.
     'ch1-b14-start': {'plate': 'ch1-ravine-pan-last.png', 'tint': (112, 120, 165),
@@ -160,24 +170,25 @@ def render(spec):
     return grade(frame, spec['grade']) if spec.get('grade') else frame
 
 
-def draw_flag(frame, bottom, top, grip=None):
+def draw_flag(frame, bottom, top, grip=None, size=1):
     """A small blue flag on a wooden pole from bottom (x, y) to top (x, y), in frame
     pixels. With grip (x, y, r), the picture inside that circle is put back on top,
-    so a paw there holds the pole."""
+    so a paw there holds the pole. size scales the pole and cloth (1 suits a close view)."""
     k = 4  # draw large, then shrink, for smooth edges
     layer = Image.new('RGBA', (W * k, H * k), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     ink, wood, blue, light = (40, 28, 30, 255), (128, 86, 48, 255), (58, 92, 186, 255), (104, 140, 222, 255)
     (bx, by), (tx, ty) = [(x * k, y * k) for x, y in (bottom, top)]
-    d.line([(bx, by), (tx, ty)], fill=ink, width=7 * k)
-    d.line([(bx, by), (tx, ty)], fill=wood, width=4 * k)
-    fw, fh = 50 * k, 32 * k
-    wave = [(tx, ty + 4 * k), (tx + fw * .5, ty - 4 * k), (tx + fw, ty + 6 * k),
-            (tx + fw * .9, ty + fh * .5), (tx + fw, ty + fh + 4 * k),
-            (tx + fw * .5, ty + fh - 6 * k), (tx - 4 * k, ty + fh)]
-    d.polygon(wave, fill=blue, outline=ink, width=2 * k)
-    d.line([(tx + 6 * k, ty + 8 * k), (tx + fw * .45, ty + 2 * k)], fill=light, width=3 * k)
-    d.ellipse([tx - 5 * k, ty - 9 * k, tx + 5 * k, ty + 1 * k], fill=(222, 180, 60, 255), outline=ink, width=2 * k)
+    k2 = k * size
+    d.line([(bx, by), (tx, ty)], fill=ink, width=max(2, round(7 * k2)))
+    d.line([(bx, by), (tx, ty)], fill=wood, width=max(1, round(4 * k2)))
+    fw, fh = 50 * k2, 32 * k2
+    wave = [(tx, ty + 4 * k2), (tx + fw * .5, ty - 4 * k2), (tx + fw, ty + 6 * k2),
+            (tx + fw * .9, ty + fh * .5), (tx + fw, ty + fh + 4 * k2),
+            (tx + fw * .5, ty + fh - 6 * k2), (tx - 4 * k2, ty + fh)]
+    d.polygon(wave, fill=blue, outline=ink, width=max(1, round(2 * k2)))
+    d.line([(tx + 6 * k2, ty + 8 * k2), (tx + fw * .45, ty + 2 * k2)], fill=light, width=max(1, round(3 * k2)))
+    d.ellipse([tx - 5 * k2, ty - 9 * k2, tx + 5 * k2, ty + 1 * k2], fill=(222, 180, 60, 255), outline=ink, width=max(1, round(2 * k2)))
     before = frame.copy()
     frame.alpha_composite(layer.resize((W, H), Image.LANCZOS))
     if grip:

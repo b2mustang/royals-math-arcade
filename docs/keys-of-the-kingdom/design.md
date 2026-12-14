@@ -199,6 +199,18 @@ Every beat of Chapter 1 has a short animated clip in place of its drawn scene. T
 
 **Prompts.** Follow SimpliGen's Wan 2.2 guide: describe only the motion, not what the picture already shows. Use one simple action per clip, plus one background movement (clouds, grass, rain). Start every prompt with the same style line so the clips match.
 
+**No jumps between clips.** Wherever one clip's start picture is built fresh rather than taken from the clip before, check the two frames side by side: a lamb or prop that moves, vanishes or switches sides across a cut is the first thing a viewer notices.
+- When a newcomer arrives in a continuing scene (the knights in beat 6, the hiding lamb in beat 12), start from the last frame of the clip before and add the newcomer to it with `compose_frames.py`'s plate mode, so nothing else changes at the cut.
+- When the camera moves to a new view of the same moment (beats 9 and 24), measure where everyone ends in the clip before and place them at those world positions in the new view. Carried props come along: `draw_flag` draws Leo's flag held (with `grip`) or planted, at any `size`.
+- If a beat is remade, every `after:` beat that follows it must be remade too, and the next fresh start picture checked again.
+
+**What Wan 2.2 gets wrong, and the fixes.**
+- Anything not in the start picture is invented and fades in. Put props (the flag) in the start picture.
+- Characters asked to walk often walk toward the camera and grow, then go off-model. Give a direction across or away from the camera ("march off up the road past the barn", "trot to the left along the road"), say where they stop ("stops right beside them"), and use "Fixed camera".
+- Counts drift. Say "the four lambs" in every prompt that shows them.
+- "The camera slowly pushes in" can push a character out of the frame by the end. Use "Fixed camera" when the character must stay in shot.
+- Make two takes with different seeds (`clip.py --seed`) and keep the better one. Kept seeds: beat 1 4242, beat 2 2024, beat 6 4242, beat 8 4242, beats 9 and 10 77, beat 12 11, beat 24 4242. The other beats used a random seed. Earlier takes are kept on Panzer as `ch1-bNN-v1.mp4` and so on.
+
 ## Technical notes
 
 - **Files**, all in `dist/` with no build step, like the other games:
