@@ -16,7 +16,8 @@ const paths = {
   column: '<path d="M3 9 12 4l9 5Z"/><path d="M5.5 9v9M9.8 9v9M14.2 9v9M18.5 9v9M4 18h16M3 21h18"/>',
   hourglass: '<path d="M6 3h12M6 21h12"/><path d="M8 3v3.5L12 12l4-5.5V3M8 21v-3.5L12 12l4 5.5V21"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z"/>',
-  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7.5 14h9"/>'
 };
 function icon(name) {
   return '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+paths[name]+'</svg>';
@@ -25,6 +26,7 @@ document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = icon(el.da
 // Each subject is a library tab. Subjects without games yet show their planned topics as coming-soon cards.
 const subjects = [
   {id:'math',name:'Math',icon:'math',color:'#ffd044'},
+  {id:'typing',name:'Typing',icon:'keyboard',color:'#ff9bd2'},
   {id:'grammar',name:'Grammar',icon:'quill',color:'#81e6af',mascot:'assets/leo-knight.jpg',
     blurb:'Leo is sharpening his quill. Quests about parts of speech, sentences and punctuation are coming soon.',
     soon:[['Parts of Speech','Nouns, verbs, adjectives and adverbs'],['Sentences','Subjects, predicates and sentence types'],['Punctuation','Commas, quotation marks and end marks']]},
@@ -45,9 +47,11 @@ const quests = [
   {id:'equation-forge',subject:'math',title:'Equation Forge',topic:'Two-step equations',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#ff9870',art:4,hero:'Enter the royal forge with Leo and solve two-step equations to finish your quest.'},
   {id:'treasure-trail',subject:'math',title:'Treasure Trail',topic:'Fractions',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af',art:2},
   {id:'ratio-rush',subject:'math',title:'Ratio Rush',topic:'Ratios & proportions',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#7bb7ff',art:3},
+  {id:'keys-of-the-kingdom',subject:'typing',title:'Keys of the Kingdom',topic:'Story typing adventure',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9bd2',art:0,cover:'keys-cover',hero:'Type to tell Leo’s story, from farm cub to Kingdom Heights knight. Every correct key moves the adventure forward.'},
   {id:'function-summit',subject:'math',title:'Function Summit',topic:'Functions & quadratics',grades:'9–12',level:'High school',mascot:'assets/leo-champion.jpg',color:'#c8a4ff',art:5}
 ];
-const featuredQuests = quests.filter(q => q.hero);
+// Featured quests rotate within the open subject tab.
+const featuredQuests = () => quests.filter(q => q.hero && q.subject === subject.id);
 const groups = ['All games','Elementary','Middle school','High school'];
 const main = document.querySelector('main');
 const modal = document.querySelector('#help');
@@ -92,15 +96,21 @@ function coverClass(q) {
   return q.cover ? ' '+q.cover : '';
 }
 function coverArt(q) {
+  if(q.cover==='keys-cover') return '<span class="kc-key" style="--x:4%;--y:54%;--r:-8deg;--c:#c8a4ff" aria-hidden="true">A</span><span class="kc-key kc-glow" style="--x:21%;--y:30%;--r:4deg" aria-hidden="true">F</span>'
+    +'<span class="kc-key" style="--x:38%;--y:58%;--r:9deg;--c:#81e6af" aria-hidden="true">K</span>';
   if(q.cover!=='slasher-cover') return '';
   return '<span class="sc-coin" style="--x:2%;--y:60%;--r:-10deg;--rim:#5b8cff" aria-hidden="true">7</span>'
     +'<span class="sc-coin sc-cut-a" style="--x:28%;--y:32%" aria-hidden="true">12</span><span class="sc-coin sc-cut-b" style="--x:28%;--y:32%" aria-hidden="true">12</span>'
     +'<span class="sc-coin" style="--x:50%;--y:56%;--r:8deg;--rim:#ff5d73" aria-hidden="true">9</span><i class="sc-slash" aria-hidden="true"></i>';
 }
 function renderFeature() {
-  const q=featuredQuests[featured];
+  const list=featuredQuests();
+  if(featured>=list.length) featured=0;
+  const q=list[featured];
+  const [first,...rest]=q.title.split(' ');
   const feature=main.querySelector('.feature');
-  feature.innerHTML = '<div class="feature-image" style="background-image:url('+q.mascot+')"></div><div class="feature-shade"></div><div class="halftone"></div><div class="speed speed-one"></div><div class="speed speed-two"></div><div class="feature-copy"><div class="feature-label">'+icon('star')+' Featured quest</div><h1>'+q.title.split(' ')[0]+' <span>'+q.title.split(' ')[1]+'</span></h1><p>'+q.hero+'</p><div class="feature-actions"><a class="button gold" href="#play/'+q.id+'">'+icon('play')+'Play quest</a><span class="feature-grade">'+icon('book')+'Grades '+q.grades+'</span></div></div><div class="pager" role="group" aria-label="Featured quests">'+featuredQuests.map((item,i)=>'<button aria-label="Feature '+item.title+'" aria-pressed="'+(featured===i)+'" data-slide="'+i+'"><span></span></button>').join('')+'</div>';
+  const pager=list.length>1?'<div class="pager" role="group" aria-label="Featured quests">'+list.map((item,i)=>'<button aria-label="Feature '+item.title+'" aria-pressed="'+(featured===i)+'" data-slide="'+i+'"><span></span></button>').join('')+'</div>':'';
+  feature.innerHTML = '<div class="feature-image" style="background-image:url('+q.mascot+')"></div><div class="feature-shade"></div><div class="halftone"></div><div class="speed speed-one"></div><div class="speed speed-two"></div><div class="feature-copy"><div class="feature-label">'+icon('star')+' Featured quest</div><h1>'+first+' <span>'+rest.join(' ')+'</span></h1><p>'+q.hero+'</p><div class="feature-actions"><a class="button gold" href="#play/'+q.id+'">'+icon('play')+'Play quest</a><span class="feature-grade">'+icon('book')+'Grades '+q.grades+'</span></div></div>'+pager;
 }
 function renderSoonFeature() {
   const s=subject;
@@ -123,7 +133,10 @@ function subjectTabs() {
   return '<nav class="subjects" aria-label="Subjects">'+subjects.map(s=>'<a href="#library/'+s.id+'" style="--color:'+s.color+'"'+(s===subject?' aria-current="page"':'')+'>'+icon(s.icon)+'<span>'+s.name+'</span></a>').join('')+'</nav>';
 }
 function library() {
-  const filters=subject.soon?'':'<div class="filters" role="group" aria-label="School level">'+groups.map((g,i)=>'<button data-filter="'+g+'">'+(i===0?icon('grid'):'')+g+'</button>').join('')+'</div>';
+  // Grade filters only help when a subject has games for more than one school level.
+  const levels=new Set(quests.filter(q=>q.subject===subject.id).map(q=>q.level));
+  if(levels.size<2) filter='All games';
+  const filters=subject.soon||levels.size<2?'':'<div class="filters" role="group" aria-label="School level">'+groups.map((g,i)=>'<button data-filter="'+g+'">'+(i===0?icon('grid'):'')+g+'</button>').join('')+'</div>';
   main.innerHTML=subjectTabs()+'<div class="subject-page" style="--accent:'+subject.color+'"><section class="feature" aria-label="'+(subject.soon?subject.name+' coming soon':'Featured quest')+'"></section><section class="library" aria-labelledby="library-title"><div class="library-heading"><div class="heading-group"><i class="gold-slash"></i><h2 id="library-title">'+subject.name+' games</h2><span class="result-count" aria-live="polite"></span></div>'+filters+'</div><div class="game-grid"></div></section></div>';
   if(subject.soon) renderSoonFeature(); else renderFeature();
   drawCards();
@@ -134,6 +147,11 @@ function progressView() {
   const stats=[['bolt','Total XP',t.xp],['flag','Quests completed',t.rounds],['trophy','Perfect scores',mastered+' / '+quests.length]];
   main.innerHTML='<section class="progress-view"><div class="heading-group"><i class="gold-slash"></i><h1>My progress</h1></div><p class="progress-note">Your quest scores on this device.</p><div class="stats">'+stats.map(([i,label,v])=>'<div class="stat">'+icon(i)+'<strong>'+v+'</strong><span>'+label+'</span></div>').join('')+'</div><h2>Quest records</h2><div class="records">'+quests.map(q=>{const r=progress[q.id];return '<div class="record"><div class="record-art'+coverClass(q)+'" style="'+artStyle(q)+'"></div><div class="record-name"><h3>'+q.title+'</h3><small>Grades '+q.grades+'</small></div><span class="record-score">'+(r?'Best <b>'+r.best+' / 5</b>':'Unplayed')+'</span><a class="record-play" href="#play/'+q.id+'" aria-label="Play '+q.title+'">'+icon('play')+'</a></div>';}).join('')+'</div></section>';
 }
+const gameModules = {
+  'crown-count':()=>import('./crown-game.mjs'),
+  'number-slasher':()=>import('./slasher-game.mjs'),
+  'keys-of-the-kingdom':()=>import('./keys-game.mjs')
+};
 async function route() {
   const hash=location.hash.slice(1)||'library';
   if(hash===visit) return;
@@ -156,11 +174,7 @@ async function route() {
   document.title=(q?q.title+' · ':page==='progress'?'My progress · ':subject.name+' · ')+'Royals Arcade';
   if(q) {
     main.innerHTML='<p role="status">Opening quest…</p>';
-    const { launchQuest } = q.id === 'crown-count'
-      ? await import('./crown-game.mjs')
-      : q.id === 'number-slasher'
-        ? await import('./slasher-game.mjs')
-        : await import('./play.mjs');
+    const { launchQuest } = await (gameModules[q.id] || (()=>import('./play.mjs')))();
     if(version!==routeVersion) return;
     player=launchQuest(main,q,{
       onExit:()=>{location.hash='library/'+q.subject;},
@@ -199,7 +213,13 @@ const slasherHelp = [
   'Each answer scores 100 points, plus up to 100 more the faster you slash it before the clock runs down.',
   'A wrong slash costs one of your three crowns. Solve five equations to clear the level. Each first-try slash earns 10 XP.'
 ];
-const questHelp = {'crown-count':crownHelp,'number-slasher':slasherHelp};
+const keysHelp = [
+  'Choose Page for grades 2–3 or Knight for grades 4–5, then begin a chapter.',
+  'Rest your fingers on the home row. Type the glowing letter; the keyboard below shows which finger to use.',
+  'Every correct key moves Leo’s story forward. A wrong key just flashes red, so slow down and try again.',
+  'Finish a chapter to earn up to three stars. Stars and XP come from keys typed right on the first try.'
+];
+const questHelp = {'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp};
 document.querySelectorAll('.help-icon,.help-link').forEach(button=>button.addEventListener('click',()=>{
   const lines = questHelp[activeQuest?.id];
   modal.querySelector('ol').innerHTML = lines ? lines.map(line=>'<li>'+line+'</li>').join('') : generalHelp;

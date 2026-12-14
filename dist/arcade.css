@@ -166,10 +166,10 @@ dialog li::marker {color:var(--gold);font-weight:bold}
   .game-cover {aspect-ratio:1.85}
 }
 @media(max-width:570px) {
-  .subjects {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:12px;height:auto}
+  .subjects {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:12px;height:auto}
   .subject-page .heading-group {flex-wrap:wrap;row-gap:4px}
   .subject-page .library h2 {font-size:1.85rem;white-space:nowrap}
-  .subjects a {flex-direction:column;gap:5px;padding:9px 2px 10px;font-size:.92rem;letter-spacing:0}
+  .subjects a {flex-direction:column;gap:5px;padding:9px 2px 10px;font-size:.8rem;letter-spacing:0}
   .subjects a .icon {width:20px;height:20px}
   .subjects a[aria-current]::after {left:4px;right:4px;height:3px}
   .subject-page .feature {margin-top:14px}

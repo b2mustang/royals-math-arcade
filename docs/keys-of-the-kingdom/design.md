@@ -1,0 +1,208 @@
+# Keys of the Kingdom: game design
+
+A story typing game for Royals Arcade. Players type to move an animated, anime-style story forward. The story follows Leo from a farm cub to a knight of Kingdom Heights, and the chapters double as a typing course that starts on the home row and ends with full sentences.
+
+- **Players:** grades 2–5.
+- **Device:** a computer or tablet with a physical keyboard. Phones can open it, but they aren't the target.
+- **Place in the arcade:** a new **Typing** subject tab.
+- **Art:** illustrations made with an AI image tool from the prompts in [art-prompts.md](art-prompts.md), brought to life with animation in code.
+
+## How it plays
+
+The screen has three parts:
+
+1. **The scene** (top, about 60% of the height): an animated illustration.
+2. **The story panel:** the narration, with the line to type below it. Typed letters turn gold and the next letter is underlined.
+3. **The keyboard guide** (bottom): an on-screen keyboard. The next key glows, and each key is tinted by the finger that should press it.
+
+**Typing drives the story.** Every correct letter moves the scene forward: Leo takes a step, a plank drops onto the bridge, the sun climbs. When the player stops, the scene waits for them.
+
+**Mistakes are gentle.** A wrong key flashes red on the keyboard guide and Leo stumbles a little. The cursor stays put until the right key is pressed, so Backspace is never needed. There are no lives and no game over.
+
+There are three kinds of typing:
+
+| Kind | What the player types | Used for |
+| --- | --- | --- |
+| **Key steps** | Single keys, one at a time (`f`, `j`, `d`, `k`) | Learning new keys. Each key is one careful step for Leo. |
+| **Action words** | Short words that make Leo act (`dash`, `flag`) | Exciting moments. Faster typing adds speed lines and bigger effects, but slow typing still works. |
+| **Story lines** | The narration sentence itself | Later chapters. The scene plays out as the sentence is typed. |
+
+Early chapters use key steps and action words built only from the keys learned so far. Story lines start once enough letters are unlocked.
+
+### Difficulty
+
+Chosen on the title screen and changeable anytime.
+
+| Setting | For | Differences |
+| --- | --- | --- |
+| **Page** | Grades 2–3 | Shorter story lines, read-aloud on by default, finger guide always on |
+| **Knight** | Grades 4–5 | Full story lines, read-aloud off by default, finger guide can be hidden |
+
+### Read-aloud
+
+Narration can be read aloud with the browser's built-in voice, so younger readers can follow the story. A button replays the current line.
+
+### Scoring
+
+- Each chapter shows **accuracy**, **words per minute** and up to **3 stars**. Stars come from accuracy, because accuracy comes first when learning to type:
+  - 1 star for finishing the chapter.
+  - 2 stars for 85% accuracy or better.
+  - 3 stars for 95% accuracy or better.
+- The best stars and best words per minute are saved for each chapter on the device.
+- Finishing a chapter sends a 0–5 score to the arcade for XP:
+  - 5 points for 97% accuracy or better.
+  - 4 points for 92% or better.
+  - 3 points for 85% or better.
+  - 2 points for 75% or better.
+  - 1 point below that.
+- Chapters unlock in order. Finished chapters can be replayed.
+
+## Typing course by chapter
+
+| Chapter | New keys | Typing in the chapter |
+| --- | --- | --- |
+| 1. The Farm Below the Heights | Home row: `a s d f j k l ;` then `g h` | Key steps and action words |
+| 2. The Road Up the Mountain | Top row: `e r u i`, then `t y o w p q` | Action words and short phrases |
+| 3. Page of the Great Hall | Bottom row: `c v b n m x z` `,` `.` | First full story lines, all lowercase |
+| 4. The Squire's Trials | Shift for capital letters, and `'` | Names and proper sentences |
+| 5. The Night at the Gate | `?` `!` `"` | Shouts, questions and dialogue |
+| 6. The Knighting | Everything | The Knight's Oath, a short passage |
+
+Each chapter opens with a short warm-up for its new keys, told in the story. For example, Sir Barnabas teaches that "a knight's paws rest on the home keys."
+
+## Characters
+
+All the characters are animals, as in the arcade's existing art.
+
+| Character | Who they are |
+| --- | --- |
+| **Leo** | A golden lion. He is a farm cub at the start, a squire in Chapters 4–5 and a knight by the end. He has bright blue eyes and is brave, kind and eager. |
+| **Mom and Dad** | Leo's parents, lion farmers at Meadowbrook Farm. |
+| **Sir Barnabas** | A big, grandfatherly brown bear knight who becomes Leo's mentor. His name means "son of encouragement." |
+| **Willa** | A barn owl page who loves books and Latin. She becomes Leo's friend in Chapter 3. |
+| **Toby** | A stocky badger page who is strong, loyal and funny. He becomes Leo's friend in Chapter 3. |
+| **Sterling** | A proud red fox squire and Leo's rival. He changes his ways in Chapter 5. |
+| **King Aldric** | A wise old eagle, king of Kingdom Heights. |
+| **The Bramble Boars** | Raiders in thorny armor who attack the gate in Chapter 5. They're kid-friendly villains who get driven off, not hurt. |
+
+## Story
+
+Each chapter is built around one virtue. The virtues come from the character traits Kingdom Heights names (integrity, humility, resilience, compassion), plus courage.
+
+### Chapter 1: The Farm Below the Heights (compassion)
+
+1. **Dawn at Meadowbrook Farm.** Leo stretches his paws on the home row (a key-steps warm-up). He feeds the lambs: type `alfalfa`.
+2. **Knights on the road.** A column of knights marches past with blue-and-gold banners. Leo waves his little flag: type `flag`. Sir Barnabas waves back. Leo whispers, "Someday I'll be a knight."
+3. **The storm.** Clouds roll in, lightning flashes and the lambs scatter. Leo races after each one: type `dash` for each lamb, then `all` once they're gathered.
+4. **The ravine.** One lamb is stuck on a crumbling ledge. Leo inches out, one key step at a time (`f j d k s l a ;`), grabs the lamb and carries it to safety: type `glad`.
+5. **The scroll.** Sir Barnabas saw the rescue from the road. He kneels and offers Leo a scroll that invites him to Kingdom Heights as a page. Leo must ask his parents: type `ask`.
+6. **Sunset.** His parents say yes. Leo looks up at the castle glowing on the mountain. "Tomorrow, the climb begins."
+
+### Chapter 2: The Road Up the Mountain (resilience)
+
+1. **Goodbyes.** Leo says goodbye at the farm gate with his satchel and the scroll.
+2. **The mountain path.** Short phrases made of the unlocked letters move him uphill (`up the path`, `keep steady`).
+3. **The rope bridge.** Leo crosses a swaying bridge over a gorge. Each word typed is one plank crossed.
+4. **The rockslide.** Leo has to dodge falling rocks (action words).
+5. **Wind at the summit.** The wind pushes him back, and he keeps going.
+6. **The castle gate at dusk.** The gatekeeper reads the scroll and lets him in.
+
+### Chapter 3: Page of the Great Hall (humility)
+
+1. **A broom, not a sword.** Leo expected training and is handed a broom instead. He sweeps the Great Hall without complaining.
+2. **New friends.** He meets Willa, who teaches him letters and a little Latin (a link to the arcade's Latin tab), and Toby, who is hauling firewood.
+3. **Serving at the King's table.** Leo serves at King Aldric's table and helps a fellow page who drops a tray. He quietly takes the blame for the mess.
+4. **The full alphabet.** This is the first chapter with full story lines. Every lowercase letter is now unlocked.
+
+### Chapter 4: The Squire's Trials (integrity)
+
+1. **Years pass.** A montage shows Leo growing up and becoming a squire under Sir Barnabas.
+2. **Training.** Sword drills, shield work and climbing.
+3. **The rival.** Leo meets Sterling, who is proud and quick.
+4. **The tournament.** In the squires' tournament, a judge wrongly gives Leo the winning point. Leo tells the truth and loses the match. Sterling notices.
+5. **Capital letters.** Names (Leo, Sir Barnabas, Sterling) bring in the Shift key.
+
+### Chapter 5: The Night at the Gate (courage)
+
+1. **The raid.** Most knights are away, and the Bramble Boars attack the castle gate at night.
+2. **Holding the gate.** Leo rallies the squires: "Hold the gate!" "Who goes there?" This dialogue teaches `!`, `?` and quotation marks.
+3. **Sterling's choice.** Sterling hesitates, then stands with Leo.
+4. **Help arrives.** They hold the gate until Sir Barnabas and the knights return at dawn. The boars flee.
+
+This chapter nods to Crown Count's gate.
+
+### Chapter 6: The Knighting (all keys)
+
+1. **The throne room.** King Aldric sits on his throne, Sir Barnabas presents Leo, and Willa, Toby, Sterling and Leo's parents watch.
+2. **The Knight's Oath.** Leo kneels, and the player types the oath (draft below).
+3. **Sir Leo.** The King names him **Sir Leo of Kingdom Heights** and gives him the blue-and-gold KH shield. The final shot matches Leo's arcade art.
+4. **Credits.**
+
+Draft Knight's Oath:
+
+> I am chosen, so I will serve with a glad heart.
+> I am royal, so I will protect the weak and speak the truth.
+> I am holy, so I will honor God in all I do.
+> With courage, humility and kindness, I will keep this oath.
+
+## Animation approach
+
+The art is made as separate pictures: backgrounds with no characters, and characters and props on their own. Code layers them and moves them like a motion comic.
+
+**Camera and layers**
+- Pans across wide backgrounds.
+- Slow zooms.
+- Close-ups for big moments.
+- Characters move at a different speed from the background, for depth.
+
+**Character motion**
+- Idle breathing (small bob and squash).
+- Hops, runs and stumbles.
+- Pose changes, made by swapping between pose pictures.
+
+**Effects drawn in code, with no art needed**
+- Weather: rain, lightning flashes, wind streaks.
+- Light: sun rays, sparkles and glows.
+- Action: dust puffs, anime speed lines, impact flashes, screen shake.
+- Atmosphere: falling leaves and petals, plus day-to-night color shifts.
+
+**Text effects**
+- Action words pop up big on screen (for example "DASH!").
+- Story text glows as it's typed.
+
+The game runs before the art exists. Any missing picture is drawn as a labeled placeholder, so the story can be built and tested while the art is being made.
+
+## Technical notes
+
+- **Files**, all in `dist/` with no build step, like the other games:
+
+  | File | Job |
+  | --- | --- |
+  | `keys-game.mjs` | The screen shell, keyboard input, menus, sound and read-aloud |
+  | `keys-engine.mjs` | Keyboard layout, finger guide, typing state, accuracy and words per minute |
+  | `keys-scene.mjs` | Scene director: camera, characters, lighting and effects, driven by story commands |
+  | `keys-art.mjs` | Loads the illustrations and draws the stand-in art for any that are missing |
+  | `keys-story.mjs` | Chapter content written as data: narration, text to type and scene commands |
+  | `keys.css` | Styles |
+
+- **Art:** files go in `dist/assets/keys/`, named as in the art guide (either `.png` or `.jpg` works). The game uses a picture as soon as the file exists and draws a stand-in for anything missing.
+  - A character picture with a solid green background has the green removed when the game loads, so it doesn't need editing by hand. Empty space around a character is trimmed, so the feet land on the ground.
+  - Until a pose has its own picture, it borrows the same character's standing picture (Leo's run uses `leo-cub-idle.png`, for example), so a character never switches between painted art and a stand-in. Until `ch1-farm-storm.jpg` exists, the storm reuses the dawn painting, darkened.
+  - The design sheets live in `docs/keys-of-the-kingdom/sheets/` as references for new art. They are not loaded by the game.
+  - Add `?art-labels` to the address (for example `index.html?art-labels#play/keys-of-the-kingdom`) to label every stand-in with the file name it is waiting for.
+- **Input:** the game uses `KeyboardEvent.key`. Letters are case-sensitive from Chapter 4. Space and `'` are captured so they don't scroll the page or open the browser's find bar.
+- **Read-aloud:** uses the browser's `speechSynthesis`.
+- **Saving:** chapter progress, stars and best words per minute are saved on the device. Arcade XP goes through `onComplete(score)`.
+
+## Build order
+
+1. **Engine plus Chapter 1** with placeholder art: typing, keyboard guide, scenes, effects, scoring, read-aloud and the new Typing tab.
+2. **Chapter 1 art** swapped in, then a playtest.
+3. **Chapters 2 and 3.** Their art prompts get written once the Chapter 1 art shows what works.
+4. **Chapters 4, 5 and 6.**
+5. **Polish:** title screen, music and credits.
+
+## To confirm later
+
+- The wording of the Knight's Oath (a teacher or parent may want to adjust it).
+- Whether to add a number-row lesson (grades 4–5 might want one).
