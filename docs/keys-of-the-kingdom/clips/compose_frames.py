@@ -18,21 +18,28 @@ W, H = 832, 480
 WORLD_H = 540
 
 # name: (folder, height in world units, facing: 1 right, -1 left, 0 straight on)
+# leo-side-noscarf is leo-side.png run through unscarf.py; leo-legs is leo-front.png cropped to its
+# bottom 26% and x 70-310 (knees down, both paws whole), with the tail and hands erased, for the
+# film's feet close-up.
 SPRITES = {
     'leo-cub-idle': (assets, 150, 1), 'leo-side': (extra, 150, 1), 'leo-front': (extra, 150, 0),
     'lamb-stand': (assets, 62, -1), 'lamb-scared': (assets, 62, -1), 'lamb-other': (extra, 62, 1),
     'barnabas-stand': (assets, 255, -1), 'barnabas-side': (extra, 255, 1), 'barnabas-front': (extra, 255, 0),
     'parents-wave': (assets, 215, 1),
+    'leo-side-noscarf': (extra, 150, 1), 'leo-legs': (extra, 150, 0),
+    'neckerchief': (extra, 100, 0), 'leo-arm-reach': (extra, 100, 0),
 }
 
 # Actors: (sprite, x, feet y, facing[, size]), listed back to front.
 FRAMES = {
-    # Wide shot with the cottage at the left: the lambs come in from the meadow and trot toward
-    # it, stopping where beat 2 (the same left edge, closer in) picks them up.
+    # Wide shot at the end of the night, right after the opening film: Leo and the lambs stand on
+    # the road where beat 2 (the same left edge, closer in) picks them up, so beat 1 barely moves
+    # them. The game darkens it to night and brightens it to dawn as the player types.
     'ch1-b01-start': {'bg': 'ch1-farm-dawn.jpg', 'view': (160, 0, 935),
-                      'actors': [('lamb-stand', 880, 474, -1), ('lamb-stand', 935, 480, -1),
-                                 ('lamb-stand', 990, 472, -1), ('lamb-stand', 1040, 478, -1)]},
-    # Picks up where beat 1 leaves the lambs (measured from its last frame), with Leo at his door.
+                      'actors': [('lamb-stand', 388, 454, -1), ('lamb-stand', 507, 461, -1),
+                                 ('lamb-stand', 438, 464, -1), ('leo-cub-idle', 262, 470, 1),
+                                 ('lamb-stand', 560, 472, -1)]},
+    # The same moment as the end of beat 1, closer in.
     'ch1-b02-start': {'bg': 'ch1-farm-dawn.jpg', 'view': (150, 165, 640),
                       'actors': [('lamb-stand', 388, 454, -1), ('lamb-stand', 507, 461, -1),
                                  ('lamb-stand', 438, 464, -1), ('leo-cub-idle', 262, 470, 1),
@@ -81,6 +88,44 @@ FRAMES = {
     'ch1-b14-start': {'plate': 'ch1-ravine-pan-last.png', 'tint': (112, 120, 165),
                       'actors': [('lamb-scared', 462, 266, -1, 46), ('leo-cub-idle', 165, 458, 1, 205)]},
     # Right edge of the farm in the storm, for a camera move toward the ravine.
+    # Opening film. The farm with nobody in it, centred on the cottage: Wan opens the door and
+    # pushes in, then carries on inside, and those clips' last frames become the indoor plates.
+    'ch1-intro-pan1-start': {'bg': 'ch1-farm-dawn.jpg', 'view': (40, 150, 600)},
+    # Closer in on the cottage front, for a clip that opens the door and goes through it.
+    'ch1-intro-pan2-start': {'bg': 'ch1-farm-dawn.jpg', 'view': (66, 215, 360)},
+    # Film shot 1: the floor by Leo's bed (the last frame of ch1-intro-pan5-v1). His legs, knees
+    # down, hang over the quilt with the knees above the frame; his paws drop to the rug.
+    'ch1-intro-1-start-v1': {'plate': 'ch1-intro-floor.png', 'tint': (205, 190, 175), 'shadow': False,
+                             'actors': [('leo-legs', 470, 222, 0, 245)]},
+    # Second try. The first never quite put his paws on the floor, so this picture has them planted
+    # on the rug: Wan lifts them up out of the frame and the clip is played backwards, ending here.
+    'ch1-intro-1-land': {'plate': 'ch1-intro-floor.png', 'tint': (205, 190, 175),
+                         'actors': [('leo-legs', 493, 340, 0, 362)]},
+    # And a forward try with the paws just above the rug.
+    'ch1-intro-1-low': {'plate': 'ch1-intro-floor.png', 'tint': (205, 190, 175), 'shadow': False,
+                        'actors': [('leo-legs', 470, 312, 0, 334)]},
+    # Film shot 2: Leo's attic room (the last frame of ch1-intro-pan4-v2). He stands by the
+    # wardrobe without his neckerchief, which he takes out and puts on; the stair post stays in front.
+    'ch1-intro-2-start': {'plate': 'ch1-intro-bedroom.png', 'front': [(507, 350, 533, 480)], 'tint': (160, 146, 138),
+                          'actors': [('leo-side-noscarf', 476, 402, 1, 175)]},
+    # Film shot 2, second version: a close look inside the wardrobe (ch1-intro-pan6-v1's last frame,
+    # with the tie Wan draped on a shirt painted out by wardrobe_plate.py). Leo's own neckerchief
+    # hangs over a hanger and his paw reaches up from below to grab it.
+    'ch1-intro-2c-start': {'plate': 'ch1-intro-wardrobe.png', 'tint': (158, 146, 140), 'shadow': False,
+                           'actors': [('neckerchief', 612, 272, 0, 142)]},
+    'ch1-intro-2b-start': {'plate': 'ch1-intro-wardrobe.png', 'tint': (158, 146, 140), 'shadow': False,
+                           'actors': [('neckerchief', 612, 272, 0, 142), ('leo-arm-reach', 470, 560, 0, 320)]},
+    # Film shot 3: the kitchen (frame 30 of ch1-intro-pan3-v2). Leo is partway down the stairs;
+    # Mom and Dad stand behind the table, whose top is put back in front of them.
+    'ch1-intro-3-start': {'plate': 'pan3v2-f30.png', 'front': [(216, 238, 440, 300), (204, 236, 218, 300)],
+                          'tint': (190, 172, 158),
+                          'actors': [('parents-wave', 262, 330, 1, 215), ('leo-cub-idle', 537, 156, 1, 140)]},
+    # Film shot 4: a frame from the door camera move (ch1-intro-pan2-v1, frame 36) with the door
+    # open. Leo steps out onto the doorstep and the lambs come up the path to meet him.
+    'ch1-intro-4-start': {'plate': 'pan2v1-f36.png',
+                          'actors': [('leo-cub-idle', 425, 352, 1, 135), ('lamb-stand', 745, 400, -1, 63),
+                                     ('lamb-stand', 610, 404, -1, 64), ('lamb-other', 682, 420, -1, 68),
+                                     ('lamb-stand', 795, 428, -1, 70)]},
     'ch1-ravine-pan-start': {'bg': 'ch1-farm-dawn.jpg', 'view': (620, 165, 640), 'grade': 'storm'},
 }
 
@@ -130,14 +175,19 @@ def render_plate(spec):
     d = ImageDraw.Draw(shadows)
     for name, x, y, face, height in spec['actors']:
         rw = height * (0.55 if 'lamb' in name else 0.3)
-        d.ellipse([x - rw, y - rw * 0.18, x + rw, y + rw * 0.18], fill=(10, 10, 20, 90))
+        if spec.get('shadow', True):  # dangling legs cast no shadow at their feet
+            d.ellipse([x - rw, y - rw * 0.18, x + rw, y + rw * 0.18], fill=(10, 10, 20, 90))
         im = sprite(name, face, height / SPRITES[name][1])
         layer.alpha_composite(im, (round(x - im.width / 2), round(y - im.height)))
     tint = np.array(spec.get('tint', (255, 255, 255)), float) / 255
     a = np.asarray(layer, float)
     a[..., :3] *= tint
     frame.alpha_composite(shadows.filter(ImageFilter.GaussianBlur(3)))
-    frame.alpha_composite(Image.fromarray(a.astype('uint8'), 'RGBA'))
+    frame.alpha_composite(Image.fromarray(a.astype('uint8')))
+    # Pieces of the plate that stand in front of the actors (a table top, a stair post), put back on top.
+    plate = Image.open(f"{out}/{spec['plate']}").convert('RGBA')
+    for box in spec.get('front', []):
+        frame.paste(plate.crop(box), box[:2])
     return frame.convert('RGB')
 
 

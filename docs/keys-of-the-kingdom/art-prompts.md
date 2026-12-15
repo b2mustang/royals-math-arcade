@@ -1,6 +1,6 @@
 # Keys of the Kingdom: art guide and prompts
 
-These prompts are for an AI image tool. Every prompt is complete, so you can copy it as is. This file covers **character designs** for the main cast and **all of the Chapter 1 art**. Prompts for Chapters 2–6 will come once the Chapter 1 art shows what works.
+These prompts are for an AI image tool. Every prompt is complete, so you can copy it as is. This file covers **character designs** for the main cast, **all of the Chapter 1 art**, and the start pictures for the Chapter 1 opening film (Part 4). Prompts for Chapters 2–6 will come once the Chapter 1 art shows what works.
 
 ## How to use these prompts
 
@@ -194,6 +194,44 @@ Close-up of a parchment scroll, partly unrolled, tied with a royal blue ribbon a
 
 ---
 
+## Part 4: Chapter 1 opening (start pictures for the opening film)
+
+The chapter opens with a short film that plays by itself after the title: Leo's feet hit the floor, he grabs his neckerchief from the wardrobe, runs downstairs waving to Mom and Dad, and steps out the front door to meet his lambs. Each picture below is the **first frame** of one clip, which SimpliGen then animates.
+
+The film in the game was made without these pictures: its rooms came from camera moves through the farm painting (see "Story clips" in [design.md](design.md)). These prompts are for remaking its start pictures with an image tool, for sharper rooms or a closer match to the design sheets.
+
+These are full scenes with the characters in them, unlike the game backgrounds. Everything that moves in a clip must already be in its picture, or the animation invents it and it fades in from nothing.
+
+**Attach to every prompt:** `sheet-leo-cub.png` and `ch1-farm-dawn.jpg` (the style to match). For the two close-ups, also attach the film's own room as a background reference: `ch1-intro-floor.png` (the floor by the bed) or `ch1-intro-wardrobe.png` (inside the wardrobe), both in `clips/plates/` next to this file. Also attach `sheet-parents.png` for the stairs picture and `sheet-lamb.png` for the front-door picture. Make all four **standard, 16:9**, and save them as JPG with these names.
+
+### intro-1-feet.jpg (standard, 16:9)
+
+The two close-ups (this one and the paw) matter most: the game has no drawing of Leo this close, so the film's versions are blown-up pieces of his full-body pictures and look flat. This picture is the shot's **last** frame: the clip lifts his paws up out of the picture and plays backwards, so it always ends with them on the floor.
+
+```text
+Close-up at floor level beside a small wooden bed in a cozy farmhouse attic bedroom at dawn. Only the lower legs of young Leo, the lion cub from the attached design sheet, are in view, from just above the knees down: the rolled cuffs of his patched brown trousers and his two bare golden-orange paws standing flat on a small braided rag rug, toes spread, seen straight on. Both paws are whole and fully in the picture, with a strip of floor showing below them. A patchwork quilt hangs over the edge of the bed behind him, and soft dawn light from a small window falls across the worn floorboards. Soft shading gives the fur and fabric a rounded look. No text, border or watermark. Anime-style illustration for a children's adventure game, in the same style as the attached farm painting: clean bold ink outlines, cel shading with soft gradient highlights, vibrant saturated colors, polished key-art quality.
+```
+
+### intro-2-paw.jpg (standard, 16:9)
+
+```text
+Close-up inside an open wooden wardrobe at dawn: cream and pale blue shirts hang on wooden hangers from a wooden rail, and a royal blue neckerchief hangs folded over one hanger in the middle. The right arm of young Leo, the lion cub from the attached design sheet, reaches up into the picture from its bottom left corner: his cream tunic sleeve rolled up below the elbow, his golden-orange furry forearm, and his open paw with its soft pads showing, about to close on the neckerchief. Only the arm is in view, entering from the edge of the picture, never cut off inside it. Soft warm light, with gentle shading that makes the fur and sleeve look rounded. No text, border or watermark. Anime-style illustration for a children's adventure game, in the same style as the attached farm painting: clean bold ink outlines, cel shading with soft gradient highlights, vibrant saturated colors, polished key-art quality.
+```
+
+### intro-3-stairs.jpg (standard, 16:9)
+
+```text
+Inside a cozy stone and timber farmhouse at dawn, seen from the side so the whole room is in view. On the left, a steep wooden staircase runs down from the sleeping loft to the floor; on the right is a warm kitchen with a stone hearth and a crackling fire, copper pots, a wooden table set with bread and a jug of milk, and a window showing the first pink light of morning. Young Leo, the lion cub from the attached design sheet, now wearing his royal blue neckerchief, stands at the top of the staircase, about to run down. In the kitchen are his parents from the attached sheet: his mother stirs a pot at the hearth and his father sits at the table holding a mug. Full bodies, nothing cropped. No text, border or watermark. Anime-style illustration for a children's adventure game, in the same style as the attached farm painting: clean bold ink outlines, cel shading with soft gradient highlights, vibrant saturated colors, polished key-art quality.
+```
+
+### intro-4-door.jpg (standard, 16:9)
+
+```text
+A closer view of the small thatched stone farmhouse from the attached farm painting, at dawn: its wooden front door stands open above a stone doorstep, with flower boxes under the shuttered windows and a barrel beside the door. Young Leo, the lion cub from the attached design sheet, wearing his royal blue neckerchief, is stepping out through the doorway onto the step. On the dirt path to the right, four fluffy white lambs like the one on the attached sheet trot toward him. Soft pink and gold dawn light. Full bodies, nothing cropped. No text, border or watermark. Anime-style illustration for a children's adventure game, in the same style as the attached farm painting: clean bold ink outlines, cel shading with soft gradient highlights, vibrant saturated colors, polished key-art quality.
+```
+
+---
+
 ## Chapter 1 checklist
 
 | File | Kind | Shape |
@@ -215,5 +253,9 @@ Close-up of a parchment scroll, partly unrolled, tied with a royal blue ribbon a
 | `parents-wave.png` | Character | Any |
 | `knights-marching.png` | Characters | Wide |
 | `prop-scroll.png` | Prop | Any |
+| `intro-1-feet.jpg` | Opening film start picture (close-up) | 16:9 |
+| `intro-2-paw.jpg` | Opening film start picture (close-up) | 16:9 |
+| `intro-3-stairs.jpg` | Opening film start picture | 16:9 |
+| `intro-4-door.jpg` | Opening film start picture | 16:9 |
 
 These are made in code, so no art is needed for them: rain, lightning, wind, sparkles, sun rays, speed lines, dust, the title lettering and the keyboard.

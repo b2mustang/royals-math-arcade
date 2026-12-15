@@ -189,6 +189,12 @@ export function clipTimeLeft(scene) {
   const c = scene.clip;
   return c ? (1 - c.pos) * c.duration / CLIP_SPEED : 0;
 }
+// One clip of a chapter's opening film. It plays in real time once the game lets it
+// (target 1), with no beat, so no beat light goes over it.
+export function playFilm(scene, name) {
+  scene.beat = null;
+  scene.clip = {name, pos:0, target:0, duration:5, speed:1};
+}
 export function keyEffects(scene) {
   runAll(scene, scene.beat?.key);
 }
@@ -205,7 +211,7 @@ export function updateScene(scene, dt) {
   scene.t += dt;
   if (scene.clip) {
     const c = scene.clip;
-    c.pos = Math.min(c.target, c.pos + dt * CLIP_SPEED / c.duration);
+    c.pos = Math.min(c.target, c.pos + dt * (c.speed ?? CLIP_SPEED) / c.duration);
   }
   const ease = rate => 1 - Math.exp(-dt * rate);
   for (const a of scene.actors.values()) {

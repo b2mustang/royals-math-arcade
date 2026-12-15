@@ -182,6 +182,7 @@ Every beat of Chapter 1 has a short animated clip in place of its drawn scene. T
 - When the line is finished, the clip plays to its end before the next beat starts. A pause beat (press the space bar) plays its clip on its own while the narration is read.
 - The clip fills the stage. Rain, lightning flashes, word pops, sounds and the keyboard guide still draw on top. Effects tied to a spot in the world (sparkles, hearts, dust) don't, because the game can't tell where a character is in the video.
 - A clip carries its own light. Only light that follows typing (`light:[from, to]`, the sunrise in beat 1) is laid over it.
+- **Opening film.** A chapter can list `film:[...]` clips that play in real time, one after another, right after the chapter title (the title shows over the film's first picture). The prompt line says "Press space to skip"; space or Enter skips to the first beat, and Esc pauses the film like a beat. A film clip still loading holds on its first frame, and one that fails to load ends the film. Chapter 1's film is 18 seconds: Leo's paws land on the rug by his bed, his paw grabs his neckerchief off a hanger in the wardrobe (a close-up), runs downstairs past Mom and Dad in the kitchen, and steps out the front door to his lambs. Its last shot has the night light beat 1 starts in, so the film runs straight into the sunrise.
 - A character's speech bubble moves to the screen edge on that character's side, and bubbles on one side stack. If the clip puts a character on the other side, the beat says so with `speakers:{leo:'right'}`.
 - If a clip is missing or hasn't loaded yet, the beat shows its drawn scene, so the game always works without clips.
 - Clips are downloaded whole and played from memory, four beats ahead, and freed once played. (Some servers, including Python's simple test server, can't jump into the middle of a file, which would pin a streamed clip to its first frame.) Each clip is about 3.5 MB.
@@ -192,10 +193,12 @@ Every beat of Chapter 1 has a short animated clip in place of its drawn scene. T
 3. `chapter1.sh` runs on Panzer (in WSL) and lists every beat's start picture and motion prompt. A start of `after:ch1-b06` begins from the last frame of clip 6, so a scene that continues across beats has no jump. `pilot.sh` made beats 1 to 3.
 4. `clip.py` sends one start picture and prompt to SimpliGen's local "Wan 2.2 I2V Local" preset (`backend: local`, no cloud credits) and saves the result in SimpliGen's "Keys of the Kingdom" project. It re-encodes the clip with every frame as a keyframe, so the game can jump to any frame instantly, and saves the clip's last frame.
 5. `sheet.sh NAME` makes a contact sheet of six frames for checking a clip. `still.py` makes a still picture with SimpliGen's local SDXL preset.
+6. `opening.sh` made the Chapter 1 opening film: the camera moves that made its rooms, its four shots, and the trims and light applied after. `grade.sh` darkens or tints a finished clip; `wardrobe_plate.py` cleans up the wardrobe close-up and cuts out Leo's neckerchief and arm for it. (`unscarf.py` paints the neckerchief out of a cut-out; it was for an earlier wardrobe shot.)
+7. `preview.sh` joins the film and the 24 beat clips into one captioned preview video (`preview-ch1.ass`).
 
 `api.sh` reads the SimpliGen agent token from a header file on Panzer (`C:\Users\b2mus\.simpligen-agent\auth-header.txt`). The token itself is never written into these scripts.
 
-**New places keep the painting's style.** SDXL (the only local still-picture preset) can't copy a painting's style, so its pictures didn't match the farm. The ravine was made instead by a clip that pans the camera from the farm's right edge to a gorge in the storm; its last frame is the ravine background. Use the same trick for other new places next to ones that exist.
+**New places keep the painting's style.** SDXL (the only local still-picture preset) can't copy a painting's style, so its pictures didn't match the farm. The ravine was made instead by a clip that pans the camera from the farm's right edge to a gorge in the storm; its last frame is the ravine background. Use the same trick for other new places next to ones that exist. The opening film's rooms came the same way: from close on the cottage, the camera goes through the front door into the kitchen, pulls back to see the whole kitchen, climbs the stairs to Leo's attic room, and drops to the floor by his bed. Each room is a frame from one of those moves, and the people are placed on it with plate mode. Plate mode can also put pieces of the picture back in front of them (`front`), like the table top in front of Mom and Dad.
 
 **Prompts.** Follow SimpliGen's Wan 2.2 guide: describe only the motion, not what the picture already shows. Use one simple action per clip, plus one background movement (clouds, grass, rain). Start every prompt with the same style line so the clips match.
 
@@ -209,7 +212,12 @@ Every beat of Chapter 1 has a short animated clip in place of its drawn scene. T
 - Characters asked to walk often walk toward the camera and grow, then go off-model. Give a direction across or away from the camera ("march off up the road past the barn", "trot to the left along the road"), say where they stop ("stops right beside them"), and use "Fixed camera".
 - Counts drift. Say "the four lambs" in every prompt that shows them.
 - "The camera slowly pushes in" can push a character out of the frame by the end. Use "Fixed camera" when the character must stay in shot.
-- Make two takes with different seeds (`clip.py --seed`) and keep the better one. Kept seeds: beat 1 4242, beat 2 2024, beat 6 4242, beat 8 4242, beats 9 and 10 77, beat 12 11, beat 24 4242. The other beats used a random seed. Earlier takes are kept on Panzer as `ch1-bNN-v1.mp4` and so on.
+- A push-in goes to the most inviting doorway in the frame, not the one named: from the wide farm view it went into the barn. Start close enough that the right door is the obvious one.
+- "No people" is ignored on long camera moves: people walk in near the end. Take the room from a frame before they appear.
+- To make sure a clip ends on an exact picture (paws planted on the floor), compose that picture as the start, ask for the opposite motion (paws lifting out of the frame), and play the clip backwards. The film's first shot is made this way.
+- A body part with no body (a paw reaching in) needs to be in the start picture: asked to bring one in from off-screen, Wan drew a whole, off-model cub.
+- A clip that goes wrong only near its end can be cut short (`-frames:v`, or `trim` in ffmpeg); the game times each clip by its own length. Beat 1 and film shot 1 are cut this way.
+- Make two takes with different seeds (`clip.py --seed`) and keep the better one. Kept seeds: beat 1 77, beat 2 2024, beat 6 4242, beat 8 4242, beats 9 and 10 77, beat 12 11, beat 24 4242. The other beats used a random seed. Earlier takes are kept on Panzer as `ch1-bNN-v1.mp4` and so on.
 
 ## Technical notes
 

@@ -45,7 +45,7 @@ def log(*a):
 
 ap = argparse.ArgumentParser()
 ap.add_argument('name'); ap.add_argument('start'); ap.add_argument('prompt')
-ap.add_argument('--seconds', type=int, default=5); ap.add_argument('--seed', type=int)
+ap.add_argument('--seconds', type=int, default=5); ap.add_argument('--seed', type=int); ap.add_argument('--res', default='480p', choices=['480p', '720p', '1080p'])
 a = ap.parse_args()
 
 projects = api('GET', '/projects')
@@ -59,7 +59,7 @@ if 'handle' not in up:
     sys.exit(f'upload failed: {up}')
 log('uploaded start frame')
 
-options = {'resolution': '480p', 'aspectRatio': '16:9', 'durationSeconds': a.seconds}
+options = {'resolution': a.res, 'aspectRatio': '16:9', 'durationSeconds': a.seconds}
 if a.seed is not None:
     options['seed'] = a.seed
 reply = api('POST', '/generate', {

@@ -1,7 +1,7 @@
 import {KEY_ROWS, SPECIAL_KEYS, KEYBOARD_WIDTH, keyFor, fingerName, createLine, nextChar, press, createTally, startLine, record,
   accuracy, wordsPerMinute, starsFor, arcadeScore} from './keys-engine.mjs';
 import {CHAPTERS, typeFor} from './keys-story.mjs';
-import {createScene, beginBeat, setProgress, keyEffects, finishBeat, showTitle, updateScene, drawScene, clipTimeLeft} from './keys-scene.mjs';
+import {createScene, beginBeat, playFilm, setProgress, keyEffects, finishBeat, showTitle, updateScene, drawScene, clipTimeLeft} from './keys-scene.mjs';
 import {createArtStore} from './keys-art.mjs';
 
 const RECORDS_KEY = 'kh-royals-keys-records-v1';
@@ -132,7 +132,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   let voiceOn = typeof settings.voice === 'boolean' ? settings.voice : level === 'page';
   let chapter = CHAPTERS[0];
   let mode = 'intro', overlay = '', modeBeforeOverlay = '', exitCallback = null;
-  let scene = createScene(), beatIndex = 0, line = null, tally = createTally();
+  let scene = createScene(), beatIndex = 0, filmAt = 0, line = null, tally = createTally();
   let timer = 0, lastFrame = 0, frameId = 0, disposed = false, finished = false, lastResult = null;
   let width = 960, height = 400;
   const art = createArtStore();
@@ -235,6 +235,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
 
   // ---------- Story text ----------
   function showPrompt() {
+    if (mode === 'film') {prompt.innerHTML = '<span class="kk-continue">Press <b>space</b> to skip</span>'; return;}
     if (!line) {prompt.innerHTML = ''; return;}
     const text = line.text;
     if (text === ' ') {
@@ -267,12 +268,14 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     finished = false; lastResult = null;
     scene = createScene();
     tally = createTally();
-    beatIndex = 0;
+    beatIndex = 0; filmAt = 0;
     art.load(chapter.art);
     wantClips(0);
     buildBoard();
     showChapter();
     beginBeat(scene, chapter.beats[0]);
+    // The title shows over the opening film's first picture, when the chapter has a film.
+    if (chapter.film?.length) playFilm(scene, chapter.film[0]);
     line = createLine(typeFor(chapter.beats[0], level), {strict:Boolean(chapter.shift)});
     say.textContent = '';
     prompt.innerHTML = '';
@@ -281,9 +284,32 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     showProgress();
     markKeys();
   }
-  // Story clips load a few beats ahead; clips already played are freed.
+  // Story clips load a few beats ahead; clips already played are freed. Until the opening
+  // film is over, its clips come right after the first beat's (the menu shows that one).
   function wantClips(from) {
-    art.keepClips(chapter.beats.slice(from, from + 4).map(b => b.clip).filter(Boolean));
+    const beats = chapter.beats.slice(from, from + 4).map(b => b.clip).filter(Boolean);
+    const film = from === 0 ? (chapter.film || []).slice(filmAt) : [];
+    art.keepClips([...beats.slice(0, 1), ...film, ...beats.slice(1)]);
+  }
+  // The opening film: each clip plays through once it has loaded. Space skips the rest,
+  // and a clip that fails to load ends the film.
+  function startFilm() {
+    mode = 'film';
+    live.textContent = 'The story begins. Press the space bar to skip.';
+    showPrompt();
+  }
+  function runFilm() {
+    const c = scene.clip, rec = c && art.clip(c.name);
+    if (!c || rec?.failed) {endFilm(); return;}
+    if (rec?.ready) c.target = 1;
+    if (c.pos < 1) return;
+    if (++filmAt < chapter.film.length) {playFilm(scene, chapter.film[filmAt]); wantClips(0);}
+    else endFilm();
+  }
+  function endFilm() {
+    filmAt = chapter.film?.length || 0;
+    beginBeat(scene, chapter.beats[0]);
+    startBeat(0);
   }
   function startBeat(index) {
     beatIndex = index;
@@ -332,6 +358,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   }
 
   function typeKey(key) {
+    if (mode === 'film') {if (key === ' ' || key === 'Enter') endFilm(); return;}
     if (mode !== 'typing' || !line) return;
     if (key === 'Enter' && line.text === ' ') key = ' ';
     const result = press(line, key);
@@ -471,7 +498,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     }
   }
   window.addEventListener('keydown', keyDown, listen);
-  function onBlur() {if (!overlay && (mode === 'typing' || mode === 'hold' || mode === 'title')) pause();}
+  function onBlur() {if (!overlay && (mode === 'typing' || mode === 'hold' || mode === 'title' || mode === 'film')) pause();}
   window.addEventListener('blur', onBlur, listen);
   document.addEventListener('visibilitychange', () => {if (document.hidden) onBlur();}, listen);
   document.querySelector('#help')?.addEventListener('close', () => {if (!overlay) stage.focus({preventScroll:true});}, listen);
@@ -494,9 +521,10 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     const running = !overlay && !document.hidden && !document.querySelector('dialog[open]');
     if (running || mode === 'intro') updateScene(scene, dt);
     if (running && (mode === 'title' || mode === 'hold') && (timer -= dt) <= 0) {
-      if (mode === 'title') startBeat(0);
+      if (mode === 'title') chapter.film?.length ? startFilm() : startBeat(0);
       else nextBeat();
     }
+    if (running && mode === 'film') runFilm();
     for (const e of scene.events.splice(0)) if (e.type === 'sound') sound.play(e.name);
     draw();
     frameId = requestAnimationFrame(tick);

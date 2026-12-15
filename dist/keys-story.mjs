@@ -11,6 +11,8 @@
 //   speakers  {actor: 'left' | 'right'}: screen edge for that actor's speech bubble over the clip
 //          (by default, the side the actor stands on in the game world)
 // A type of ' ' is a pause beat: press the space bar to go on.
+// A chapter's film is a list of clips that play in order after the chapter title, before the
+// first beat (space skips it).
 // Scene commands are listed in keys-scene.mjs.
 
 export const CHAPTERS = [
@@ -19,6 +21,9 @@ export const CHAPTERS = [
     keys:'asdfghjkl; ', teaches:'Home row: A S D F J K L ; then G and H',
     art:['ch1-farm-dawn', 'ch1-farm-storm', 'ch1-ravine-storm', 'ch1-farm-sunset', 'leo-cub-idle', 'leo-cub-run', 'leo-cub-wave', 'leo-cub-reach',
       'leo-cub-carry', 'leo-cub-awe', 'lamb-stand', 'lamb-scared', 'barnabas-stand', 'barnabas-kneel', 'parents-wave', 'knights-marching', 'prop-scroll'],
+    // Leo's paws land on the floor, his paw grabs his neckerchief from the wardrobe, he runs downstairs
+    // waving to Mom and Dad, and steps out the front door to his lambs.
+    film:['ch1-intro-1', 'ch1-intro-2', 'ch1-intro-3', 'ch1-intro-4'],
     beats:[
       // Dawn on the farm: the home row.
       {say:'Far below the castle of Kingdom Heights, night is ending at Meadowbrook Farm. Rest your pointer fingers on F and J. Feel the little bumps? Type the glowing keys to wake up the sun.',
@@ -26,7 +31,7 @@ export const CHAPTERS = [
         start:['bg ch1-farm-dawn', 'put leo leo-cub-idle 245', 'put lamb1 lamb-stand 640 472', 'put lamb2 lamb-stand 712 476', 'put lamb3 lamb-stand 790 470',
           'put lamb4 lamb-stand 588 478', 'look 720 1'],
         light:['night', 'dawn'], cam:[720, 430], zoom:[1, 1.5], key:['hop leo 6'], clip:'ch1-b01'},
-      {say:'Leo yawns, stretches and hops outside. Now rest your middle fingers on D and K.',
+      {say:'Leo yawns, stretches and bounces over to his lambs. Now rest your middle fingers on D and K.',
         type:['d k d k', 'd k d k dk kd'], start:['pose leo leo-cub-run'], path:{leo:[245, 380]}, cam:[430, 470],
         key:['hop leo 10', 'dust leo'], done:['pose leo leo-cub-idle'], clip:'ch1-b02'},
       {say:'Ring fingers rest on S and L. The lambs see Leo coming and bleat good morning!',
