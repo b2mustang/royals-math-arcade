@@ -1,0 +1,134 @@
+/* Castle Climb. The cabinet matches Number Slasher; the library cover art is at the end. */
+.cl{max-width:1130px;margin:clamp(18px,2.6vw,35px) auto 32px}
+.cl svg{width:20px;height:20px;flex:none}
+.cl-heading,.cl-hud,.cl-comms,.cl-power,.cl-tools{display:flex;align-items:center}
+.cl-heading{justify-content:space-between;gap:20px;margin-bottom:16px}
+.cl-back{padding:0;background:none;color:#bbc5d7;font-size:.86rem;font-weight:650}
+.cl-back:hover{text-decoration:underline}
+.cl-heading h1{font:italic 900 clamp(2.35rem,4.6vw,4rem)/.94 var(--display);text-transform:uppercase;margin-top:5px;letter-spacing:-.02em}
+.cl-heading h1 span{color:var(--gold)}
+.cl-level{text-align:right;display:grid;gap:3px}
+.cl-level span,.cl-hud small{font-size:.78rem;letter-spacing:.09em;font-weight:800;text-transform:uppercase}
+.cl-level span{color:var(--gold)}
+.cl-level strong{font:italic 900 clamp(1.25rem,2vw,1.75rem)/1 var(--display)}
+.cl-cabinet{background:#192239;border:1px solid #475571;border-radius:14px;overflow:hidden;box-shadow:0 14px 38px #05091250}
+.cl-hud{gap:clamp(12px,2vw,26px);background:linear-gradient(110deg,#1c2841,#151e32);padding:13px clamp(14px,2.15vw,28px);border-bottom:3px solid #334864}
+.cl-hud small{color:#c4d0e4}
+.cl-power{gap:14px;min-width:0}
+.cl-power img{width:54px;height:54px;object-fit:cover;object-position:40% 10%;border:2px solid #edc465;border-radius:10px;background:#344a64;box-shadow:0 2px 0 #080f20;flex:none}
+.cl-power div{display:grid;gap:2px}
+.cl-power strong{font:italic 900 clamp(1.9rem,3.4vw,2.6rem)/1 var(--display);color:var(--gold);font-variant-numeric:tabular-nums}
+.cl-power.cl-bump strong{animation:cl-pop .4s ease-out}
+.cl-math{display:grid;gap:3px;margin-right:auto;min-width:0}
+.cl-math strong{font-size:clamp(1.15rem,2.3vw,1.7rem);font-weight:850;line-height:1.05;color:#fff4c2;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-meter{min-width:134px}
+.cl-meter>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cl-meter span{font-size:.9rem;color:var(--gold);font-weight:800}
+.cl-slots{display:flex;gap:5px;margin-top:7px}
+.cl-slots i{display:block;width:24px;height:11px;background:#0d1424;border:1px solid #4d5872;border-radius:2px;transform:skewX(-10deg)}
+.cl-slots i.clean{background:#ffcf49;border-color:#fff1a0;box-shadow:inset 0 -3px 0 #c99127}
+.cl-slots i.retry{background:#8095bb;border-color:#c3d0e8;box-shadow:inset 0 -3px 0 #55688c}
+.cl-slots i.now{border-color:var(--gold);box-shadow:0 0 6px #ffd04480}
+.cl-tools{gap:8px}
+.cl-tool,.cl-secondary{min-height:44px;border-radius:8px;border:1px solid #57637b;background:#273249;color:#eaf0fc;font-weight:750;display:inline-flex;justify-content:center;align-items:center}
+.cl-tool{width:44px}
+.cl-tool:hover:not(:disabled),.cl-secondary:hover{background:#34445e}
+.cl-secondary{padding:8px 13px}
+.cl button:disabled{cursor:default}
+.cl-tool:disabled{opacity:.5}
+.cl-stage{position:relative;height:clamp(380px,calc(100svh - 300px),660px);background:#1b2752;isolation:isolate;overflow:hidden}
+.cl-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+.cl-rooms{position:absolute;inset:0;outline:none}
+.cl-room{position:absolute;padding:0;border:0;border-radius:4px;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cl-room:disabled{cursor:default}
+.cl-room:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+.cl-overlay{position:absolute;inset:0;display:grid;place-items:center;background:#08122bba;line-height:1.35;text-align:center;z-index:2;padding:10px;overflow:auto}
+.cl-panel{width:min(490px,100%);border-radius:12px;border:1px solid #80846c;background:#17223a;padding:clamp(14px,2.6vw,28px);box-shadow:0 6px 30px #090e2190}
+.cl-panel-icon{display:inline-flex;color:#ffd044}
+.cl-panel-icon svg{width:30px;height:30px}
+.cl-panel h2{font:italic 900 clamp(1.9rem,4vw,3rem)/1.1 var(--display);margin:3px 0 0;text-transform:uppercase}
+.cl-panel p{color:#d3dced;margin:10px 0 17px}
+.cl-panel .cl-tip{color:#ffe28a;font-weight:700;margin-top:-6px}
+.cl-panel-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.cl-panel-actions .button svg{width:17px;height:17px}
+.cl-rules{list-style:none;margin:12px 0 14px;padding:0;display:grid;gap:8px;text-align:left}
+.cl-rules li{display:flex;align-items:center;gap:10px;color:#dfe6f4;font-size:.92rem;line-height:1.3}
+.cl-rules li>span{flex:1}
+.cl-chip{display:inline-grid;place-items:center;min-width:40px;height:30px;padding:0 7px;border-radius:9px;border:2px solid #1c1630;font:italic 900 1.2rem/1 var(--display);flex:none}
+.cl-chip+.cl-chip{margin-left:-4px}
+.cl-chip svg{width:18px;height:18px}
+.cl-chip-leo{background:#ffd044;color:#1c1630}
+.cl-chip-add{background:#3fcf91;color:#1c1630}
+.cl-chip-times{background:#a77bff;color:#fff}
+.cl-chip-boss{background:#c81e3c;color:#ffd044}
+.cl-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 18px}
+.cl-picker button{display:grid;gap:3px;padding:10px 6px;border-radius:8px;border:1px solid #445271;background:#1f2a42;color:#dfe6f4;text-align:center}
+.cl-picker button:hover{background:#2a3754}
+.cl-picker small{font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;color:#9fb0cc;font-weight:800}
+.cl-picker b{font:italic 900 1.2rem/1 var(--display);text-transform:uppercase}
+.cl-picker span{font-size:.72rem;line-height:1.25;color:#aab6cc}
+.cl-picker em{font-style:normal;font-size:.72rem;font-weight:800;color:var(--gold)}
+.cl-picker button[aria-pressed=true]{border-color:var(--gold);background:#3a3320;box-shadow:inset 0 0 0 1px var(--gold)}
+.cl-picker button[aria-pressed=true] small{color:var(--gold)}
+.cl-final{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:8px 0 0}
+.cl-final small{font-size:.78rem;letter-spacing:.09em;font-weight:800;text-transform:uppercase;color:#c4d0e4}
+.cl-final b{font:italic 900 clamp(2.6rem,6vw,3.4rem)/1 var(--display);color:var(--gold);font-variant-numeric:tabular-nums}
+.cl-final em{font-style:normal;font-weight:850;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:#201c11;background:var(--gold);padding:3px 9px;border-radius:4px;transform:skewX(-8deg)}
+.cl-final span{color:#c4d0e4;font-weight:700;font-size:.9rem}
+.cl-comms{padding:11px clamp(14px,2.15vw,28px);gap:10px;background:#19243a;color:#e0e9f7;border-top:1px solid #405168;min-height:44px;transition:background .2s}
+.cl-comms p{margin:0;font-size:.96rem;line-height:1.45}
+.cl-comms-mark{display:flex;color:#ffd044}
+.cl-correction{background:#342b2c}
+.cl-praise{background:#1f3532}
+.cl-key-guide{display:flex;gap:16px;align-items:center;margin:16px 0 0;color:#b3bed2;font-size:.86rem;flex-wrap:wrap}
+.cl-key-guide span{display:inline-flex;align-items:center;gap:4px}
+.cl-key-guide svg{width:16px;height:16px;color:var(--gold)}
+.cl-key-guide kbd{font:inherit;font-size:.78rem;padding:2px 6px;color:#e9edf7;background:#222c40;border:1px solid #3e4c65;border-bottom-width:2px;border-radius:4px}
+@keyframes cl-pop{0%{transform:scale(.85)}60%{transform:scale(1.12)}100%{transform:none}}
+@media(max-width:600px){
+ .cl{margin-top:16px}.cl-heading{margin-bottom:12px}
+ .cl-hud{flex-wrap:wrap;gap:8px 12px;padding:10px}
+ .cl-power{gap:9px}.cl-power img{width:38px;height:38px}.cl-power strong{font-size:1.7rem}
+ .cl-math{order:5;flex:1 1 100%;display:flex;align-items:baseline;gap:8px}.cl-math strong{font-size:1.1rem}
+ .cl-hud small{font-size:.66rem;letter-spacing:.055em}
+ .cl-meter{min-width:83px;margin-left:auto}.cl-meter span{font-size:.79rem}
+ .cl-slots{gap:3px}.cl-slots i{width:15px;height:9px}
+ .cl-tool{width:38px;min-height:38px}
+ .cl-stage{height:clamp(380px,calc(100svh - 290px),600px)}
+ .cl-comms{padding:9px 10px;gap:7px}.cl-comms p{font-size:.875rem}
+ .cl-picker{gap:5px;margin-bottom:14px}
+ .cl-picker button{padding:8px 4px;align-content:start}.cl-picker b{font-size:1.05rem}.cl-picker span{display:none}
+ .cl-panel h2{font-size:1.8rem}.cl-panel-icon svg{width:24px;height:24px}
+ .cl-rules{margin:8px 0 12px;gap:6px}.cl-rules li{font-size:.84rem;gap:8px}.cl-chip{height:26px;min-width:34px;font-size:1.05rem}
+ .cl-key-guide{gap:10px;margin-top:13px}
+}
+@media(pointer:coarse){.cl-key-guide{display:none}}
+@media(max-width:420px){.cl-power img{display:none}.cl-hud{column-gap:10px}}
+@media(max-width:360px){.cl-power img{display:none}.cl-panel p{font-size:.85rem}.cl-panel-icon{display:none}}
+@media(max-height:520px) and (orientation:landscape){
+ body:has(.cl) .mast{display:none}
+ main.frame:has(.cl){width:calc(100% - 20px)}
+ .cl{margin:4px auto}
+ .cl-heading{margin-bottom:4px}
+ .cl-heading>div:first-child,.cl-level{display:flex;align-items:center;gap:12px}
+ .cl-heading h1{font-size:1.5rem;margin:0}
+ .cl-level strong{font-size:1.15rem}
+ .cl-hud{padding:3px 10px;flex-wrap:nowrap;gap:14px}.cl-power img{display:none}
+ .cl-power div,.cl-math{display:flex;align-items:center;gap:8px}.cl-power strong{font-size:1.5rem}.cl-math strong{font-size:1.1rem}
+ .cl-meter{display:flex;align-items:center;gap:10px;min-width:0}.cl-slots{margin:0;gap:3px}.cl-slots i{width:15px;height:9px}
+ .cl-hud small{white-space:nowrap}
+ .cl-tool{min-height:32px;height:32px;width:36px}
+ .cl-stage{height:calc(100svh - 118px);min-height:220px}
+ .cl-comms{min-height:26px;padding:3px 10px}.cl-comms p{font-size:.85rem}
+ .cl-key-guide{display:none}.cl-panel{padding:8px 12px}.cl-panel-icon{display:none}
+ .cl-panel h2{font-size:1.65rem}.cl-panel p{margin:5px 0 7px}
+ .cl-rules{margin:6px 0;gap:4px}.cl-rules li{font-size:.8rem}.cl-chip{height:24px;min-width:32px;font-size:1rem}
+ .cl-picker{margin-bottom:8px}.cl-picker button{padding:6px}.cl-picker span{display:none}
+}
+@media(prefers-reduced-motion:reduce){.cl-power.cl-bump strong{animation:none}}
+
+/* Library card and progress thumbnail for Castle Climb: the castle art with number badges. */
+.game-cover.climb-cover,.record-art.climb-cover{container-type:inline-size;overflow:hidden}
+.cc-badge{position:absolute;left:var(--x);top:var(--y);display:grid;place-items:center;min-width:13cqi;padding:0 2.2cqi;height:9.5cqi;border-radius:3cqi;
+  border:.7cqi solid #1c1630;background:var(--c,#ff5468);color:var(--t,#fff);font:italic 900 7cqi/1 var(--display);box-shadow:0 1cqi 2cqi #05091280;transform:rotate(var(--r,0deg))}
+.cc-badge.cc-leo{--c:#ffd044;--t:#1c1630;box-shadow:0 0 4cqi #ffd044}

@@ -43,7 +43,7 @@ const subjects = [
 const quests = [
   {id:'crown-count',subject:'math',title:'Crown Count',topic:'Addition & subtraction',grades:'K–2',level:'Elementary',mascot:'assets/leo-royal.jpg',color:'#71dbff',art:0,hero:'Jump for the number that solves each equation. Collect five crown upgrades to blast through the castle gate.'},
   {id:'number-slasher',subject:'math',title:'Number Slasher',topic:'Speed math, all four operations',grades:'1–5',level:'Elementary',mascot:'assets/leo-champion.jpg',color:'#ff7a8a',art:0,cover:'slasher-cover',hero:'Equations flash and numbers fly. Swing Leo’s sword through the right answer before it drops!'},
-  {id:'castle-climb',subject:'math',title:'Castle Climb',topic:'Multiplication & division',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffcf65',art:1,hero:'Climb the castle towers with Leo, one multiplication or division challenge at a time.'},
+  {id:'castle-climb',subject:'math',title:'Castle Climb',topic:'Compare, add, multiply & divide',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffcf65',art:1,cover:'climb-cover',hero:'Leo can beat any monster with a lower number than his. Grab swords and potions to grow stronger, then beat the boss and free the lamb.'},
   {id:'equation-forge',subject:'math',title:'Equation Forge',topic:'Two-step equations',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#ff9870',art:4,hero:'Enter the royal forge with Leo and solve two-step equations to finish your quest.'},
   {id:'treasure-trail',subject:'math',title:'Treasure Trail',topic:'Fractions',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af',art:2},
   {id:'ratio-rush',subject:'math',title:'Ratio Rush',topic:'Ratios & proportions',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#7bb7ff',art:3},
@@ -98,6 +98,8 @@ function coverClass(q) {
 function coverArt(q) {
   if(q.cover==='keys-cover') return '<span class="kc-key" style="--x:4%;--y:54%;--r:-8deg;--c:#c8a4ff" aria-hidden="true">A</span><span class="kc-key kc-glow" style="--x:21%;--y:30%;--r:4deg" aria-hidden="true">F</span>'
     +'<span class="kc-key" style="--x:38%;--y:58%;--r:9deg;--c:#81e6af" aria-hidden="true">K</span>';
+  if(q.cover==='climb-cover') return '<span class="cc-badge cc-leo" style="--x:8%;--y:58%;--r:-6deg" aria-hidden="true">24</span><span class="cc-badge" style="--x:30%;--y:30%;--r:5deg" aria-hidden="true">18</span>'
+    +'<span class="cc-badge" style="--x:54%;--y:52%;--r:-4deg;--c:#a77bff" aria-hidden="true">×2</span>';
   if(q.cover!=='slasher-cover') return '';
   return '<span class="sc-coin" style="--x:2%;--y:60%;--r:-10deg;--rim:#5b8cff" aria-hidden="true">7</span>'
     +'<span class="sc-coin sc-cut-a" style="--x:28%;--y:32%" aria-hidden="true">12</span><span class="sc-coin sc-cut-b" style="--x:28%;--y:32%" aria-hidden="true">12</span>'
@@ -150,7 +152,8 @@ function progressView() {
 const gameModules = {
   'crown-count':()=>import('./crown-game.mjs'),
   'number-slasher':()=>import('./slasher-game.mjs'),
-  'keys-of-the-kingdom':()=>import('./keys-game.mjs')
+  'keys-of-the-kingdom':()=>import('./keys-game.mjs'),
+  'castle-climb':()=>import('./climb-game.mjs')
 };
 async function route() {
   const hash=location.hash.slice(1)||'library';
@@ -219,7 +222,13 @@ const keysHelp = [
   'Every correct key moves Leo’s story forward. A wrong key just flashes red, so slow down and try again.',
   'Finish a chapter to earn up to three stars. Stars and XP come from keys typed right on the first try.'
 ];
-const questHelp = {'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp};
+const climbHelp = [
+  'Each tower has rooms with monsters, swords and potions. Leo’s power is the gold number above him.',
+  'Tap a room to send Leo in. He beats a monster only if its number is lower than his power, and then its number is added to his.',
+  'Swords add to Leo’s power and potions multiply it. In Dragon Keep, work out each monster’s multiplication or division fact first.',
+  'Beat the boss at the top to free the lamb. A monster with a bigger number knocks Leo out and the tower starts over. Each tower cleared on the first try earns 10 XP.'
+];
+const questHelp = {'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp,'castle-climb':climbHelp};
 document.querySelectorAll('.help-icon,.help-link').forEach(button=>button.addEventListener('click',()=>{
   const lines = questHelp[activeQuest?.id];
   modal.querySelector('ol').innerHTML = lines ? lines.map(line=>'<li>'+line+'</li>').join('') : generalHelp;
