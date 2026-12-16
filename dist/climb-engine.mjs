@@ -1,17 +1,19 @@
 // Castle Climb rules. Leo beats any monster whose number is lower than his power, and its number is added to his.
-// Swords add to his power and potions multiply it. Each tower ends with a boss that guards a caged lamb.
-// Towers are built by playing a winning order forward, then shuffling the rooms, so every tower can be won.
-// The boss is set just below the power that order reaches, so Leo needs (nearly) every room to beat it.
+// Swords add to his power and potions multiply it. Each tower is a long climb of platforms and stairs that ends
+// with a boss guarding a caged lamb. Towers are built by playing a winning order forward along the stairs, then
+// spread over a bigger map with landings, side paths, treasure chests, upgrades and a trader who sells upgrades.
 export const TOWERS = 5;
+// Per tower: platforms, swords, doubling and tripling potions, and big "gate" monsters. `small` is the size of the
+// other monsters as a share of Leo's power when he meets them, which keeps numbers sensible over a long climb.
 export const CASTLES = [
-  {name:'Training Tower', skill:'Compare and add', start:[4,9], rooms:[2,3,3,4,5],
-    items:[[],['add'],['add'],['add'],['add','add']], facts:false, boss:'ogre'},
-  {name:'Sunset Spires', skill:'Add and double', start:[8,15], rooms:[3,4,5,5,6],
-    items:[['add'],['double'],['add','double'],['add','double'],['add','double']], facts:false, boss:'skeleton'},
-  {name:'Dragon Keep', skill:'Multiply and divide', start:[10,20], rooms:[4,5,5,6,7],
-    items:[['add'],['double'],['add','double'],['add','double'],['add','triple']], facts:true, boss:'dragon'}
+  {name:'Training Tower', skill:'Compare and add', start:[3, 6], rooms:[10, 11, 12, 14, 15], small:[.15, .32],
+    swords:[1, 2, 2, 2, 3], doubles:[0, 0, 0, 0, 0], triples:[0, 0, 0, 0, 0], gates:[1, 1, 2, 2, 2], facts:false, boss:'ogre'},
+  {name:'Sunset Spires', skill:'Add and double', start:[6, 10], rooms:[12, 13, 14, 16, 17], small:[.12, .26],
+    swords:[1, 1, 2, 2, 2], doubles:[1, 1, 1, 2, 2], triples:[0, 0, 0, 0, 0], gates:[1, 1, 1, 1, 1], facts:false, boss:'skeleton'},
+  {name:'Dragon Keep', skill:'Multiply and divide', start:[8, 14], rooms:[14, 15, 16, 18, 20], small:[.08, .2],
+    swords:[1, 1, 2, 2, 2], doubles:[1, 1, 1, 1, 1], triples:[0, 0, 0, 1, 1], gates:[1, 1, 1, 1, 1], facts:true, boss:'dragon'}
 ];
-const RANKS = ['slime','bat','goblin','skeleton','ogre'];
+const RANKS = ['slime', 'bat', 'goblin', 'skeleton', 'ogre'];
 
 // A small seeded random generator, so "Try again" rebuilds the same tower.
 function random(seed) {
@@ -42,62 +44,298 @@ function factFor(r, lo, hi) {
   const [a, b] = fits[Math.floor(r() * fits.length)];
   return r() < .5 ? {value:a * b, label:a+' × '+b} : {value:a * b, label:b+' × '+a};
 }
-function monsterFor(r, power, facts) {
-  const lo = Math.max(1, Math.ceil(power * .35)), hi = power - 1;
-  const fact = facts && r() < .85 ? factFor(r, lo, hi) : null;
-  if (fact) return fact;
-  const value = between(r, lo, hi);
+// A monster worth about `value`, always below Leo's power. In Dragon Keep most show a fact instead of a number.
+function monsterFor(r, value, power, facts) {
+  if (facts && r() < .85) {
+    const fact = factFor(r, Math.max(1, Math.round(value * .8)), Math.min(power - 1, Math.max(value, Math.round(value * 1.2))));
+    if (fact) return fact;
+  }
   return {value, label:String(value)};
 }
 
+// Each tower is a map of stone platforms joined by stairs, climbing from Leo's start (level 0) to the boss (top level).
+// Platforms sit on a diamond lattice: on level d a platform's spot has the same parity as d and is between -2 and 2.
+// Stairs join platforms on neighboring levels whose spots differ by 1, so every stair runs along one of the two
+// isometric axes. Leo can walk to a platform once a platform next to it (or his start) has been cleared.
+export const START = -1;
+const SPOTS = level => level % 2 ? [-1, 1] : [-2, 0, 2];
+const joined = (a, b) => Math.abs(a.level - b.level) === 1 && Math.abs(a.spot - b.spot) === 1;
+function pick(r, list, n) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {const j = Math.floor(r() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]];}
+  return copy.slice(0, n);
+}
+// Platform spots, level by level, so that every platform has a stair down to the level below it.
+// Odd levels hold one or two platforms, even levels up to three; the first level always offers two.
+function plan(r, count) {
+  for (let tries = 0; tries < 500; tries++) {
+    const shape = [];
+    for (let level = 1, sum = 0; sum < count; level++) {
+      const x = r();
+      let size = level === 1 ? 2 : level % 2 ? (x < .25 ? 1 : 2) : (x < .15 ? 1 : x < .6 ? 2 : 3);
+      size = Math.min(size, count - sum);
+      shape.push(size); sum += size;
+    }
+    let below = [{level:0, spot:0}], spots = [], ok = true;
+    shape.forEach((size, i) => {
+      if (!ok) return;
+      const level = i + 1, row = pick(r, SPOTS(level), size).map(spot => ({level, spot}));
+      if (!row.every(p => below.some(q => joined(p, q)))) {ok = false; return;}
+      spots.push(...row); below = row;
+    });
+    if (!ok) continue;
+    // The boss stands on the top level, as near the middle as a stair allows.
+    const level = shape.length + 1;
+    const top = SPOTS(level).filter(spot => below.some(q => joined({level, spot}, q))).sort((a, b) => Math.abs(a) - Math.abs(b) || r() - .5);
+    if (top.length) return {spots, boss:{level, spot:top[0]}};
+  }
+  throw new Error('No map for '+count+' platforms');
+}
+// Moves every potion as early as Leo could first reach it. Numbers are set along this order, so drinking a
+// potion later (when it multiplies more) only ever leaves Leo stronger than the numbers expect.
+function potionsEarly(order, home) {
+  const rest = order.filter(p => p.plan !== 'double' && p.plan !== 'triple'), potions = order.filter(p => !rest.includes(p));
+  for (const potion of potions) {
+    let at = rest.length;
+    if (joined(potion, home)) at = 0;
+    else for (let i = 0; i < rest.length; i++) if (joined(potion, rest[i])) {at = i + 1; break;}
+    rest.splice(at, 0, potion);
+  }
+  return rest;
+}
+
+// Tries every order the stairs allow, keeping the least power Leo can have for each set of cleared platforms
+// (potions drunk at the worst moments). Returns the least power after clearing everything, and every set where
+// Leo would have no fight he can win.
+function weakestFinish(places, home, start) {
+  const n = places.length, near = places.map(p => places.reduce((m, q, j) => joined(p, q) ? m | (1 << j) : m, 0));
+  const first = places.reduce((m, q, j) => joined(home, q) ? m | (1 << j) : m, 0);
+  let layer = new Map([[0, start]]);
+  const stuck = [];
+  for (let k = 0; k < n; k++) {
+    const next = new Map();
+    for (const [S, p] of layer) {
+      let open = first, moved = false;
+      for (let i = 0; i < n; i++) if (S & (1 << i)) open |= near[i];
+      open &= ~S;
+      for (let i = 0; i < n; i++) if (open & (1 << i)) {
+        const o = strike(p, places[i]);
+        if (!o.win) continue;
+        moved = true;
+        const T = S | (1 << i), had = next.get(T);
+        if (had === undefined || o.power < had) next.set(T, o.power);
+      }
+      if (!moved) stuck.push([S, p]);
+    }
+    layer = next;
+  }
+  return {low:layer.get((1 << n) - 1), stuck};
+}
+
 export function makeTower(castle, index, seed) {
-  const cfg = CASTLES[castle], r = random(seed * 31 + castle * 7919 + index * 104729 + 17);
-  const count = cfg.rooms[index], plan = Array(count - cfg.items[index].length).fill('monster');
-  // Swords never come first and potions wait until Leo has won at least one fight.
-  for (const kind of cfg.items[index]) plan.splice(between(r, Math.min(1, plan.length), plan.length), 0, kind);
+  const r = random(seed * 31 + castle * 7919 + index * 104729 + 17);
+  // Rare towers would let a player who drinks potions at the worst moments get stuck: build those again.
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const tower = build(r, castle, index, seed);
+    if (tower) return tower;
+  }
+  throw new Error('No fair tower');
+}
+function build(r, castle, index, seed) {
+  const cfg = CASTLES[castle];
+  const count = cfg.rooms[index];
+  const map = plan(r, count);
+  const places = map.spots.map(p => ({...p}));
+  const home = {id:START, level:0, spot:0};
+  // A winning order: Leo always takes a platform joined to one he has cleared.
+  const cleared = [home], order = [];
+  while (order.length < count) {
+    const open = places.filter(p => !cleared.includes(p) && cleared.some(q => joined(p, q)));
+    const next = open[Math.floor(r() * open.length)];
+    cleared.push(next); order.push(next);
+  }
+  // Swords and potions spread through the climb (never in the first two platforms). A few monsters past the
+  // first three platforms are big "gate" monsters worth most of Leo's power at the time.
+  const items = [...Array(cfg.swords[index]).fill('add'), ...Array(cfg.doubles[index]).fill('double'), ...Array(cfg.triples[index]).fill('triple')];
+  const kinds = Array(count - items.length).fill('monster');
+  for (const kind of items) kinds.splice(between(r, Math.min(2, kinds.length), kinds.length), 0, kind);
+  const late = kinds.map((k, i) => k === 'monster' && i >= 3 ? i : -1).filter(i => i >= 0);
+  pick(r, late, cfg.gates[index]).forEach(i => {kinds[i] = 'gate';});
+  order.forEach((p, i) => {p.plan = kinds[i];});
+  const steps = potionsEarly(order, home);
   let power = between(r, ...cfg.start);
-  const start = power, rooms = [];
-  for (const kind of plan) {
-    if (kind === 'monster') {
-      const m = monsterFor(r, power, cfg.facts);
-      rooms.push({kind:'monster', value:m.value, label:m.label});
+  const start = power, after = new Map();
+  let fights = 0;
+  for (const room of steps) {
+    const kind = room.plan;
+    if (kind === 'monster' || kind === 'gate') {
+      // The first few fights are close ones, while the numbers are still small.
+      const f = kind === 'gate' ? .58 + r() * .3 : fights++ < 3 ? .3 + r() * .35 : cfg.small[0] + r() * (cfg.small[1] - cfg.small[0]);
+      const value = Math.max(1, Math.min(power - 1, Math.round(power * f)));
+      const m = monsterFor(r, value, power, cfg.facts);
+      Object.assign(room, {kind:'monster', value:m.value, label:m.label});
       power += m.value;
     } else if (kind === 'add') {
-      const value = Math.max(2, Math.round(power * (.2 + r() * .25)));
-      rooms.push({kind:'item', op:'add', value, label:'+'+value, item:'sword'});
+      const value = Math.max(2, Math.round(power * (.18 + r() * .18)));
+      Object.assign(room, {kind:'item', op:'add', value, label:'+'+value, item:'sword'});
       power += value;
     } else {
       const value = kind === 'triple' ? 3 : 2;
-      rooms.push({kind:'item', op:'times', value, label:'×'+value, item:'potion'});
+      Object.assign(room, {kind:'item', op:'times', value, label:'×'+value, item:'potion'});
       power *= value;
     }
+    delete room.plan;
+    after.set(room, power);
   }
-  // Bigger numbers get bigger monsters.
-  const monsters = rooms.filter(room => room.kind === 'monster').sort((a, b) => a.value - b.value);
-  monsters.forEach((room, i) => {room.monster = RANKS[Math.min(RANKS.length - 1, Math.floor(i * RANKS.length / Math.max(monsters.length, 2)) + (monsters.length < 3 ? 1 : 0))];});
-  // Shuffle the rooms into the tower: one column up to three rooms, two columns above that, so rooms stay big enough to read.
-  const cols = count > 3 ? 2 : 1, floors = Math.ceil(count / cols);
-  const slots = [];
-  for (let f = 0; f < floors; f++) for (let c = 0; c < cols; c++) slots.push({floor:f, col:c});
-  for (let i = slots.length - 1; i > 0; i--) {const j = Math.floor(r() * (i + 1)); [slots[i], slots[j]] = [slots[j], slots[i]];}
-  // With an odd number of rooms in two columns, the spare slot is a plain wall, never on the ground floor.
-  if (slots.length > count) {
-    const spare = slots.findIndex(s => s.floor > 0);
-    slots.push(slots.splice(spare, 1)[0]);
+  // Bigger numbers get bigger monsters, so the climb gets scarier toward the top.
+  const monsters = places.filter(room => room.kind === 'monster').sort((a, b) => a.value - b.value);
+  monsters.forEach((room, i) => {room.monster = RANKS[Math.min(RANKS.length - 1, Math.floor(i * RANKS.length / monsters.length))];});
+  // Number platforms bottom to top and left to right, so their order (and keyboard order) gives nothing away.
+  const rooms = places.sort((a, b) => a.level - b.level || a.spot - b.spot);
+  const {low, stuck} = weakestFinish(places, home, start), slack = Math.max(1, Math.round(low * .03));
+  const boss = low - between(r, 1, slack);
+  const bossNear = places.reduce((m, q, j) => joined(map.boss, q) ? m | (1 << j) : m, 0);
+  if (stuck.some(([S, p]) => !((S & bossNear) && boss < p))) return null;
+  const bossRoom = {kind:'boss', value:boss, label:String(boss), monster:cfg.boss, ...map.boss};
+  const spread = sprawl(r, castle, index, home, rooms, bossRoom, start, after);
+  if (!spread) return null;
+  return {castle, index, seed, start, ...spread, best:power};
+}
+
+// ---------- Spreading the tower out ----------
+// The planned platforms move to a lattice twice as wide and tall, and each stair between two of them gets an empty
+// landing halfway. Side paths branch off to treasure chests, upgrades and the trader. Every side path is a dead end,
+// so none opens a way past a monster: the checks on the planned platforms above still hold for the whole map.
+const WIDE = 5;
+const spotKey = p => p.level+','+p.spot;
+const around = p => [[1, -1], [1, 1], [-1, -1], [-1, 1]].map(([a, b]) => ({level:p.level + a, spot:p.spot + b}));
+function sprawl(r, castle, index, home, core, bossRoom, start, after) {
+  const cfg = CASTLES[castle], potions = cfg.doubles[index] + cfg.triples[index] > 0;
+  const nodes = [], links = [], taken = new Map(), est = new Map();
+  const place = node => {nodes.push(node); taken.set(spotKey(node), node); return node;};
+  const base = {level:0, spot:0, home:true};
+  taken.set(spotKey(base), base); est.set(base, start);
+  const big = new Map([[home, base]]);
+  for (const p of [...core, bossRoom]) {
+    const node = place({...p, level:p.level * 2, spot:p.spot * 2});
+    big.set(p, node);
+    if (after.has(p)) est.set(node, after.get(p));
   }
-  rooms.forEach((room, i) => Object.assign(room, slots[i]));
-  // Number rooms bottom to top, so their order (and keyboard order) gives nothing away.
-  rooms.sort((a, b) => a.floor - b.floor || a.col - b.col);
-  const slack = Math.max(1, Math.round(power * .04));
-  const boss = power - between(r, 1, slack);
-  rooms.push({kind:'boss', value:boss, label:String(boss), monster:cfg.boss, floor:floors, col:0});
-  rooms.forEach((room, id) => {room.id = id;});
-  return {castle, index, seed, start, rooms, cols, floors, spare:slots.length > count ? slots[count] : null, best:power};
+  // A landing halfway along every stair. It opens once either end is cleared, so plan with the weaker end.
+  const all = [home, ...core, bossRoom];
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+    if (!joined(all[i], all[j])) continue;
+    const a = big.get(all[i]), b = big.get(all[j]);
+    const mid = place({kind:'empty', level:(a.level + b.level) / 2, spot:(a.spot + b.spot) / 2});
+    est.set(mid, Math.min(...[a, b].filter(n => est.has(n)).map(n => est.get(n))));
+    links.push([a, mid], [mid, b]);
+  }
+  const top = big.get(bossRoom).level;
+  const open = p => p.level >= 1 && p.level < top - 1 && Math.abs(p.spot) <= WIDE && !taken.has(spotKey(p));
+  // A side path only touches the platform it grows from, so no stair could ever be missing beside it.
+  const alone = (p, from) => around(p).every(q => {const n = taken.get(spotKey(q)); return !n || n === from;});
+  function sidePath(from, length) {
+    const path = [];
+    let tip = from;
+    for (let i = 0; i < length; i++) {
+      const options = around(tip).filter(p => open(p) && alone(p, tip));
+      if (!options.length) break;
+      // Heading away from the middle spreads the castle sideways.
+      options.sort((a, b) => Math.abs(b.spot) - Math.abs(a.spot) + (r() - .5) * 3);
+      const node = place({kind:'empty', level:options[0].level, spot:options[0].spot, side:true});
+      est.set(node, est.get(tip)); links.push([tip, node]);
+      path.push(node); tip = node;
+    }
+    return path;
+  }
+  // Where a side path may start: any platform but the boss's, spread from the bottom of the tower to the top.
+  function grow(share, length) {
+    const roots = [base, ...nodes].filter(n => n.kind !== 'boss' && around(n).some(p => open(p) && alone(p, n)));
+    if (!roots.length) return null;
+    roots.sort((a, b) => Math.abs(a.level - share * top) - Math.abs(b.level - share * top) + (r() - .5) * 4);
+    const path = sidePath(roots[0], length);
+    return path.length ? path.at(-1) : null;
+  }
+  const lengths = () => [1, 2, 2, 3][Math.floor(r() * 4)];
+  // The trader sets up partway up the tower, so Leo has found some gold by then.
+  const trader = grow(.35 + r() * .25, lengths());
+  if (!trader) return null;
+  const traderPower = est.get(trader);
+  const sword = Math.max(3, Math.round(traderPower * (.35 + r() * .15)));
+  const offers = [
+    {type:'add', value:sword, cost:between(r, 6, 9), name:'Sharp sword', label:'+'+sword},
+    {type:'shield', value:1, cost:between(r, 5, 7), name:'Shield', label:'Shield'},
+    potions
+      ? {type:'times', value:2, cost:between(r, 13, 16), name:'Doubling potion', label:'×2'}
+      : (v => ({type:'add', value:v, cost:between(r, 12, 15), name:'Giant sword', label:'+'+v}))(Math.max(6, Math.round(traderPower * (.75 + r() * .2))))
+  ].sort((a, b) => a.cost - b.cost);
+  Object.assign(trader, {kind:'vendor', label:'Shop', offers});
+  // Treasure chests hold gold or, now and then, an upgrade. Upgrades also lie in the open at the ends of side paths.
+  const chests = 3 + Math.floor(index / 2), upgrades = 2 + (index >= 3 ? 1 : 0), finds = [];
+  for (let i = 0; i < chests + upgrades; i++) finds.push(i < chests ? 'chest' : 'upgrade');
+  pick(r, finds, finds.length).forEach((what, i, list) => {
+    const spot = grow((i + .3 + r() * .4) / list.length, lengths());
+    if (!spot) return;
+    const power = est.get(spot), x = r();
+    const upgrade = () => potions && r() < .2 ? {type:'times', value:2}
+      : r() < .65 ? {type:'add', value:Math.max(2, Math.round(power * (.2 + r() * .15)))} : {type:'shield', value:1};
+    if (what === 'chest') Object.assign(spot, {kind:'chest', label:'?', loot:x < .6 ? {type:'gold', value:between(r, 6, 12)} : upgrade()});
+    else {
+      const u = upgrade();
+      Object.assign(spot, u.type === 'add' ? {kind:'item', op:'add', value:u.value, label:'+'+u.value, item:'sword'}
+        : u.type === 'times' ? {kind:'item', op:'times', value:2, label:'×2', item:'potion'}
+        : {kind:'item', op:'shield', value:1, label:'Shield', item:'shield'});
+    }
+  });
+  // A side path that ran out of room may end in an empty platform: those stay as quiet dead ends.
+  // Number platforms bottom to top and left to right (the boss is alone on the top level, so it comes last).
+  nodes.sort((a, b) => a.level - b.level || a.spot - b.spot);
+  nodes.forEach((node, id) => {node.id = id;});
+  base.id = START;
+  const adj = {[START]:[]};
+  for (const node of nodes) adj[node.id] = [];
+  const pairs = links.map(([a, b]) => [a.id, b.id]);
+  for (const [a, b] of pairs) {adj[a].push(b); adj[b].push(a);}
+  const rooms = nodes.map(({home: _, ...node}) => node);
+  return {rooms, adj, links:pairs, levels:top};
+}
+
+// Landings and the trader's platform are open ground from the start; cleared platforms join them.
+export function openGround(tower) {
+  return new Set(tower.rooms.filter(room => room.kind === 'empty' || room.kind === 'vendor').map(room => room.id));
+}
+// The part of the map Leo can walk around: his start and the open ground joined to it.
+export function region(tower, passable) {
+  const seen = new Set([START]), queue = [START];
+  while (queue.length) {
+    const at = queue.shift();
+    for (const n of tower.adj[at]) if (!seen.has(n) && passable.has(n)) {seen.add(n); queue.push(n);}
+  }
+  return seen;
+}
+// Leo can go to a platform joined by a stair to the part of the map he can walk around.
+export function reachable(tower, passable, id, reach = region(tower, passable)) {
+  return !passable.has(id) && tower.adj[id].some(n => reach.has(n));
+}
+// The platforms Leo walks across, from where he stands to the one he picked, over open ground only.
+export function route(tower, passable, from, to) {
+  if (from === to) return [from];
+  const back = new Map([[from, null]]), queue = [from];
+  while (queue.length) {
+    const at = queue.shift();
+    if (tower.adj[at].includes(to)) {
+      const path = [to];
+      for (let p = at; p !== null; p = back.get(p)) path.unshift(p);
+      return path;
+    }
+    for (const n of tower.adj[at]) if (!back.has(n) && (n === START || passable.has(n))) {back.set(n, at); queue.push(n);}
+  }
+  return null;
 }
 
 // The outcome of Leo going into a room with the power he has now.
 export function strike(power, room) {
-  if (room.kind === 'item') return {win:true, power:room.op === 'add' ? power + room.value : power * room.value};
+  if (room.kind === 'item') return {win:true, power:room.op === 'add' ? power + room.value : room.op === 'times' ? power * room.value : power};
   return room.value < power ? {win:true, power:power + room.value} : {win:false, power};
 }
 export function mathText(before, room, after) {
@@ -106,6 +344,9 @@ export function mathText(before, room, after) {
 }
 export const NAMES = {slime:'slime', bat:'bat', goblin:'goblin', skeleton:'skeleton', ogre:'ogre', dragon:'dragon'};
 export function roomName(room) {
-  if (room.kind === 'item') return room.op === 'add' ? 'sword' : 'potion';
+  if (room.kind === 'item') return room.item;
+  if (room.kind === 'chest') return 'treasure chest';
+  if (room.kind === 'vendor') return 'Tally the trader';
+  if (room.kind === 'empty') return 'landing';
   return (room.kind === 'boss' ? 'boss ' : '')+NAMES[room.monster];
 }

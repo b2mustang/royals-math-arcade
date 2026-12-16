@@ -43,7 +43,7 @@ const subjects = [
 const quests = [
   {id:'crown-count',subject:'math',title:'Crown Count',topic:'Addition & subtraction',grades:'K–2',level:'Elementary',mascot:'assets/leo-royal.jpg',color:'#71dbff',art:0,hero:'Jump for the number that solves each equation. Collect five crown upgrades to blast through the castle gate.'},
   {id:'number-slasher',subject:'math',title:'Number Slasher',topic:'Speed math, all four operations',grades:'1–5',level:'Elementary',mascot:'assets/leo-champion.jpg',color:'#ff7a8a',art:0,cover:'slasher-cover',hero:'Equations flash and numbers fly. Swing Leo’s sword through the right answer before it drops!'},
-  {id:'castle-climb',subject:'math',title:'Castle Climb',topic:'Compare, add, multiply & divide',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffcf65',art:1,cover:'climb-cover',hero:'Leo can beat any monster with a lower number than his. Grab swords and potions to grow stronger, then beat the boss and free the lamb.'},
+  {id:'castle-climb',subject:'math',title:'Castle Climb',topic:'Compare, add, multiply & divide',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffcf65',art:1,cover:'climb-cover',hero:'Explore a big dungeon of stairs and stone platforms. Leo beats any monster with a lower number than his. Open chests, shop for upgrades and grab swords and potions to grow stronger, then beat the boss and free the lamb.'},
   {id:'equation-forge',subject:'math',title:'Equation Forge',topic:'Two-step equations',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#ff9870',art:4,hero:'Enter the royal forge with Leo and solve two-step equations to finish your quest.'},
   {id:'treasure-trail',subject:'math',title:'Treasure Trail',topic:'Fractions',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af',art:2},
   {id:'ratio-rush',subject:'math',title:'Ratio Rush',topic:'Ratios & proportions',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#7bb7ff',art:3},
@@ -223,10 +223,12 @@ const keysHelp = [
   'Finish a chapter to earn up to three stars. Stars and XP come from keys typed right on the first try.'
 ];
 const climbHelp = [
-  'Each tower has rooms with monsters, swords and potions. Leo’s power is the gold number above him.',
-  'Tap a room to send Leo in. He beats a monster only if its number is lower than his power, and then its number is added to his.',
+  'Each tower is a big dungeon of stone platforms joined by stairs, with monsters, swords, potions and treasure chests. Leo’s power is the blue number above him.',
+  'Tap a platform to send Leo there. He beats a monster only if its number is lower than his power, and then its number is added to his.',
   'Swords add to Leo’s power and potions multiply it. In Dragon Keep, work out each monster’s multiplication or division fact first.',
-  'Beat the boss at the top to free the lamb. A monster with a bigger number knocks Leo out and the tower starts over. Each tower cleared on the first try earns 10 XP.'
+  'Open chests for gold, then spend it at Tally the owl’s shop on swords, potions and shields. A shield blocks one monster that is too strong.',
+  'Leo can only walk past monsters he has beaten. Drag the dungeon, or use the mouse wheel, to look around the castle.',
+  'Beat the boss at the top to free the lamb. A monster with a bigger number knocks Leo back down the stairs: he keeps his progress, but only towers cleared without a knock-back earn 10 XP.'
 ];
 const questHelp = {'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp,'castle-climb':climbHelp};
 document.querySelectorAll('.help-icon,.help-link').forEach(button=>button.addEventListener('click',()=>{

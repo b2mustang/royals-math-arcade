@@ -21,6 +21,13 @@
 .cl-power.cl-bump strong{animation:cl-pop .4s ease-out}
 .cl-math{display:grid;gap:3px;margin-right:auto;min-width:0}
 .cl-math strong{font-size:clamp(1.15rem,2.3vw,1.7rem);font-weight:850;line-height:1.05;color:#fff4c2;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-purse{display:grid;gap:4px}
+.cl-purse>div{display:flex;gap:12px;align-items:center}
+.cl-purse span{display:inline-flex;align-items:center;gap:4px}
+.cl-purse strong{font:italic 900 clamp(1.3rem,2.3vw,1.7rem)/1 var(--display);color:#fff4c2;font-variant-numeric:tabular-nums}
+.cl-purse svg{width:22px;height:22px}
+.cl-purse .cl-shields[hidden]{display:none}
+.cl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .cl-meter{min-width:134px}
 .cl-meter>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .cl-meter span{font-size:.9rem;color:var(--gold);font-weight:800}
@@ -36,9 +43,15 @@
 .cl-secondary{padding:8px 13px}
 .cl button:disabled{cursor:default}
 .cl-tool:disabled{opacity:.5}
-.cl-stage{position:relative;height:clamp(380px,calc(100svh - 300px),660px);background:#1b2752;isolation:isolate;overflow:hidden}
+.cl-stage{position:relative;height:clamp(380px,calc(100svh - 300px),660px);background:#141b2f;isolation:isolate;overflow:hidden}
 .cl-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
 .cl-rooms{position:absolute;inset:0;outline:none}
+.cl-peek{position:absolute;left:10px;z-index:1;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 15px 6px 11px;border-radius:999px;border:1px solid #edc465;background:#141b2fe0;color:#ffe9a8;font-weight:800;font-size:.86rem;box-shadow:0 4px 14px #0009}
+.cl-peek:hover{background:#25304a}
+.cl-peek svg{width:18px;height:18px}
+.cl-peek-up{top:10px}
+.cl-peek-down{bottom:10px}
+.cl-peek[hidden]{display:none}
 .cl-room{position:absolute;padding:0;border:0;border-radius:4px;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .cl-room:disabled{cursor:default}
 .cl-room:focus-visible{outline:3px solid #fff;outline-offset:-5px}
@@ -49,6 +62,7 @@
 .cl-panel h2{font:italic 900 clamp(1.9rem,4vw,3rem)/1.1 var(--display);margin:3px 0 0;text-transform:uppercase}
 .cl-panel p{color:#d3dced;margin:10px 0 17px}
 .cl-panel .cl-tip{color:#ffe28a;font-weight:700;margin-top:-6px}
+.cl-panel .cl-note{font-size:.85rem;color:#aab6cc;margin-top:-8px}
 .cl-panel-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .cl-panel-actions .button svg{width:17px;height:17px}
 .cl-rules{list-style:none;margin:12px 0 14px;padding:0;display:grid;gap:8px;text-align:left}
@@ -57,10 +71,24 @@
 .cl-chip{display:inline-grid;place-items:center;min-width:40px;height:30px;padding:0 7px;border-radius:9px;border:2px solid #1c1630;font:italic 900 1.2rem/1 var(--display);flex:none}
 .cl-chip+.cl-chip{margin-left:-4px}
 .cl-chip svg{width:18px;height:18px}
-.cl-chip-leo{background:#ffd044;color:#1c1630}
+.cl-chip-leo{background:#2f7bff;color:#fff}
 .cl-chip-add{background:#3fcf91;color:#1c1630}
 .cl-chip-times{background:#a77bff;color:#fff}
 .cl-chip-boss{background:#c81e3c;color:#ffd044}
+.cl-chip-gold{background:#ffcf49;color:#1c1630}
+.cl-chip-shield{background:#4f8cff;color:#fff}
+.cl-purse-line{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
+.cl-purse-line svg{width:20px;height:20px}
+.cl-shop{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px;text-align:left}
+.cl-shop li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:#1f2a42;border:1px solid #445271}
+.cl-shop li>span{flex:1;display:grid;gap:2px;min-width:0}
+.cl-shop strong{color:#fff;font-size:.98rem}
+.cl-shop small{color:#aab6cc;font-size:.8rem;line-height:1.25}
+.cl-shop em{font-style:normal;font-weight:850;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:#9fe6b8;padding:0 8px}
+.cl-buy{display:inline-flex;align-items:center;gap:5px;min-height:44px;min-width:76px;justify-content:center;padding:6px 12px;border-radius:8px;border:1px solid #edc465;background:#3a3320;color:#ffe9a8;font:italic 900 1.25rem/1 var(--display)}
+.cl-buy:hover:not(:disabled){background:#4a4128}
+.cl-buy:disabled{opacity:.45;border-color:#57637b;background:#273249;color:#c4d0e4}
+.cl-buy svg{width:18px;height:18px}
 .cl-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 18px}
 .cl-picker button{display:grid;gap:3px;padding:10px 6px;border-radius:8px;border:1px solid #445271;background:#1f2a42;color:#dfe6f4;text-align:center}
 .cl-picker button:hover{background:#2a3754}
@@ -89,9 +117,12 @@
  .cl{margin-top:16px}.cl-heading{margin-bottom:12px}
  .cl-hud{flex-wrap:wrap;gap:8px 12px;padding:10px}
  .cl-power{gap:9px}.cl-power img{width:38px;height:38px}.cl-power strong{font-size:1.7rem}
- .cl-math{order:5;flex:1 1 100%;display:flex;align-items:baseline;gap:8px}.cl-math strong{font-size:1.1rem}
+ .cl-math{order:5;display:flex;align-items:baseline;gap:8px;min-width:0}.cl-math strong{font-size:1.1rem}
  .cl-hud small{font-size:.66rem;letter-spacing:.055em}
  .cl-meter{min-width:83px;margin-left:auto}.cl-meter span{font-size:.79rem}
+ .cl-purse{order:6;display:flex;align-items:center;gap:8px}.cl-purse strong{font-size:1.15rem}.cl-purse svg{width:18px;height:18px}
+ .cl-math{flex:1 1 auto}
+ .cl-shop li{padding:6px 8px;gap:8px}.cl-shop small{font-size:.74rem}.cl-buy{min-width:64px;padding:6px 9px;font-size:1.1rem}
  .cl-slots{gap:3px}.cl-slots i{width:15px;height:9px}
  .cl-tool{width:38px;min-height:38px}
  .cl-stage{height:clamp(380px,calc(100svh - 290px),600px)}
@@ -115,6 +146,7 @@
  .cl-level strong{font-size:1.15rem}
  .cl-hud{padding:3px 10px;flex-wrap:nowrap;gap:14px}.cl-power img{display:none}
  .cl-power div,.cl-math{display:flex;align-items:center;gap:8px}.cl-power strong{font-size:1.5rem}.cl-math strong{font-size:1.1rem}
+ .cl-purse{display:flex;align-items:center;gap:8px}.cl-purse strong{font-size:1.2rem}
  .cl-meter{display:flex;align-items:center;gap:10px;min-width:0}.cl-slots{margin:0;gap:3px}.cl-slots i{width:15px;height:9px}
  .cl-hud small{white-space:nowrap}
  .cl-tool{min-height:32px;height:32px;width:36px}
@@ -131,4 +163,4 @@
 .game-cover.climb-cover,.record-art.climb-cover{container-type:inline-size;overflow:hidden}
 .cc-badge{position:absolute;left:var(--x);top:var(--y);display:grid;place-items:center;min-width:13cqi;padding:0 2.2cqi;height:9.5cqi;border-radius:3cqi;
   border:.7cqi solid #1c1630;background:var(--c,#ff5468);color:var(--t,#fff);font:italic 900 7cqi/1 var(--display);box-shadow:0 1cqi 2cqi #05091280;transform:rotate(var(--r,0deg))}
-.cc-badge.cc-leo{--c:#ffd044;--t:#1c1630;box-shadow:0 0 4cqi #ffd044}
+.cc-badge.cc-leo{--c:#2f7bff;--t:#fff;box-shadow:0 0 4cqi #46e0ff}

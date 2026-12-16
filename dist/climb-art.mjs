@@ -1,17 +1,21 @@
-// Castle Climb artwork, all drawn on canvas: the castle, its monsters, swords, potions and the caged lamb.
-// Leo and the lamb are the Keys of the Kingdom drawings. Field units: the stage is always H units tall.
+// Castle Climb artwork, all drawn on canvas: an isometric dungeon of stone platforms joined by stairs, its monsters,
+// swords, potions, shields, treasure chests, Tally the owl's trading stall and the caged lamb. Leo is the arcade's
+// adult knight; the lamb is the Keys of the Kingdom drawing.
+// Field units: the view is always H units tall; the map can be much wider and taller, and the game moves a camera over
+// it. P is one lattice step: a platform is 1.2 P wide on screen.
+import {START} from './climb-engine.mjs';
 export const H = 720;
 const FONT = '"Barlow Condensed", Impact, "Arial Narrow", sans-serif';
 const INK = '#1c1630';
-const GROUND = 92;
-// One look per castle: a sunny training tower, the spires at sunset, the dragon's keep at night.
+const HALF = .3, BOSS_HALF = .38, RISE = .36, LEVEL = .5 + RISE, DEPTH = 2.4, STAIR = .36;
+// One look per castle: blue-grey stone over a misty drop, rosy sandstone at sunset, the dragon's keep over lava.
 const THEMES = [
-  {sky:['#3d8fe0','#7cc1f5','#cdeeff'], sun:'#fff6c2', far:'#7aa9cf', hills:'#4f9a5f', hillsDark:'#3b7f4e', grass:'#5fb555', dirt:'#7b5a3a',
-    stone:'#9aa0b4', stoneDark:'#767c93', mortar:'#5d6278', room:'#4a4462', roomDark:'#352f4a', banner:'#2f56a0', glass:'#a9dcff'},
-  {sky:['#2f2462','#a8487a','#f6a05b'], sun:'#ffe1a0', far:'#7b4570', hills:'#5b3554', hillsDark:'#43284a', grass:'#6f9a4f', dirt:'#6e4b36',
-    stone:'#a3908f', stoneDark:'#7f6d70', mortar:'#5f4f57', room:'#4d3a4f', roomDark:'#36283a', banner:'#c23b55', glass:'#ffc58a'},
-  {sky:['#0b0a24','#1d1750','#382a7a'], sun:'#f4f0ff', far:'#2c2660', hills:'#251f4c', hillsDark:'#19153a', grass:'#3f6a4a', dirt:'#4a3a3a',
-    stone:'#6f6b8a', stoneDark:'#55516e', mortar:'#3c3954', room:'#2e2944', roomDark:'#1f1b31', banner:'#7a3fd0', glass:'#6b5cc0', stars:true}
+  {abyss:['#2b3858','#141b2f','#06090f'], glow:'#4f7fd6', top:'#aab4c9', topDark:'#8792ab', seam:'#5d6782', left:'#4a5470', right:'#646f8d',
+    mortar:'#323a54', lip:'#c9d2e5', banner:'#2f56a0', mote:'#bcd6ff'},
+  {abyss:['#4d2848','#27142c','#0d0510'], glow:'#ff8a5c', top:'#d3b19e', topDark:'#b18e7e', seam:'#7b5a57', left:'#6a4552', right:'#8a5f67',
+    mortar:'#43283a', lip:'#eed6c4', banner:'#c23b55', mote:'#ffd2a8'},
+  {abyss:['#22163a','#120a1e','#2c0b08'], glow:'#ff5a24', top:'#938cad', topDark:'#736c93', seam:'#4c4669', left:'#36304f', right:'#4c466b',
+    mortar:'#221d35', lip:'#b0a9ca', banner:'#7a3fd0', mote:'#ffa452', embers:true}
 ];
 const wave = n => Math.sin(n * 37.31 + 18) * .5 + .5;
 const images = {};
@@ -19,10 +23,12 @@ function image(src) {
   if (!images[src]) {images[src] = new Image(); images[src].src = src;}
   return images[src];
 }
-export const LEO = 'assets/keys/leo-cub-idle.png';
+// Adult Leo, cut out of the arcade's knight painting. The left-facing copy keeps his shield's letters readable.
+export const LEO_RIGHT = 'assets/climb/leo-knight-right.webp';
+export const LEO_LEFT = 'assets/climb/leo-knight-left.webp';
 export const LAMB = 'assets/keys/lamb-stand.png';
 export const LAMB_SCARED = 'assets/keys/lamb-scared.png';
-export function preload() {return Promise.all([LEO, LAMB, LAMB_SCARED].map(src => image(src).decode?.().catch(() => {})));}
+export function preload() {return Promise.all([LEO_RIGHT, LEO_LEFT, LAMB, LAMB_SCARED].map(src => image(src).decode?.().catch(() => {})));}
 
 function rr(c, x, y, w, h, r) {
   c.beginPath();
@@ -32,7 +38,34 @@ function rr(c, x, y, w, h, r) {
 function ell(c, x, y, rx, ry, rot = 0) {c.beginPath(); c.ellipse(x, y, Math.max(.1, rx), Math.max(.1, ry), rot, 0, Math.PI * 2);}
 function ink(c, w) {c.strokeStyle = INK; c.lineWidth = w; c.lineJoin = 'round'; c.lineCap = 'round';}
 function paint(c, fill, w) {c.fillStyle = fill; c.fill(); if (w) {ink(c, w); c.stroke();}}
-// A bone or limb: a thick ink stroke with a thinner colored stroke on top.
+function poly(c, points) {c.beginPath(); c.moveTo(...points[0]); for (const p of points.slice(1)) c.lineTo(...p); c.closePath();}
+const lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+const down = (p, d) => [p[0], p[1] + d];
+function rgb(color) {const n = parseInt(color.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255];}
+function mix(a, b, k) {const x = rgb(a), y = rgb(b); return 'rgb('+x.map((v, i) => Math.round(v + (y[i] - v) * k)).join(',')+')';}
+// A theme's colors, sunk into the dark by `fog` (0 to 1) for platforms far off in the background.
+function shade(t, fog) {
+  const out = {...t};
+  if (fog) for (const key of ['top', 'topDark', 'seam', 'left', 'right', 'mortar', 'lip']) out[key] = mix(t[key], t.abyss[1], fog);
+  return out;
+}
+// Paints a flash of `color` over a drawing only (not the scene behind it), using an offscreen canvas.
+// `box` is in the current drawing units and `paintFn` draws into the context it is given.
+const scratch = typeof document === 'undefined' ? null : document.createElement('canvas');
+function tinted(c, box, color, alpha, paintFn) {
+  if (!scratch || alpha <= 0) return;
+  const m = c.getTransform(), k = Math.min(4, Math.hypot(m.a, m.b) || 1);
+  const w = Math.ceil(box.w * k), h = Math.ceil(box.h * k);
+  if (w < 1 || h < 1) return;
+  scratch.width = w; scratch.height = h;
+  const g = scratch.getContext('2d');
+  g.setTransform(k, 0, 0, k, -box.x * k, -box.y * k);
+  paintFn(g);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, w, h);
+  c.save(); c.globalAlpha *= alpha; c.drawImage(scratch, box.x, box.y, box.w, box.h); c.restore();
+}
+// A limb or bone: a thick ink stroke with a thinner colored stroke on top.
 function limb(c, points, width, color, lw) {
   c.beginPath(); c.moveTo(...points[0]);
   for (const p of points.slice(1)) c.lineTo(...p);
@@ -41,169 +74,272 @@ function limb(c, points, width, color, lw) {
   c.strokeStyle = color; c.lineWidth = width; c.stroke();
 }
 
-// Where everything goes: Leo's start on the grass at the left, the tower to the right of it.
+// ---------- Where everything goes ----------
+// Level d sits LEVEL * P higher than level d - 1; spot l sits l * P to the right of the middle. P keeps platforms a
+// comfortable size to tap, and the map is as wide and tall as the castle needs.
 export function layout(tower, width) {
-  const groundY = H - GROUND, wall = 14, top = 74;
-  const floors = tower.floors + 1;
-  const roomH = Math.min(150, (groundY - top - wall * (floors + 1)) / floors);
-  const leoZone = Math.max(104, Math.min(width * .3, 360));
-  const area = width - leoZone - 14;
-  const roomW = Math.max(96, Math.min(tower.cols === 1 ? 290 : 240, (area - wall * (tower.cols + 1)) / tower.cols));
-  const towerW = roomW * tower.cols + wall * (tower.cols + 1), towerH = roomH * floors + wall * (floors + 1);
-  const x0 = leoZone + Math.max(0, (area - towerW) / 2), y0 = groundY - towerH;
-  const rect = slot => slot.kind === 'boss'
-    ? {x:x0 + wall, y:y0 + wall, w:towerW - wall * 2, h:roomH}
-    : {x:x0 + wall + slot.col * (roomW + wall), y:groundY - (slot.floor + 1) * (roomH + wall), w:roomW, h:roomH};
-  return {groundY, wall, roomH, roomW, width, tower:{x:x0, y:y0, w:towerW, h:towerH},
-    rooms:tower.rooms.map(rect), spare:tower.spare && rect(tower.spare), start:{x:leoZone * .5, y:groundY + 8}};
-}
-// Leo stands on the left of a room; the monster or item, and the boss's cage, stand to his right.
-export function leoSpot(lay, id) {
-  if (id === null) return lay.start;
-  const r = lay.rooms[id], boss = id === lay.rooms.length - 1;
-  return {x:r.x + r.w * (boss ? .17 : .26), y:r.y + r.h - 6};
-}
-export function occupantSpot(lay, id) {
-  const r = lay.rooms[id], boss = id === lay.rooms.length - 1;
-  return {x:r.x + r.w * (boss ? .52 : .68), y:r.y + r.h - 6};
-}
-export function cageSpot(lay) {
-  const r = lay.rooms.at(-1);
-  return {x:r.x + r.w * .85, y:r.y + r.h - 6};
-}
-export const leoHeight = lay => Math.min(118, lay.roomH * .74);
-const SIZES = {slime:.46, bat:.52, goblin:.6, skeleton:.66, ogre:.7, dragon:.84};
-export function monsterSize(lay, room) {
-  return lay.roomH * (room.kind === 'boss' ? .84 : room.kind === 'item' ? .46 : SIZES[room.monster]);
-}
-
-// ---------- The backdrop, painted once per tower and screen size ----------
-function sky(c, t, w) {
-  const g = c.createLinearGradient(0, 0, 0, H);
-  t.sky.forEach((color, i) => g.addColorStop(i / (t.sky.length - 1) * .85, color));
-  c.fillStyle = g; c.fillRect(0, 0, w, H);
-  if (t.stars) for (let i = 0; i < 70; i++) {
-    c.globalAlpha = .35 + wave(i * 3.1) * .6; c.fillStyle = '#fff';
-    ell(c, wave(i) * w, wave(i * 7.7) * H * .55, 1.2 + wave(i * 2) * 1.3, 1.2 + wave(i * 2) * 1.3); c.fill();
+  const nodes = [{id:START, level:0, spot:0}, ...tower.rooms];
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const n of nodes) {
+    const boss = n.kind === 'boss', half = boss ? BOSS_HALF : HALF, y = -n.level * LEVEL;
+    x0 = Math.min(x0, n.spot - half * 2 - .3); x1 = Math.max(x1, n.spot + half * 2 + .3);
+    // Extra headroom over the boss keeps its fight clear of the top of the view.
+    y0 = Math.min(y0, y - (boss ? 2.7 : 1.6)); y1 = Math.max(y1, y + half + .5);
   }
-  c.globalAlpha = 1;
-  const sx = w * .12, sy = H * .16;
-  const glow = c.createRadialGradient(sx, sy, 5, sx, sy, 160);
-  glow.addColorStop(0, t.sun + 'cc'); glow.addColorStop(1, t.sun + '00');
-  c.fillStyle = glow; c.fillRect(0, 0, w, H);
-  c.fillStyle = t.sun; ell(c, sx, sy, 34, 34); c.fill();
-  if (!t.stars) {
-    c.fillStyle = '#ffffff'; c.globalAlpha = .75;
-    for (let i = 0; i < 4; i++) {
-      const cx = wave(i * 5.3) * w, cy = 70 + wave(i * 9.1) * 130, k = .7 + wave(i) * .6;
-      for (const [dx, dy, r] of [[-38, 6, 22], [-10, -8, 30], [24, 2, 24], [48, 10, 16]]) {ell(c, cx + dx * k, cy + dy * k, r * k, r * k * .8); c.fill();}
+  const P = Math.max(84, Math.min(116, width / 5.4));
+  const wide = (x1 - x0) * P, mapW = Math.max(width, wide);
+  const tall = (y1 - y0) * P + 16, mapH = Math.max(H, tall);
+  const ox = mapW / 2 - (x0 + x1) / 2 * P, oy = (mapH - tall) / 2 + 8 - y0 * P;
+  const seed = tower.seed % 997 + tower.index * 13.7 + tower.castle * 101.3;
+  const spots = {}, torches = [];
+  for (const n of nodes) {
+    const boss = n.kind === 'boss', half = boss ? BOSS_HALF : HALF;
+    const s = {id:n.id, kind:n.kind, x:ox + n.spot * P, y:oy - n.level * LEVEL * P, level:n.level, spot:n.spot, half, boss, pillars:[]};
+    const hw = half * 2 * P, hh = half * P;
+    // Pillars: torch pillars at the boss's side corners, a pillar at the back corner of some platforms.
+    if (boss) s.pillars.push({x:s.x - hw * .84, y:s.y, h:P * .95, torch:true}, {x:s.x + hw * .84, y:s.y, h:P * .95, torch:true});
+    else if (n.id !== START && n.kind !== 'vendor' && n.kind !== 'chest' && wave(seed + n.id * 3.3) > (n.kind === 'empty' ? .7 : .5)) {
+      s.pillars.push({x:s.x, y:s.y - hh * .8, h:P * (.7 + wave(seed + n.id) * .25), torch:wave(seed * 2 + n.id * 5.1) > .45});
     }
+    for (const p of s.pillars) if (p.torch) torches.push({x:p.x, y:p.y - p.h - P * .09});
+    spots[n.id] = s;
+  }
+  // A chest or the trader's stall stands on the far side of its platform from the stair, and Leo stops on the near side.
+  for (const n of tower.rooms) {
+    if (n.kind !== 'chest' && n.kind !== 'vendor') continue;
+    const s = spots[n.id], u = axis({P}, s, spots[tower.adj[n.id][0]]);
+    s.thing = {x:s.x - u.x * .24, y:s.y - u.y * .24};
+    s.stand = {x:s.x + u.x * .2, y:s.y + u.y * .2};
+  }
+  // Background platforms, sunk into the dark away from the castle's own, fill the rest of the dungeon.
+  const used = new Set(nodes.map(n => n.level+','+n.spot)), decor = [];
+  const crowded = (level, spot) => [[0, 0], [1, 1], [1, -1], [-1, 1], [-1, -1], [0, 2], [0, -2]].some(([a, b]) => used.has((level + a)+','+(spot + b)));
+  const reach = Math.ceil(mapW / 2 / P) + 2, mid = Math.round((ox - mapW / 2) / -P);
+  for (let level = -2; level <= tower.levels + 3; level++) for (let spot = mid - reach; spot <= mid + reach; spot++) {
+    if (Math.abs(spot - level) % 2 || crowded(level, spot)) continue;
+    if (wave(seed + level * 7.13 + spot * 3.71) < .5) continue;
+    const sink = (.4 + wave(seed * 1.3 + level * 2.1 + spot * 5.3) * 1.2) * P;
+    const x = ox + spot * P, y = oy - level * LEVEL * P + sink;
+    if (x < -P || x > mapW + P || y < -.4 * P || y > mapH + .4 * P) continue;
+    decor.push({x, y, level, half:HALF * (.85 + wave(level * 1.7 + spot) * .35), fog:.45 + Math.min(.4, sink / P * .28),
+      pillar:wave(spot * 9.1 + level + seed) > .6 ? P * (.6 + wave(spot + level * 2) * .5) : 0});
+  }
+  return {P, width, mapW, mapH, spots, links:tower.links, boss:tower.rooms.at(-1).id, decor, torches, seed};
+}
+// A flat step along the stair joining platform a to its neighbor b.
+function axis(lay, a, b) {return {x:Math.sign(b.spot - a.spot) * lay.P, y:-Math.sign(b.level - a.level) * lay.P / 2};}
+// The point on platform `from` where the stair to `toward` lands, `inset` lattice steps in from the edge.
+export function edgeSpot(lay, from, toward, inset = 0) {
+  const a = lay.spots[from], b = lay.spots[toward], u = axis(lay, a, b), k = a.half - inset;
+  return {x:a.x + u.x * k, y:a.y + u.y * k};
+}
+// Where Leo stands on a platform: the middle, or beside a chest or the stall.
+export function centerSpot(lay, id) {const s = lay.spots[id]; return s.stand ? {...s.stand} : {x:s.x, y:s.y};}
+export function occupantSpot(lay, id) {
+  const s = lay.spots[id];
+  return s.boss ? {x:s.x - lay.P * .2, y:s.y + lay.P * .06} : s.thing ? {...s.thing} : {x:s.x, y:s.y - lay.P * .05};
+}
+export function cageSpot(lay) {const s = lay.spots[lay.boss]; return {x:s.x + lay.P * .34, y:s.y - lay.P * .06};}
+export const leoHeight = lay => lay.P * 1.02;
+const SIZES = {slime:.56, bat:.64, goblin:.74, skeleton:.8, ogre:.86, dragon:1};
+const THINGS = {boss:1.1, item:.56, chest:.62, vendor:.95, empty:.3};
+export function monsterSize(lay, room) {return lay.P * (THINGS[room.kind] ?? SIZES[room.monster]);}
+// How far above its feet a monster or item reaches.
+export function reachOf(lay, room) {return monsterSize(lay, room) * (room.kind === 'item' ? 1.3 : room.kind === 'vendor' ? 1.12 : 1.02);}
+// The tap area for a platform: its top and whatever stands on it.
+export function roomBox(lay, id) {
+  const s = lay.spots[id], kind = s.kind, w = s.boss ? 1.3 : 1.1;
+  const top = s.boss ? 1.5 : kind === 'empty' ? .42 : kind === 'chest' ? .95 : kind === 'vendor' ? 1.3 : 1.22;
+  return {x:s.x - w * lay.P / 2, y:s.y - top * lay.P, w:w * lay.P, h:(top + s.half + .03) * lay.P};
+}
+export const badgeSize = lay => Math.max(21, Math.min(36, lay.P * .31));
+
+// ---------- The dungeon, painted once per tower and screen size ----------
+function abyss(c, t, w, H, P, seed) {
+  const g = c.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, t.abyss[0]); g.addColorStop(.55, t.abyss[1]); g.addColorStop(1, t.abyss[2]);
+  c.fillStyle = g; c.fillRect(0, 0, w, H);
+  // A glow far below: blue mist, a sunset haze, or the dragon's lava.
+  const glow = c.createRadialGradient(w / 2, H * 1.2, 20, w / 2, H * 1.2, Math.max(w, H) * .8);
+  glow.addColorStop(0, t.glow + '70'); glow.addColorStop(1, t.glow + '00');
+  c.fillStyle = glow; c.fillRect(0, 0, w, H);
+  // Huge pillars far off in the dark.
+  for (let i = 0; i < Math.ceil(w / 140); i++) {
+    const px = (i + .2 + wave(seed + i * 4.7) * .6) * 140, pw = (.3 + wave(i * 2.9 + seed) * .4) * P, top = wave(i * 6.1 + seed) * H * .45;
+    const face = c.createLinearGradient(px - pw / 2, 0, px + pw / 2, 0);
+    face.addColorStop(0, mix(t.abyss[1], t.left, .35)); face.addColorStop(.5, mix(t.abyss[1], t.left, .35)); face.addColorStop(.51, mix(t.abyss[1], t.right, .3)); face.addColorStop(1, mix(t.abyss[1], t.right, .3));
+    c.globalAlpha = .7;
+    c.fillStyle = face; c.fillRect(px - pw / 2, top, pw, H - top);
+    c.fillRect(px - pw * .65, top - pw * .28, pw * 1.3, pw * .3);
     c.globalAlpha = 1;
   }
+  const veil = c.createLinearGradient(0, 0, 0, H);
+  veil.addColorStop(0, t.abyss[0] + '00'); veil.addColorStop(1, t.abyss[2] + 'cc');
+  c.fillStyle = veil; c.fillRect(0, 0, w, H);
 }
-function hills(c, t, w, groundY) {
-  c.fillStyle = t.far;
-  c.beginPath(); c.moveTo(0, groundY);
-  for (let x = 0; x <= w + 40; x += 40) c.lineTo(x, groundY - 150 - wave(x * .013) * 110);
-  c.lineTo(w, groundY); c.fill();
-  c.fillStyle = t.hills;
-  c.beginPath(); c.moveTo(0, groundY);
-  for (let x = 0; x <= w + 30; x += 30) c.lineTo(x, groundY - 60 - Math.sin(x * .006 + 1) * 30 - wave(x * .03) * 16);
-  c.lineTo(w, groundY); c.fill();
-  c.fillStyle = t.grass; c.fillRect(0, groundY, w, H - groundY);
-  c.fillStyle = t.dirt; c.fillRect(0, groundY + 26, w, H - groundY);
-  c.fillStyle = t.hillsDark;
-  for (let x = 0; x < w; x += 14) {c.beginPath(); c.moveTo(x, groundY + 2); c.lineTo(x + 5, groundY - 8 - wave(x) * 8); c.lineTo(x + 9, groundY + 2); c.fill();}
-  c.fillStyle = '#00000022';
-  for (let i = 0; i < w / 40; i++) {ell(c, wave(i * 4.1) * w, groundY + 40 + wave(i * 2.3) * 40, 10 + wave(i) * 12, 4); c.fill();}
-}
-function bricks(c, t, x, y, w, h, size = 22) {
-  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
-  c.fillStyle = t.stone; c.fillRect(x, y, w, h);
-  c.strokeStyle = t.mortar; c.lineWidth = 2;
-  for (let row = 0, yy = y; yy < y + h; row++, yy += size * .62) {
-    c.beginPath(); c.moveTo(x, yy); c.lineTo(x + w, yy); c.stroke();
-    for (let xx = x - (row % 2) * size * .55; xx < x + w; xx += size * 1.1) {
-      c.fillStyle = wave(xx * .7 + row * 3.3) > .6 ? t.stoneDark : t.stone;
-      c.fillRect(xx + 2, yy + 1, size * 1.1 - 3, size * .62 - 2);
-      c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx, yy + size * .62); c.stroke();
+// One side of a platform's column: brick courses that fade into the dark.
+function columnFace(c, a, b, depth, color, mortar, P, seed) {
+  poly(c, [a, b, down(b, depth), down(a, depth)]);
+  c.fillStyle = color; c.fill();
+  c.save(); c.clip();
+  const course = P * .15;
+  c.strokeStyle = mortar; c.lineWidth = Math.max(1, P * .016);
+  for (let row = 0, y = course * .55; y < depth * .7; row++, y += course) {
+    for (let j = 0; j < 3; j++) {
+      const f0 = (j + (row % 2) * .5) / 3, f1 = Math.min(1, f0 + 1 / 3);
+      if (wave(seed + row * 3.7 + j * 1.9) > .7) {
+        c.fillStyle = '#0000001f'; poly(c, [down(lerp(a, b, f0), y), down(lerp(a, b, f1), y), down(lerp(a, b, f1), y + course), down(lerp(a, b, f0), y + course)]); c.fill();
+      }
+      const p = down(lerp(a, b, f0), y);
+      c.beginPath(); c.moveTo(...p); c.lineTo(p[0], p[1] + course); c.stroke();
     }
+    c.beginPath(); c.moveTo(...down(a, y + course)); c.lineTo(...down(b, y + course)); c.stroke();
   }
   c.restore();
 }
-function roomInside(c, t, r, boss) {
-  c.save(); c.beginPath(); c.rect(r.x, r.y, r.w, r.h); c.clip();
-  const g = c.createLinearGradient(0, r.y, 0, r.y + r.h);
-  g.addColorStop(0, t.roomDark); g.addColorStop(1, t.room);
-  c.fillStyle = g; c.fillRect(r.x, r.y, r.w, r.h);
-  c.strokeStyle = '#00000030'; c.lineWidth = 1.5;
-  for (let yy = r.y + 16; yy < r.y + r.h; yy += 18) {c.beginPath(); c.moveTo(r.x, yy); c.lineTo(r.x + r.w, yy); c.stroke();}
-  // An arched window in the back wall.
-  const wx = r.x + r.w * (boss ? .34 : .47), ww = Math.min(34, r.w * .16), wy = r.y + r.h * .2, wh = r.h * .34;
-  c.fillStyle = t.glass; c.beginPath(); c.moveTo(wx - ww / 2, wy + wh); c.lineTo(wx - ww / 2, wy + ww / 2);
-  c.arc(wx, wy + ww / 2, ww / 2, Math.PI, 0); c.lineTo(wx + ww / 2, wy + wh); c.closePath(); c.fill();
-  c.strokeStyle = '#00000055'; c.lineWidth = 3; c.stroke();
-  c.beginPath(); c.moveTo(wx, wy); c.lineTo(wx, wy + wh); c.moveTo(wx - ww / 2, wy + wh * .55); c.lineTo(wx + ww / 2, wy + wh * .55); c.lineWidth = 2; c.stroke();
-  if (boss) {
-    // Royal banners hang in the boss room.
-    for (const bx of [r.x + r.w * .08, r.x + r.w * .62]) {
-      c.fillStyle = t.banner; c.beginPath(); c.moveTo(bx, r.y + 6); c.lineTo(bx + 22, r.y + 6); c.lineTo(bx + 22, r.y + r.h * .5); c.lineTo(bx + 11, r.y + r.h * .42); c.lineTo(bx, r.y + r.h * .5); c.fill();
-      c.fillStyle = '#ffd044'; c.fillRect(bx, r.y + 6, 22, 4);
-    }
+function platform(c, t, s, P, fog = 0) {
+  const k = shade(t, fog), hw = s.half * 2 * P, hh = s.half * P, depth = DEPTH * P;
+  const T = [s.x, s.y - hh], R = [s.x + hw, s.y], B = [s.x, s.y + hh], L = [s.x - hw, s.y];
+  const seed = s.x * .13 + s.y * .29;
+  columnFace(c, L, B, depth, k.left, k.mortar, P, seed);
+  columnFace(c, B, R, depth, k.right, k.mortar, P, seed + 5);
+  // Cap stones just under the rim.
+  const lip = P * .07;
+  c.fillStyle = mix(t.lip, t.abyss[1], Math.min(1, fog + .35));
+  poly(c, [L, B, R, down(R, lip), down(B, lip), down(L, lip)]); c.fill();
+  c.strokeStyle = k.mortar; c.lineWidth = Math.max(1, P * .015);
+  c.beginPath(); c.moveTo(...down(L, lip)); c.lineTo(...down(B, lip)); c.lineTo(...down(R, lip)); c.stroke();
+  const fade = c.createLinearGradient(0, s.y, 0, s.y + depth);
+  fade.addColorStop(0, t.abyss[1] + '00'); fade.addColorStop(.4, t.abyss[1] + 'b8'); fade.addColorStop(.85, t.abyss[1] + 'ff');
+  c.fillStyle = fade; poly(c, [L, B, R, down(R, depth), down(B, depth), down(L, depth)]); c.fill();
+  // The floor: worn tiles in a grid, some darker, with a crack or two.
+  const top = c.createLinearGradient(s.x, T[1], s.x, B[1]);
+  top.addColorStop(0, k.top); top.addColorStop(1, k.topDark);
+  poly(c, [T, R, B, L]); c.fillStyle = top; c.fill();
+  const n = s.boss ? 4 : 3, at = (i, j) => [T[0] + (R[0] - T[0]) * i / n + (L[0] - T[0]) * j / n, T[1] + (R[1] - T[1]) * i / n + (L[1] - T[1]) * j / n];
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const v = wave(seed + i * 3.1 + j * 7.7);
+    if (v > .58) {c.fillStyle = v > .82 ? '#ffffff14' : '#00000018'; poly(c, [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]); c.fill();}
   }
-  // Wooden floor and a shadow under the ceiling.
-  c.fillStyle = '#6b4a2f'; c.fillRect(r.x, r.y + r.h - 9, r.w, 9);
-  c.fillStyle = '#8a6240'; c.fillRect(r.x, r.y + r.h - 9, r.w, 3);
-  const shade = c.createLinearGradient(0, r.y, 0, r.y + 22);
-  shade.addColorStop(0, '#00000070'); shade.addColorStop(1, '#00000000');
-  c.fillStyle = shade; c.fillRect(r.x, r.y, r.w, 22);
+  c.strokeStyle = k.seam; c.lineWidth = Math.max(1, P * .014);
+  for (let i = 1; i < n; i++) {
+    c.beginPath(); c.moveTo(...at(i, 0)); c.lineTo(...at(i, n)); c.stroke();
+    c.beginPath(); c.moveTo(...at(0, i)); c.lineTo(...at(n, i)); c.stroke();
+  }
+  if (wave(seed * 1.7) > .5) {
+    const a = at(.6 + wave(seed) * 1.2, .5 + wave(seed * 3) * 1.5);
+    c.beginPath(); c.moveTo(...a); c.lineTo(a[0] + P * .08, a[1] + P * .03); c.lineTo(a[0] + P * .12, a[1] - P * .02); c.lineTo(a[0] + P * .2, a[1] + P * .01); c.stroke();
+  }
+  // A bright worn rim along the edges.
+  c.strokeStyle = k.lip; c.lineWidth = Math.max(1.2, P * .022); c.globalAlpha = .85;
+  poly(c, [T, R, B, L]); c.stroke();
+  c.globalAlpha = 1;
+}
+function pillar(c, t, x, y, h, P, fog = 0) {
+  const k = shade(t, fog), hw = P * .12, hh = hw / 2;
+  const box = (cx, cy, w, height, light) => {
+    const L = [cx - w, cy], B = [cx, cy + w / 2], R = [cx + w, cy], T = [cx, cy - w / 2];
+    c.fillStyle = k.left; poly(c, [L, B, down(B, -height), down(L, -height)]); c.fill();
+    c.fillStyle = k.right; poly(c, [B, R, down(R, -height), down(B, -height)]); c.fill();
+    c.fillStyle = light; poly(c, [down(T, -height), down(R, -height), down(B, -height), down(L, -height)]); c.fill();
+    c.strokeStyle = k.mortar; c.lineWidth = Math.max(1, P * .014);
+    poly(c, [L, B, R, down(R, -height), down(T, -height), down(L, -height)]); c.stroke();
+    c.beginPath(); c.moveTo(...down(B, -height)); c.lineTo(...B); c.stroke();
+  };
+  box(x, y + hh * .2, hw * 1.3, P * .08, k.top);
+  box(x, y - P * .08, hw, h - P * .16, k.topDark);
+  box(x, y - h + P * .08, hw * 1.35, P * .1, k.top);
+}
+// A stair from platform lo up to platform hi, a solid run of steps along one isometric axis.
+function stair(c, t, lo, hi, P, fog = 0) {
+  const k = shade(t, fog), sx = Math.sign(hi.spot - lo.spot);
+  const u = [sx * P, -P / 2], v = [sx * P, P / 2];
+  const S = [lo.x + u[0] * lo.half, lo.y + u[1] * lo.half], E = [hi.x - u[0] * hi.half, hi.y - u[1] * hi.half];
+  const run = 1 - lo.half - hi.half, rise = S[1] + u[1] * run - E[1], w = STAIR / 2, n = 4, thick = P * .55;
+  const at = (f, side, z) => [S[0] + u[0] * run * f + v[0] * side, S[1] + u[1] * run * f + v[1] * side - z];
+  const riser = sx > 0 ? k.left : k.right, side = sx > 0 ? k.right : k.left;
+  // The side wall facing us, cut in steps along the top.
+  const wall = [at(0, w, -thick)];
+  for (let q = 0; q < n; q++) wall.push(at(q / n, w, rise * q / n), at(q / n, w, rise * (q + 1) / n));
+  wall.push(at(1, w, rise), at(1, w, rise - thick));
+  poly(c, wall); c.fillStyle = side; c.fill();
+  c.save(); c.clip();
+  const fade = c.createLinearGradient(0, E[1] - rise * .2, 0, S[1] + thick);
+  fade.addColorStop(0, t.abyss[1] + '00'); fade.addColorStop(1, t.abyss[1] + 'e0');
+  c.fillStyle = fade; c.fillRect(Math.min(S[0], E[0]) - P, E[1] - P, Math.abs(E[0] - S[0]) + 2 * P, S[1] - E[1] + thick + 2 * P);
   c.restore();
-  // Torch bracket; the flame itself flickers in the live layer.
-  const tx = r.x + (boss ? r.w * .47 : 14);
-  c.fillStyle = '#3b2a1e'; c.fillRect(tx - 3, r.y + r.h * .42, 6, 16);
-}
-export function torchSpot(r, boss) {return {x:r.x + (boss ? r.w * .47 : 14), y:r.y + r.h * .42};}
-function towerShell(c, t, lay) {
-  const {x, y, w, h} = lay.tower;
-  // Shadow, walls and the battlements along the top.
-  c.fillStyle = '#00000030'; ell(c, x + w / 2, lay.groundY + 6, w * .6, 12); c.fill();
-  bricks(c, t, x, y, w, h);
-  const m = 24, n = Math.max(3, Math.round(w / (m * 1.7)));
-  const step = w / n;
-  for (let i = 0; i < n; i++) {
-    const mx = x + i * step + (step - m) / 2;
-    bricks(c, t, mx, y - 24, m, 26, 14);
-    ink(c, 3); c.strokeRect(mx, y - 24, m, 26);
+  c.strokeStyle = k.mortar; c.lineWidth = Math.max(1, P * .015); poly(c, wall); c.stroke();
+  for (let q = n - 1; q >= 0; q--) {
+    const f0 = q / n, f1 = (q + 1) / n, z0 = rise * q / n, z1 = rise * (q + 1) / n;
+    poly(c, [at(f0, -w, z1), at(f1, -w, z1), at(f1, w, z1), at(f0, w, z1)]);
+    c.fillStyle = k.top; c.fill(); c.stroke();
+    poly(c, [at(f0, -w, z0), at(f0, w, z0), at(f0, w, z1), at(f0, -w, z1)]);
+    c.fillStyle = riser; c.fill(); c.stroke();
+    c.strokeStyle = k.lip; c.globalAlpha = .7; c.beginPath(); c.moveTo(...at(f0, -w, z1)); c.lineTo(...at(f0, w, z1)); c.stroke();
+    c.globalAlpha = 1; c.strokeStyle = k.mortar;
   }
-  ink(c, 4); c.strokeRect(x, y, w, h);
-  // A flagpole over the boss room.
-  const fx = x + w - 20;
-  c.strokeStyle = '#3b2a1e'; c.lineWidth = 4; c.beginPath(); c.moveTo(fx, y - 24); c.lineTo(fx, y - 70); c.stroke();
-  c.fillStyle = t.banner; c.beginPath(); c.moveTo(fx, y - 70); c.lineTo(fx - 40, y - 62); c.lineTo(fx, y - 52); c.fill();
-  ink(c, 2.5); c.stroke();
-  // Leo's starting spot: a little camp with a banner.
-  const sx = lay.start.x;
-  const px = sx - Math.min(70, sx - 12);
-  c.strokeStyle = '#3b2a1e'; c.lineWidth = 4; c.beginPath(); c.moveTo(px, lay.groundY + 4); c.lineTo(px, lay.groundY - 86); c.stroke();
-  c.fillStyle = '#2f56a0'; c.beginPath(); c.moveTo(px, lay.groundY - 86); c.lineTo(px + 34, lay.groundY - 80); c.lineTo(px + 28, lay.groundY - 68); c.lineTo(px, lay.groundY - 62); c.fill();
-  c.fillStyle = '#ffd044'; c.font = 'italic 900 15px '+FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('KH', px + 17, lay.groundY - 73);
 }
+// The boss platform: low battlement walls along the back edges, with banners.
+function bossWalls(c, t, s, P) {
+  const hw = s.half * 2 * P, hh = s.half * P, height = P * .38, inset = .9;
+  const T = [s.x, s.y - hh * inset], L = [s.x - hw * inset, s.y], R = [s.x + hw * inset, s.y];
+  for (const [a, b, color] of [[L, T, t.right], [T, R, t.left]]) {
+    poly(c, [a, b, down(b, -height), down(a, -height)]); c.fillStyle = color; c.fill();
+    c.strokeStyle = t.mortar; c.lineWidth = Math.max(1, P * .015); c.stroke();
+    for (let i = 1; i < 4; i++) {const y = height * i / 4; c.beginPath(); c.moveTo(...down(a, -y)); c.lineTo(...down(b, -y)); c.stroke();}
+    // Merlons along the top.
+    for (let i = 0; i < 5; i++) {
+      const p0 = down(lerp(a, b, i / 5 + .03), -height), p1 = down(lerp(a, b, i / 5 + .14), -height);
+      poly(c, [p0, p1, down(p1, -P * .1), down(p0, -P * .1)]); c.fillStyle = color; c.fill(); c.stroke();
+    }
+    // A banner in the middle of the wall.
+    const m0 = lerp(a, b, .42), m1 = lerp(a, b, .58), drop = P * .42;
+    poly(c, [down(m0, -height * .95), down(m1, -height * .95), down(m1, -height * .95 + drop), lerp(down(m0, -height * .95 + drop * .8), down(m1, -height * .95 + drop * .8), .5), down(m0, -height * .95 + drop)]);
+    c.fillStyle = t.banner; c.fill(); ink(c, Math.max(1.5, P * .02)); c.stroke();
+    c.fillStyle = '#ffd044'; poly(c, [down(m0, -height * .95), down(m1, -height * .95), down(m1, -height * .95 + P * .05), down(m0, -height * .95 + P * .05)]); c.fill();
+  }
+}
+// Two layers: the far dark with its huge pillars (bigger than the view, so it can drift slowly as the camera moves)
+// and the map itself. A big castle is painted at a lower resolution, keeping the picture within what phones can hold.
+const MAX_PIXELS = 9e6;
 export function paintBackdrop(tower, lay, castle, scale) {
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.ceil(lay.width * scale); canvas.height = Math.ceil(H * scale);
-  const c = canvas.getContext('2d');
-  c.scale(scale, scale);
-  const t = THEMES[castle];
-  sky(c, t, lay.width);
-  hills(c, t, lay.width, lay.groundY);
-  towerShell(c, t, lay);
-  lay.rooms.forEach((r, i) => roomInside(c, t, r, i === lay.rooms.length - 1));
-  if (lay.spare) {
-    const r = lay.spare;
-    c.fillStyle = '#00000045'; c.fillRect(r.x + r.w / 2 - 5, r.y + r.h * .3, 10, r.h * .4);
+  const t = THEMES[castle], P = lay.P;
+  const farW = lay.width + (lay.mapW - lay.width) * .25, farH = H + (lay.mapH - H) * .25;
+  const far = document.createElement('canvas');
+  far.width = Math.ceil(farW * scale); far.height = Math.ceil(farH * scale);
+  const f = far.getContext('2d');
+  f.scale(scale, scale);
+  abyss(f, t, farW, farH, P, lay.seed);
+  const mapScale = Math.min(scale, Math.sqrt(MAX_PIXELS / (lay.mapW * lay.mapH)));
+  const map = document.createElement('canvas');
+  map.width = Math.ceil(lay.mapW * mapScale); map.height = Math.ceil(lay.mapH * mapScale);
+  const c = map.getContext('2d');
+  c.scale(mapScale, mapScale);
+  // Paint back to front: higher levels are further away. A stair sits between the two levels it joins.
+  const items = [];
+  for (const d of lay.decor) items.push({level:d.level, draw:() => {
+    platform(c, t, d, P, d.fog);
+    if (d.pillar) pillar(c, t, d.x, d.y - d.half * P * .8, d.pillar, P, d.fog);
+  }});
+  for (const s of Object.values(lay.spots)) items.push({level:s.level, draw:() => {
+    platform(c, t, s, P);
+    if (s.boss) bossWalls(c, t, s, P);
+    for (const p of s.pillars) pillar(c, t, p.x, p.y, p.h, P);
+  }});
+  for (const [a, b] of lay.links) {
+    const A = lay.spots[a], B = lay.spots[b], lo = A.level < B.level ? A : B, hi = lo === A ? B : A;
+    items.push({level:lo.level + .5, draw:() => stair(c, t, lo, hi, P)});
   }
-  for (const r of [...lay.rooms, ...(lay.spare ? [lay.spare] : [])]) {ink(c, 3); c.strokeRect(r.x, r.y, r.w, r.h);}
-  return canvas;
+  items.sort((p, q) => q.level - p.level).forEach(item => item.draw());
+  return {far, map, farW, farH, scale, mapScale};
+}
+// Frees a painted backdrop's memory straight away (phones are slow to do it on their own).
+export function dropBackdrop(layers) {for (const canvas of [layers?.far, layers?.map]) if (canvas) {canvas.width = 0; canvas.height = 0;}}
+// The view's own shading: darker toward the bottom, drawn over the map every frame.
+export function drawVeil(c, lay, castle) {
+  const t = THEMES[castle], fog = c.createLinearGradient(0, H * .7, 0, H);
+  fog.addColorStop(0, t.abyss[2] + '00'); fog.addColorStop(1, t.abyss[2] + '99');
+  c.fillStyle = fog; c.fillRect(0, H * .7, lay.width, H * .3);
 }
 
 // ---------- Monsters ----------
@@ -388,59 +524,219 @@ function potion(c, x, y, s, t, triple) {
   c.restore();
   c.fillStyle = '#ffffffb0'; ell(c, x - s * .16, cy - s * .2, s * .05, s * .1, .4); c.fill();
 }
+function shieldIcon(c, x, cy, s, lw) {
+  const w = s * .5, top = cy - s * .34, bottom = cy + s * .34;
+  c.beginPath(); c.moveTo(x - w / 2, top); c.lineTo(x + w / 2, top); c.lineTo(x + w / 2, cy - s * .02);
+  c.quadraticCurveTo(x + w / 2, bottom - s * .14, x, bottom); c.quadraticCurveTo(x - w / 2, bottom - s * .14, x - w / 2, cy - s * .02); c.closePath();
+  const g = c.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+  g.addColorStop(0, '#4f8cff'); g.addColorStop(.5, '#4f8cff'); g.addColorStop(.51, '#2f63d6'); g.addColorStop(1, '#2f63d6');
+  paint(c, g, lw);
+  c.strokeStyle = '#ffd044'; c.lineWidth = lw * 1.1;
+  c.beginPath(); c.moveTo(x - w * .36, top + s * .06); c.lineTo(x + w * .36, top + s * .06); c.lineTo(x + w * .36, cy - s * .02);
+  c.quadraticCurveTo(x + w * .36, bottom - s * .2, x, bottom - s * .08); c.quadraticCurveTo(x - w * .36, bottom - s * .2, x - w * .36, cy - s * .02); c.closePath(); c.stroke();
+  // A five-pointed star in the middle.
+  c.beginPath();
+  for (let i = 0; i < 10; i++) {const r = i % 2 ? s * .055 : s * .13, a = -Math.PI / 2 + i * Math.PI / 5; c.lineTo(x + Math.cos(a) * r, cy - s * .03 + Math.sin(a) * r);}
+  c.closePath(); c.fillStyle = '#fff4c2'; c.fill();
+}
+function shield(c, x, y, s, t) {
+  const cy = y - s * .62 + Math.sin(t * 2.6 + 2) * s * .05, lw = Math.max(2, s * .05);
+  const glow = c.createRadialGradient(x, cy, 2, x, cy, s * .8);
+  glow.addColorStop(0, '#9fd0ff80'); glow.addColorStop(1, '#9fd0ff00');
+  c.fillStyle = glow; ell(c, x, cy, s * .8, s * .8); c.fill();
+  shieldIcon(c, x, cy, s * 1.1, lw);
+}
+// A treasure chest. `open` swings the lid back (0 to 1); an emptied chest shows its dark inside.
+function chest(c, x, y, s, t, open, empty) {
+  const lw = Math.max(2, s * .05), w = s * .92, h = s * .46, lid = s * .3, top = y - h;
+  if (!open) {
+    const glow = c.createRadialGradient(x, y - h, 2, x, y - h, s * .9);
+    glow.addColorStop(0, '#ffd04455'); glow.addColorStop(1, '#ffd04400');
+    c.fillStyle = glow; ell(c, x, y - h, s * .9, s * .7); c.fill();
+  }
+  // The lid, swung open behind the box.
+  if (open > .4) {
+    const k = Math.min(1, (open - .4) / .6), back = top - lid * (.4 + k * 1.1);
+    poly(c, [[x - w / 2, top], [x + w / 2, top], [x + w * .46, back], [x - w * .46, back]]); paint(c, '#5c3418', lw);
+    c.fillStyle = '#ffd044'; poly(c, [[x - w * .08, top], [x + w * .08, top], [x + w * .075, back], [x - w * .075, back]]); c.fill();
+  }
+  rr(c, x - w / 2, top, w, h, s * .05); paint(c, '#a4632f', lw);
+  c.strokeStyle = '#7a4320'; c.lineWidth = lw * .6;
+  for (let i = 1; i < 3; i++) {c.beginPath(); c.moveTo(x - w / 2 + lw, top + h * i / 3); c.lineTo(x + w / 2 - lw, top + h * i / 3); c.stroke();}
+  for (const side of [-1, 1]) {rr(c, x + side * w * .36 - w * .06, top, w * .12, h, 2); paint(c, '#ffd044', lw * .7);}
+  if (open > .4) {
+    // The inside: a heap of gold, or bare wood once it has been emptied.
+    poly(c, [[x - w / 2 + lw, top + lw * .5], [x + w / 2 - lw, top + lw * .5], [x + w / 2 - lw * 2, top - h * .1], [x - w / 2 + lw * 2, top - h * .1]]);
+    c.fillStyle = '#3a200e'; c.fill();
+    if (!empty) {
+      c.fillStyle = '#ffd044'; ell(c, x, top - h * .02, w * .4, h * .2); c.fill(); ink(c, lw * .6); c.stroke();
+      c.fillStyle = '#fff3a0';
+      for (let i = 0; i < 4; i++) {const sp = (t * 2 + i * .27) % 1; if (sp < .3) {ell(c, x - w * .3 + i * w * .2, top - h * .12, s * .02 + sp * s * .04, s * .02 + sp * s * .04); c.fill();}}
+    }
+  } else {
+    // Closed: a rounded lid that lifts a little as it starts to open.
+    const lift = open / .4 * lid * .25, ly = top - lift;
+    c.beginPath(); c.moveTo(x - w / 2, ly); c.lineTo(x - w / 2, ly - lid * .45);
+    c.quadraticCurveTo(x - w / 2, ly - lid, x, ly - lid); c.quadraticCurveTo(x + w / 2, ly - lid, x + w / 2, ly - lid * .45);
+    c.lineTo(x + w / 2, ly); c.closePath(); paint(c, '#b8743a', lw);
+    for (const side of [-1, 1]) {
+      c.beginPath(); c.moveTo(x + side * w * .3, ly); c.lineTo(x + side * w * .3, ly - lid * .78);
+      c.strokeStyle = INK; c.lineWidth = w * .12 + lw; c.stroke(); c.strokeStyle = '#ffd044'; c.lineWidth = w * .12 - lw * .4; c.stroke();
+    }
+    rr(c, x - s * .08, ly - s * .1, s * .16, s * .18, s * .03); paint(c, '#ffd044', lw * .7);
+    c.fillStyle = INK; ell(c, x, ly - s * .03, s * .022, s * .022); c.fill(); c.fillRect(x - s * .01, ly - s * .03, s * .02, s * .06);
+  }
+}
+// Tally the owl's trading stall: a striped awning, a counter with wares, and Tally behind it.
+function stall(c, x, y, s, t) {
+  const lw = Math.max(2, s * .035), w = s * 1.05, counter = s * .34, high = s * 1.02;
+  for (const side of [-1, 1]) {rr(c, x + side * w * .44 - s * .03, y - high, s * .06, high, 2); paint(c, '#6b4424', lw);}
+  // Tally: a round brown owl with big eyes and a little green cap, blinking now and then.
+  const oy = y - counter - s * .2, bob = Math.sin(t * 2.2) * s * .01, blink = (t % 3.7) < .14;
+  for (const side of [-1, 1]) {c.beginPath(); c.moveTo(x + side * s * .1, oy - s * .2 + bob); c.lineTo(x + side * s * .2, oy - s * .34 + bob); c.lineTo(x + side * s * .2, oy - s * .14 + bob); c.closePath(); paint(c, '#8a5a32', lw);}
+  ell(c, x, oy + bob, s * .22, s * .24); paint(c, '#9c6a3c', lw);
+  c.fillStyle = '#e8c999'; ell(c, x, oy + s * .1 + bob, s * .13, s * .12); c.fill();
+  for (const side of [-1, 1]) {
+    const ex = x + side * s * .085, ey = oy - s * .06 + bob;
+    c.fillStyle = '#fff6d8'; ell(c, ex, ey, s * .075, blink ? s * .012 : s * .075); c.fill(); ink(c, lw * .7); c.stroke();
+    if (!blink) {c.fillStyle = INK; ell(c, ex - s * .01, ey + s * .005, s * .035, s * .038); c.fill(); c.fillStyle = '#fff'; ell(c, ex - s * .022, ey - s * .012, s * .012, s * .012); c.fill();}
+  }
+  c.beginPath(); c.moveTo(x - s * .03, oy + s * .01 + bob); c.lineTo(x + s * .03, oy + s * .01 + bob); c.lineTo(x, oy + s * .07 + bob); c.closePath(); paint(c, '#ff9f2e', lw * .6);
+  rr(c, x - s * .13, oy - s * .29 + bob, s * .26, s * .08, s * .03); paint(c, '#3fa66b', lw * .7);
+  // The counter, with a stack of coins, a little potion and a sword laid across it.
+  rr(c, x - w / 2, y - counter, w, counter, s * .03); paint(c, '#a4632f', lw);
+  c.strokeStyle = '#7a4320'; c.lineWidth = lw * .6;
+  for (let i = 1; i < 4; i++) {c.beginPath(); c.moveTo(x - w / 2 + w * i / 4, y - counter + lw); c.lineTo(x - w / 2 + w * i / 4, y - lw); c.stroke();}
+  rr(c, x - w / 2 - s * .03, y - counter - s * .05, w + s * .06, s * .07, s * .02); paint(c, '#c98a4a', lw);
+  for (let i = 0; i < 3; i++) {ell(c, x - w * .3, y - counter - s * .07 - i * s * .035, s * .07, s * .025); paint(c, '#ffd044', lw * .5);}
+  rr(c, x + w * .22, y - counter - s * .17, s * .07, s * .12, s * .02); paint(c, '#b07bff', lw * .6);
+  // The striped awning and a hanging coin sign.
+  const ay = y - high, stripes = 6;
+  for (let i = 0; i < stripes; i++) {
+    const x0 = x - w * .56 + i * w * 1.12 / stripes, x1 = x0 + w * 1.12 / stripes;
+    c.beginPath(); c.moveTo(x0 + s * .02, ay - s * .12); c.lineTo(x1 + s * .02, ay - s * .12); c.lineTo(x1, ay + s * .06);
+    c.quadraticCurveTo((x0 + x1) / 2, ay + s * .13, x0, ay + s * .06); c.closePath();
+    paint(c, i % 2 ? '#fff1d6' : '#d8394b', lw);
+  }
+  const sy = ay + s * .16 + Math.sin(t * 1.6) * s * .01;
+  ink(c, lw * .6); c.beginPath(); c.moveTo(x + w * .3, ay + s * .06); c.lineTo(x + w * .3, sy - s * .07); c.stroke();
+  ell(c, x + w * .3, sy, s * .09, s * .09); paint(c, '#ffd044', lw * .8);
+  c.fillStyle = INK; c.font = 'italic 900 '+(s * .13)+'px '+FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('G', x + w * .3, sy + s * .01);
+}
 export function drawOccupant(c, lay, room, t, opts = {}) {
   const p = occupantSpot(lay, room.id), s = monsterSize(lay, room);
   c.save();
   c.globalAlpha = opts.alpha ?? 1;
   const x = p.x + (opts.dx || 0), y = p.y + (opts.dy || 0);
+  c.fillStyle = '#00000040'; ell(c, x, y, s * .34, s * .12); c.fill();
   if (opts.scale && opts.scale !== 1) {c.translate(x, y); c.scale(opts.scale, opts.scale); c.translate(-x, -y);}
-  if (room.kind === 'item') room.item === 'sword' ? sword(c, x, y, s, t) : potion(c, x, y, s, t, room.value === 3);
-  else MONSTERS[room.monster](c, x, y, s, t, room.kind === 'boss');
-  if (opts.flash) {
-    c.globalCompositeOperation = 'source-atop'; c.globalAlpha = opts.flash * .8;
-    c.fillStyle = '#fff'; c.fillRect(x - s, y - s * 1.3, s * 2, s * 1.4);
-  }
+  // Monsters are drawn facing left; they turn to face Leo when he is on their right.
+  if (opts.mirror) {c.translate(x, 0); c.scale(-1, 1); c.translate(-x, 0);}
+  const art = g => room.kind === 'item' ? room.item === 'sword' ? sword(g, x, y, s, t) : room.item === 'shield' ? shield(g, x, y, s, t) : potion(g, x, y, s, t, room.value === 3)
+    : room.kind === 'chest' ? chest(g, x, y, s, t, opts.open || 0, opts.empty)
+    : room.kind === 'vendor' ? stall(g, x, y, s, t)
+    : MONSTERS[room.monster](g, x, y, s, t, room.kind === 'boss');
+  art(c);
+  if (opts.flash) tinted(c, {x:x - s * 1.1, y:y - s * 1.45, w:s * 2.2, h:s * 1.6}, '#fff', opts.flash * .8, art);
   c.restore();
 }
+// The glowing ring Leo stands on, like a hero's spotlight.
+export function drawRing(c, lay, x, y, t, alpha = 1) {
+  const P = lay.P, rx = P * .48, ry = P * .24;
+  c.save();
+  c.globalAlpha = alpha;
+  const fill = c.createRadialGradient(x, y, 1, x, y, rx);
+  fill.addColorStop(0, '#46e0ff55'); fill.addColorStop(1, '#46e0ff00');
+  c.fillStyle = fill; ell(c, x, y, rx, ry); c.fill();
+  c.shadowColor = '#46e0ff'; c.shadowBlur = P * .18;
+  c.strokeStyle = '#7ff0ff'; c.lineWidth = Math.max(2, P * .035);
+  ell(c, x, y, rx, ry); c.stroke();
+  c.setLineDash([P * .12, P * .09]); c.lineDashOffset = -t * P * .35;
+  c.strokeStyle = '#e8fdff'; c.lineWidth = Math.max(1.5, P * .02);
+  ell(c, x, y, rx * .78, ry * .78); c.stroke();
+  c.restore();
+}
+// A little blue light that floats beside Leo.
+export function drawWisp(c, lay, x, y, t, face = 1) {
+  const P = lay.P, wx = x - face * P * .62 + Math.sin(t * 1.7) * P * .05, wy = y - P * .95 + Math.sin(t * 2.3) * P * .07;
+  c.save();
+  for (let i = 3; i > 0; i--) {
+    c.globalAlpha = .12 * (4 - i);
+    c.fillStyle = '#9fe6ff'; ell(c, wx + face * i * P * .035, wy + Math.sin(t * 2.3 - i * .4) * P * .03 + i * P * .01, P * .035 * (1 - i * .15), P * .035 * (1 - i * .15)); c.fill();
+  }
+  c.globalAlpha = 1;
+  const glow = c.createRadialGradient(wx, wy, 1, wx, wy, P * .26);
+  glow.addColorStop(0, '#9fe6ffaa'); glow.addColorStop(.35, '#46b8ff44'); glow.addColorStop(1, '#46b8ff00');
+  c.fillStyle = glow; ell(c, wx, wy, P * .26, P * .26); c.fill();
+  c.fillStyle = '#f2fdff'; ell(c, wx, wy, P * .045, P * .045); c.fill();
+  c.restore();
+}
+// Adult Leo. `face` picks the right- or left-facing picture (never a mirror, so his shield reads KH ROYALS).
 export function drawLeo(c, lay, x, y, opts = {}) {
-  const img = image(LEO), h = leoHeight(lay) * (opts.size || 1), w = h * 321 / 606;
+  const img = image((opts.face || 1) < 0 ? LEO_LEFT : LEO_RIGHT), h = leoHeight(lay) * (opts.size || 1);
+  const w = h * (img.naturalWidth ? img.naturalWidth / img.naturalHeight : 1.1);
   c.save();
   c.globalAlpha = opts.alpha ?? 1;
-  c.fillStyle = '#00000035'; ell(c, x, y - 2, w * .5, h * .045); c.fill();
+  c.fillStyle = '#00000050'; ell(c, x, y, w * .36, h * .07); c.fill();
   c.translate(x, y); c.rotate(opts.rot || 0); c.scale(1 + (opts.squash || 0), 1 - (opts.squash || 0));
-  if (img.complete && img.naturalWidth) c.drawImage(img, -w / 2, -h, w, h);
-  else {c.fillStyle = '#e8b04a'; ell(c, 0, -h * .5, w * .45, h * .5); c.fill();}
-  if (opts.flash) {c.globalCompositeOperation = 'source-atop'; c.globalAlpha = opts.flash; c.fillStyle = '#ff5d6c'; c.fillRect(-w / 2, -h, w, h);}
+  const sprite = g => {
+    if (img.complete && img.naturalWidth) g.drawImage(img, -w / 2, -h, w, h);
+    else {g.fillStyle = '#e8b04a'; ell(g, 0, -h * .5, w * .4, h * .5); g.fill();}
+  };
+  sprite(c);
+  if (opts.flash) tinted(c, {x:-w / 2, y:-h, w, h}, '#ff5d6c', opts.flash, sprite);
   c.restore();
   return h;
 }
 export function drawCage(c, lay, t, open, cheer) {
-  const p = cageSpot(lay), h = lay.roomH * .6, w = Math.min(lay.rooms.at(-1).w * .22, h * .8);
+  const p = cageSpot(lay), P = lay.P, h = P * .58, w = P * .36;
   const lamb = image(open > .5 ? LAMB : LAMB_SCARED);
-  const lh = h * .62, lw = lh * (open > .5 ? 381 / 435 : 383 / 369);
-  const hop = cheer ? Math.abs(Math.sin(t * 9)) * h * .18 : 0;
+  const lh = h * .66, lw = lh * (open > .5 ? 381 / 435 : 383 / 369);
+  const hop = cheer ? Math.abs(Math.sin(t * 9)) * h * .2 : 0;
+  c.fillStyle = '#00000040'; ell(c, p.x, p.y, w * .62, w * .22); c.fill();
   if (lamb.complete && lamb.naturalWidth) c.drawImage(lamb, p.x - lw / 2, p.y - lh - hop - 2, lw, lh);
   // The bars rise out of sight as the cage opens.
-  const lift = open * h * 1.1;
-  c.save(); c.beginPath(); c.rect(p.x - w, lay.rooms.at(-1).y, w * 2, p.y - lay.rooms.at(-1).y); c.clip();
-  c.translate(0, -lift);
-  ink(c, 3); c.fillStyle = '#c9a54a';
-  rr(c, p.x - w / 2 - 3, p.y - h - 6, w + 6, 8, 3); c.fill(); c.stroke();
-  for (let i = 0; i <= 4; i++) {const bx = p.x - w / 2 + i * w / 4; c.beginPath(); c.moveTo(bx, p.y - h); c.lineTo(bx, p.y - 2); ink(c, 6); c.stroke(); c.strokeStyle = '#d9b75a'; c.lineWidth = 3; c.stroke();}
-  rr(c, p.x - w / 2 - 3, p.y - 8, w + 6, 7, 3); c.fillStyle = '#c9a54a'; c.fill(); ink(c, 3); c.stroke();
+  const lift = open * h * 1.4, fade = 1 - Math.max(0, open - .6) / .4;
+  c.save(); c.globalAlpha = fade; c.translate(0, -lift);
+  ink(c, Math.max(2, P * .025)); c.fillStyle = '#c9a54a';
+  rr(c, p.x - w / 2 - 3, p.y - h - 6, w + 6, P * .06, 3); c.fill(); c.stroke();
+  for (let i = 0; i <= 4; i++) {
+    const bx = p.x - w / 2 + i * w / 4;
+    c.beginPath(); c.moveTo(bx, p.y - h); c.lineTo(bx, p.y - 2);
+    ink(c, Math.max(4, P * .05)); c.stroke(); c.strokeStyle = '#d9b75a'; c.lineWidth = Math.max(2, P * .025); c.stroke();
+  }
+  rr(c, p.x - w / 2 - 3, p.y - P * .06, w + 6, P * .055, 3); c.fillStyle = '#c9a54a'; c.fill(); ink(c, Math.max(2, P * .025)); c.stroke();
   c.restore();
 }
 export function drawTorches(c, lay, t) {
-  lay.rooms.forEach((r, i) => {
-    const p = torchSpot(r, i === lay.rooms.length - 1), f = 1 + Math.sin(t * 13 + i * 2.1) * .12 + Math.sin(t * 7.3 + i) * .08;
-    const glow = c.createRadialGradient(p.x, p.y - 6, 1, p.x, p.y - 6, 46);
-    glow.addColorStop(0, '#ffcf6a55'); glow.addColorStop(1, '#ffcf6a00');
-    c.fillStyle = glow; c.fillRect(p.x - 46, p.y - 52, 92, 92);
-    c.fillStyle = '#ff9a2e'; ell(c, p.x, p.y - 5 * f, 5, 9 * f); c.fill();
-    c.fillStyle = '#ffe680'; ell(c, p.x, p.y - 3 * f, 2.6, 5 * f); c.fill();
+  const P = lay.P;
+  lay.torches.forEach((p, i) => {
+    const f = 1 + Math.sin(t * 13 + i * 2.1) * .12 + Math.sin(t * 7.3 + i) * .08;
+    const glow = c.createRadialGradient(p.x, p.y - P * .08, 1, p.x, p.y - P * .08, P * .7);
+    glow.addColorStop(0, '#ffcf6a50'); glow.addColorStop(1, '#ffcf6a00');
+    c.fillStyle = glow; c.fillRect(p.x - P * .7, p.y - P * .78, P * 1.4, P * 1.4);
+    c.fillStyle = '#3b2a1e'; ell(c, p.x, p.y + P * .02, P * .1, P * .04); c.fill();
+    c.fillStyle = '#ff8a2e'; ell(c, p.x, p.y - P * .07 * f, P * .065, P * .12 * f); c.fill();
+    c.fillStyle = '#ffe680'; ell(c, p.x, p.y - P * .04 * f, P * .033, P * .065 * f); c.fill();
   });
 }
-const BADGES = {leo:['#ffd044', INK], monster:['#ff5468', '#fff'], boss:['#c81e3c', '#fff'], add:['#3fcf91', INK], times:['#a77bff', '#fff']};
+// Drifting motes of dust, or embers rising from the lava under Dragon Keep.
+export function drawAmbient(c, lay, castle, t) {
+  const theme = THEMES[castle], n = Math.round(lay.width / 26);
+  c.save();
+  c.fillStyle = theme.mote;
+  for (let i = 0; i < n; i++) {
+    const speed = (theme.embers ? 34 : 12) * (.5 + wave(i * 2.3)), span = H + 60;
+    const y = H + 30 - ((t * speed + wave(i * 5.1) * span) % span);
+    const x = wave(i * 3.3) * lay.width + Math.sin(t * .6 + i) * 18;
+    c.globalAlpha = (.18 + wave(i * 7.7) * .45) * Math.min(1, (H - y) / 120 + .3);
+    const r = (theme.embers ? 1.6 : 1.2) + wave(i * 1.9) * 1.6;
+    ell(c, x, y, r, r); c.fill();
+  }
+  c.restore();
+}
+const BADGES = {leo:['#2f7bff', '#fff'], monster:['#e3303f', '#fff'], boss:['#a8122b', '#fff'], add:['#3fcf91', INK], times:['#a77bff', '#fff'],
+  shield:['#4f8cff', '#fff'], gold:['#ffcf49', INK]};
 export function badge(c, x, y, text, size, kind, pulse = 0) {
   const [fill, color] = BADGES[kind];
   c.save();
@@ -454,13 +750,37 @@ export function badge(c, x, y, text, size, kind, pulse = 0) {
   c.fillText(text, 0, size * .05);
   c.restore();
 }
-export function badgeFor(room) {return room.kind === 'item' ? room.op : room.kind;}
-// The same gold glow for every room, so it never hints which ones Leo can beat.
-export function highlight(c, r, t) {
+export function badgeFor(room) {return room.kind === 'item' ? room.op : room.kind === 'chest' || room.kind === 'vendor' ? 'gold' : room.kind;}
+export function badgeWidth(c, text, size) {c.save(); c.font = 'italic 900 '+size+'px '+FONT; const w = c.measureText(text).width + size * .75; c.restore(); return w;}
+function diamond(c, lay, id, grow = 0) {
+  const s = lay.spots[id], hw = (s.half + grow) * 2 * lay.P, hh = (s.half + grow) * lay.P;
+  poly(c, [[s.x, s.y - hh], [s.x + hw, s.y], [s.x, s.y + hh], [s.x - hw, s.y]]);
+}
+// Hovering a platform: a gold outline if Leo can walk there now, a faint grey one if not. Gold never hints who Leo can beat.
+export function highlight(c, lay, id, t, open) {
   c.save();
-  c.strokeStyle = '#ffd044'; c.lineWidth = 4 + Math.sin(t * 6) * 1.2;
-  c.shadowColor = '#ffd044'; c.shadowBlur = 16;
-  c.strokeRect(r.x + 2, r.y + 2, r.w - 4, r.h - 4);
+  diamond(c, lay, id, -.02);
+  if (open) {c.strokeStyle = '#ffd044'; c.shadowColor = '#ffd044'; c.shadowBlur = 16; c.lineWidth = 3.5 + Math.sin(t * 6) * 1.2;}
+  else {c.strokeStyle = '#ffffff80'; c.setLineDash([8, 7]); c.lineWidth = 2.5;}
+  c.stroke();
+  c.restore();
+}
+// Platforms Leo can walk to now glow softly along their rim.
+export function reachGlow(c, lay, id, t) {
+  c.save();
+  diamond(c, lay, id, -.015);
+  c.strokeStyle = '#bff6ff'; c.globalAlpha = .35 + Math.sin(t * 3.2) * .2;
+  c.shadowColor = '#46e0ff'; c.shadowBlur = 10; c.lineWidth = Math.max(2, lay.P * .03);
+  c.stroke();
+  c.restore();
+}
+// A cleared platform keeps a faint gold seal.
+export function clearedMark(c, lay, id) {
+  const s = lay.spots[id], P = lay.P;
+  c.save();
+  c.strokeStyle = '#ffd044'; c.globalAlpha = .35; c.lineWidth = Math.max(1.5, P * .02);
+  ell(c, s.x, s.y, P * .26, P * .13); c.stroke();
+  ell(c, s.x, s.y, P * .17, P * .085); c.stroke();
   c.restore();
 }
 
