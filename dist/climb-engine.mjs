@@ -11,7 +11,11 @@ export const CASTLES = [
   {name:'Sunset Spires', skill:'Add and double', start:[6, 10], rooms:[12, 13, 14, 16, 17], small:[.12, .26],
     swords:[1, 1, 2, 2, 2], doubles:[1, 1, 1, 2, 2], triples:[0, 0, 0, 0, 0], gates:[1, 1, 1, 1, 1], facts:false, boss:'skeleton'},
   {name:'Dragon Keep', skill:'Multiply and divide', start:[8, 14], rooms:[14, 15, 16, 18, 20], small:[.08, .2],
-    swords:[1, 1, 2, 2, 2], doubles:[1, 1, 1, 1, 1], triples:[0, 0, 0, 1, 1], gates:[1, 1, 1, 1, 1], facts:true, boss:'dragon'}
+    swords:[1, 1, 2, 2, 2], doubles:[1, 1, 1, 1, 1], triples:[0, 0, 0, 1, 1], gates:[1, 1, 1, 1, 1], facts:true, boss:'dragon'},
+  // Splitting crystals break a monster into equal pieces, and crystal golems guard the mine's side tunnels.
+  {name:'Crystal Mines', skill:'Divide into equal pieces', start:[10, 16], rooms:[14, 15, 16, 17, 18], small:[.1, .22],
+    swords:[1, 1, 2, 2, 2], doubles:[0, 0, 1, 1, 1], triples:[0, 0, 0, 0, 0], gates:[1, 1, 1, 2, 2], facts:false, boss:'golem',
+    ranks:['slime', 'bat', 'mole', 'golem'], crystals:true}
 ];
 const RANKS = ['slime', 'bat', 'goblin', 'skeleton', 'ogre'];
 
@@ -189,7 +193,8 @@ function build(r, castle, index, seed) {
   }
   // Bigger numbers get bigger monsters, so the climb gets scarier toward the top.
   const monsters = places.filter(room => room.kind === 'monster').sort((a, b) => a.value - b.value);
-  monsters.forEach((room, i) => {room.monster = RANKS[Math.min(RANKS.length - 1, Math.floor(i * RANKS.length / monsters.length))];});
+  const ranks = cfg.ranks || RANKS;
+  monsters.forEach((room, i) => {room.monster = ranks[Math.min(ranks.length - 1, Math.floor(i * ranks.length / monsters.length))];});
   // Number platforms bottom to top and left to right, so their order (and keyboard order) gives nothing away.
   const rooms = places.sort((a, b) => a.level - b.level || a.spot - b.spot);
   const {low, stuck} = weakestFinish(places, home, start), slack = Math.max(1, Math.round(low * .03));
@@ -207,10 +212,20 @@ function build(r, castle, index, seed) {
 // landing halfway. Side paths branch off to treasure chests, upgrades and the trader. Every side path is a dead end,
 // so none opens a way past a monster: the checks on the planned platforms above still hold for the whole map.
 const WIDE = 5;
+// A splitting crystal breaks a monster into 2, 3 or 4 equal pieces.
+const crystalItem = d => ({kind:'item', op:'crystal', value:d, label:'÷'+d, item:'crystal'});
+// A crystal golem guarding a side tunnel: a multiple of 12 (so every crystal splits it evenly) that is too strong
+// for Leo to beat whole when he gets there, but whose quarters he can beat. Null if Leo is already too strong.
+function guardValue(r, power) {
+  const lo = Math.ceil(power / 12), hi = Math.min(12, Math.floor((power - 1) / 3));
+  if (lo > hi) return null;
+  return 12 * Math.max(lo, Math.min(hi, Math.round(power * (1.3 + r() * .9) / 12)));
+}
 const spotKey = p => p.level+','+p.spot;
 const around = p => [[1, -1], [1, 1], [-1, -1], [-1, 1]].map(([a, b]) => ({level:p.level + a, spot:p.spot + b}));
 function sprawl(r, castle, index, home, core, bossRoom, start, after) {
-  const cfg = CASTLES[castle], potions = cfg.doubles[index] + cfg.triples[index] > 0;
+  const cfg = CASTLES[castle], potions = cfg.doubles[index] + cfg.triples[index] > 0, mines = Boolean(cfg.crystals);
+  const divisor = () => [2, 3, 3, 4, 4][Math.floor(r() * 5)];
   const nodes = [], links = [], taken = new Map(), est = new Map();
   const place = node => {nodes.push(node); taken.set(spotKey(node), node); return node;};
   const base = {level:0, spot:0, home:true};
@@ -254,38 +269,55 @@ function sprawl(r, castle, index, home, core, bossRoom, start, after) {
     if (!roots.length) return null;
     roots.sort((a, b) => Math.abs(a.level - share * top) - Math.abs(b.level - share * top) + (r() - .5) * 4);
     const path = sidePath(roots[0], length);
-    return path.length ? path.at(-1) : null;
+    return path.length ? path : null;
   }
   const lengths = () => [1, 2, 2, 3][Math.floor(r() * 4)];
   // The trader sets up partway up the tower, so Leo has found some gold by then.
-  const trader = grow(.35 + r() * .25, lengths());
+  const trader = grow(.35 + r() * .25, lengths())?.at(-1);
   if (!trader) return null;
   const traderPower = est.get(trader);
   const sword = Math.max(3, Math.round(traderPower * (.35 + r() * .15)));
   const offers = [
     {type:'add', value:sword, cost:between(r, 6, 9), name:'Sharp sword', label:'+'+sword},
     {type:'shield', value:1, cost:between(r, 5, 7), name:'Shield', label:'Shield'},
-    potions
-      ? {type:'times', value:2, cost:between(r, 13, 16), name:'Doubling potion', label:'×2'}
-      : (v => ({type:'add', value:v, cost:between(r, 12, 15), name:'Giant sword', label:'+'+v}))(Math.max(6, Math.round(traderPower * (.75 + r() * .2))))
+    mines
+      ? (d => ({type:'crystal', value:d, cost:between(r, 8, 11), name:'Splitting crystal', label:'÷'+d}))(divisor())
+      : potions
+        ? {type:'times', value:2, cost:between(r, 13, 16), name:'Doubling potion', label:'×2'}
+        : (v => ({type:'add', value:v, cost:between(r, 12, 15), name:'Giant sword', label:'+'+v}))(Math.max(6, Math.round(traderPower * (.75 + r() * .2))))
   ].sort((a, b) => a.cost - b.cost);
   Object.assign(trader, {kind:'vendor', label:'Shop', offers});
   // Treasure chests hold gold or, now and then, an upgrade. Upgrades also lie in the open at the ends of side paths.
+  const upgrade = power => mines && r() < .3 ? {type:'crystal', value:divisor()}
+    : potions && r() < .2 ? {type:'times', value:2}
+    : r() < .65 ? {type:'add', value:Math.max(2, Math.round(power * (.2 + r() * .15)))} : {type:'shield', value:1};
+  const setUpgrade = (spot, u) => Object.assign(spot, u.type === 'add' ? {kind:'item', op:'add', value:u.value, label:'+'+u.value, item:'sword'}
+    : u.type === 'times' ? {kind:'item', op:'times', value:2, label:'×2', item:'potion'}
+    : u.type === 'crystal' ? crystalItem(u.value)
+    : {kind:'item', op:'shield', value:1, label:'Shield', item:'shield'});
+  // In the mines, a first crystal lies low down, and crystal golems block side tunnels with treasure at the far end.
+  if (mines) {
+    const early = grow(.06 + r() * .14, lengths());
+    if (early) Object.assign(early.at(-1), crystalItem(divisor()));
+    const guards = 2 + (index >= 2 ? 1 : 0);
+    for (let i = 0; i < guards; i++) {
+      const path = grow(.22 + (i + r()) * .4 / guards, 2 + Math.floor(r() * 2));
+      if (!path) continue;
+      const value = guardValue(r, est.get(path[0]));
+      const prize = path.at(-1), power = est.get(prize);
+      const loot = r() < .5 ? {type:'gold', value:between(r, 12, 20)} : upgrade(power);
+      if (value) Object.assign(path[0], {kind:'monster', monster:'crystal', value, label:String(value), guard:true});
+      if (!value || path.length > 1) Object.assign(prize, {kind:'chest', label:'?', loot});
+    }
+  }
   const chests = 3 + Math.floor(index / 2), upgrades = 2 + (index >= 3 ? 1 : 0), finds = [];
   for (let i = 0; i < chests + upgrades; i++) finds.push(i < chests ? 'chest' : 'upgrade');
   pick(r, finds, finds.length).forEach((what, i, list) => {
-    const spot = grow((i + .3 + r() * .4) / list.length, lengths());
+    const spot = grow((i + .3 + r() * .4) / list.length, lengths())?.at(-1);
     if (!spot) return;
     const power = est.get(spot), x = r();
-    const upgrade = () => potions && r() < .2 ? {type:'times', value:2}
-      : r() < .65 ? {type:'add', value:Math.max(2, Math.round(power * (.2 + r() * .15)))} : {type:'shield', value:1};
-    if (what === 'chest') Object.assign(spot, {kind:'chest', label:'?', loot:x < .6 ? {type:'gold', value:between(r, 6, 12)} : upgrade()});
-    else {
-      const u = upgrade();
-      Object.assign(spot, u.type === 'add' ? {kind:'item', op:'add', value:u.value, label:'+'+u.value, item:'sword'}
-        : u.type === 'times' ? {kind:'item', op:'times', value:2, label:'×2', item:'potion'}
-        : {kind:'item', op:'shield', value:1, label:'Shield', item:'shield'});
-    }
+    if (what === 'chest') Object.assign(spot, {kind:'chest', label:'?', loot:x < .6 ? {type:'gold', value:between(r, 6, 12)} : upgrade(power)});
+    else setUpgrade(spot, upgrade(power));
   });
   // A side path that ran out of room may end in an empty platform: those stay as quiet dead ends.
   // Number platforms bottom to top and left to right (the boss is alone on the top level, so it comes last).
@@ -338,13 +370,20 @@ export function strike(power, room) {
   if (room.kind === 'item') return {win:true, power:room.op === 'add' ? power + room.value : room.op === 'times' ? power * room.value : power};
   return room.value < power ? {win:true, power:power + room.value} : {win:false, power};
 }
+// A splitting crystal breaks a monster into `d` equal pieces. It only works if the number divides evenly, and Leo
+// then fights the pieces one by one: he wins (and gains the whole number) if one piece is lower than his power.
+export function split(power, room, d) {
+  const piece = Math.floor(room.value / d), rest = room.value - piece * d, win = !rest && piece < power;
+  return {even:!rest, piece, rest, win, power:win ? power + room.value : power};
+}
 export function mathText(before, room, after) {
   if (room.kind === 'item' && room.op === 'times') return before+' × '+room.value+' = '+after;
   return before+' + '+room.value+' = '+after;
 }
-export const NAMES = {slime:'slime', bat:'bat', goblin:'goblin', skeleton:'skeleton', ogre:'ogre', dragon:'dragon'};
+export const NAMES = {slime:'slime', bat:'bat', goblin:'goblin', skeleton:'skeleton', ogre:'ogre', dragon:'dragon', mole:'mole miner', golem:'rock golem', crystal:'crystal golem'};
 export function roomName(room) {
-  if (room.kind === 'item') return room.item;
+  if (room.kind === 'item') return room.item === 'crystal' ? 'splitting crystal' : room.item;
+  if (room.kind === 'boss' && room.monster === 'golem') return 'boss golem king';
   if (room.kind === 'chest') return 'treasure chest';
   if (room.kind === 'vendor') return 'Tally the trader';
   if (room.kind === 'empty') return 'landing';

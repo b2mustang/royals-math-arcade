@@ -98,8 +98,6 @@ function coverClass(q) {
 function coverArt(q) {
   if(q.cover==='keys-cover') return '<span class="kc-key" style="--x:4%;--y:54%;--r:-8deg;--c:#c8a4ff" aria-hidden="true">A</span><span class="kc-key kc-glow" style="--x:21%;--y:30%;--r:4deg" aria-hidden="true">F</span>'
     +'<span class="kc-key" style="--x:38%;--y:58%;--r:9deg;--c:#81e6af" aria-hidden="true">K</span>';
-  if(q.cover==='climb-cover') return '<span class="cc-badge cc-leo" style="--x:8%;--y:58%;--r:-6deg" aria-hidden="true">24</span><span class="cc-badge" style="--x:30%;--y:30%;--r:5deg" aria-hidden="true">18</span>'
-    +'<span class="cc-badge" style="--x:54%;--y:52%;--r:-4deg;--c:#a77bff" aria-hidden="true">×2</span>';
   if(q.cover!=='slasher-cover') return '';
   return '<span class="sc-coin" style="--x:2%;--y:60%;--r:-10deg;--rim:#5b8cff" aria-hidden="true">7</span>'
     +'<span class="sc-coin sc-cut-a" style="--x:28%;--y:32%" aria-hidden="true">12</span><span class="sc-coin sc-cut-b" style="--x:28%;--y:32%" aria-hidden="true">12</span>'
@@ -227,6 +225,7 @@ const climbHelp = [
   'Tap a platform to send Leo there. He beats a monster only if its number is lower than his power, and then its number is added to his.',
   'Swords add to Leo’s power and potions multiply it. In Dragon Keep, work out each monster’s multiplication or division fact first.',
   'Open chests for gold, then spend it at Tally the owl’s shop on swords, potions and shields. A shield blocks one monster that is too strong.',
+  'In the Crystal Mines, splitting crystals break a monster into equal pieces. Tap a crystal in Leo’s pack, then a monster: if one piece is lower than Leo’s power, he beats every piece and gains the whole number.',
   'Leo can only walk past monsters he has beaten. Drag the dungeon, or use the mouse wheel, to look around the castle.',
   'Beat the boss at the top to free the lamb. A monster with a bigger number knocks Leo back down the stairs: he keeps his progress, but only towers cleared without a knock-back earn 10 XP.'
 ];

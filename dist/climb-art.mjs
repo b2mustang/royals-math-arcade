@@ -15,7 +15,10 @@ const THEMES = [
   {abyss:['#4d2848','#27142c','#0d0510'], glow:'#ff8a5c', top:'#d3b19e', topDark:'#b18e7e', seam:'#7b5a57', left:'#6a4552', right:'#8a5f67',
     mortar:'#43283a', lip:'#eed6c4', banner:'#c23b55', mote:'#ffd2a8'},
   {abyss:['#22163a','#120a1e','#2c0b08'], glow:'#ff5a24', top:'#938cad', topDark:'#736c93', seam:'#4c4669', left:'#36304f', right:'#4c466b',
-    mortar:'#221d35', lip:'#b0a9ca', banner:'#7a3fd0', mote:'#ffa452', embers:true}
+    mortar:'#221d35', lip:'#b0a9ca', banner:'#7a3fd0', mote:'#ffa452', embers:true},
+  // Crystal Mines: warm brown rock over a deep teal dark, with glowing crystals and crystal lamps.
+  {abyss:['#123040','#0b1a26','#04090f'], glow:'#2fe0c8', top:'#ab9c8f', topDark:'#8b7d72', seam:'#5e5048', left:'#4c3f3a', right:'#685850',
+    mortar:'#2e2522', lip:'#d0c1b2', banner:'#1f9d8f', mote:'#9ff7ee', crystals:true}
 ];
 const wave = n => Math.sin(n * 37.31 + 18) * .5 + .5;
 const images = {};
@@ -124,7 +127,7 @@ export function layout(tower, width) {
     decor.push({x, y, level, half:HALF * (.85 + wave(level * 1.7 + spot) * .35), fog:.45 + Math.min(.4, sink / P * .28),
       pillar:wave(spot * 9.1 + level + seed) > .6 ? P * (.6 + wave(spot + level * 2) * .5) : 0});
   }
-  return {P, width, mapW, mapH, spots, links:tower.links, boss:tower.rooms.at(-1).id, decor, torches, seed};
+  return {P, width, mapW, mapH, spots, links:tower.links, boss:tower.rooms.at(-1).id, decor, torches, seed, lamps:Boolean(THEMES[tower.castle]?.crystals)};
 }
 // A flat step along the stair joining platform a to its neighbor b.
 function axis(lay, a, b) {return {x:Math.sign(b.spot - a.spot) * lay.P, y:-Math.sign(b.level - a.level) * lay.P / 2};}
@@ -141,7 +144,7 @@ export function occupantSpot(lay, id) {
 }
 export function cageSpot(lay) {const s = lay.spots[lay.boss]; return {x:s.x + lay.P * .34, y:s.y - lay.P * .06};}
 export const leoHeight = lay => lay.P * 1.02;
-const SIZES = {slime:.56, bat:.64, goblin:.74, skeleton:.8, ogre:.86, dragon:1};
+const SIZES = {slime:.56, bat:.64, goblin:.74, skeleton:.8, ogre:.86, dragon:1, mole:.72, golem:.86, crystal:.88};
 const THINGS = {boss:1.1, item:.56, chest:.62, vendor:.95, empty:.3};
 export function monsterSize(lay, room) {return lay.P * (THINGS[room.kind] ?? SIZES[room.monster]);}
 // How far above its feet a monster or item reaches.
@@ -171,6 +174,17 @@ function abyss(c, t, w, H, P, seed) {
     c.globalAlpha = .7;
     c.fillStyle = face; c.fillRect(px - pw / 2, top, pw, H - top);
     c.fillRect(px - pw * .65, top - pw * .28, pw * 1.3, pw * .3);
+    c.globalAlpha = 1;
+  }
+  // In the mines, giant crystals rise out of the deep, glowing.
+  if (t.crystals) for (let i = 0; i < Math.ceil(w / 240); i++) {
+    const px = (i + .25 + wave(seed + i * 2.3) * .5) * 240, len = H * (.3 + wave(seed + i * 5.9) * .35), wid = P * (.22 + wave(i * 1.7 + seed) * .25);
+    const g = c.createRadialGradient(px, H - len * .45, 4, px, H - len * .45, len * .75);
+    g.addColorStop(0, t.glow + '38'); g.addColorStop(1, t.glow + '00');
+    c.fillStyle = g; c.fillRect(px - len, H - len * 1.3, len * 2, len * 1.3);
+    c.globalAlpha = .6;
+    spike(c, px, H + P * .2, len, wid, (wave(i * 3.3 + seed) - .5) * .45, mix(t.abyss[1], '#7ff5ea', .38), mix(t.abyss[1], '#2bb3a8', .26), 0);
+    spike(c, px + wid * 1.6, H + P * .2, len * .55, wid * .6, .35, mix(t.abyss[1], '#7ff5ea', .3), mix(t.abyss[1], '#2bb3a8', .2), 0);
     c.globalAlpha = 1;
   }
   const veil = c.createLinearGradient(0, 0, 0, H);
@@ -250,6 +264,29 @@ function pillar(c, t, x, y, h, P, fog = 0) {
   box(x, y - P * .08, hw, h - P * .16, k.topDark);
   box(x, y - h + P * .08, hw * 1.35, P * .1, k.top);
 }
+// One crystal: two lit faces meeting at a point, its base at (x, y), leaning by `ang` radians from straight up.
+function spike(c, x, y, len, wid, ang, light, dark, lw) {
+  c.save(); c.translate(x, y); c.rotate(ang);
+  const sh = -len * .74;
+  c.beginPath(); c.moveTo(-wid, 0); c.lineTo(-wid, sh); c.lineTo(0, -len); c.lineTo(0, 0); c.closePath(); c.fillStyle = light; c.fill();
+  c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -len); c.lineTo(wid, sh); c.lineTo(wid, 0); c.closePath(); c.fillStyle = dark; c.fill();
+  if (lw) {c.beginPath(); c.moveTo(-wid, 0); c.lineTo(-wid, sh); c.lineTo(0, -len); c.lineTo(wid, sh); c.lineTo(wid, 0); c.closePath(); ink(c, lw); c.stroke();}
+  c.restore();
+}
+// A cluster of glowing crystals growing from a platform's back corner (the mines' answer to a pillar).
+function cluster(c, t, x, y, h, P, fog = 0) {
+  const light = mix('#c9fffa', t.abyss[1], fog * .85), dark = mix('#2cbcb0', t.abyss[1], fog * .85), lw = Math.max(1, P * .014), seed = x * .37 + y * .11;
+  if (fog < .6) {
+    const g = c.createRadialGradient(x, y - h * .4, 2, x, y - h * .4, h * .95);
+    g.addColorStop(0, t.glow + (fog ? '20' : '48')); g.addColorStop(1, t.glow + '00');
+    c.fillStyle = g; c.fillRect(x - h, y - h * 1.4, h * 2, h * 1.8);
+  }
+  const parts = [[-.13, -.55, .55], [.12, .5, .62], [-.03, -.08, 1], [.05, .22, .78]];
+  for (const [dx, ang, len] of parts) {
+    const k = .8 + wave(seed + dx * 9) * .35;
+    spike(c, x + dx * P, y + Math.abs(dx) * P * .2, h * len * k, P * (.045 + len * .025), ang + (wave(seed + len * 7) - .5) * .2, light, dark, lw);
+  }
+}
 // A stair from platform lo up to platform hi, a solid run of steps along one isometric axis.
 function stair(c, t, lo, hi, P, fog = 0) {
   const k = shade(t, fog), sx = Math.sign(hi.spot - lo.spot);
@@ -319,12 +356,12 @@ export function paintBackdrop(tower, lay, castle, scale) {
   const items = [];
   for (const d of lay.decor) items.push({level:d.level, draw:() => {
     platform(c, t, d, P, d.fog);
-    if (d.pillar) pillar(c, t, d.x, d.y - d.half * P * .8, d.pillar, P, d.fog);
+    if (d.pillar) (t.crystals ? cluster(c, t, d.x, d.y - d.half * P * .8, d.pillar * .85, P, d.fog) : pillar(c, t, d.x, d.y - d.half * P * .8, d.pillar, P, d.fog));
   }});
   for (const s of Object.values(lay.spots)) items.push({level:s.level, draw:() => {
     platform(c, t, s, P);
     if (s.boss) bossWalls(c, t, s, P);
-    for (const p of s.pillars) pillar(c, t, p.x, p.y, p.h, P);
+    for (const p of s.pillars) (t.crystals && !p.torch ? cluster(c, t, p.x, p.y, p.h * .85, P) : pillar(c, t, p.x, p.y, p.h, P));
   }});
   for (const [a, b] of lay.links) {
     const A = lay.spots[a], B = lay.spots[b], lo = A.level < B.level ? A : B, hi = lo === A ? B : A;
@@ -492,7 +529,70 @@ function dragon(c, x, y, s, t) {
   const puff = (t * .6) % 1;
   if (puff < .5) {c.fillStyle = 'rgba(220,220,230,'+(.5 - puff)+')'; ell(c, hx - s * .26 - puff * s * .2, hy - puff * s * .25, s * (.03 + puff * .08), s * (.03 + puff * .08)); c.fill();}
 }
-const MONSTERS = {slime, bat, goblin, skeleton, ogre, dragon};
+// A mole miner in a yellow helmet with a lamp, pickaxe raised toward Leo.
+function mole(c, x, y, s, t) {
+  const lw = Math.max(2, s * .04), bob = Math.sin(t * 3.4) * s * .015, fur = '#7b5338', belly = '#bd8f66', pink = '#f4a3b4';
+  for (const side of [-1, 1]) {ell(c, x + side * s * .14, y - s * .03, s * .1, s * .05); paint(c, pink, lw);}
+  limb(c, [[x - s * .14, y - s * .3 + bob], [x - s * .4, y - s * .72 + bob]], s * .05, '#8a5a32', lw);
+  c.beginPath(); c.moveTo(x - s * .62, y - s * .6 + bob); c.quadraticCurveTo(x - s * .48, y - s * .84 + bob, x - s * .22, y - s * .8 + bob);
+  c.lineTo(x - s * .25, y - s * .73 + bob); c.quadraticCurveTo(x - s * .45, y - s * .74 + bob, x - s * .57, y - s * .57 + bob); c.closePath();
+  paint(c, '#c9d2de', lw * .8);
+  ell(c, x, y - s * .33 + bob, s * .3, s * .32); paint(c, fur, lw);
+  c.fillStyle = belly; ell(c, x + s * .02, y - s * .24 + bob, s * .17, s * .19); c.fill();
+  ell(c, x - s * .2, y - s * .37 + bob, s * .075, s * .065); paint(c, pink, lw * .8);
+  ell(c, x - s * .21, y - s * .49 + bob, s * .13, s * .085); paint(c, belly, lw);
+  ell(c, x - s * .33, y - s * .5 + bob, s * .05, s * .045); paint(c, '#ff6f91', lw * .7);
+  ink(c, lw * .5);
+  for (const k of [-1, 1]) {c.beginPath(); c.moveTo(x - s * .27, y - s * .47 + bob); c.lineTo(x - s * .42, y - s * (.47 - k * .05) + bob); c.stroke();}
+  c.fillStyle = INK;
+  for (const ex of [-.12, .02]) {ell(c, x + ex * s, y - s * .6 + bob, s * .026, s * .032); c.fill();}
+  const hy = y - s * .65 + bob;
+  c.beginPath(); c.ellipse(x - s * .03, hy, s * .22, s * .16, 0, Math.PI, 0); c.closePath(); paint(c, '#ffcf3a', lw);
+  rr(c, x - s * .29, hy - s * .02, s * .5, s * .055, s * .02); paint(c, '#e0a51f', lw * .8);
+  const glow = c.createRadialGradient(x - s * .2, hy - s * .1, 1, x - s * .2, hy - s * .1, s * .3);
+  glow.addColorStop(0, '#fff3a090'); glow.addColorStop(1, '#fff3a000');
+  c.fillStyle = glow; ell(c, x - s * .2, hy - s * .1, s * .3, s * .3); c.fill();
+  ell(c, x - s * .18, hy - s * .09, s * .055, s * .05); paint(c, '#fffbe0', lw * .7);
+}
+// A golem of boulders with glowing eyes and crystals on its back. `glass` makes a crystal golem (the mines' tunnel
+// guards); `king` is the Golem King boss, with big violet crystals and a crown.
+function golem(c, x, y, s, t, king, glass) {
+  const lw = Math.max(2, s * .035), breathe = Math.sin(t * 1.8) * s * .01;
+  const rock = glass ? '#8ff3ea' : '#8a8797', deep = glass ? '#36bdb2' : '#5f5c74', light = glass ? '#e2fffc' : '#aeabbd';
+  const fill = (top, bottom) => {const g = c.createLinearGradient(0, top, 0, bottom); g.addColorStop(0, light); g.addColorStop(.45, rock); g.addColorStop(1, deep); return g;};
+  if (glass) {
+    const halo = c.createRadialGradient(x, y - s * .5, 2, x, y - s * .5, s * .8);
+    halo.addColorStop(0, '#5ff5e055'); halo.addColorStop(1, '#5ff5e000');
+    c.fillStyle = halo; ell(c, x, y - s * .5, s * .8, s * .75); c.fill();
+  }
+  const big = king ? 1.4 : glass ? 1.1 : .75, [cl, cd] = king ? ['#ead6ff', '#9a62ff'] : ['#c9fffa', '#2cbcb0'];
+  spike(c, x - s * .2, y - s * .6, s * .32 * big, s * .06 * big, -.5, cl, cd, lw * .7);
+  spike(c, x + s * .05, y - s * .68, s * .42 * big, s * .07 * big, .08, cl, cd, lw * .7);
+  spike(c, x + s * .27, y - s * .58, s * .3 * big, s * .06 * big, .55, cl, cd, lw * .7);
+  for (const side of [-1, 1]) {rr(c, x + side * s * .15 - s * .1, y - s * .2, s * .2, s * .2, s * .05); paint(c, fill(y - s * .2, y), lw);}
+  poly(c, [[x - s * .34, y - s * .2], [x - s * .38, y - s * .46], [x - s * .24, y - s * .66 + breathe], [x + s * .02, y - s * .72 + breathe],
+    [x + s * .28, y - s * .64 + breathe], [x + s * .37, y - s * .42], [x + s * .3, y - s * .19], [x, y - s * .14]]);
+  paint(c, fill(y - s * .72, y - s * .14), lw);
+  c.strokeStyle = glass ? '#ffffffb0' : deep; c.lineWidth = lw * .8;
+  c.beginPath(); c.moveTo(x - s * .08, y - s * .62); c.lineTo(x + s * .01, y - s * .47); c.lineTo(x - s * .1, y - s * .33); c.stroke();
+  c.beginPath(); c.moveTo(x + s * .18, y - s * .5); c.lineTo(x + s * .26, y - s * .36); c.stroke();
+  spike(c, x + s * .1, y - s * .3, s * .14, s * .035, .2, cl, cd, lw * .5);
+  // Arms: the fist nearest Leo raised a little.
+  ell(c, x - s * .39, y - s * .5, s * .12, s * .11); paint(c, fill(y - s * .6, y - s * .4), lw);
+  ell(c, x - s * .46, y - s * .32 + Math.sin(t * 2) * s * .015, s * .13, s * .12); paint(c, fill(y - s * .44, y - s * .2), lw);
+  ell(c, x + s * .38, y - s * .48, s * .11, s * .1); paint(c, fill(y - s * .58, y - s * .38), lw);
+  ell(c, x + s * .41, y - s * .29, s * .12, s * .11); paint(c, fill(y - s * .4, y - s * .18), lw);
+  const hy = y - s * .8 + breathe;
+  poly(c, [[x - s * .14, hy + s * .08], [x - s * .17, hy - s * .05], [x - s * .06, hy - s * .14], [x + s * .1, hy - s * .12], [x + s * .16, hy], [x + s * .1, hy + s * .09]]);
+  paint(c, fill(hy - s * .14, hy + s * .09), lw);
+  c.save(); c.shadowColor = king ? '#c79bff' : '#46e0ff'; c.shadowBlur = s * .12; c.fillStyle = glass ? '#ffffff' : king ? '#f0dcff' : '#8ff8ff';
+  for (const side of [-1, 1]) {ell(c, x - s * .03 + side * s * .06, hy - s * .01, s * .036, s * .022, side * .25); c.fill();}
+  c.restore();
+  ink(c, lw); c.beginPath(); c.moveTo(x - s * .13, hy - s * .07); c.lineTo(x - s * .03, hy - s * .04); c.lineTo(x + s * .08, hy - s * .07); c.stroke();
+  if (king) crown(c, x, hy - s * .13, s * .26);
+}
+const crystalGolem = (c, x, y, s, t, king) => golem(c, x, y, s, t, king, true);
+const MONSTERS = {slime, bat, goblin, skeleton, ogre, dragon, mole, golem, crystal:crystalGolem};
 
 // ---------- Items, Leo, the cage and badges ----------
 function sword(c, x, y, s, t) {
@@ -523,6 +623,34 @@ function potion(c, x, y, s, t, triple) {
   for (let i = 0; i < 3; i++) {const b = (t * .7 + i / 3) % 1; ell(c, x - s * .12 + i * s * .12, cy + s * .14 - b * s * .3, s * .03, s * .03); c.fill();}
   c.restore();
   c.fillStyle = '#ffffffb0'; ell(c, x - s * .16, cy - s * .2, s * .05, s * .1, .4); c.fill();
+}
+// A splitting crystal: one tall crystal with two small ones, floating in a cyan glow.
+function crystal(c, x, y, s, t) {
+  const cy = y - s * .62 + Math.sin(t * 2.6 + .5) * s * .05, lw = Math.max(2, s * .05);
+  const glow = c.createRadialGradient(x, cy, 2, x, cy, s * .85);
+  glow.addColorStop(0, '#5ff5e080'); glow.addColorStop(1, '#5ff5e000');
+  c.fillStyle = glow; ell(c, x, cy, s * .85, s * .85); c.fill();
+  spike(c, x - s * .17, cy + s * .3, s * .36, s * .08, -.5, '#bffcf6', '#2bb3a8', lw * .8);
+  spike(c, x + s * .17, cy + s * .3, s * .32, s * .08, .55, '#bffcf6', '#2bb3a8', lw * .8);
+  spike(c, x, cy + s * .34, s * .8, s * .16, 0, '#dcfffb', '#33cbbd', lw);
+  const tw = (t * 1.3) % 1;
+  if (tw < .4) {
+    const k = Math.sin(tw / .4 * Math.PI), sx = x - s * .05, sy = cy - s * .3;
+    c.fillStyle = '#ffffff'; c.globalAlpha = k;
+    poly(c, [[sx, sy - s * .12 * k], [sx + s * .03, sy], [sx, sy + s * .12 * k], [sx - s * .03, sy]]); c.fill();
+    poly(c, [[sx - s * .12 * k, sy], [sx, sy - s * .03], [sx + s * .12 * k, sy], [sx, sy + s * .03]]); c.fill();
+    c.globalAlpha = 1;
+  }
+}
+// The crystal Leo throws at a monster, small and spinning.
+export function drawThrown(c, lay, x, y, t) {
+  const P = lay.P;
+  c.save(); c.translate(x, y); c.rotate(t * 9);
+  const glow = c.createRadialGradient(0, 0, 1, 0, 0, P * .3);
+  glow.addColorStop(0, '#9ff7eecc'); glow.addColorStop(1, '#5ff5e000');
+  c.fillStyle = glow; ell(c, 0, 0, P * .3, P * .3); c.fill();
+  spike(c, 0, P * .12, P * .26, P * .06, 0, '#dcfffb', '#33cbbd', Math.max(1.5, P * .02));
+  c.restore();
 }
 function shieldIcon(c, x, cy, s, lw) {
   const w = s * .5, top = cy - s * .34, bottom = cy + s * .34;
@@ -628,11 +756,12 @@ export function drawOccupant(c, lay, room, t, opts = {}) {
   c.save();
   c.globalAlpha = opts.alpha ?? 1;
   const x = p.x + (opts.dx || 0), y = p.y + (opts.dy || 0);
-  c.fillStyle = '#00000040'; ell(c, x, y, s * .34, s * .12); c.fill();
   if (opts.scale && opts.scale !== 1) {c.translate(x, y); c.scale(opts.scale, opts.scale); c.translate(-x, -y);}
+  c.fillStyle = '#00000040'; ell(c, x, y, s * .34, s * .12); c.fill();
   // Monsters are drawn facing left; they turn to face Leo when he is on their right.
   if (opts.mirror) {c.translate(x, 0); c.scale(-1, 1); c.translate(-x, 0);}
-  const art = g => room.kind === 'item' ? room.item === 'sword' ? sword(g, x, y, s, t) : room.item === 'shield' ? shield(g, x, y, s, t) : potion(g, x, y, s, t, room.value === 3)
+  const art = g => room.kind === 'item' ? room.item === 'sword' ? sword(g, x, y, s, t) : room.item === 'shield' ? shield(g, x, y, s, t)
+      : room.item === 'crystal' ? crystal(g, x, y, s, t) : potion(g, x, y, s, t, room.value === 3)
     : room.kind === 'chest' ? chest(g, x, y, s, t, opts.open || 0, opts.empty)
     : room.kind === 'vendor' ? stall(g, x, y, s, t)
     : MONSTERS[room.monster](g, x, y, s, t, room.kind === 'boss');
@@ -712,12 +841,13 @@ export function drawTorches(c, lay, t) {
   const P = lay.P;
   lay.torches.forEach((p, i) => {
     const f = 1 + Math.sin(t * 13 + i * 2.1) * .12 + Math.sin(t * 7.3 + i) * .08;
+    const [halo, outer, inner] = lay.lamps ? ['#5ff5e0', '#2fe0c8', '#e6fffb'] : ['#ffcf6a', '#ff8a2e', '#ffe680'];
     const glow = c.createRadialGradient(p.x, p.y - P * .08, 1, p.x, p.y - P * .08, P * .7);
-    glow.addColorStop(0, '#ffcf6a50'); glow.addColorStop(1, '#ffcf6a00');
+    glow.addColorStop(0, halo + '50'); glow.addColorStop(1, halo + '00');
     c.fillStyle = glow; c.fillRect(p.x - P * .7, p.y - P * .78, P * 1.4, P * 1.4);
     c.fillStyle = '#3b2a1e'; ell(c, p.x, p.y + P * .02, P * .1, P * .04); c.fill();
-    c.fillStyle = '#ff8a2e'; ell(c, p.x, p.y - P * .07 * f, P * .065, P * .12 * f); c.fill();
-    c.fillStyle = '#ffe680'; ell(c, p.x, p.y - P * .04 * f, P * .033, P * .065 * f); c.fill();
+    c.fillStyle = outer; ell(c, p.x, p.y - P * .07 * f, P * .065, P * .12 * f); c.fill();
+    c.fillStyle = inner; ell(c, p.x, p.y - P * .04 * f, P * .033, P * .065 * f); c.fill();
   });
 }
 // Drifting motes of dust, or embers rising from the lava under Dragon Keep.
@@ -736,7 +866,7 @@ export function drawAmbient(c, lay, castle, t) {
   c.restore();
 }
 const BADGES = {leo:['#2f7bff', '#fff'], monster:['#e3303f', '#fff'], boss:['#a8122b', '#fff'], add:['#3fcf91', INK], times:['#a77bff', '#fff'],
-  shield:['#4f8cff', '#fff'], gold:['#ffcf49', INK]};
+  shield:['#4f8cff', '#fff'], gold:['#ffcf49', INK], crystal:['#36d6c6', INK]};
 export function badge(c, x, y, text, size, kind, pulse = 0) {
   const [fill, color] = BADGES[kind];
   c.save();
@@ -762,6 +892,15 @@ export function highlight(c, lay, id, t, open) {
   diamond(c, lay, id, -.02);
   if (open) {c.strokeStyle = '#ffd044'; c.shadowColor = '#ffd044'; c.shadowBlur = 16; c.lineWidth = 3.5 + Math.sin(t * 6) * 1.2;}
   else {c.strokeStyle = '#ffffff80'; c.setLineDash([8, 7]); c.lineWidth = 2.5;}
+  c.stroke();
+  c.restore();
+}
+// While Leo holds a crystal ready, monsters he could split get a dashed cyan ring.
+export function aimGlow(c, lay, id, t) {
+  c.save();
+  diamond(c, lay, id, .01);
+  c.strokeStyle = '#9ff7ee'; c.shadowColor = '#2fe0c8'; c.shadowBlur = 12; c.lineWidth = Math.max(2.5, lay.P * .035);
+  c.setLineDash([lay.P * .12, lay.P * .08]); c.lineDashOffset = -t * lay.P * .3;
   c.stroke();
   c.restore();
 }
