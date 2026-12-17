@@ -86,6 +86,8 @@
 .cl-chip-gold{background:#ffcf49;color:#1c1630}
 .cl-chip-shield{background:#4f8cff;color:#fff}
 .cl-chip-crystal{background:#36d6c6;color:#1c1630}
+.cl-chip-monster{background:#e3303f;color:#fff;white-space:nowrap}
+.cl-chip-minus{background:#3b2a55;color:#d4ff7a}
 .cl-purse-line{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
 .cl-purse-line svg{width:20px;height:20px}
 .cl-shop{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px;text-align:left}
@@ -98,7 +100,8 @@
 .cl-buy:hover:not(:disabled){background:#4a4128}
 .cl-buy:disabled{opacity:.45;border-color:#57637b;background:#273249;color:#c4d0e4}
 .cl-buy svg{width:18px;height:18px}
-.cl-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 18px}
+.cl-picker{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:0 0 18px}
+.cl-picker button{grid-column:span 2}.cl-picker button:nth-child(n+4){grid-column:span 3}
 .cl-picker button{display:grid;gap:3px;padding:10px 6px;border-radius:8px;border:1px solid #445271;background:#1f2a42;color:#dfe6f4;text-align:center}
 .cl-picker button:hover{background:#2a3754}
 .cl-picker small{font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;color:#9fb0cc;font-weight:800}
@@ -138,6 +141,7 @@
  .cl-stage{height:clamp(380px,calc(100svh - 290px),600px)}
  .cl-comms{padding:9px 10px;gap:7px}.cl-comms p{font-size:.875rem}
  .cl-picker{gap:5px;margin-bottom:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cl-picker button,.cl-picker button:nth-child(n+4){grid-column:auto}.cl-picker button:last-child:nth-child(odd){grid-column:1/-1}
  .cl-picker button{padding:8px 4px;align-content:start}.cl-picker b{font-size:1.05rem}.cl-picker span{display:none}
  .cl-panel h2{font-size:1.8rem}.cl-panel-icon svg{width:24px;height:24px}
  .cl-rules{margin:8px 0 12px;gap:6px}.cl-rules li{font-size:.84rem;gap:8px}.cl-chip{height:26px;min-width:34px;font-size:1.05rem}

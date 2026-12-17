@@ -226,6 +226,7 @@ const climbHelp = [
   'Swords add to Leo’s power and potions multiply it. In Dragon Keep, work out each monster’s multiplication or division fact first.',
   'Open chests for gold, then spend it at Tally the owl’s shop on swords, potions and shields. A shield blocks one monster that is too strong.',
   'In the Crystal Mines, splitting crystals break a monster into equal pieces. Tap a crystal in Leo’s pack, then a monster: if one piece is lower than Leo’s power, he beats every piece and gains the whole number.',
+  'In the Mossy Temple Ruins, monsters show a subtraction: work it out before you pick a fight. Cursed idols take power away but guard golden relics worth more, and stepping on a carved sun plate opens a secret room.',
   'Leo can only walk past monsters he has beaten. Drag the dungeon, or use the mouse wheel, to look around the castle.',
   'Beat the boss at the top to free the lamb. A monster with a bigger number knocks Leo back down the stairs: he keeps his progress, but only towers cleared without a knock-back earn 10 XP.'
 ];

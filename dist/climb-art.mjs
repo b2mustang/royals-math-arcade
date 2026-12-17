@@ -18,7 +18,10 @@ const THEMES = [
     mortar:'#221d35', lip:'#b0a9ca', banner:'#7a3fd0', mote:'#ffa452', embers:true},
   // Crystal Mines: warm brown rock over a deep teal dark, with glowing crystals and crystal lamps.
   {abyss:['#123040','#0b1a26','#04090f'], glow:'#2fe0c8', top:'#ab9c8f', topDark:'#8b7d72', seam:'#5e5048', left:'#4c3f3a', right:'#685850',
-    mortar:'#2e2522', lip:'#d0c1b2', banner:'#1f9d8f', mote:'#9ff7ee', crystals:true}
+    mortar:'#2e2522', lip:'#d0c1b2', banner:'#1f9d8f', mote:'#9ff7ee', crystals:true},
+  // Mossy Temple Ruins: green-gold stone under moss and vines, over a deep jungle green with waterfalls and fireflies.
+  {abyss:['#1f3d2c','#10241a','#050e09'], glow:'#d6e86a', top:'#b8b48c', topDark:'#96936c', seam:'#61613f', left:'#4c5436', right:'#677049',
+    mortar:'#2c3220', lip:'#ddd8ac', banner:'#3d8f3a', mote:'#eaff8f', moss:true}
 ];
 const wave = n => Math.sin(n * 37.31 + 18) * .5 + .5;
 const images = {};
@@ -97,7 +100,7 @@ export function layout(tower, width) {
   const spots = {}, torches = [];
   for (const n of nodes) {
     const boss = n.kind === 'boss', half = boss ? BOSS_HALF : HALF;
-    const s = {id:n.id, kind:n.kind, x:ox + n.spot * P, y:oy - n.level * LEVEL * P, level:n.level, spot:n.spot, half, boss, pillars:[]};
+    const s = {id:n.id, kind:n.kind, x:ox + n.spot * P, y:oy - n.level * LEVEL * P, level:n.level, spot:n.spot, half, boss, pillars:[], sealed:n.sealed !== undefined};
     const hw = half * 2 * P, hh = half * P;
     // Pillars: torch pillars at the boss's side corners, a pillar at the back corner of some platforms.
     if (boss) s.pillars.push({x:s.x - hw * .84, y:s.y, h:P * .95, torch:true}, {x:s.x + hw * .84, y:s.y, h:P * .95, torch:true});
@@ -144,15 +147,15 @@ export function occupantSpot(lay, id) {
 }
 export function cageSpot(lay) {const s = lay.spots[lay.boss]; return {x:s.x + lay.P * .34, y:s.y - lay.P * .06};}
 export const leoHeight = lay => lay.P * 1.02;
-const SIZES = {slime:.56, bat:.64, goblin:.74, skeleton:.8, ogre:.86, dragon:1, mole:.72, golem:.86, crystal:.88};
-const THINGS = {boss:1.1, item:.56, chest:.62, vendor:.95, empty:.3};
+const SIZES = {slime:.56, bat:.64, goblin:.74, skeleton:.8, ogre:.86, dragon:1, mole:.72, golem:.86, crystal:.88, frog:.62, monkey:.7, vine:.84, guardian:1};
+const THINGS = {boss:1.1, item:.56, chest:.62, vendor:.95, empty:.3, plate:.5};
 export function monsterSize(lay, room) {return lay.P * (THINGS[room.kind] ?? SIZES[room.monster]);}
 // How far above its feet a monster or item reaches.
 export function reachOf(lay, room) {return monsterSize(lay, room) * (room.kind === 'item' ? 1.3 : room.kind === 'vendor' ? 1.12 : 1.02);}
 // The tap area for a platform: its top and whatever stands on it.
 export function roomBox(lay, id) {
   const s = lay.spots[id], kind = s.kind, w = s.boss ? 1.3 : 1.1;
-  const top = s.boss ? 1.5 : kind === 'empty' ? .42 : kind === 'chest' ? .95 : kind === 'vendor' ? 1.3 : 1.22;
+  const top = s.boss ? 1.5 : s.sealed ? 1.05 : kind === 'empty' ? .42 : kind === 'plate' ? .5 : kind === 'chest' ? .95 : kind === 'vendor' ? 1.3 : 1.22;
   return {x:s.x - w * lay.P / 2, y:s.y - top * lay.P, w:w * lay.P, h:(top + s.half + .03) * lay.P};
 }
 export const badgeSize = lay => Math.max(21, Math.min(36, lay.P * .31));
@@ -187,9 +190,76 @@ function abyss(c, t, w, H, P, seed) {
     spike(c, px + wid * 1.6, H + P * .2, len * .55, wid * .6, .35, mix(t.abyss[1], '#7ff5ea', .3), mix(t.abyss[1], '#2bb3a8', .2), 0);
     c.globalAlpha = 1;
   }
+  if (t.moss) jungle(c, t, w, H, P, seed);
   const veil = c.createLinearGradient(0, 0, 0, H);
   veil.addColorStop(0, t.abyss[0] + '00'); veil.addColorStop(1, t.abyss[2] + 'cc');
   c.fillStyle = veil; c.fillRect(0, 0, w, H);
+}
+// The temple's far jungle: waterfalls pouring into a misty deep, vines hanging from the canopy and leaves along the top.
+function jungle(c, t, w, H, P, seed) {
+  for (let i = 0; i < Math.ceil(w / 300); i++) {
+    const px = (i + .3 + wave(seed + i * 3.9) * .4) * 300, fw = P * (.22 + wave(seed + i * 1.3) * .3), top = H * wave(seed + i * 8.1) * .3;
+    const g = c.createLinearGradient(0, top, 0, H);
+    g.addColorStop(0, '#d8f4ee50'); g.addColorStop(.6, '#9fd8d830'); g.addColorStop(1, '#9fd8d800');
+    c.fillStyle = g; c.fillRect(px - fw / 2, top, fw, H - top);
+    c.strokeStyle = '#effffb2a'; c.lineWidth = Math.max(1, fw * .07);
+    for (let j = 0; j < 5; j++) {
+      const sx = px - fw / 2 + fw * (j + .5) / 5;
+      c.beginPath(); c.moveTo(sx, top); c.lineTo(sx + (wave(i * 9 + j) - .5) * fw * .15, top + (H - top) * (.45 + wave(j * 3 + i) * .45)); c.stroke();
+    }
+    const m = c.createRadialGradient(px, H * .9, 2, px, H * .9, fw * 3);
+    m.addColorStop(0, '#dff6f033'); m.addColorStop(1, '#dff6f000');
+    c.fillStyle = m; c.fillRect(px - fw * 3, H * .9 - fw * 3, fw * 6, fw * 6);
+  }
+  const vine = mix(t.abyss[1], '#4f8a3a', .5), leaf = mix(t.abyss[1], '#6aa046', .5);
+  for (let i = 0; i < Math.ceil(w / 55); i++) {
+    const vx = (i + wave(seed + i * 1.7)) * 55, len = H * (.08 + wave(seed + i * 4.3) * .3);
+    c.strokeStyle = vine; c.lineWidth = 2 + wave(i * 2.2) * 2;
+    c.beginPath(); c.moveTo(vx, 0);
+    for (let y = 10; y <= len; y += 10) c.lineTo(vx + Math.sin(y * .045 + i) * 6, y);
+    c.stroke();
+    c.fillStyle = leaf;
+    for (let y = 24; y <= len; y += 26) {const lx = vx + Math.sin(y * .045 + i) * 6, side = (y / 26) % 2 ? 1 : -1; ell(c, lx + side * 6, y, 7, 3.5, side * .6); c.fill();}
+  }
+  for (let i = 0; i < Math.ceil(w / 34); i++) {
+    const lx = i * 34 + wave(seed + i * 2.1) * 20, ly = wave(seed + i * 5.3) * 26;
+    c.fillStyle = i % 2 ? mix(t.abyss[1], '#3f7a32', .55) : mix(t.abyss[1], '#2f6228', .6);
+    ell(c, lx, ly, 26 + wave(i * 3.1) * 16, 12 + wave(i * 1.9) * 8, (wave(i * 4.4) - .5) * .8); c.fill();
+  }
+}
+const MOSS = ['#46762f', '#5f913b', '#7fb04b'];
+// A vine hanging from (x, y): a wavy stem with leaves, fading into the dark as it falls.
+function vineStrand(c, x, y, len, P, moss, seed) {
+  const n = Math.max(3, Math.round(len / (P * .1))), step = len / n, pts = [];
+  for (let j = 0; j <= n; j++) pts.push([x + Math.sin(j * .9 + seed) * P * .03, y + j * step]);
+  c.lineCap = 'round';
+  for (let j = 0; j < n; j++) {
+    c.globalAlpha = 1 - j / n;
+    c.strokeStyle = moss[0]; c.lineWidth = Math.max(1, P * .022);
+    c.beginPath(); c.moveTo(...pts[j]); c.lineTo(...pts[j + 1]); c.stroke();
+    if (j % 2) {const side = j % 4 === 1 ? 1 : -1; c.fillStyle = moss[2]; ell(c, pts[j][0] + side * P * .035, pts[j][1], P * .04, P * .02, side * .7); c.fill();}
+  }
+  c.globalAlpha = 1;
+}
+// Moss on a temple platform's floor, and vines hanging over its front edges.
+function overgrow(c, t, P, fog, seed, T, R, B, L) {
+  const moss = MOSS.map(m => mix(m, t.abyss[1], fog * .9));
+  c.save(); poly(c, [T, R, B, L]); c.clip();
+  const edges = [[T, R], [R, B], [B, L], [L, T]], patches = 3 + Math.floor(wave(seed * 2.3) * 3);
+  for (let i = 0; i < patches; i++) {
+    const [a, b] = edges[Math.floor(wave(seed + i * 4.1) * 4) % 4], p = lerp(a, b, .15 + wave(seed + i * 7.3) * .7), r = P * (.09 + wave(seed + i * 2.9) * .11);
+    for (let j = 0; j < 4; j++) {
+      c.fillStyle = moss[(i + j) % 3];
+      ell(c, p[0] + (wave(seed + i * 3 + j * 1.3) - .5) * r * 1.6, p[1] + (wave(seed + i * 5 + j * 2.1) - .5) * r * .8, r * (.55 + wave(i + j) * .5), r * (.28 + wave(i * 2 + j) * .22));
+      c.fill();
+    }
+  }
+  c.restore();
+  const strands = 2 + Math.floor(wave(seed * 3.7) * 3);
+  for (let i = 0; i < strands; i++) {
+    const f = .12 + wave(seed + i * 9.1) * .76, top = wave(seed + i * 6.7) < .5 ? lerp(L, B, f) : lerp(B, R, f);
+    vineStrand(c, top[0], top[1] + P * .03, P * (.3 + wave(seed + i * 3.3) * .8), P, moss, seed + i);
+  }
 }
 // One side of a platform's column: brick courses that fade into the dark.
 function columnFace(c, a, b, depth, color, mortar, P, seed) {
@@ -248,6 +318,7 @@ function platform(c, t, s, P, fog = 0) {
   c.strokeStyle = k.lip; c.lineWidth = Math.max(1.2, P * .022); c.globalAlpha = .85;
   poly(c, [T, R, B, L]); c.stroke();
   c.globalAlpha = 1;
+  if (t.moss) overgrow(c, t, P, fog, seed, T, R, B, L);
 }
 function pillar(c, t, x, y, h, P, fog = 0) {
   const k = shade(t, fog), hw = P * .12, hh = hw / 2;
@@ -263,6 +334,21 @@ function pillar(c, t, x, y, h, P, fog = 0) {
   box(x, y + hh * .2, hw * 1.3, P * .08, k.top);
   box(x, y - P * .08, hw, h - P * .16, k.topDark);
   box(x, y - h + P * .08, hw * 1.35, P * .1, k.top);
+  // In the temple a vine winds down every pillar, with moss on its cap.
+  if (t.moss) {
+    const moss = MOSS.map(m => mix(m, t.abyss[1], fog * .9)), seed = x * .31 + y * .17;
+    c.fillStyle = moss[1]; ell(c, x - hw * .2, y - h - P * .02, hw * 1.1, hw * .5); c.fill();
+    c.fillStyle = moss[2]; ell(c, x + hw * .5, y - h - P * .01, hw * .6, hw * .3); c.fill();
+    const turns = 4, pts = [];
+    for (let i = 0; i <= turns; i++) pts.push([x + (i % 2 ? hw : -hw) * 1.05, y - h * (.9 - i * .19) + (i % 2 ? hw * .5 : 0)]);
+    c.strokeStyle = moss[0]; c.lineWidth = Math.max(1.2, P * .024); c.lineCap = 'round';
+    c.beginPath(); c.moveTo(...pts[0]);
+    for (let i = 1; i < pts.length; i++) c.quadraticCurveTo((pts[i - 1][0] + pts[i][0]) / 2, (pts[i - 1][1] + pts[i][1]) / 2 + hw * .5, ...pts[i]);
+    c.stroke();
+    c.fillStyle = moss[2];
+    pts.forEach((p, i) => {ell(c, p[0], p[1], P * .04, P * .02, (i % 2 ? .6 : -.6) + wave(seed + i) * .3); c.fill();});
+    if (wave(seed) > .45) vineStrand(c, x + hw * .9, y - h + P * .02, P * (.25 + wave(seed * 2) * .3), P, moss, seed);
+  }
 }
 // One crystal: two lit faces meeting at a point, its base at (x, y), leaning by `ang` radians from straight up.
 function spike(c, x, y, len, wid, ang, light, dark, lw) {
@@ -592,7 +678,155 @@ function golem(c, x, y, s, t, king, glass) {
   if (king) crown(c, x, hy - s * .13, s * .26);
 }
 const crystalGolem = (c, x, y, s, t, king) => golem(c, x, y, s, t, king, true);
-const MONSTERS = {slime, bat, goblin, skeleton, ogre, dragon, mole, golem, crystal:crystalGolem};
+// ---------- The temple's creatures ----------
+// A stone frog: a squat mossy statue come to life, with golden eyes and a tongue that flicks out at Leo.
+function frog(c, x, y, s, t) {
+  const lw = Math.max(2, s * .04), dark = '#55663f', light = '#b3c48a', breathe = Math.sin(t * 2.6) * s * .012;
+  const fill = (top, bottom) => {const g = c.createLinearGradient(0, top, 0, bottom); g.addColorStop(0, light); g.addColorStop(.5, '#88a064'); g.addColorStop(1, dark); return g;};
+  for (const side of [-1, 1]) {ell(c, x + side * s * .3, y - s * .14, s * .17, s * .13, side * .3); paint(c, fill(y - s * .27, y), lw);}
+  ell(c, x, y - s * .27 - breathe, s * .38, s * .27 + breathe); paint(c, fill(y - s * .55, y), lw);
+  // A pale belly that puffs in and out under the chin.
+  const sac = (Math.sin(t * 5) * .5 + .5) * s * .02;
+  c.fillStyle = '#dfe2bd'; ell(c, x - s * .07, y - s * .17, s * .21 + sac, s * .12 + sac * .6); c.fill();
+  for (const fx of [-.22, .06]) {ell(c, x + fx * s, y - s * .03, s * .09, s * .045); paint(c, '#88a064', lw);}
+  c.fillStyle = '#5f913b'; ell(c, x + s * .1, y - s * .47, s * .16, s * .06, -.2); c.fill(); ell(c, x + s * .26, y - s * .38, s * .08, s * .05, .5); c.fill();
+  c.strokeStyle = dark; c.lineWidth = lw * .7;
+  c.beginPath(); c.moveTo(x + s * .17, y - s * .32); c.lineTo(x + s * .23, y - s * .24); c.lineTo(x + s * .19, y - s * .15); c.stroke();
+  ink(c, lw); c.beginPath(); c.moveTo(x - s * .37, y - s * .31); c.quadraticCurveTo(x - s * .16, y - s * .24, x + s * .08, y - s * .33); c.stroke();
+  c.fillStyle = INK; ell(c, x - s * .3, y - s * .4, s * .014, s * .01); c.fill(); ell(c, x - s * .25, y - s * .41, s * .014, s * .01); c.fill();
+  for (const ex of [-.19, .05]) {
+    const cx = x + ex * s, cy = y - s * .5 - breathe;
+    ell(c, cx, cy, s * .1, s * .095); paint(c, fill(cy - s * .1, cy + s * .1), lw);
+    c.fillStyle = '#ffd044'; ell(c, cx - s * .015, cy - s * .005, s * .062, s * .06); c.fill(); ink(c, lw * .6); c.stroke();
+    c.fillStyle = INK; ell(c, cx - s * .03, cy, s * .016, s * .045); c.fill();
+  }
+  const flick = (t * .45) % 1;
+  if (flick < .12) {
+    const k = Math.sin(flick / .12 * Math.PI), tx = x - s * .34 - k * s * .42;
+    limb(c, [[x - s * .32, y - s * .32], [tx, y - s * .35]], s * .045, '#f0607a', lw * .8);
+    ell(c, tx, y - s * .35, s * .05, s * .045); paint(c, '#f0607a', lw * .6);
+  }
+}
+// A temple monkey in a golden headband, a coconut raised to throw at Leo.
+function monkey(c, x, y, s, t) {
+  const lw = Math.max(2, s * .04), fur = '#8a5a34', face = '#e8c79c', hop = Math.abs(Math.sin(t * 3.2)) * s * .035, by = y - hop;
+  c.beginPath(); c.moveTo(x + s * .16, by - s * .2); c.bezierCurveTo(x + s * .52, by - s * .18, x + s * .52, by - s * .64, x + s * .32, by - s * .62);
+  c.quadraticCurveTo(x + s * .2, by - s * .6, x + s * .27, by - s * .5);
+  ink(c, s * .06 + lw * 2); c.stroke(); c.strokeStyle = fur; c.lineWidth = s * .06; c.stroke();
+  for (const side of [-1, 1]) {
+    limb(c, [[x + side * s * .1, by - s * .2], [x + side * s * .14, y - s * .05]], s * .08, fur, lw);
+    ell(c, x + side * s * .15, y - s * .02, s * .08, s * .035); paint(c, face, lw * .8);
+  }
+  limb(c, [[x + s * .15, by - s * .42], [x + s * .25, by - s * .25]], s * .065, fur, lw);
+  ell(c, x, by - s * .32, s * .2, s * .2); paint(c, fur, lw);
+  c.fillStyle = face; ell(c, x - s * .02, by - s * .29, s * .11, s * .13); c.fill();
+  const sw = Math.sin(t * 3.2) * s * .03;
+  limb(c, [[x - s * .14, by - s * .43], [x - s * .3, by - s * .55 + sw], [x - s * .33, by - s * .7 + sw]], s * .065, fur, lw);
+  ell(c, x - s * .34, by - s * .79 + sw, s * .1, s * .095); paint(c, '#7a4b25', lw);
+  c.fillStyle = '#a8743f'; ell(c, x - s * .37, by - s * .83 + sw, s * .04, s * .025, -.4); c.fill();
+  c.fillStyle = INK; for (const [dx, dy] of [[-.02, -.01], [.03, .0], [0, .04]]) {ell(c, x - s * .34 + dx * s, by - s * .79 + sw + dy * s, s * .013, s * .013); c.fill();}
+  const hy = by - s * .64;
+  for (const side of [-1, 1]) {ell(c, x + side * s * .19, hy, s * .075, s * .08); paint(c, fur, lw); c.fillStyle = '#e8a68a'; ell(c, x + side * s * .19, hy, s * .04, s * .045); c.fill();}
+  ell(c, x, hy, s * .19, s * .17); paint(c, fur, lw);
+  c.fillStyle = face;
+  ell(c, x - s * .065, hy - s * .02, s * .075, s * .08); c.fill(); ell(c, x + s * .045, hy - s * .02, s * .075, s * .08); c.fill(); ell(c, x - s * .01, hy + s * .06, s * .12, s * .075); c.fill();
+  eyes(c, x - s * .01, hy - s * .03, s * .055, s * .04);
+  c.fillStyle = INK; ell(c, x - s * .03, hy + s * .03, s * .012, s * .01); c.fill(); ell(c, x + s * .01, hy + s * .03, s * .012, s * .01); c.fill();
+  ink(c, lw * .8); c.beginPath(); c.arc(x - s * .01, hy + s * .045, s * .06, .2 * Math.PI, .8 * Math.PI); c.stroke();
+  c.beginPath(); c.ellipse(x, hy - s * .06, s * .19, s * .07, 0, Math.PI * 1.08, Math.PI * 1.92);
+  c.strokeStyle = INK; c.lineWidth = s * .045 + lw * 2; c.stroke(); c.strokeStyle = '#ffd044'; c.lineWidth = s * .045; c.stroke();
+  ell(c, x - s * .01, hy - s * .13, s * .032, s * .032); paint(c, '#3fcf91', lw * .5);
+}
+// A snapping vine: a thorny stem coiled out of the rubble, with a hungry pod for a head that snaps at Leo.
+function snapper(c, x, y, s, t) {
+  const lw = Math.max(2, s * .035), green = '#4f9a3c', sway = Math.sin(t * 1.8) * s * .04;
+  for (const side of [-1, 1]) {
+    c.beginPath(); c.moveTo(x, y - s * .06); c.quadraticCurveTo(x + side * s * .3, y - s * .3, x + side * s * .44, y - s * .12);
+    c.quadraticCurveTo(x + side * s * .25, y - s * .05, x, y - s * .06); paint(c, side < 0 ? green : '#3f8a35', lw);
+  }
+  for (const [dx, r] of [[-.15, .09], [.15, .1], [0, .12]]) {ell(c, x + dx * s, y - s * .05, s * r, s * r * .6); paint(c, '#8f8c70', lw);}
+  const hx = x - s * .14 + sway, hy = y - s * .68;
+  const P0 = [x, y - s * .1], P1 = [x + s * .26, y - s * .3], P2 = [x - s * .22, y - s * .46], P3 = [hx + s * .1, hy + s * .06];
+  c.beginPath(); c.moveTo(...P0); c.bezierCurveTo(...P1, ...P2, ...P3);
+  ink(c, s * .075 + lw * 2); c.stroke(); c.strokeStyle = green; c.lineWidth = s * .075; c.stroke();
+  const at = k => [0, 1].map(i => (1 - k) ** 3 * P0[i] + 3 * (1 - k) ** 2 * k * P1[i] + 3 * (1 - k) * k * k * P2[i] + k ** 3 * P3[i]);
+  [.22, .42, .62, .8].forEach((k, i) => {
+    const [px, py] = at(k), side = i % 2 ? 1 : -1;
+    poly(c, [[px + side * s * .03, py - s * .02], [px + side * s * .1, py - s * .05], [px + side * s * .03, py + s * .03]]); paint(c, '#c9e07a', lw * .5);
+  });
+  const [lx, ly] = at(.5);
+  c.beginPath(); c.moveTo(lx, ly); c.quadraticCurveTo(lx + s * .2, ly - s * .14, lx + s * .3, ly - s * .02); c.quadraticCurveTo(lx + s * .16, ly + s * .03, lx, ly); paint(c, '#5fae46', lw * .8);
+  // The pod's jaws open slowly, then snap shut.
+  const snap = Math.max(0, Math.sin(t * 2.2)) ** 2, open = .12 + snap * .42, rx = s * .2, ry = s * .14, hinge = s * .12;
+  c.save(); c.translate(hx, hy);
+  for (const side of [-1, 1]) {c.beginPath(); c.moveTo(hinge, 0); c.quadraticCurveTo(hinge + s * .14, side * s * .16, hinge + s * .2, side * s * .06); c.closePath(); paint(c, '#3f8a35', lw * .8);}
+  c.fillStyle = '#5a1020'; ell(c, -s * .04, 0, rx * .9, Math.sin(open) * rx * .9 + 1); c.fill();
+  const jaw = dir => {
+    c.save(); c.translate(hinge, 0); c.rotate(dir * open); c.translate(-hinge, 0);
+    c.beginPath(); c.ellipse(-s * .04, 0, rx, ry * (dir < 0 ? 1 : .8), 0, dir < 0 ? Math.PI : 0, dir < 0 ? Math.PI * 2 : Math.PI); c.closePath();
+    const g = c.createLinearGradient(0, dir < 0 ? -ry : ry, 0, 0); g.addColorStop(0, '#c23048'); g.addColorStop(1, '#ee6a7c');
+    paint(c, g, lw);
+    c.fillStyle = '#ffd96a';
+    for (const [sx, sy, r] of [[-.1, .07, .025], [.03, .09, .02], [.09, .05, .018]]) {ell(c, sx * s, -dir * sy * s * (dir < 0 ? 1 : .7), r * s, r * s * .8); c.fill();}
+    c.fillStyle = '#fffbe8';
+    for (let i = 0; i < 4; i++) {const tx = -s * .2 + i * s * .075; poly(c, [[tx, 0], [tx + s * .035, 0], [tx + s * .017, dir * s * .045]]); c.fill(); ink(c, lw * .4); c.stroke();}
+    if (dir < 0) eyes(c, -s * .02, -ry * .62, s * .05, s * .032, -1, '#fff6c4');
+    c.restore();
+  };
+  jaw(1); jaw(-1);
+  c.restore();
+}
+// The stone guardian: a living temple statue under moss, with a carved mask, glowing eyes, a fan of stone feathers,
+// a sun shield and a gold-tipped spear held out toward Leo.
+function guardian(c, x, y, s, t, king) {
+  const lw = Math.max(2, s * .03), dark = '#6c6a50', light = '#cbc9a8', breathe = Math.sin(t * 1.6) * s * .01, eye = '#d8ff6a';
+  const fill = (top, bottom) => {const g = c.createLinearGradient(0, top, 0, bottom); g.addColorStop(0, light); g.addColorStop(.5, '#a3a184'); g.addColorStop(1, dark); return g;};
+  const moss = (mx, my, w) => {c.fillStyle = '#5f913b'; ell(c, mx, my, w, w * .4); c.fill(); c.fillStyle = '#7fb04b'; ell(c, mx + w * .3, my - w * .1, w * .5, w * .22); c.fill();};
+  // The spear, behind the arm that holds it.
+  const sx = x - s * .44, sway = Math.sin(t * 1.6) * s * .01;
+  limb(c, [[sx + sway, y - s * .02], [sx + sway, y - s * .86]], s * .035, '#7a5a34', lw);
+  poly(c, [[sx + sway - s * .05, y - s * .85], [sx + sway, y - s * 1.02], [sx + sway + s * .05, y - s * .85], [sx + sway, y - s * .8]]); paint(c, '#ffd044', lw);
+  for (const side of [-1, 1]) {
+    rr(c, x + side * s * .13 - s * .085, y - s * .26, s * .17, s * .24, s * .03); paint(c, fill(y - s * .26, y), lw);
+    rr(c, x + side * s * .13 - s * .11, y - s * .07, s * .22, s * .07, s * .02); paint(c, '#8e8c6f', lw);
+  }
+  poly(c, [[x - s * .3, y - s * .66 + breathe], [x + s * .3, y - s * .66 + breathe], [x + s * .22, y - s * .24], [x - s * .22, y - s * .24]]);
+  paint(c, fill(y - s * .66, y - s * .24), lw);
+  rr(c, x - s * .24, y - s * .34, s * .48, s * .07, s * .02); paint(c, '#c9a54a', lw * .8);
+  c.save(); c.shadowColor = eye; c.shadowBlur = s * .08;
+  c.strokeStyle = '#e9ff9a'; c.lineWidth = lw * .9;
+  c.beginPath(); c.arc(x, y - s * .5 + breathe, s * .06, 0, Math.PI * 2); c.stroke();
+  for (let i = 0; i < 8; i++) {const a = i * Math.PI / 4; c.beginPath(); c.moveTo(x + Math.cos(a) * s * .085, y - s * .5 + breathe + Math.sin(a) * s * .085); c.lineTo(x + Math.cos(a) * s * .12, y - s * .5 + breathe + Math.sin(a) * s * .12); c.stroke();}
+  c.restore();
+  // The shield arm, away from Leo.
+  ell(c, x + s * .3, y - s * .6 + breathe, s * .1, s * .08); paint(c, fill(y - s * .68, y - s * .52), lw);
+  ell(c, x + s * .33, y - s * .4, s * .16, s * .17); paint(c, fill(y - s * .57, y - s * .23), lw);
+  c.strokeStyle = '#c9a54a'; c.lineWidth = lw * 1.2; ell(c, x + s * .33, y - s * .4, s * .11, s * .12); c.stroke();
+  c.fillStyle = '#c9a54a'; ell(c, x + s * .33, y - s * .4, s * .035, s * .035); c.fill();
+  // The spear arm.
+  ell(c, x - s * .3, y - s * .6 + breathe, s * .1, s * .08); paint(c, fill(y - s * .68, y - s * .52), lw);
+  limb(c, [[x - s * .32, y - s * .56], [x - s * .4, y - s * .46]], s * .09, '#a3a184', lw);
+  ell(c, sx + sway, y - s * .46, s * .06, s * .06); paint(c, '#a3a184', lw);
+  moss(x - s * .3, y - s * .66 + breathe, s * .09); moss(x + s * .12, y - s * .3, s * .06);
+  vineStrand(c, x + s * .26, y - s * .66, s * .32, s, MOSS, 3);
+  // The head: a carved mask under a fan of stone feathers.
+  const hx = x - s * .02, hy = y - s * .77 + breathe;
+  for (let i = -2; i <= 2; i++) {
+    c.save(); c.translate(hx, hy - s * .02); c.rotate(i * (king ? .46 : .32));
+    rr(c, -s * .035, -s * .26, s * .07, s * .2, s * .03); paint(c, i % 2 ? '#a3a184' : '#8e8c6f', lw * .8);
+    c.fillStyle = '#5f913b'; ell(c, 0, -s * .24, s * .03, s * .025); c.fill();
+    c.restore();
+  }
+  rr(c, hx - s * .13, hy - s * .12, s * .26, s * .24, s * .05); paint(c, fill(hy - s * .12, hy + s * .12), lw);
+  ink(c, lw); c.beginPath(); c.moveTo(hx - s * .11, hy - s * .05); c.lineTo(hx + s * .11, hy - s * .05); c.stroke();
+  c.save(); c.shadowColor = eye; c.shadowBlur = s * .1; c.fillStyle = eye;
+  for (const side of [-1, 1]) {rr(c, hx + side * s * .055 - s * .035, hy - s * .02, s * .07, s * .03, s * .01); c.fill();}
+  c.restore();
+  rr(c, hx - s * .06, hy + s * .05, s * .12, s * .035, s * .01); c.fillStyle = INK; c.fill();
+  moss(hx + s * .05, hy - s * .12, s * .06);
+  if (king) crown(c, hx, hy - s * .13, s * .26);
+}
+const MONSTERS = {slime, bat, goblin, skeleton, ogre, dragon, mole, golem, crystal:crystalGolem, frog, monkey, vine:snapper, guardian};
 
 // ---------- Items, Leo, the cage and badges ----------
 function sword(c, x, y, s, t) {
@@ -651,6 +885,126 @@ export function drawThrown(c, lay, x, y, t) {
   c.fillStyle = glow; ell(c, 0, 0, P * .3, P * .3); c.fill();
   spike(c, 0, P * .12, P * .26, P * .06, 0, '#dcfffb', '#33cbbd', Math.max(1.5, P * .02));
   c.restore();
+}
+// A cursed idol: a squat stone head with glowing eyes and a grim mouth, wrapped in a green curse.
+function idol(c, x, y, s, t) {
+  const lw = Math.max(2, s * .05), k = s * 1.18, pulse = .6 + Math.sin(t * 3) * .25;
+  const aura = c.createRadialGradient(x, y - k * .45, 2, x, y - k * .45, k * .85);
+  aura.addColorStop(0, 'rgba(170,255,90,'+(.34 * pulse).toFixed(3)+')'); aura.addColorStop(.6, 'rgba(120,60,200,'+(.16 * pulse).toFixed(3)+')'); aura.addColorStop(1, 'rgba(120,60,200,0)');
+  c.fillStyle = aura; ell(c, x, y - k * .45, k * .85, k * .8); c.fill();
+  rr(c, x - k * .32, y - k * .15, k * .64, k * .15, k * .03); paint(c, '#6c6a50', lw);
+  const top = y - k * .84, g = c.createLinearGradient(0, top, 0, y - k * .14);
+  g.addColorStop(0, '#bdbb9a'); g.addColorStop(.5, '#8e8c72'); g.addColorStop(1, '#5f5d46');
+  rr(c, x - k * .26, top, k * .52, k * .7, k * .13); paint(c, g, lw);
+  c.fillStyle = '#5f913b'; ell(c, x - k * .06, top + k * .03, k * .17, k * .05); c.fill(); c.fillStyle = '#7fb04b'; ell(c, x + k * .1, top + k * .02, k * .07, k * .03); c.fill();
+  ink(c, lw * 1.1);
+  for (const side of [-1, 1]) {c.beginPath(); c.moveTo(x + side * k * .2, top + k * .18); c.lineTo(x + side * k * .04, top + k * .25); c.stroke();}
+  c.save(); c.shadowColor = '#b6ff5a'; c.shadowBlur = k * .14 * pulse; c.fillStyle = '#d4ff7a';
+  for (const side of [-1, 1]) {ell(c, x + side * k * .11, top + k * .31, k * .06, k * .035, side * -.25); c.fill();}
+  c.restore();
+  c.strokeStyle = '#6c6a50'; c.lineWidth = lw * .8; c.beginPath(); c.moveTo(x, top + k * .3); c.lineTo(x - k * .035, top + k * .42); c.lineTo(x + k * .035, top + k * .42); c.stroke();
+  rr(c, x - k * .15, top + k * .48, k * .3, k * .11, k * .03); c.fillStyle = INK; c.fill();
+  c.fillStyle = '#d8d6b6'; for (let i = 0; i < 4; i++) c.fillRect(x - k * .12 + i * k * .07, top + k * .48, k * .035, k * .035);
+  // Curse wisps curl up from the idol.
+  for (let i = 0; i < 3; i++) {
+    const p = (t * .5 + i / 3) % 1, wx = x + (i - 1) * k * .2 + Math.sin(p * 7 + i) * k * .06, wy = top - p * k * .5;
+    c.globalAlpha = Math.sin(p * Math.PI) * .8;
+    c.fillStyle = i % 2 ? '#c7a6ff' : '#c6ff6b'; ell(c, wx, wy, k * .035 * (1 - p * .5), k * .035 * (1 - p * .5)); c.fill();
+  }
+  c.globalAlpha = 1;
+}
+// A golden relic: a lion's head medallion in a sunburst mane, floating over a mossy stone pedestal.
+function relic(c, x, y, s, t) {
+  const lw = Math.max(2, s * .05);
+  rr(c, x - s * .22, y - s * .2, s * .44, s * .2, s * .03); paint(c, '#8e8c6f', lw);
+  rr(c, x - s * .28, y - s * .26, s * .56, s * .08, s * .03); paint(c, '#b5b292', lw);
+  c.fillStyle = '#5f913b'; ell(c, x - s * .12, y - s * .25, s * .12, s * .035); c.fill();
+  const cy = y - s * .72 + Math.sin(t * 2.6 + .8) * s * .05;
+  const glow = c.createRadialGradient(x, cy, 2, x, cy, s * .9);
+  glow.addColorStop(0, '#ffe27a90'); glow.addColorStop(1, '#ffd04400');
+  c.fillStyle = glow; ell(c, x, cy, s * .9, s * .9); c.fill();
+  c.beginPath();
+  for (let i = 0; i < 24; i++) {const a = i * Math.PI / 12 + t * .4, r = i % 2 ? s * .25 : s * .36; c.lineTo(x + Math.cos(a) * r, cy + Math.sin(a) * r);}
+  c.closePath(); paint(c, '#ffb020', lw);
+  ell(c, x, cy, s * .22, s * .22); paint(c, '#ffd044', lw);
+  for (const side of [-1, 1]) {ell(c, x + side * s * .15, cy - s * .15, s * .05, s * .05); paint(c, '#ffd044', lw * .7);}
+  c.fillStyle = INK; for (const side of [-1, 1]) {ell(c, x + side * s * .075, cy - s * .04, s * .025, s * .032); c.fill();}
+  poly(c, [[x - s * .045, cy + s * .03], [x + s * .045, cy + s * .03], [x, cy + s * .08]]); c.fillStyle = '#a8570e'; c.fill();
+  ink(c, lw * .6); c.beginPath(); c.moveTo(x, cy + s * .08); c.lineTo(x, cy + s * .11); c.moveTo(x - s * .06, cy + s * .13); c.quadraticCurveTo(x, cy + s * .1, x + s * .06, cy + s * .13); c.stroke();
+  c.fillStyle = '#fff7c8'; ell(c, x - s * .1, cy - s * .1, s * .04, s * .025, -.6); c.fill();
+  const tw = (t * 1.1) % 1;
+  if (tw < .35) {
+    const k = Math.sin(tw / .35 * Math.PI), sx = x + s * .2, sy = cy - s * .22;
+    c.fillStyle = '#ffffff'; c.globalAlpha = k;
+    poly(c, [[sx, sy - s * .12 * k], [sx + s * .03, sy], [sx, sy + s * .12 * k], [sx - s * .03, sy]]); c.fill();
+    poly(c, [[sx - s * .12 * k, sy], [sx, sy - s * .03], [sx + s * .12 * k, sy], [sx, sy + s * .03]]); c.fill();
+    c.globalAlpha = 1;
+  }
+}
+// The carved sun on pressure plates and on the stones in front of secret rooms.
+function sunGlyph(c, x, y, r, glow, lw) {
+  c.save(); c.translate(x, y); c.scale(1, .5);
+  c.shadowColor = '#ffd044'; c.shadowBlur = r * .5 * glow;
+  c.strokeStyle = 'rgba(255,214,90,'+(.35 + glow * .65).toFixed(3)+')'; c.lineWidth = lw; c.lineCap = 'round';
+  c.beginPath(); c.arc(0, 0, r * .34, 0, Math.PI * 2); c.stroke();
+  for (let i = 0; i < 8; i++) {const a = i * Math.PI / 4; c.beginPath(); c.moveTo(Math.cos(a) * r * .55, Math.sin(a) * r * .55); c.lineTo(Math.cos(a) * r * .85, Math.sin(a) * r * .85); c.stroke();}
+  c.restore();
+}
+// A pressure plate: a round stone set in the floor with a carved sun. It stands a little proud until Leo steps on it.
+function plate(c, x, y, s, t, pressed) {
+  const lw = Math.max(1.5, s * .045), rx = s * .62, ry = rx * .5, cy = y + s * .06, lift = pressed ? 0 : s * .08;
+  c.fillStyle = '#00000050'; ell(c, x, cy, rx * 1.1, ry * 1.1); c.fill();
+  if (lift) {
+    c.beginPath(); c.ellipse(x, cy, rx, ry, 0, 0, Math.PI); c.lineTo(x - rx, cy - lift); c.ellipse(x, cy - lift, rx, ry, 0, Math.PI, 0, true); c.closePath();
+    paint(c, '#7c7a5e', lw);
+  }
+  ell(c, x, cy - lift, rx, ry); paint(c, pressed ? '#9a977a' : '#c2be9c', lw);
+  c.strokeStyle = '#00000030'; c.lineWidth = lw; ell(c, x, cy - lift, rx * .82, ry * .82); c.stroke();
+  sunGlyph(c, x, cy - lift, rx * .78, pressed ? 1 : .35 + Math.sin(t * 3) * .3, Math.max(1.5, s * .05));
+}
+// Thick thorny vines heaped over a secret platform, around a standing stone carved with the plate's sun. `k` pulls
+// them back into the floor (0 shut, 1 gone).
+export function drawVines(c, lay, id, t, k = 0) {
+  if (k >= 1) return;
+  const sp = lay.spots[id], P = lay.P, x = sp.x, y = sp.y, lw = Math.max(1.5, P * .02), seed = id * 7.7;
+  c.save();
+  c.globalAlpha = k > .65 ? Math.max(0, 1 - (k - .65) / .35) : 1;
+  c.translate(x, y); c.scale(1 + k * .2, Math.max(.02, 1 - k)); c.translate(-x, -y);
+  // A leafy mound over the floor.
+  for (let i = 0; i < 9; i++) {
+    c.fillStyle = MOSS[i % 3];
+    ell(c, x + (wave(seed + i * 1.9) - .5) * P * .95, y + (wave(seed + i * 2.7) - .5) * P * .32, P * (.16 + wave(seed + i) * .08), P * .085); c.fill();
+  }
+  // Thick stems arch from one side of the platform to the other, with thorns and leaves.
+  const strand = (i, front) => {
+    const flip = i % 2 ? 1 : -1, a0 = flip * (.35 + wave(seed + i) * .6), a1 = -flip * (.2 + wave(seed + i * 2.3) * .75);
+    const h = P * (front ? .2 + wave(seed + i * 3.1) * .14 : .5 + wave(seed + i * 3.1) * .3);
+    const p0 = [x + a0 * P * .55, y + ((front ? .1 : -.1) + (wave(seed + i * 5) - .5) * .1) * P], p1 = [x + a1 * P * .55, y + ((front ? .12 : -.06) + (wave(seed + i * 6) - .5) * .1) * P];
+    const sway = Math.sin(t * 1.4 + i) * P * .02, c0 = [p0[0] + sway, p0[1] - h], c1 = [p1[0] + sway, p1[1] - h];
+    c.beginPath(); c.moveTo(...p0); c.bezierCurveTo(...c0, ...c1, ...p1);
+    ink(c, P * .065 + lw * 2); c.stroke(); c.strokeStyle = i % 3 ? '#4f8f3a' : '#3d7a30'; c.lineWidth = P * .065; c.stroke();
+    const at = f => [0, 1].map(j => (1 - f) ** 3 * p0[j] + 3 * (1 - f) ** 2 * f * c0[j] + 3 * (1 - f) * f * f * c1[j] + f ** 3 * p1[j]);
+    [.18, .34, .5, .66, .82].forEach((f, j) => {
+      const [bx, by] = at(f);
+      if (j % 2) {poly(c, [[bx - P * .018, by - P * .02], [bx, by - P * .075], [bx + P * .018, by - P * .02]]); paint(c, '#e2ef9c', lw * .5);}
+      else {const side = j % 4 ? 1 : -1; ell(c, bx + side * P * .05, by + P * .01, P * .075, P * .034, side * .5); paint(c, j === 2 ? '#7fb04b' : '#5fa046', lw * .5);}
+    });
+  };
+  for (let i = 0; i < 7; i++) strand(i, false);
+  // The standing stone with the plate's sun, half buried in the vines.
+  const sy = y + P * .04;
+  rr(c, x - P * .15, sy - P * .46, P * .3, P * .46, P * .06); paint(c, '#a3a184', lw * 1.4);
+  c.fillStyle = '#5f913b'; ell(c, x + P * .04, sy - P * .45, P * .11, P * .03); c.fill();
+  c.save(); c.translate(x, sy - P * .26); c.scale(1, 2); sunGlyph(c, 0, 0, P * .24, .25 + Math.sin(t * 2) * .12, Math.max(1.5, P * .022)); c.restore();
+  for (let i = 7; i < 10; i++) strand(i, true);
+  c.restore();
+}
+// A wisp of the idol's curse, drifting from the idol to Leo.
+export function drawCurse(c, lay, x, y, t) {
+  const P = lay.P, g = c.createRadialGradient(x, y, 1, x, y, P * .28);
+  g.addColorStop(0, '#efffc0'); g.addColorStop(.35, '#b6ff5a99'); g.addColorStop(1, '#7a3fd000');
+  c.fillStyle = g; ell(c, x, y, P * .28, P * .28); c.fill();
+  c.fillStyle = '#ffffff'; ell(c, x, y, P * .035, P * .035); c.fill();
 }
 function shieldIcon(c, x, cy, s, lw) {
   const w = s * .5, top = cy - s * .34, bottom = cy + s * .34;
@@ -757,12 +1111,14 @@ export function drawOccupant(c, lay, room, t, opts = {}) {
   c.globalAlpha = opts.alpha ?? 1;
   const x = p.x + (opts.dx || 0), y = p.y + (opts.dy || 0);
   if (opts.scale && opts.scale !== 1) {c.translate(x, y); c.scale(opts.scale, opts.scale); c.translate(-x, -y);}
-  c.fillStyle = '#00000040'; ell(c, x, y, s * .34, s * .12); c.fill();
+  if (room.kind !== 'plate') {c.fillStyle = '#00000040'; ell(c, x, y, s * .34, s * .12); c.fill();}
   // Monsters are drawn facing left; they turn to face Leo when he is on their right.
   if (opts.mirror) {c.translate(x, 0); c.scale(-1, 1); c.translate(-x, 0);}
   const art = g => room.kind === 'item' ? room.item === 'sword' ? sword(g, x, y, s, t) : room.item === 'shield' ? shield(g, x, y, s, t)
-      : room.item === 'crystal' ? crystal(g, x, y, s, t) : potion(g, x, y, s, t, room.value === 3)
+      : room.item === 'crystal' ? crystal(g, x, y, s, t) : room.item === 'idol' ? idol(g, x, y, s, t) : room.item === 'relic' ? relic(g, x, y, s, t)
+      : potion(g, x, y, s, t, room.value === 3)
     : room.kind === 'chest' ? chest(g, x, y, s, t, opts.open || 0, opts.empty)
+    : room.kind === 'plate' ? plate(g, x, y, s, t, opts.pressed)
     : room.kind === 'vendor' ? stall(g, x, y, s, t)
     : MONSTERS[room.monster](g, x, y, s, t, room.kind === 'boss');
   art(c);
@@ -813,7 +1169,7 @@ export function drawLeo(c, lay, x, y, opts = {}) {
     else {g.fillStyle = '#e8b04a'; ell(g, 0, -h * .5, w * .4, h * .5); g.fill();}
   };
   sprite(c);
-  if (opts.flash) tinted(c, {x:-w / 2, y:-h, w, h}, '#ff5d6c', opts.flash, sprite);
+  if (opts.flash) tinted(c, {x:-w / 2, y:-h, w, h}, opts.tint || '#ff5d6c', opts.flash, sprite);
   c.restore();
   return h;
 }
@@ -854,6 +1210,18 @@ export function drawTorches(c, lay, t) {
 export function drawAmbient(c, lay, castle, t) {
   const theme = THEMES[castle], n = Math.round(lay.width / 26);
   c.save();
+  // Fireflies wander and blink over the temple.
+  if (theme.moss) {
+    for (let i = 0; i < Math.round(n * .7); i++) {
+      const x = wave(i * 3.3) * lay.width + Math.sin(t * .37 + i * 1.3) * 46, y = H * (.08 + wave(i * 5.1) * .84) + Math.cos(t * .29 + i * 1.7) * 30;
+      const blink = Math.max(0, Math.sin(t * (.9 + wave(i) * .8) + i * 2.3));
+      if (blink < .05) continue;
+      c.globalAlpha = blink * .22; c.fillStyle = theme.mote; ell(c, x, y, 7, 7); c.fill();
+      c.globalAlpha = blink * .9; c.fillStyle = '#fbffd8'; ell(c, x, y, 1.8, 1.8); c.fill();
+    }
+    c.restore();
+    return;
+  }
   c.fillStyle = theme.mote;
   for (let i = 0; i < n; i++) {
     const speed = (theme.embers ? 34 : 12) * (.5 + wave(i * 2.3)), span = H + 60;
@@ -866,7 +1234,7 @@ export function drawAmbient(c, lay, castle, t) {
   c.restore();
 }
 const BADGES = {leo:['#2f7bff', '#fff'], monster:['#e3303f', '#fff'], boss:['#a8122b', '#fff'], add:['#3fcf91', INK], times:['#a77bff', '#fff'],
-  shield:['#4f8cff', '#fff'], gold:['#ffcf49', INK], crystal:['#36d6c6', INK]};
+  shield:['#4f8cff', '#fff'], gold:['#ffcf49', INK], crystal:['#36d6c6', INK], minus:['#3b2a55', '#d4ff7a']};
 export function badge(c, x, y, text, size, kind, pulse = 0) {
   const [fill, color] = BADGES[kind];
   c.save();

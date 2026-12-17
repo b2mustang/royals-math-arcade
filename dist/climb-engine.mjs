@@ -15,7 +15,12 @@ export const CASTLES = [
   // Splitting crystals break a monster into equal pieces, and crystal golems guard the mine's side tunnels.
   {name:'Crystal Mines', skill:'Divide into equal pieces', start:[10, 16], rooms:[14, 15, 16, 17, 18], small:[.1, .22],
     swords:[1, 1, 2, 2, 2], doubles:[0, 0, 1, 1, 1], triples:[0, 0, 0, 0, 0], gates:[1, 1, 1, 2, 2], facts:false, boss:'golem',
-    ranks:['slime', 'bat', 'mole', 'golem'], crystals:true}
+    ranks:['slime', 'bat', 'mole', 'golem'], crystals:true},
+  // Temple monsters show subtraction facts. Cursed idols take power away but guard golden relics worth more, and a
+  // pressure plate pulls back the vines over a secret room.
+  {name:'Mossy Temple Ruins', skill:'Subtract and plan ahead', start:[12, 18], rooms:[14, 15, 16, 17, 18], small:[.1, .22],
+    swords:[1, 1, 2, 2, 2], doubles:[0, 0, 1, 1, 1], triples:[0, 0, 0, 0, 0], gates:[1, 1, 1, 2, 2], facts:'minus', boss:'guardian',
+    ranks:['frog', 'monkey', 'vine'], idols:true}
 ];
 const RANKS = ['slime', 'bat', 'goblin', 'skeleton', 'ogre'];
 
@@ -48,8 +53,16 @@ function factFor(r, lo, hi) {
   const [a, b] = fits[Math.floor(r() * fits.length)];
   return r() < .5 ? {value:a * b, label:a+' × '+b} : {value:a * b, label:b+' × '+a};
 }
-// A monster worth about `value`, always below Leo's power. In Dragon Keep most show a fact instead of a number.
+// In the Mossy Temple a monster's number is the answer to a subtraction: a friendly amount taken away from a bigger
+// number, now and then a round ten when the numbers are big.
+function minusFor(r, value) {
+  let b = between(r, 3, Math.max(4, Math.min(value < 40 ? 19 : 89, Math.round(value * .6))));
+  if (value >= 60 && r() < .35) b = Math.max(10, Math.round(b / 10) * 10);
+  return {value, label:(value + b)+' − '+b};
+}
+// A monster worth about `value`, always below Leo's power. In Dragon Keep and the temple most show a fact instead.
 function monsterFor(r, value, power, facts) {
+  if (facts === 'minus') return r() < .7 ? minusFor(r, value) : {value, label:String(value)};
   if (facts && r() < .85) {
     const fact = factFor(r, Math.max(1, Math.round(value * .8)), Math.min(power - 1, Math.max(value, Math.round(value * 1.2))));
     if (fact) return fact;
@@ -221,6 +234,8 @@ function guardValue(r, power) {
   if (lo > hi) return null;
   return 12 * Math.max(lo, Math.min(hi, Math.round(power * (1.3 + r() * .9) / 12)));
 }
+// Round numbers are easier to take away: to the nearest 5 past 20, and the nearest 10 past 100.
+const friendly = n => n < 20 ? Math.round(n) : n < 100 ? Math.round(n / 5) * 5 : Math.round(n / 10) * 10;
 const spotKey = p => p.level+','+p.spot;
 const around = p => [[1, -1], [1, 1], [-1, -1], [-1, 1]].map(([a, b]) => ({level:p.level + a, spot:p.spot + b}));
 function sprawl(r, castle, index, home, core, bossRoom, start, after) {
@@ -249,27 +264,36 @@ function sprawl(r, castle, index, home, core, bossRoom, start, after) {
   const open = p => p.level >= 1 && p.level < top - 1 && Math.abs(p.spot) <= WIDE && !taken.has(spotKey(p));
   // A side path only touches the platform it grows from, so no stair could ever be missing beside it.
   const alone = (p, from) => around(p).every(q => {const n = taken.get(spotKey(q)); return !n || n === from;});
+  // The spots a side path from `from` would take, up to `length` of them.
   function sidePath(from, length) {
-    const path = [];
+    const spots = [], mine = new Set();
     let tip = from;
     for (let i = 0; i < length; i++) {
-      const options = around(tip).filter(p => open(p) && alone(p, tip));
+      const options = around(tip).filter(p => open(p) && !mine.has(spotKey(p)) && alone(p, tip));
       if (!options.length) break;
       // Heading away from the middle spreads the castle sideways.
       options.sort((a, b) => Math.abs(b.spot) - Math.abs(a.spot) + (r() - .5) * 3);
-      const node = place({kind:'empty', level:options[0].level, spot:options[0].spot, side:true});
-      est.set(node, est.get(tip)); links.push([tip, node]);
-      path.push(node); tip = node;
+      spots.push(options[0]); mine.add(spotKey(options[0])); tip = options[0];
     }
-    return path;
+    return spots;
   }
-  // Where a side path may start: any platform but the boss's, spread from the bottom of the tower to the top.
-  function grow(share, length) {
+  // Where a side path may start: any platform but the boss's, spread from the bottom of the tower to the top. The
+  // nearest root with room for at least `least` platforms gets the path.
+  function grow(share, length, least = 1) {
     const roots = [base, ...nodes].filter(n => n.kind !== 'boss' && around(n).some(p => open(p) && alone(p, n)));
     if (!roots.length) return null;
     roots.sort((a, b) => Math.abs(a.level - share * top) - Math.abs(b.level - share * top) + (r() - .5) * 4);
-    const path = sidePath(roots[0], length);
-    return path.length ? path : null;
+    for (const root of roots) {
+      const spots = sidePath(root, length);
+      if (spots.length < least) continue;
+      let tip = root;
+      return spots.map(p => {
+        const node = place({kind:'empty', level:p.level, spot:p.spot, side:true});
+        est.set(node, est.get(tip)); links.push([tip, node]);
+        return tip = node;
+      });
+    }
+    return null;
   }
   const lengths = () => [1, 2, 2, 3][Math.floor(r() * 4)];
   // The trader sets up partway up the tower, so Leo has found some gold by then.
@@ -319,6 +343,27 @@ function sprawl(r, castle, index, home, core, bossRoom, start, after) {
     if (what === 'chest') Object.assign(spot, {kind:'chest', label:'?', loot:x < .6 ? {type:'gold', value:between(r, 6, 12)} : upgrade(power)});
     else setUpgrade(spot, upgrade(power));
   });
+  // In the temple, cursed idols stand at the mouths of side paths with a golden relic at the far end, worth more than
+  // the curse takes. A pressure plate at the end of one side path pulls back the vines over a secret room on another.
+  if (cfg.idols) {
+    const idols = 2 + (index >= 2 ? 1 : 0);
+    for (let i = 0; i < idols; i++) {
+      const path = grow(.15 + (i + r()) * .6 / idols, 2 + Math.floor(r() * 2), 2);
+      if (!path) continue;
+      const power = est.get(path[0]);
+      const curse = friendly(Math.max(3, power * (.15 + r() * .1))), relic = Math.max(curse + 5, friendly(power * (.42 + r() * .18)));
+      Object.assign(path[0], {kind:'item', op:'minus', value:curse, label:'−'+curse, item:'idol', relic});
+      Object.assign(path.at(-1), {kind:'item', op:'add', value:relic, label:'+'+relic, item:'relic'});
+    }
+    const plate = grow(.15 + r() * .3, lengths())?.at(-1);
+    const secret = plate && grow(.45 + r() * .4, 1 + Math.floor(r() * 2));
+    if (secret) {
+      Object.assign(plate, {kind:'plate', label:'', opens:0});
+      secret[0].sealed = 0;
+      const prize = secret.at(-1);
+      Object.assign(prize, {kind:'chest', label:'?', loot:r() < .45 ? {type:'gold', value:between(r, 14, 22)} : upgrade(est.get(prize))});
+    } else if (plate) setUpgrade(plate, upgrade(est.get(plate)));
+  }
   // A side path that ran out of room may end in an empty platform: those stay as quiet dead ends.
   // Number platforms bottom to top and left to right (the boss is alone on the top level, so it comes last).
   nodes.sort((a, b) => a.level - b.level || a.spot - b.spot);
@@ -332,9 +377,10 @@ function sprawl(r, castle, index, home, core, bossRoom, start, after) {
   return {rooms, adj, links:pairs, levels:top};
 }
 
-// Landings and the trader's platform are open ground from the start; cleared platforms join them.
+// Landings, pressure plates and the trader's platform are open ground from the start (but not a landing still under
+// the temple's vines); cleared platforms join them.
 export function openGround(tower) {
-  return new Set(tower.rooms.filter(room => room.kind === 'empty' || room.kind === 'vendor').map(room => room.id));
+  return new Set(tower.rooms.filter(room => ['empty', 'vendor', 'plate'].includes(room.kind) && room.sealed === undefined).map(room => room.id));
 }
 // The part of the map Leo can walk around: his start and the open ground joined to it.
 export function region(tower, passable) {
@@ -367,6 +413,8 @@ export function route(tower, passable, from, to) {
 
 // The outcome of Leo going into a room with the power he has now.
 export function strike(power, room) {
+  // A cursed idol takes power away, and Leo needs more power than it takes.
+  if (room.kind === 'item' && room.op === 'minus') return power > room.value ? {win:true, power:power - room.value} : {win:false, power};
   if (room.kind === 'item') return {win:true, power:room.op === 'add' ? power + room.value : room.op === 'times' ? power * room.value : power};
   return room.value < power ? {win:true, power:power + room.value} : {win:false, power};
 }
@@ -378,11 +426,15 @@ export function split(power, room, d) {
 }
 export function mathText(before, room, after) {
   if (room.kind === 'item' && room.op === 'times') return before+' × '+room.value+' = '+after;
+  if (room.kind === 'item' && room.op === 'minus') return before+' − '+room.value+' = '+after;
   return before+' + '+room.value+' = '+after;
 }
-export const NAMES = {slime:'slime', bat:'bat', goblin:'goblin', skeleton:'skeleton', ogre:'ogre', dragon:'dragon', mole:'mole miner', golem:'rock golem', crystal:'crystal golem'};
+export const NAMES = {slime:'slime', bat:'bat', goblin:'goblin', skeleton:'skeleton', ogre:'ogre', dragon:'dragon', mole:'mole miner', golem:'rock golem', crystal:'crystal golem',
+  frog:'stone frog', monkey:'temple monkey', vine:'snapping vine', guardian:'stone guardian'};
+const ITEMS = {crystal:'splitting crystal', idol:'cursed idol', relic:'golden relic'};
 export function roomName(room) {
-  if (room.kind === 'item') return room.item === 'crystal' ? 'splitting crystal' : room.item;
+  if (room.kind === 'item') return ITEMS[room.item] || room.item;
+  if (room.kind === 'plate') return 'pressure plate';
   if (room.kind === 'boss' && room.monster === 'golem') return 'boss golem king';
   if (room.kind === 'chest') return 'treasure chest';
   if (room.kind === 'vendor') return 'Tally the trader';
