@@ -1,3 +1,5 @@
+import {GATE_IMPACT_PHASE} from './crown-engine.mjs';
+
 // The scene is drawn in low-resolution world pixels. Each layer tracks the camera at its own speed.
 const themes=[
   {top:'#61c5e4',sky:'#cceecf',sun:'#fff4a6',cloud:'#ffffe9',cloudShade:'#bcdfdf',far:'#9dbfc3',snow:'#e5f0da',ridge:'#75aba8',leaf:'#42846c',leafLight:'#69a16b',near:'#276454',grass:'#aaca55',grassEdge:'#619444',earth:'#6e5a57',brick:'#9b7862',edge:'#c89a6b',flag:'#285fbd'},
@@ -168,7 +170,7 @@ function digits(c,text,x,y,size){
     for(let i=0;i<15;i++)if(bits[i]==='1')rect(c,'#fff8db',x-w/2+(n*4+i%3)*size,y-5*size/2+Math.floor(i/3)*size,size,size);
   });
 }
-function gate(c,s,x) {
+function gate(c,s,x,reducedMotion) {
   const y=s.groundY;
   c.save();c.translate(cap(x),y);
   const stone='#737b88', light='#c4c0aa', dark='#424856';
@@ -180,19 +182,18 @@ function gate(c,s,x) {
     rect(c,stone,left,-8-i*9,8,8);rect(c,light,left,-8-i*9,8,2);
   }
   for(const [bx,by] of [[-20,-52],[-15,-58],[-8,-62],[2,-62],[10,-58],[16,-52]])rect(c,light,bx,by,6,3);
-  if(s.doorPhase===0) {
+  if(s.doorPhase<GATE_IMPACT_PHASE) {
     poly(c,'#7d4e2b',[-14,0,-14,-42,-10,-48,-5,-51,5,-51,10,-48,14,-42,14,0]);
     for(let j=0;j<5;j++){const h=42+(2-Math.abs(j-2))*4;rect(c,'#bc7d42',-13+j*5.5,-h,4,h);rect(c,'#dc9c51',-13+j*5.5,-h+3,1,h-8);}
     rect(c,'#484956',-14,-31,28,4);rect(c,'#484956',-14,-10,28,4);rect(c,s.charged?'#ffde69':'#baa880',-4,-28,8,9);
     rect(c,'#614c30',-1,-25,2,3);
     if(s.charged){rect(c,'#ffef91',-13,-46,2,38);rect(c,'#ffef91',11,-46,2,38);}
-  } else {
-    const p=s.doorPhase;
+  } else if(!reducedMotion) {
+    const p=(s.doorPhase-GATE_IMPACT_PHASE)/(1-GATE_IMPACT_PHASE);
     for(let k=0;k<18;k++){
       const dx=((k%5)-2)*5+p*(wave(k)*66-33),dy=-5-(k%9)*5-40*Math.sin(p*Math.PI)+p*p*54;
       if(p<.88 && dy<0)rect(c,k%3?'#bd8043':'#ffd97a',dx,dy,5-k%3,3+k%4);
     }
-    if(p<.48)poly(c,'#fff2a0',[-9,-26,-43+p*29,-24,-38+p*21,-28,-57+p*35,-23,-38+p*26,-22,-42+p*23,-18,5,-23]);
   }
   c.restore();
 }
@@ -241,7 +242,28 @@ function leo(c,s,x,time) {
     rect(c,'#ffe16d',x+dx,p.y-22+dy,3,2);
   }
 }
-export function drawWorld(c,s,{width,height},time){
+function impact(c,s) {
+  const elapsed=(s.doorPhase-GATE_IMPACT_PHASE)/(1-GATE_IMPACT_PHASE);
+  if(elapsed<0 || elapsed>=.58)return;
+  const fade=1-elapsed/.58;
+  const gateX=s.doorX-s.camera, pawX=s.player.x-s.camera+10, y=s.groundY-25;
+  const reach=gateX-pawX;
+  c.save();
+  c.translate(pawX,y);
+  c.globalAlpha=fade;
+  poly(c,'#db912c',[0,1,reach*.32,-4,reach*.26,-8,reach,-5,reach+5,0,reach,5,reach*.53,4,reach*.6,7]);
+  poly(c,'#fff3a0',[0,0,reach*.46,-2,reach*.4,-4,reach+3,-2,reach+1,2,reach*.64,2,reach*.69,4]);
+  c.translate(reach,0);
+  for(let i=0;i<9;i++) {
+    const angle=i*Math.PI*2/9;
+    const dx=Math.cos(angle),dy=Math.sin(angle);
+    const inner=7+elapsed*55,outer=inner+fade*(i%2?12:21);
+    poly(c,i%2?'#ffe171':'#fff7d3',[dx*inner-dy*2,dy*inner+dx*2,
+      dx*outer,dy*outer,dx*inner+dy*2,dy*inner-dx*2]);
+  }
+  c.restore();
+}
+export function drawWorld(c,s,{width,height,reducedMotion=false},time){
   const t=themes[s.level-1],cam=s.camera;
   c.save();c.imageSmoothingEnabled=false;
   horizon(c,s,width,t,time);
@@ -254,8 +276,9 @@ export function drawWorld(c,s,{width,height},time){
   for(const platform of s.platforms) {
     if(platform.x+platform.width>cam && platform.x<cam+width)ledge(c,platform,cam);
   }
-  if(s.doorX-cam<width+26)gate(c,s,s.doorX-cam);
+  if(s.doorX-cam<width+26)gate(c,s,s.doorX-cam,reducedMotion);
   for(const pickup of s.pickups)if(pickup.x-cam>-20&&pickup.x-cam<width+20)gem(c,pickup.x-cam,pickup.y,pickup.value,time);
   leo(c,s,s.player.x-cam,time);
+  if(!reducedMotion && s.doorPhase>=GATE_IMPACT_PHASE)impact(c,s);
   c.restore();
 }

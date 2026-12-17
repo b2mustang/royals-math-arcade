@@ -1,6 +1,10 @@
-import {createLevel, stepWorld} from './crown-engine.mjs';
+import {createLevel, stepWorld, GATE_IMPACT_PHASE, GATE_BLAST_SECONDS, GATE_WINDUP_SECONDS} from './crown-engine.mjs';
 import {drawWorld} from './crown-art.mjs';
 
+// Pose exposures share the same clock as the impact and freeze with the game.
+const CHARGE_FPS = 30;
+const CHARGE_COLUMNS = 10;
+const CHARGE_ROWS = 6;
 const LEVEL_NAMES = ['Crown Meadow', 'Royal Ramparts', 'Twilight Keep'];
 const CHECKPOINT = 'kh-royals-crown-count-next-level-v1';
 const TICK = 1 / 60;
@@ -35,6 +39,7 @@ export function launchQuest(container,quest,{onComplete,onExit}) {
   let jump=false, blast=false, tapDirection=0, tapLeft=0;
   let finished=false, disposed=false, started=false;
   const heldKeys=new Set(), heldPointers=new Map();
+  const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
   const compactView=window.matchMedia('(orientation:landscape) and (max-height:520px)');
   const events=new AbortController();
   const eventOptions={signal:events.signal};
@@ -53,6 +58,15 @@ export function launchQuest(container,quest,{onComplete,onExit}) {
           <button type="button" class="cc-pause" data-action="pause" aria-label="Pause game" title="Pause game (P)">${icon('pause')}</button>
         </div>
         <div class="cc-stage"><canvas tabindex="0" aria-label="Crown Count playing field" aria-describedby="cc-key-guide cc-world">Play Crown Count using a browser that supports canvas.</canvas>
+          <div class="cc-finale" aria-hidden="true" hidden>
+            <div class="cc-finale-band">
+              <img class="cc-finale-art" src="assets/leo-crown-breaker.webp" alt="" width="1774" height="887">
+              <div class="cc-charge-field">
+                <div class="cc-charge-hero"><img src="assets/leo-charge-30fps.webp" alt="" width="3200" height="1920"></div>
+              </div>
+              <div class="cc-finale-name"><span>Crown</span><strong>Breaker!</strong></div>
+            </div>
+          </div>
           <div class="cc-overlay" hidden><div class="cc-panel" role="group" aria-labelledby="cc-overlay-title"></div></div>
         </div>
         <div class="cc-comms"><span class="cc-comms-mark" aria-hidden="true">${icon('crown')}</span><p data-message role="status" aria-live="polite"></p></div>
@@ -73,6 +87,8 @@ export function launchQuest(container,quest,{onComplete,onExit}) {
   const canvas=el('canvas'), ctx=canvas.getContext('2d');
   const screen=el('.cc-stage'), cover=el('.cc-overlay'), panel=el('.cc-panel');
   const equation=el('[data-equation]'), power=el('[data-count]'), message=el('[data-message]');
+  const finale=el('.cc-finale');
+  const chargeHero=el('.cc-charge-hero'), chargeSheet=chargeHero.querySelector('img');
   const slots=[...root.querySelectorAll('.cc-slots i')];
   const controls=[...root.querySelectorAll('[data-control]')];
   const blastButton=el('[data-control="blast"]');
@@ -85,16 +101,48 @@ export function launchQuest(container,quest,{onComplete,onExit}) {
     sceneWidth=compactView.matches ? 620 : Math.min(620,Math.max(300,Math.round(screen.clientWidth/1.8)));
     canvas.width=sceneWidth;
     canvas.height=240;
-    drawWorld(ctx,state,{width:sceneWidth,height:240},clock);
+    drawWorld(ctx,state,{width:sceneWidth,height:240,reducedMotion:reducedMotion.matches},clock);
   }
   function displayMessage() {
-    if(state.doorPhase>0) return 'The crown blast is breaking the gate!';
+    if(state.doorPhase>0) {
+      if(state.doorPhase*GATE_BLAST_SECONDS<GATE_WINDUP_SECONDS)return 'Leo is charging his sword!';
+      return state.doorPhase<GATE_IMPACT_PHASE ? 'Crown Breaker!' : 'The blast broke the gate!';
+    }
     if(state.effectTime>0 && state.message) return state.message;
     if(state.charged) return state.nearDoor?'Gate in range! Press X or tap Blast.':'Full power! Move right to the gate, then use Blast.';
     if(state.pickups.length && state.player.x>Math.max(...state.pickups.map(p=>p.x))+15) return 'The upgrades are behind Leo. Move left to find this match.';
     return 'Use the ledges to reach the matching number. Jump to collect it.';
   }
+  function syncFinale() {
+    const progress=state.doorPhase/GATE_IMPACT_PHASE;
+    const hidden=Boolean(overlay) || progress<=0 || progress>=1;
+    if(finale.hidden!==hidden)finale.hidden=hidden;
+    if(hidden)return;
+
+    // Follow game time so pausing, leaving the tab, and resuming also freeze the cut-in.
+    const seconds=state.doorPhase*GATE_BLAST_SECONDS;
+    const charging=seconds<GATE_WINDUP_SECONDS && !reducedMotion.matches && chargeSheet.naturalWidth>0;
+    finale.classList.toggle('cc-charging',charging);
+    if(charging) {
+      const frame=Math.min(CHARGE_COLUMNS*CHARGE_ROWS-1,Math.floor(seconds*CHARGE_FPS));
+      if(chargeHero.dataset.pose!==String(frame)) {
+        chargeHero.dataset.pose=String(frame);
+        const x=-(frame%CHARGE_COLUMNS)*100/CHARGE_COLUMNS;
+        const y=-Math.floor(frame/CHARGE_COLUMNS)*100/CHARGE_ROWS;
+        chargeSheet.style.transform='translate('+x+'%,'+y+'%)';
+      }
+      const energy=Math.min(1,seconds/1.85);
+      finale.style.setProperty('--cc-energy',String(energy));
+    }
+    const entering=Math.max(0,1-seconds/.18);
+    const leaving=Math.max(0,(progress-.94)/.06);
+    const slide=reducedMotion.matches ? 0 : 110*(leaving**2-entering**3);
+    const shade=reducedMotion.matches ? 1 : 1-Math.max(entering,leaving);
+    finale.style.setProperty('--cc-slide',slide+'%');
+    finale.style.setProperty('--cc-shade',String(shade));
+  }
   function syncHud() {
+    syncFinale();
     const text=displayMessage();
     const key=[state.level,state.collected,state.equation,text,overlay,state.charged].join('|');
     if(key===lastHud)return;
@@ -107,7 +155,7 @@ export function launchQuest(container,quest,{onComplete,onExit}) {
     slots.forEach((slot,i)=>slot.classList.toggle('full',i<state.collected));
     message.textContent=text;
     el('.cc-comms').classList.toggle('cc-correction',state.feedback==='wrong' && state.effectTime>0);
-    for(const button of controls)button.disabled=Boolean(overlay) || (button===blastButton && !state.charged);
+    for(const button of controls)button.disabled=Boolean(overlay) || state.doorPhase>0 || (button===blastButton && !state.charged);
     el('[data-action="pause"]').disabled=Boolean(overlay);
     const accessible=state.charged?text:state.equation+'. Upgrades from left to right: '+state.pickups.map(p=>p.value).join(', ')+'.';
     if(el('#cc-world').textContent!==accessible)el('#cc-world').textContent=accessible;
@@ -199,6 +247,7 @@ export function launchQuest(container,quest,{onComplete,onExit}) {
     const control=keys.get(event.code);
     if(!control)return;
     event.preventDefault();
+    if(state.doorPhase>0)return;
     if(!heldKeys.has(event.code))press(control);
     heldKeys.add(event.code);
   }
@@ -223,7 +272,7 @@ export function launchQuest(container,quest,{onComplete,onExit}) {
       clock+=dt;accumulator+=dt;
       while(accumulator>=TICK && !state.complete){step();accumulator-=TICK;}
       if(state.complete)completeLevel();
-      syncHud();drawWorld(ctx,state,{width:sceneWidth,height:240},clock);
+      syncHud();drawWorld(ctx,state,{width:sceneWidth,height:240,reducedMotion:reducedMotion.matches},clock);
     }
     frameId=requestAnimationFrame(tick);
   }

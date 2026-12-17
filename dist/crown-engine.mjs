@@ -1,5 +1,10 @@
 import {buildCourse} from './crown-course.mjs';
 
+export const GATE_WINDUP_SECONDS = 2;
+const GATE_CONTACT_SECONDS = GATE_WINDUP_SECONDS + 0.35;
+export const GATE_BLAST_SECONDS = GATE_CONTACT_SECONDS + 0.8;
+export const GATE_IMPACT_PHASE = GATE_CONTACT_SECONDS / GATE_BLAST_SECONDS;
+
 const FOOT_RADIUS=5;
 const RUN_SPEED=150;
 const JUMP_SPEED=302;
@@ -117,7 +122,7 @@ export function stepWorld(s,input,dt,viewportWidth) {
   if(!s.effectTime)s.feedback='';
   s.cooldown=Math.max(0,s.cooldown-dt);
   if(s.doorPhase>0) {
-    s.doorPhase=Math.min(1,s.doorPhase+dt/.85);
+    s.doorPhase=Math.min(1,s.doorPhase+dt/GATE_BLAST_SECONDS);
     s.complete=s.doorPhase===1;
     return s;
   }
