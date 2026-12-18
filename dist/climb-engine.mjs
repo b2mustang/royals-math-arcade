@@ -30,7 +30,13 @@ export const CASTLES = [
   // tower), carrying off any treasure chest it reaches.
   {name:'Sunken Library', skill:'Two-step problems', start:[12, 18], rooms:[14, 15, 16, 17, 18], small:[.1, .22],
     swords:[1, 1, 2, 2, 2], doubles:[0, 0, 1, 1, 1], triples:[0, 0, 0, 0, 0], gates:[1, 1, 1, 2, 2], facts:'steps', boss:'kraken',
-    ranks:['worm', 'paper', 'jelly'], tide:[3, 3, 3, 2, 2]}
+    ranks:['worm', 'paper', 'jelly'], tide:[3, 3, 3, 2, 2]},
+  // Clockwork Tower monsters show a count to finish, like 5, 10, 15, ?. Number gates guard treasure and open only when
+  // Leo's power fits their rule (even, odd, or in the 3s, 4s, 5s or 10s count), and turning bridges swing between two
+  // treasure platforms every few moves (`turn`, per tower).
+  {name:'Clockwork Tower', skill:'Skip count and multiples', start:[12, 18], rooms:[14, 15, 16, 17, 18], small:[.1, .22],
+    swords:[1, 1, 2, 2, 2], doubles:[0, 0, 1, 1, 1], triples:[0, 0, 0, 0, 0], gates:[1, 1, 1, 2, 2], facts:'skip', boss:'clock',
+    ranks:['mouse', 'spider', 'knight'], turn:[3, 3, 4, 4, 5]}
 ];
 const RANKS = ['slime', 'bat', 'goblin', 'skeleton', 'ogre'];
 
@@ -132,6 +138,21 @@ function puzzle(r, v, form) {
   const inside = '('+a+(form === 'brackets-plus' ? ' + ' : ' − ')+b+')';
   return {label:r() < .7 ? inside+' × '+k : k+' × '+inside, work:s+' × '+k};
 }
+// In the Clockwork Tower a monster's number is the next one in a count: 35, 40, 45, ? is 50. The first tower counts by
+// 2s, 5s and 10s; 3s and 4s join in the second, and from the third some counts go backwards (50, 45, 40, ? is 35).
+// Big numbers count by tens and hundreds and show two numbers instead of three. Most counts land on a multiple of
+// their step, nudging the monster's number a little to get there.
+const SKIPS = [[2, 5, 10], [2, 3, 4, 5, 10], [2, 3, 4, 5, 6, 10, 25]];
+function skipFor(r, value, power, index) {
+  const big = value >= 100, shown = big ? 2 : 3, down = index >= 2 && r() < .3;
+  const steps = (big ? [10, 20, 25, 50, 100] : SKIPS[Math.min(index, 2)]).filter(k => value >= (shown + 1) * k && (!big || value <= k * 40));
+  if (!steps.length) return null;
+  const k = choose(r, steps), round = Math.round(value / k) * k;
+  let v = value;
+  if (r() < .8 && round >= (shown + 1) * k && round < power) v = round;
+  const terms = Array.from({length:shown}, (_, i) => down ? v + (shown - i) * k : v - (shown - i) * k);
+  return {value:v, label:terms.join(', ')+', ?', step:k, ...(down ? {down:true} : {})};
+}
 function stepsFor(r, value, index) {
   const forms = PUZZLES[Math.min(index, PUZZLES.length - 1)];
   for (let tries = 0; tries < 8; tries++) {
@@ -143,6 +164,7 @@ function stepsFor(r, value, index) {
 // A monster worth about `value`, always below Leo's power. In Dragon Keep, the temple and the library most show a fact
 // or puzzle instead.
 function monsterFor(r, value, power, facts, index) {
+  if (facts === 'skip') return (r() < .65 && skipFor(r, value, power, index)) || {value, label:String(value)};
   if (facts === 'steps') return (r() < .85 && stepsFor(r, value, index)) || {value, label:String(value)};
   if (facts === 'minus') return r() < .7 ? minusFor(r, value) : {value, label:String(value)};
   if (facts && r() < .85) {
@@ -276,6 +298,7 @@ function build(r, castle, index, seed) {
       const m = monsterFor(r, value, power, cfg.facts, index);
       Object.assign(room, {kind:'monster', value:m.value, label:m.label});
       if (m.work) room.work = m.work;
+      if (m.step) Object.assign(room, {step:m.step, ...(m.down ? {down:true} : {})});
       // In the crypt many monsters past the first few are frozen, and most gate monsters.
       if (cfg.frost && m.value >= 15 && r() < (kind === 'gate' ? .8 : index ? .55 : .45)) room.frozen = about(m.value);
       power += m.value;
@@ -306,7 +329,7 @@ function build(r, castle, index, seed) {
   const bossRoom = {kind:'boss', value:boss, label:String(boss), monster:cfg.boss, ...map.boss};
   const spread = sprawl(r, castle, index, home, rooms, bossRoom, start, after);
   if (!spread) return null;
-  return {castle, index, seed, start, ...spread, best:power, ...(cfg.tide ? {tide:cfg.tide[index]} : {})};
+  return {castle, index, seed, start, ...spread, best:power, ...(cfg.tide ? {tide:cfg.tide[index]} : {}), ...(cfg.turn ? {turn:cfg.turn[index]} : {})};
 }
 
 // ---------- Spreading the tower out ----------
@@ -318,6 +341,10 @@ const WIDE = 5;
 const crystalItem = d => ({kind:'item', op:'crystal', value:d, label:'÷'+d, item:'crystal'});
 // A torch melts the ice on one frozen monster, showing its real number.
 const torchItem = () => ({kind:'item', op:'torch', value:1, label:'Torch', item:'torch'});
+// A number gate's rule: 'even', 'odd', or a step whose count Leo's power must be in ('5' opens for 5, 10, 15, …).
+const LOCKS = [['even', '5'], ['even', 'odd', '5', '10'], ['even', 'odd', '3', '5', '10'], ['even', 'odd', '3', '4', '5', '10']];
+export const fits = (rule, n) => rule === 'even' ? n % 2 === 0 : rule === 'odd' ? n % 2 === 1 : n % Number(rule) === 0;
+export const ruleLabel = rule => rule === 'even' ? 'Even' : rule === 'odd' ? 'Odd' : rule+'s';
 // A crystal golem guarding a side tunnel: a multiple of 12 (so every crystal splits it evenly) that is too strong
 // for Leo to beat whole when he gets there, but whose quarters he can beat. Null if Leo is already too strong.
 function guardValue(r, power) {
@@ -332,7 +359,8 @@ const around = p => [[1, -1], [1, 1], [-1, -1], [-1, 1]].map(([a, b]) => ({level
 function sprawl(r, castle, index, home, core, bossRoom, start, after) {
   const cfg = CASTLES[castle], potions = cfg.doubles[index] + cfg.triples[index] > 0, mines = Boolean(cfg.crystals), frost = Boolean(cfg.frost);
   const divisor = () => [2, 3, 3, 4, 4][Math.floor(r() * 5)];
-  const nodes = [], links = [], taken = new Map(), est = new Map();
+  // `closed` platforms (a turntable, its arms, a number gate's path) never grow side paths of their own.
+  const nodes = [], links = [], taken = new Map(), est = new Map(), closed = new Set();
   const place = node => {nodes.push(node); taken.set(spotKey(node), node); return node;};
   const base = {level:0, spot:0, home:true};
   taken.set(spotKey(base), base); est.set(base, start);
@@ -380,7 +408,7 @@ function sprawl(r, castle, index, home, core, bossRoom, start, after) {
   // Where a side path may start: any platform but the boss's (or a crypt chute's ice), spread from the bottom of the
   // tower to the top. The nearest root with room for at least `least` platforms gets the path.
   function grow(share, length, least = 1) {
-    const roots = [base, ...nodes].filter(n => n.kind !== 'boss' && !n.ice && around(n).some(p => open(p) && alone(p, n)));
+    const roots = [base, ...nodes].filter(n => n.kind !== 'boss' && !n.ice && !closed.has(n) && around(n).some(p => open(p) && alone(p, n)));
     if (!roots.length) return null;
     roots.sort((a, b) => Math.abs(a.level - share * top) - Math.abs(b.level - share * top) + (r() - .5) * 4);
     for (const root of roots) {
@@ -418,6 +446,34 @@ function sprawl(r, castle, index, home, core, bossRoom, start, after) {
     }
     return fallback && {root:fallback.root, path:pave(fallback.root, fallback.spots)};
   }
+  // A clockwork turntable: a side path from the climb ends on a turntable with room around it for two arms. The arms
+  // only touch the turntable, so whichever way the bridge points, each one is a dead end.
+  function turntable(share) {
+    const roots = [base, ...nodes].filter(n => n.kind !== 'boss' && !n.ice && !closed.has(n) && around(n).some(p => open(p) && alone(p, n)));
+    roots.sort((a, b) => Math.abs(a.level - share * top) - Math.abs(b.level - share * top) + (r() - .5) * 4);
+    for (const root of roots) {
+      const spots = sidePath(root, 1 + (r() < .4 ? 1 : 0));
+      if (!spots.length) continue;
+      const hub = spots.at(-1), path = new Set(spots.map(spotKey));
+      // An arm's first spot touches nothing but the turntable (and no spot of the path that leads to it).
+      const free = p => open(p) && !path.has(spotKey(p)) && around(p).every(q => spotKey(q) === spotKey(hub) || (!taken.has(spotKey(q)) && !path.has(spotKey(q))));
+      if (around(hub).filter(free).length < 2) continue;
+      const way = [root, ...pave(root, spots)], pivot = way.at(-1), arms = [];
+      for (const p of pick(r, around(pivot), 4)) if (arms.length < 2 && open(p) && alone(p, pivot)) arms.push(pave(pivot, [p]));
+      if (arms.length < 2) {
+        // No room after all: the turntable stays a plain landing at the end of a side path, filled in later.
+        leftovers.push(arms[0] || [pivot]);
+        continue;
+      }
+      // Now and then an arm runs one platform further.
+      for (const arm of arms) if (r() < .4) arm.push(...pave(arm[0], sidePath(arm[0], 1)));
+      pivot.pivot = true;
+      closed.add(pivot); arms.flat().forEach(n => closed.add(n));
+      // `root` is the platform the turntable's own stair comes from, so the bridge never swings across it.
+      return {root:way.at(-2), pivot, arms};
+    }
+    return null;
+  }
   const lengths = () => [1, 2, 2, 3][Math.floor(r() * 4)];
   // The crypt's icy chutes claim their room first: each needs a straight run down the tower. Two spots of ice, then
   // a frozen guard and the chest behind it, or just a chest.
@@ -430,6 +486,17 @@ function sprawl(r, castle, index, home, core, bossRoom, start, after) {
     }
     // Every crypt tower has a chute: build the tower again if none fits.
     if (!runs.length) return null;
+  }
+  // Clockwork turning bridges claim their room next: a side path to a turntable, and two short arms off it that the
+  // bridge swings between. Each arm is a dead end with treasure at its tip.
+  const bridges = [], leftovers = [];
+  if (cfg.turn) {
+    for (let i = 0, n = index >= 2 ? 2 : 1; i < n; i++) {
+      const found = turntable(.2 + (i + r()) * .6 / n);
+      if (found) bridges.push(found);
+    }
+    // Every clockwork tower has a bridge: build the tower again if none fits.
+    if (!bridges.length) return null;
   }
   // The trader sets up partway up the tower, so Leo has found some gold by then.
   const trader = grow(.35 + r() * .25, lengths())?.at(-1);
@@ -457,6 +524,32 @@ function sprawl(r, castle, index, home, core, bossRoom, start, after) {
     : u.type === 'crystal' ? crystalItem(u.value)
     : u.type === 'torch' ? torchItem()
     : {kind:'item', op:'shield', value:1, label:'Shield', item:'shield'});
+  // A turning bridge's arms each end in treasure: a chest on one, a chest or an upgrade on the other. Number gates stand
+  // at the mouths of other side paths with a chest behind them, placed before the other finds so they get the room. Each gate's rule is one Leo's power meets at least
+  // three times on a winning climb from there, so a player who plans can open it.
+  if (cfg.turn) {
+    for (const {arms} of bridges) arms.forEach((arm, i) => {
+      const tip = arm.at(-1), power = est.get(tip);
+      if (i === 0 || r() < .5) Object.assign(tip, {kind:'chest', label:'?', loot:r() < .5 ? {type:'gold', value:between(r, 10, 18)} : upgrade(power)});
+      else setUpgrade(tip, upgrade(power));
+    });
+    for (const arm of leftovers) setUpgrade(arm.at(-1), upgrade(est.get(arm.at(-1))));
+    const rules = LOCKS[Math.min(index, LOCKS.length - 1)], seq = [...after.values()], used = [], want = index >= 2 ? 3 : 2;
+    for (let i = 0; i < want + 3 && used.length < want; i++) {
+      const path = grow(.1 + ((i % want) + r()) * .55 / want, 2 + Math.floor(r() * 2), 2);
+      if (!path) continue;
+      const later = seq.filter(v => v >= est.get(path[0]));
+      const good = rules.filter(rule => later.filter(v => fits(rule, v)).length >= 3), fresh = good.filter(rule => !used.includes(rule));
+      // Too high up for any rule to come round often enough: a plain chest at the end of the path instead.
+      if (!good.length) {Object.assign(path.at(-1), {kind:'chest', label:'?', loot:{type:'gold', value:between(r, 6, 12)}}); continue;}
+      const rule = choose(r, fresh.length ? fresh : good);
+      used.push(rule);
+      Object.assign(path[0], {kind:'lock', rule, label:ruleLabel(rule)});
+      path.forEach(n => closed.add(n));
+      const prize = path.at(-1);
+      Object.assign(prize, {kind:'chest', label:'?', loot:r() < .45 ? {type:'gold', value:between(r, 14, 22)} : upgrade(est.get(prize))});
+    }
+  }
   // In the mines, a first crystal lies low down, and crystal golems block side tunnels with treasure at the far end.
   if (mines) {
     const early = grow(.06 + r() * .14, lengths());
@@ -537,7 +630,9 @@ function sprawl(r, castle, index, home, core, bossRoom, start, after) {
   const pairs = links.map(([a, b]) => [a.id, b.id]);
   for (const [a, b] of pairs) {adj[a].push(b); adj[b].push(a);}
   const rooms = nodes.map(({home: _, ...node}) => node);
-  return {rooms, adj, links:pairs, levels:top};
+  // Each turning bridge by id: the platform its side path starts from, the turntable, and the platforms of each arm.
+  const turns = bridges.map(({root, pivot, arms}) => ({root:root.id, pivot:pivot.id, arms:arms.map(arm => arm.map(n => n.id))}));
+  return {rooms, adj, links:pairs, levels:top, ...(turns.length ? {bridges:turns} : {})};
 }
 
 // Landings, pressure plates and the trader's platform are open ground from the start (but not a landing still under
@@ -594,11 +689,13 @@ export function mathText(before, room, after) {
 }
 export const NAMES = {slime:'slime', bat:'bat', goblin:'goblin', skeleton:'skeleton', ogre:'ogre', dragon:'dragon', mole:'mole miner', golem:'rock golem', crystal:'crystal golem',
   frog:'stone frog', monkey:'temple monkey', vine:'snapping vine', guardian:'stone guardian', ice:'ice slime', wolf:'snow wolf', frost:'frost skeleton', yeti:'Yeti King',
-  worm:'bookworm', paper:'paper bat', jelly:'ink jellyfish', kraken:'Ink Kraken'};
+  worm:'bookworm', paper:'paper bat', jelly:'ink jellyfish', kraken:'Ink Kraken', mouse:'clockwork mouse', spider:'gear spider', knight:'wind-up knight',
+  clock:'Great Clock Knight'};
 const ITEMS = {crystal:'splitting crystal', idol:'cursed idol', relic:'golden relic', torch:'torch'};
 export function roomName(room) {
   if (room.kind === 'item') return ITEMS[room.item] || room.item;
   if (room.kind === 'plate') return 'pressure plate';
+  if (room.kind === 'lock') return 'number gate';
   if (room.kind === 'boss' && room.monster === 'golem') return 'boss golem king';
   if (room.kind === 'chest') return 'treasure chest';
   if (room.kind === 'vendor') return 'Tally the trader';

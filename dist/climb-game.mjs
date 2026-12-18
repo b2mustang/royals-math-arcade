@@ -1,7 +1,7 @@
-import {TOWERS, CASTLES, START, makeTower, newSeed, strike, split, mathText, roomName, openGround, region, reachable, route, aboutRange} from './climb-engine.mjs';
+import {TOWERS, CASTLES, START, makeTower, newSeed, strike, split, mathText, roomName, openGround, region, reachable, route, aboutRange, fits} from './climb-engine.mjs';
 import {H, layout, edgeSpot, centerSpot, occupantSpot, cageSpot, leoHeight, monsterSize, reachOf, roomBox, badgeSize, paintBackdrop, dropBackdrop,
   drawOccupant, drawRing, drawWisp, drawLeo, drawCage, drawTorches, drawAmbient, drawVeil, badge, badgeFor, badgeWidth, highlight, reachGlow,
-  clearedMark, drawEffects, drawThrown, aimGlow, drawVines, drawCurse, drawFlame, drawWater, drawFlyers, preload} from './climb-art.mjs';
+  clearedMark, drawEffects, drawThrown, aimGlow, drawVines, drawCurse, drawFlame, drawWater, drawBehind, drawBridge, preload} from './climb-art.mjs';
 
 const CASTLE_KEY = 'kh-royals-castle-climb-castle-v1';
 const BEST_KEY = 'kh-royals-castle-climb-best-v1';
@@ -20,7 +20,8 @@ const artwork = {
   shop:'<path d="M4 10h16l-1.5-5h-13zM5 10v9h14v-9M9 19v-5h6v5"/>',
   crystal:'<path d="M12 2.5 6.5 9 12 21.5 17.5 9z" fill="#7ff5ea" stroke="#1c1630" stroke-width="2"/><path d="M12 2.5 9.5 9 12 21.5M6.5 9h11" stroke="#1c1630" stroke-width="1.3" fill="none"/>',
   torch:'<path d="M10.2 13h3.6l-.9 8.5h-1.8z" fill="#8a5a32" stroke="#1c1630" stroke-width="1.6"/><path d="M8.6 10.6h6.8l-1.3 2.6H9.9z" fill="#5d6678" stroke="#1c1630" stroke-width="1.6"/><path d="M12 2c2.8 2.6 4.2 4.7 4.2 6.5 0 1.4-.6 2.1-1 2.1H8.8c-.4 0-1-.7-1-2.1 0-1.6 1-3 2-4 .2 1.3.8 2 1.6 2.2-.4-1.5-.2-3.1.6-4.7z" fill="#ff9f2e" stroke="#1c1630" stroke-width="1.6"/><path d="M12 6.6c1 1 1.6 2 1.6 2.9 0 .6-.3 1-.6 1h-2c-.3 0-.6-.4-.6-1 0-.9.6-1.9 1.6-2.9z" fill="#ffe680" stroke="none"/>',
-  wave:'<path d="M2.5 9.5c2.4 0 2.4-2 4.8-2s2.4 2 4.7 2 2.4-2 4.7-2 2.4 2 4.8 2M2.5 15.5c2.4 0 2.4-2 4.8-2s2.4 2 4.7 2 2.4-2 4.7-2 2.4 2 4.8 2"/>'
+  wave:'<path d="M2.5 9.5c2.4 0 2.4-2 4.8-2s2.4 2 4.7 2 2.4-2 4.7-2 2.4 2 4.8 2M2.5 15.5c2.4 0 2.4-2 4.8-2s2.4 2 4.7 2 2.4-2 4.7-2 2.4 2 4.8 2"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.6"/><path d="M12 2.6v2.8M12 18.6v2.8M2.6 12h2.8M18.6 12h2.8M5.4 5.4l2 2M16.6 16.6l2 2M5.4 18.6l2-2M16.6 7.4l2-2"/>'
 };
 function icon(type) {
   return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'+artwork[type]+'</svg>';
@@ -88,6 +89,7 @@ function createSound() {
     shatter() {play((a, t) => [2637, 3520, 2093, 3136, 2794].forEach((f, i) => tone(a, f, t + i * .035, .16, 'triangle', .05, f * .8)));},
     whoosh() {play((a, t) => {tone(a, 900, t, .45, 'sawtooth', .02, 260); tone(a, 1400, t + .03, .4, 'sine', .04, 500);});},
     splash() {play((a, t) => {tone(a, 520, t, .35, 'sine', .06, 180); tone(a, 1300, t + .04, .25, 'triangle', .03, 600); tone(a, 260, t + .12, .5, 'sine', .05, 110);});},
+    ratchet() {play((a, t) => {[0, .06, .12, .18, .24].forEach((d, i) => tone(a, 1900 - i * 140, t + d, .04, 'square', .03, 900)); tone(a, 150, t + .3, .28, 'triangle', .09, 90);});},
     close() {audio?.close?.().catch?.(() => {});}
   };
 }
@@ -109,6 +111,9 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   // The library's tide: platforms Leo has taken this tower (each is a move), how many levels the water has risen (and
   // the height drawn, which catches up), the chests it carried off and when each started drifting away.
   let moves = 0, water = 0, shownWater = 0, washed = new Set(), drifts = [];
+  // The clockwork tower's turning bridges: the arm each one points at, whether a turn is waiting for Leo to step off
+  // it, and when it last swung. `net` is the castle's map with each bridge joined only to the arm it points at.
+  let swings = [], net = null;
   let anim = null, hover = null, overlay = '', exitCallback = null, modeBeforeExit = '';
   let started = false, finished = false, disposed = false, newBest = false;
   let width = 960, scale = 1, lastFrame = 0, frameId = 0, shake = 0, lastMath = '', usingKeys = false;
@@ -133,7 +138,8 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
             <span class="cl-shields" title="Shields" hidden>${icon('shield')}<strong data-shields>0</strong><span class="cl-sr"> shields</span></span>
             <span class="cl-crystals" role="group" aria-label="Splitting crystals" hidden></span>
             <span class="cl-torches" role="group" aria-label="Torches" hidden></span>
-            <span class="cl-tide" hidden>${icon('wave')}<strong data-tide>3</strong><span class="cl-sr" data-tide-words></span></span></div></div>
+            <span class="cl-tide" hidden>${icon('wave')}<strong data-tide>3</strong><span class="cl-sr" data-tide-words></span></span>
+            <span class="cl-clock" hidden>${icon('gear')}<strong data-clock>3</strong><span class="cl-sr" data-clock-words></span></span></div></div>
           <div class="cl-meter"><div><small>Towers</small><span data-count></span></div><div class="cl-slots" aria-hidden="true">${'<i></i>'.repeat(TOWERS)}</div></div>
           <div class="cl-tools">
             <button type="button" class="cl-tool" data-action="restart" aria-label="Start this tower over" title="Start this tower over">${icon('restart')}</button>
@@ -173,6 +179,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   const temple = () => Boolean(CASTLES[castle].idols);
   const crypt = () => Boolean(CASTLES[castle].frost);
   const library = () => Boolean(CASTLES[castle].tide);
+  const clockwork = () => Boolean(CASTLES[castle].turn);
   const startHint = () => towerIndex === 0 && castle === 0
     ? 'Tap a glowing platform next to Leo. He beats a monster only if its number is lower than his power. Chests hold gold for Tally’s shop.'
     : towerIndex === 0 && mines()
@@ -183,10 +190,14 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
         ? 'Welcome to the Frozen Crypt! Frozen monsters show only about how strong they are: about 40 means 35 to 44. Find a torch to melt the ice and see the real number.'
       : towerIndex === 0 && library()
         ? 'Welcome to the Sunken Library! Monsters show page puzzles: multiply before you add, so 2 + 3 × 4 = 14. The tide rises every few moves and carries off any chest it reaches.'
+      : towerIndex === 0 && clockwork()
+        ? 'Welcome to the Clockwork Tower! Some monsters show a count: 5, 10, 15, ? is 20. Number gates open only when Leo’s power fits, like Even or 5s, and the bridges turn every 3 moves.'
       : mines() ? 'Explore the mines: beat monsters with lower numbers, split big ones with crystals, and shop with Tally before the boss at the top.'
       : temple() ? 'Explore the temple: subtract to size up each monster, trade an idol’s curse for its relic, and find the sun plate that opens a secret room.'
       : crypt() ? 'Explore the crypt: fight a frozen monster only when even its biggest possible number is lower than Leo’s power, and look before you slide down a chute.'
       : library() ? 'Explore the library: solve each page puzzle in the right order, and open the low chests before the tide carries them off.'+(towerIndex === 3 ? ' The tide comes in faster now!' : '')
+      : clockwork() ? 'Explore the tower: finish each count, change Leo’s power to fit the number gates, and time the turning bridges.'
+        +(towerIndex === 2 ? ' Some counts go backwards now, and the bridges turn every 4 moves.' : towerIndex === 4 ? ' The bridges turn every 5 moves now.' : '')
       : 'Explore the castle: beat monsters with lower numbers, open chests and shop for upgrades before the boss at the top.';
 
   // ---------- Towers ----------
@@ -197,8 +208,10 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     moves = 0; water = 0; shownWater = 0; washed = new Set(); drifts = [];
     towerIndex = index;
     tower = makeTower(castle, index, seed);
+    swings = (tower.bridges || []).map(b => ({...b, at:0, from:0, due:false, since:-9}));
+    rewire();
     power = shownPower = tower.start;
-    leoNode = START; leoFace = 1; ground = openGround(tower); reach = region(tower, ground); bought = new Set();
+    leoNode = START; leoFace = 1; ground = openGround(tower); reach = region(net, ground); bought = new Set();
     anim = null; hover = null; nudge = null; lastMath = ''; touched = false;
     freeCam = false; lastPose = null;
     retried = keepRetry;
@@ -249,10 +262,24 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   const tideLeft = () => tower.tide - moves % tower.tide;
   // A chest the tide will reach when it next rises.
   const soaked = room => rising() && room.kind === 'chest' && !ground.has(room.id) && room.level < water + 1;
+  // Joins each turning bridge to the arm it points at, and only that one.
+  function rewire() {
+    if (!swings.length) {net = tower; return;}
+    const adj = {...tower.adj};
+    for (const b of swings) {
+      const off = b.arms[1 - b.at][0];
+      adj[b.pivot] = adj[b.pivot].filter(n => n !== off);
+      adj[off] = adj[off].filter(n => n !== b.pivot);
+    }
+    net = {...tower, adj};
+  }
+  const clockLeft = () => tower.turn - moves % tower.turn;
+  // A platform on the arm a turning bridge points away from.
+  const away = id => swings.some(b => b.arms[1 - b.at].includes(id));
   // Where Leo stands, and anything he could walk to, fight or open from there.
-  function refreshReach() {reach = region(tower, ground);}
+  function refreshReach() {reach = region(net, ground);}
   const canWalk = id => ground.has(id) && reach.has(id) && id !== leoNode;
-  const canTake = id => !shut(id) && reachable(tower, ground, id, reach);
+  const canTake = id => !shut(id) && reachable(net, ground, id, reach);
   // On a phone the whole cabinet may not fit under the page heading: bring it into view when play starts.
   function showCabinet() {
     const box = el('.cl-cabinet'), r = box.getBoundingClientRect();
@@ -265,7 +292,8 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     if (shut(id)) return where+': covered in thick vines. A pressure plate with a carved sun opens them';
     if (room.slide) return where+': icy chute. Leo slides down it to the bottom'+(reach.has(id) ? '' : '. Leo can’t get there yet');
     if (room.kind === 'plate') return where+': pressure plate'+(opened.has(room.opens) ? ', pressed' : reach.has(id) ? '. Step on it to open a secret room' : '. Leo can’t get there yet');
-    if (room.kind === 'empty') return where+': empty landing'+(reach.has(id) ? '' : '. Leo can’t get there yet');
+    if (room.pivot) return where+': turntable of a turning bridge'+(reach.has(id) ? '' : '. Leo can’t get there yet');
+    if (room.kind === 'empty') return where+': empty landing'+(reach.has(id) ? '' : away(id) ? '. The turning bridge points the other way' : '. Leo can’t get there yet');
     if (room.kind === 'vendor') return where+': Tally the trader’s shop'+(reach.has(id) ? '' : '. No stairs reach it yet');
     if (washed.has(id)) return where+': empty platform. The tide carried its chest away';
     if (cleared(id)) return where+': '+(room.kind === 'chest' ? 'opened chest' : 'cleared');
@@ -275,8 +303,10 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
         : room.op === 'torch' ? 'torch, melts the ice on one frozen monster' : 'shield, blocks one monster that is too strong')
       : room.kind === 'chest' ? 'treasure chest'+(soaked(room) ? ', the tide reaches it '+(tideLeft() === 1 ? 'after the next move' : 'in '+tideLeft()+' moves') : '')
       : frozen(room) ? 'frozen '+roomName(room)+', power about '+room.frozen+', so anywhere from '+range(room).join(' to ')
+      : room.kind === 'lock' ? 'number gate, opens only when Leo’s power is '+ruleWords(room.rule)
+      : room.step ? roomName(room)+', power is the next number in the count '+room.label.replace(/, \?$/, '')
       : roomName(room)+', power '+room.label;
-    return where+': '+what+(canTake(id) ? '' : '. No stairs to it yet');
+    return where+': '+what+(canTake(id) ? '' : away(id) ? '. The turning bridge points the other way' : '. No stairs to it yet');
   }
   function makeRoomButtons() {
     roomLayer.innerHTML = tower.rooms.map(room => '<button type="button" class="cl-room" data-room="'+room.id+'"></button>').join('');
@@ -316,7 +346,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     el('[data-shields]').textContent = String(shields);
     el('.cl-shields').hidden = !shields;
     el('.cl-shields .cl-sr').textContent = shields === 1 ? ' shield' : ' shields';
-    el('.cl-hud').classList.toggle('cl-mines', mines() || crypt() || library());
+    el('.cl-hud').classList.toggle('cl-mines', mines() || crypt() || library() || clockwork());
     const gems = el('.cl-crystals'), off = !started || finished || Boolean(overlay) || Boolean(anim), key = crystals.join()+'|'+aiming+'|'+off;
     if (gems.dataset.key !== key) {
       const focused = document.activeElement?.closest?.('[data-crystal]')?.dataset.crystal;
@@ -341,6 +371,14 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       el('[data-tide-words]').textContent = left === 1 ? ' move until the tide rises' : ' moves until the tide rises';
       tide.toggleAttribute('data-soon', left === 1);
     }
+    const clock = el('.cl-clock'), turnLeft = swings.length ? clockLeft() : 0;
+    clock.hidden = !turnLeft;
+    if (turnLeft) {
+      el('[data-clock]').textContent = String(turnLeft);
+      clock.title = turnLeft === 1 ? 'The bridges turn after the next move' : 'The bridges turn in '+turnLeft+' moves';
+      el('[data-clock-words]').textContent = turnLeft === 1 ? ' move until the bridges turn' : ' moves until the bridges turn';
+      clock.toggleAttribute('data-soon', turnLeft === 1);
+    }
     slots.forEach((slot, i) => slot.className = results[i] || (i === towerIndex && started && !finished ? 'now' : ''));
     el('[data-action="restart"]').disabled = !started || finished || Boolean(overlay) || Boolean(anim) || !touched;
   }
@@ -352,7 +390,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     sound.unlock();
     // Tapping a chute's ice sends Leo to its far end: down to whatever waits at the bottom, or back up to the top.
     if (slick(id)) {
-      const [top, bottom] = tower.rooms[id].slide, way = route(tower, ground, leoNode, id);
+      const [top, bottom] = tower.rooms[id].slide, way = route(net, ground, leoNode, id);
       id = way && way.includes(bottom) ? top : bottom;
       if (id === leoNode) return;
     }
@@ -366,6 +404,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     if (!canWalk(id) && !canTake(id)) {
       sound.nope();
       nudge = {id, until:performance.now() / 1000 + .8};
+      if (away(id)) {say('The turning bridge points the other way. It turns '+(clockLeft() === 1 ? 'after the next move.' : 'in '+clockLeft()+' moves.')); return;}
       say(tower.rooms[id].kind === 'empty' || ground.has(id)
         ? 'Leo can’t get there yet. Clear the way to it first.'
         : 'No stairs reach that platform yet. Clear a platform joined to it by stairs first.');
@@ -376,6 +415,13 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       sound.nope();
       nudge = {id, until:performance.now() / 1000 + .8};
       say('The cursed idol takes '+target.value+' power, and Leo has only '+power+'. He needs more than '+target.value+' to break its curse. Grow stronger first.', 'wrong');
+      return;
+    }
+    // A number gate opens only when Leo's power fits its rule.
+    if (target.kind === 'lock' && !ground.has(id) && !fits(target.rule, power)) {
+      sound.nope();
+      nudge = {id, until:performance.now() / 1000 + .8};
+      say(gateNote(target), 'wrong');
       return;
     }
     // With a torch held ready, tapping a frozen monster melts its ice; tapping anything but a monster puts it away.
@@ -412,7 +458,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       aiming = null;
     }
     sound.hop();
-    const path = route(tower, ground, leoNode, id);
+    const path = route(net, ground, leoNode, id);
     anim = {type:'walk', t:0, path, to:id, from:path.at(-2), stroll:ground.has(id), cut};
     anim.dur = walkTime(anim);
     hover = null; nudge = null; freeCam = false; touched = true;
@@ -421,14 +467,14 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   // Leo walks up to a frozen monster (stopping at the top of a chute rather than sliding down it), then throws a torch.
   function startMelt(id) {
     torches--; lighting = false;
-    const way = route(tower, ground, leoNode, id);
+    const way = route(net, ground, leoNode, id);
     let stand = leoNode;
     for (let i = way.length - 2; i >= 0; i--) if (!slick(way[i])) {stand = way[i]; break;}
     hover = null; nudge = null; touched = true;
     if (stand === leoNode) throwTorch(id);
     else {
       sound.hop();
-      const path = route(tower, ground, leoNode, stand);
+      const path = route(net, ground, leoNode, stand);
       anim = {type:'walk', t:0, path, to:stand, from:path.at(-2), stroll:true, cut:0, melt:id};
       anim.dur = walkTime(anim);
       freeCam = false;
@@ -491,7 +537,12 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   function floatText(text, x, y, color, size = 34) {fx.texts.push({text, x, y, color, size, age:0, life:1.2});}
   // A monster's number as its fact or puzzle worked out, with a page puzzle's middle step: 2 + 3 × 4 = 2 + 12 = 14.
   const worked = room => room.label === String(room.value) ? String(room.value) : room.label+' = '+(room.work ? room.work+' = ' : '')+room.value;
-  function factNote(room) {return room.label === String(room.value) ? '' : worked(room)+'. ';}
+  // A clockwork count with its missing number filled in: 35, 40, 45, 50.
+  const counted = room => room.label.replace('?', String(room.value));
+  function factNote(room) {
+    if (room.step) return 'Counting '+(room.down ? 'down ' : '')+'by '+room.step+'s: '+counted(room)+'. ';
+    return room.label === String(room.value) ? '' : worked(room)+'. ';
+  }
   const iceNote = room => 'Leo smashed the ice: about '+room.frozen+' was really '+room.value+'. ';
   const goldText = () => gold === 1 ? '1 gold' : gold+' gold';
   function finish(a) {
@@ -543,6 +594,11 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       } else if (room.kind === 'chest') {
         anim = {type:'open', t:0, dur:1.1, to:a.to, from:a.from};
         openChest(room);
+      } else if (room.kind === 'lock') {
+        // A number gate: its bars wind up out of the way.
+        anim = {type:'unlock', t:0, dur:1.2, to:a.to, from:a.from};
+        sound.ratchet();
+        say(gateOpen(room), 'right');
       } else if (a.cut) {
         // Leo throws the crystal: the monster cracks into equal pieces.
         anim = {type:'split', t:0, dur:1.15, to:a.to, from:a.from, d:a.cut, piece:room.value / a.cut};
@@ -616,10 +672,10 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       refreshReach(); freeCam = false;
       sound.chime();
       say('The vines pulled back and opened a secret room! '+(canTake(a.at) || canWalk(a.at) ? 'Leo can climb to it now.' : 'Clear the way to it, then climb up.'), 'right');
-    } else if (a.type === 'collect' || a.type === 'defeat' || a.type === 'open' || a.type === 'curse') {
+    } else if (a.type === 'collect' || a.type === 'defeat' || a.type === 'open' || a.type === 'curse' || a.type === 'unlock') {
       ground.add(a.to); refreshReach();
       leoNode = a.to;
-      if (room.kind !== 'boss') tideStep();
+      if (room.kind !== 'boss') moveStep();
       if (room.kind === 'boss') {
         anim = {type:'free', t:0, dur:1.7, to:a.to};
         sound.fanfare();
@@ -658,12 +714,15 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       try {navigator.vibrate?.(80);} catch {}
     }
   }
-  // Each platform Leo takes is a move. Every few moves the library's tide rises a level and carries off any chest it
-  // reaches; the chest's platform is left as open ground.
-  function tideStep() {
-    if (!rising()) return;
+  // Each platform Leo takes is a move. Every few moves the library's tide rises, or the clockwork tower's bridges turn.
+  function moveStep() {
+    if (!tower.tide && !tower.turn) return;
     moves++;
-    if (moves % tower.tide) return;
+    tideStep(); clockStep();
+  }
+  // The library's tide rises a level and carries off any chest it reaches; the chest's platform is left as open ground.
+  function tideStep() {
+    if (!rising() || moves % tower.tide) return;
     water++;
     sound.splash();
     const now = performance.now() / 1000, lost = tower.rooms.filter(r => r.kind === 'chest' && !ground.has(r.id) && r.level < water);
@@ -676,6 +735,44 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       refreshReach();
       message.textContent += ' '+(lost.length === 1 ? 'Splash! The tide rose and carried off a treasure chest.' : 'Splash! The tide rose and carried off '+lost.length+' treasure chests.');
     }
+  }
+  // On every `tower.turn`th move the clockwork bridges turn to their other arm. A bridge Leo is standing on (one of its
+  // arms) waits until he steps off it, then turns at the end of that move.
+  function clockStep() {
+    if (!swings.length) return;
+    const strike = moves % tower.turn === 0, now = performance.now() / 1000;
+    let turned = 0, waiting = 0;
+    for (const b of swings) {
+      if (strike) b.due = true;
+      if (!b.due) continue;
+      if (b.arms.flat().includes(leoNode)) {waiting++; continue;}
+      b.due = false; b.from = b.at; b.at = 1 - b.at; b.since = now; turned++;
+    }
+    if (turned) {rewire(); refreshReach(); sound.ratchet();}
+    if (strike) {
+      const k = tower.turn, count = [];
+      for (let n = Math.max(k, moves - 2 * k); n <= Math.max(moves + k, 4 * k); n += k) count.push(n);
+      message.textContent += ' Clank! Move '+moves+': the bridges turn every '+k+' moves, on '+count.join(', ')+'…'+(waiting ? ' The bridge Leo is on waits for him to step off.' : '');
+    } else if (turned) message.textContent += ' Clank! The bridge Leo stepped off swings round.';
+  }
+  // A number gate's rule in words, why it won't open for Leo's power yet, and the cheer when it does.
+  const ruleWords = rule => rule === 'even' || rule === 'odd' ? rule : 'in the '+rule+'s count ('+[1, 2, 3].map(n => n * rule).join(', ')+'…)';
+  function gateNote(room) {
+    const rule = room.rule, p = power;
+    let why;
+    if (rule === 'even' || rule === 'odd') why = 'This gate opens only when Leo’s power is '+rule+'. '+(rule === 'even' ? 'Even numbers end in 0, 2, 4, 6 or 8' : 'Odd numbers end in 1, 3, 5, 7 or 9')+', and Leo’s '+p+' ends in '+p % 10+'.';
+    else {
+      const k = Number(rule), below = Math.floor(p / k) * k, above = below + k;
+      why = 'This gate opens only when Leo’s power is in the '+k+'s count: '+[k, 2 * k, 3 * k].join(', ')+'… Leo’s '+p+' is between '+below+' and '+above+', so he needs '+(above - p)+' more to reach '+above+'.';
+    }
+    const more = tower.rooms.some(r => !ground.has(r.id) && (r.kind === 'monster' || (r.kind === 'item' && ['add', 'times'].includes(r.op)) || (r.kind === 'chest' && ['add', 'times'].includes(r.loot.type))));
+    return why+(more ? ' Beat a monster or grab an upgrade to change his power, then try again.' : ' Leo can’t change his power any more in this tower, so this gate stays shut. Head for the boss!');
+  }
+  function gateOpen(room) {
+    const rule = room.rule, p = power;
+    if (rule === 'even' || rule === 'odd') return 'Leo’s '+p+' is '+rule+': it ends in '+p % 10+'. The number gate winds open!';
+    const k = Number(rule);
+    return 'Leo’s '+p+' is in the '+k+'s count: '+[p - 2 * k, p - k, p].filter(n => n > 0).join(', ')+'. The number gate winds open!';
   }
   // The pieces of a split monster stand in a row across the platform's widest line (corner to corner), nudged away
   // from Leo so his body never hides one.
@@ -808,11 +905,13 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     const detail = cut
       ? room.value+' ÷ '+cut.d+' = '+cut.piece+'. Each piece '+compare(cut.piece)+' Leo’s '+before+'.'
       : iced ? 'About '+room.frozen+' was really '+room.value+', and '+room.value+' '+compare(room.value)+' Leo’s '+before+'.'
+      : room.step ? what+'’s count '+counted(room)+' ends on '+room.value+', and '+room.value+' '+compare(room.value)+' Leo’s '+before+'.'
       : what+'’s '+worked(room)+' '+compare(room.value)+' Leo’s '+before+'.';
     const left = tower.rooms.filter(r => r.kind === 'monster' && !ground.has(r.id)).length;
     const tip = cut ? 'More pieces make smaller pieces. Try a crystal that splits into more pieces, or grow stronger first.'
       : iced ? 'About '+room.frozen+' means anything from '+range(room).join(' to ')+'. Fight a frozen monster only when '+range(room)[1]+' is lower than Leo’s power, or melt its ice with a torch first.'
       : room.guard && room.monster === 'crystal' ? 'Crystal golems are too big to beat whole. Tap a splitting crystal in Leo’s pack, then the golem, to break it into equal pieces.'
+      : room.step ? 'Find the jump between the numbers, then take one more jump: '+(room.value + (room.down ? room.step : -room.step))+(room.down ? ' − ' : ' + ')+room.step+' = '+room.value+'.'
       : room.work ? puzzleTip(room)
       : room.label.includes('−') ? 'Work out each subtraction before you fight, and pick monsters whose answer is lower than Leo’s power.'
       : room.kind === 'boss' && left
@@ -859,6 +958,9 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
         '<li><b class="cl-chip cl-chip-torch">'+icon('torch')+'</b><span>A torch melts the ice to show the real number. Leo slides down icy chutes until something stops him, so look before he slides.</span></li>' : '')+
       (library() ? '<li><b class="cl-chip cl-chip-monster">2 + 3 × 4</b><span>Library monsters show a page puzzle. Do brackets first, then × and ÷, then + and −: 2 + 3 × 4 = 2 + 12 = 14.</span></li>'+
         '<li><b class="cl-chip cl-chip-tide">'+icon('wave')+'</b><span>The tide rises every few moves and carries off any chest it reaches. Open the low chests before the water gets there.</span></li>' : '')+
+      (clockwork() ? '<li><b class="cl-chip cl-chip-monster">5, 10, 15, ?</b><span>Tower monsters show a count. Find the jump and take one more: 5, 10, 15, ? is 20.</span></li>'+
+        '<li><b class="cl-chip cl-chip-lock">Even</b><b class="cl-chip cl-chip-lock">5s</b><span>Number gates open only when Leo’s power fits: even, odd, or in a count like 5, 10, 15. Treasure waits behind them.</span></li>'+
+        '<li><b class="cl-chip cl-chip-clock">'+icon('gear')+'</b><span>Turning bridges swing to their other platform every few moves. The gear counter shows how many moves are left.</span></li>' : '')+
       (mines() ? '<li><b class="cl-chip cl-chip-crystal">÷3</b><span>A splitting crystal breaks a monster into equal pieces. Tap it in Leo’s pack, then a monster: if one piece is lower than his power, he beats them all.</span></li>' : '')+
       '<li><b class="cl-chip cl-chip-boss">'+icon('crown')+'</b><span>Climb the stairs to the boss at the top and free the lamb.</span></li></ul>';
   }
@@ -1037,7 +1139,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       leoFace = Math.sign(m.x - p.x) || leoFace;
       return {...pose, x:p.x, y:p.y, rot:leoFace * Math.sin(Math.min(1, k / .22) * Math.PI) * .14};
     }
-    if (anim && anim.from !== undefined && ['clash', 'hit', 'defeat', 'knock', 'open', 'split', 'shard', 'curse'].includes(anim.type)) {
+    if (anim && anim.from !== undefined && ['clash', 'hit', 'defeat', 'knock', 'open', 'split', 'shard', 'curse', 'unlock'].includes(anim.type)) {
       const k = Math.min(1, anim.t / anim.dur), p = landing(anim), m = occupantSpot(lay, anim.to);
       leoFace = Math.sign(m.x - p.x) || leoFace;
       // The idol's curse washes over Leo in a green glow before he steps up past its rubble.
@@ -1073,7 +1175,8 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     // A chest the tide reaches next starts to bob, more and more as the water nears it.
     if (soaked(room)) opts.dy = -Math.abs(Math.sin(now * 3.4)) * lay.P * (tideLeft() === 1 ? .07 : .025);
     // Monsters turn to face Leo once he is clearly on their right.
-    opts.mirror = room.kind !== 'chest' && room.kind !== 'vendor' && !frozen(room) && leo.x > p.x + lay.P * .3;
+    opts.mirror = room.kind !== 'chest' && room.kind !== 'vendor' && room.kind !== 'lock' && !frozen(room) && leo.x > p.x + lay.P * .3;
+    if (room.kind === 'lock') opts.open = ground.has(room.id) ? 1 : 0;
     if (room.frozen !== undefined) opts.ice = frozen(room) ? 1 : 0;
     if (room.kind === 'plate') opts.pressed = opened.has(room.opens) || (anim?.type === 'reveal' && anim.to === room.id);
     if (room.kind === 'chest') {
@@ -1087,6 +1190,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       if (anim.type === 'hit') opts.dx = Math.sign(leo.x - p.x) * Math.sin(k * Math.PI) * lay.P * .2;
       if (anim.type === 'collect') {opts.dx = (leo.x - p.x) * ease(k); opts.dy = -leoHeight(lay) * .3 * ease(k); opts.scale = 1 - k * .7; opts.alpha = 1 - k;}
       if (anim.type === 'melt') opts.ice = Math.max(0, Math.min(1, 1 - (k - .3) / .45));
+      if (anim.type === 'unlock') opts.open = ease(Math.min(1, k * 1.4));
       if (anim.type === 'curse') {const e = Math.max(0, Math.min(1, (k - .36) / .4)); opts.flash = k < .36 ? k / .36 * .7 : .7 * (1 - e); opts.scale = 1 - e * .5; opts.alpha = 1 - e; opts.dy = e * lay.P * .08;}
       // The crystal lands: the monster flashes and shudders before it cracks apart.
       if (anim.type === 'split' && k > .38) {opts.flash = Math.min(1, (k - .38) / .07); opts.dx = Math.sin(k * 90) * lay.P * .025;}
@@ -1103,7 +1207,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     const spanX = lay.mapW - lay.width, spanY = lay.mapH - H;
     const fx0 = spanX > 0 ? camX / spanX * (layers.farW - lay.width) : 0, fy0 = spanY > 0 ? camY / spanY * (layers.farH - H) : 0;
     ctx.drawImage(layers.far, -fx0, -fy0, layers.far.width / layers.scale, layers.far.height / layers.scale);
-    drawFlyers(ctx, lay, castle, now);
+    drawBehind(ctx, lay, castle, now);
     ctx.setTransform(scale, 0, 0, scale, jx - camX * scale, jy - camY * scale);
     ctx.drawImage(layers.map, 0, 0, layers.map.width / layers.mapScale, layers.map.height / layers.mapScale);
     drawTorches(ctx, lay, now);
@@ -1112,13 +1216,19 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     const calm = started && !overlay && !anim;
     for (const room of tower.rooms) {
       if (!seen(room)) continue;
-      if (cleared(room.id) && room.kind !== 'chest') clearedMark(ctx, lay, room.id);
+      if (cleared(room.id) && room.kind !== 'chest' && room.kind !== 'lock') clearedMark(ctx, lay, room.id);
       else if (calm && (canTake(room.id) || ((room.kind === 'vendor' || (room.kind === 'plate' && !opened.has(room.opens))) && canWalk(room.id)))) reachGlow(ctx, lay, room.id, now);
     }
     if (calm && aiming !== null) for (const room of tower.rooms) if (room.kind === 'monster' && seen(room) && canTake(room.id)) aimGlow(ctx, lay, room.id, now);
     if (calm && lighting) for (const room of tower.rooms) if (room.kind === 'monster' && frozen(room) && seen(room) && canTake(room.id)) aimGlow(ctx, lay, room.id, now, true);
     if (calm && hover !== null && hover !== leoNode && !cleared(hover)) highlight(ctx, lay, hover, now, canWalk(hover) || canTake(hover));
     if (nudge && now < nudge.until) highlight(ctx, lay, nudge.id, now, false);
+    // Turning bridges lie on the floor under everyone, swinging round when they turn.
+    for (const b of swings) {
+      if (!inView(lay.spots[b.pivot], P * 3)) continue;
+      const k = Math.min(1, (now - b.since) / 1.3);
+      drawBridge(ctx, lay, {pivot:b.pivot, root:b.root, from:b.arms[k < 1 ? b.from : b.at][0], to:b.arms[b.at][0]}, k, now);
+    }
     // Monsters, chests, the stall, the cage and Leo, back to front.
     const pose = leoPose(), actors = [];
     for (const room of tower.rooms) {
@@ -1143,7 +1253,8 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
         const open = cleared(room.id) ? 1 : anim?.type === 'free' && anim.to === room.id ? Math.min(1, anim.t / .6) : 0;
         actors.push({y:cageSpot(lay).y, draw:() => drawCage(ctx, lay, now, open, anim?.type === 'free' || cleared(room.id))});
       }
-      if (cleared(room.id) && room.kind !== 'chest') continue;
+      // An opened chest stays, empty, and an opened number gate stays with its bars wound up.
+      if (cleared(room.id) && room.kind !== 'chest' && room.kind !== 'lock') continue;
       const pieces = pieceViews(room), base = occupantSpot(lay, room.id);
       if (pieces) pieces.forEach(v => v && actors.push({y:base.y + v.dy, draw:() => drawOccupant(ctx, lay, room, now, {...v, mirror:pose.x > base.x + v.dx + lay.P * .3})}));
       else actors.push({y:base.y, draw:() => drawOccupant(ctx, lay, room, now, occupantOpts(room, pose, now))});
@@ -1161,7 +1272,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     const size = badgeSize(lay), shown = [];
     for (const room of tower.rooms) {
       if (room.kind === 'empty' || room.kind === 'plate' || shut(room.id) || !seen(room) || (cleared(room.id) && room.kind !== 'vendor')) continue;
-      if (anim && anim.to === room.id && ['defeat', 'collect', 'open', 'curse'].includes(anim.type)) continue;
+      if (anim && anim.to === room.id && ['defeat', 'collect', 'open', 'curse', 'unlock'].includes(anim.type)) continue;
       const pieces = pieceViews(room);
       if (pieces) {
         const p = occupantSpot(lay, room.id), reach = reachOf(lay, room);

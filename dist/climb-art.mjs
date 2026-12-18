@@ -27,7 +27,10 @@ const THEMES = [
     mortar:'#2a3956', lip:'#f2f8ff', banner:'#3b78c4', mote:'#ffffff', frost:true},
   // Sunken Library: tall wooden bookcases with plank floors, lit by lanterns, over deep teal water with floating books.
   {abyss:['#123b47','#0a222e','#020b11'], glow:'#4fd0c4', top:'#b48c5f', topDark:'#916d47', seam:'#5f442b', left:'#4b3121', right:'#66432c',
-    mortar:'#2a1b12', lip:'#dcbd8f', banner:'#7d2e4f', mote:'#ffe7a3', books:true}
+    mortar:'#2a1b12', lip:'#dcbd8f', banner:'#7d2e4f', mote:'#ffe7a3', books:true},
+  // Clockwork Tower: brass floor plates on riveted iron, giant gears turning in the dark and steam over a furnace glow.
+  {abyss:['#2f2a28','#181514','#070605'], glow:'#ff8a3c', top:'#c9a35a', topDark:'#a5813f', seam:'#6e5326', left:'#45403f', right:'#5d5753',
+    mortar:'#221d1c', lip:'#f3dc9c', banner:'#8f2f2a', mote:'#ffc46b', gears:true}
 ];
 const wave = n => Math.sin(n * 37.31 + 18) * .5 + .5;
 const images = {};
@@ -110,7 +113,7 @@ export function layout(tower, width) {
     const hw = half * 2 * P, hh = half * P;
     // Pillars: torch pillars at the boss's side corners, a pillar at the back corner of some platforms.
     if (boss) s.pillars.push({x:s.x - hw * .84, y:s.y, h:P * .95, torch:true}, {x:s.x + hw * .84, y:s.y, h:P * .95, torch:true});
-    else if (n.id !== START && n.kind !== 'vendor' && n.kind !== 'chest' && !n.ice && wave(seed + n.id * 3.3) > (n.kind === 'empty' ? .7 : .5)) {
+    else if (n.id !== START && n.kind !== 'vendor' && n.kind !== 'chest' && n.kind !== 'lock' && !n.ice && !n.pivot && wave(seed + n.id * 3.3) > (n.kind === 'empty' ? .7 : .5)) {
       s.pillars.push({x:s.x, y:s.y - hh * .8, h:P * (.7 + wave(seed + n.id) * .25), torch:wave(seed * 2 + n.id * 5.1) > .45});
     }
     for (const p of s.pillars) if (p.torch) torches.push({x:p.x, y:p.y - p.h - P * .09});
@@ -136,8 +139,10 @@ export function layout(tower, width) {
     decor.push({x, y, level, half:HALF * (.85 + wave(level * 1.7 + spot) * .35), fog:.45 + Math.min(.4, sink / P * .28),
       pillar:wave(spot * 9.1 + level + seed) > .6 ? P * (.6 + wave(spot + level * 2) * .5) : 0});
   }
-  return {P, width, mapW, mapH, spots, links:tower.links, boss:tower.rooms.at(-1).id, decor, torches, seed, lamps:Boolean(THEMES[tower.castle]?.crystals),
-    frost:Boolean(THEMES[tower.castle]?.frost), books:Boolean(THEMES[tower.castle]?.books)};
+  // A turning bridge is drawn as it swings, so its links to the arms are left out of the painted map.
+  const swung = new Set((tower.bridges || []).flatMap(b => b.arms.flatMap(arm => [b.pivot+','+arm[0], arm[0]+','+b.pivot])));
+  return {P, width, mapW, mapH, spots, links:tower.links.filter(([a, b]) => !swung.has(a+','+b)), boss:tower.rooms.at(-1).id, decor, torches, seed,
+    lamps:Boolean(THEMES[tower.castle]?.crystals), frost:Boolean(THEMES[tower.castle]?.frost), books:Boolean(THEMES[tower.castle]?.books), gears:Boolean(THEMES[tower.castle]?.gears)};
 }
 // A flat step along the stair joining platform a to its neighbor b.
 function axis(lay, a, b) {return {x:Math.sign(b.spot - a.spot) * lay.P, y:-Math.sign(b.level - a.level) * lay.P / 2};}
@@ -155,11 +160,11 @@ export function occupantSpot(lay, id) {
 export function cageSpot(lay) {const s = lay.spots[lay.boss]; return {x:s.x + lay.P * .34, y:s.y - lay.P * .06};}
 export const leoHeight = lay => lay.P * 1.02;
 const SIZES = {slime:.56, bat:.64, goblin:.74, skeleton:.8, ogre:.86, dragon:1, mole:.72, golem:.86, crystal:.88, frog:.62, monkey:.7, vine:.84, guardian:1,
-  ice:.58, wolf:.76, frost:.82, yeti:1, worm:.62, paper:.66, jelly:.8, kraken:1};
-const THINGS = {boss:1.1, item:.56, chest:.62, vendor:.95, empty:.3, plate:.5};
+  ice:.58, wolf:.76, frost:.82, yeti:1, worm:.62, paper:.66, jelly:.8, kraken:1, mouse:.56, spider:.7, knight:.82, clock:1};
+const THINGS = {boss:1.1, item:.56, chest:.62, vendor:.95, empty:.3, plate:.5, lock:.74};
 export function monsterSize(lay, room) {return lay.P * (THINGS[room.kind] ?? SIZES[room.monster]);}
 // How far above its feet a monster or item reaches.
-export function reachOf(lay, room) {return monsterSize(lay, room) * (room.kind === 'item' ? 1.3 : room.kind === 'vendor' ? 1.12 : 1.02);}
+export function reachOf(lay, room) {return monsterSize(lay, room) * (room.kind === 'item' ? 1.3 : room.kind === 'vendor' ? 1.12 : room.kind === 'lock' ? 1.48 : 1.02);}
 // The tap area for a platform: its top and whatever stands on it.
 export function roomBox(lay, id) {
   const s = lay.spots[id], kind = s.kind, w = s.boss ? 1.3 : 1.1;
@@ -201,6 +206,7 @@ function abyss(c, t, w, H, P, seed) {
   if (t.moss) jungle(c, t, w, H, P, seed);
   if (t.frost) catacomb(c, t, w, H, P, seed);
   if (t.books) archive(c, t, w, H, P, seed);
+  if (t.gears) foundry(c, t, w, H, P, seed);
   const veil = c.createLinearGradient(0, 0, 0, H);
   veil.addColorStop(0, t.abyss[0] + '00'); veil.addColorStop(1, t.abyss[2] + 'cc');
   c.fillStyle = veil; c.fillRect(0, 0, w, H);
@@ -467,6 +473,97 @@ function archive(c, t, w, H, P, seed) {
   c.strokeStyle = '#a8f2e655'; c.lineWidth = 2;
   c.beginPath(); for (let x = 0; x <= w; x += 12) c.lineTo(x, wy + Math.sin(x * .05 + seed) * 2); c.stroke();
 }
+// A gear wheel: `teeth` teeth round an ellipse of radii rx, ry (a flat gear seen from the front has rx = ry; one lying
+// on a floor is squashed to half height), turned by `turn` radians.
+function gearPath(c, x, y, rx, ry, teeth, turn, depth = .17) {
+  c.beginPath();
+  for (let i = 0; i < teeth * 4; i++) {
+    const a = turn + i * Math.PI / (teeth * 2), k = i % 4 === 1 || i % 4 === 2 ? 1 : 1 - depth;
+    c.lineTo(x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k);
+  }
+  c.closePath();
+}
+// A big gear far off in the dark: rim, spokes and hub in one dim color.
+function farGear(c, x, y, r, teeth, turn, color, hole) {
+  gearPath(c, x, y, r, r, teeth, turn); c.fillStyle = color; c.fill();
+  c.fillStyle = hole; ell(c, x, y, r * .68, r * .68); c.fill();
+  c.fillStyle = color;
+  for (let i = 0; i < 5; i++) {
+    const a = turn + i * Math.PI * 2 / 5;
+    c.save(); c.translate(x, y); c.rotate(a); c.fillRect(-r * .07, 0, r * .14, r * .72); c.restore();
+  }
+  ell(c, x, y, r * .2, r * .2); c.fill();
+}
+// The clockwork tower's far dark: copper pipes running up into the gloom, giant still gears and a great clock face.
+function foundry(c, t, w, H, P, seed) {
+  for (let i = 0; i < Math.ceil(w / 170); i++) {
+    const px = (i + .3 + wave(seed + i * 3.7) * .4) * 170, pw = P * (.07 + wave(i * 2.1 + seed) * .06), color = mix(t.abyss[1], '#b0683a', .2 + wave(i * 5.3) * .1);
+    c.fillStyle = color; c.fillRect(px - pw, 0, pw * 2, H);
+    for (let y = wave(i * 7.1 + seed) * P; y < H; y += P * 1.3) c.fillRect(px - pw * 1.5, y, pw * 3, P * .07);
+    // Now and then a pipe bends off sideways.
+    if (wave(seed + i * 9.3) > .5) {const y = H * (.2 + wave(i * 4.4) * .6); c.fillRect(px, y - pw, P * 1.4, pw * 2);}
+  }
+  const hole = mix(t.abyss[1], '#000000', .25);
+  for (let i = 0; i < Math.ceil(w / 300); i++) {
+    const gx = (i + .2 + wave(seed + i * 6.1) * .6) * 300, gy = H * (.15 + wave(seed + i * 2.9) * .7), r = P * (.9 + wave(i * 3.7 + seed) * .9);
+    farGear(c, gx, gy, r, 12 + Math.floor(wave(i * 1.3) * 8), wave(i * 8.1) * 6, mix(t.abyss[1], '#a07a3e', .2), hole);
+  }
+  const cx = w * (.25 + wave(seed * 1.9) * .5), cy = H * .2, r = P * 1.4;
+  c.fillStyle = mix(t.abyss[1], '#efe2bf', .14); ell(c, cx, cy, r, r); c.fill();
+  c.strokeStyle = mix(t.abyss[1], '#c99a3e', .3); c.lineWidth = P * .09; ell(c, cx, cy, r, r); c.stroke();
+  c.lineWidth = P * .03;
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6, k = i % 3 ? .86 : .78;
+    c.beginPath(); c.moveTo(cx + Math.cos(a) * r * k, cy + Math.sin(a) * r * k); c.lineTo(cx + Math.cos(a) * r * .94, cy + Math.sin(a) * r * .94); c.stroke();
+  }
+  c.lineWidth = P * .05; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx - r * .45, cy - r * .3); c.moveTo(cx, cy); c.lineTo(cx + r * .62, cy - r * .42); c.stroke();
+}
+// One side of a clockwork platform: dark iron panels joined by seams with rows of rivets, fading into the dark.
+function ironFace(c, a, b, depth, color, mortar, P, seed) {
+  poly(c, [a, b, down(b, depth), down(a, depth)]);
+  c.fillStyle = color; c.fill();
+  c.save(); c.clip();
+  const bands = [P * .22, P * .66, P * 1.12];
+  if (wave(seed) > .45) {c.fillStyle = '#0000001c'; poly(c, [down(a, bands[0]), down(lerp(a, b, .5), bands[0]), down(lerp(a, b, .5), bands[1]), down(a, bands[1])]); c.fill();}
+  c.strokeStyle = mortar; c.lineWidth = Math.max(1, P * .016);
+  for (const y of bands) {c.beginPath(); c.moveTo(...down(a, y)); c.lineTo(...down(b, y)); c.stroke();}
+  c.beginPath(); c.moveTo(...lerp(a, b, .5)); c.lineTo(...down(lerp(a, b, .5), depth)); c.stroke();
+  c.fillStyle = '#ffffff38';
+  for (const y of [P * .1, ...bands.map(v => v + P * .07)]) for (let i = 1; i < 6; i++) {const p = down(lerp(a, b, i / 6), y); ell(c, p[0], p[1], P * .015, P * .012); c.fill();}
+  c.restore();
+}
+// A clockwork platform's floor: four brass plates with a rivet near each corner.
+function brassPlates(c, k, P, seed, T, R, B, L) {
+  const at = (i, j) => [T[0] + (R[0] - T[0]) * i + (L[0] - T[0]) * j, T[1] + (R[1] - T[1]) * i + (L[1] - T[1]) * j];
+  const lit = Math.floor(wave(seed * 2.3) * 4);
+  for (let q = 0; q < 4; q++) {
+    const i = q % 2 * .5, j = (q >> 1) * .5;
+    if (q === lit || wave(seed + q * 3.1) > .75) {c.fillStyle = q === lit ? '#ffffff16' : '#0000001a'; poly(c, [at(i, j), at(i + .5, j), at(i + .5, j + .5), at(i, j + .5)]); c.fill();}
+  }
+  c.strokeStyle = k.seam; c.lineWidth = Math.max(1, P * .018);
+  c.beginPath(); c.moveTo(...at(.5, 0)); c.lineTo(...at(.5, 1)); c.moveTo(...at(0, .5)); c.lineTo(...at(1, .5)); c.stroke();
+  c.fillStyle = k.seam;
+  for (const i of [.09, .41, .59, .91]) for (const j of [.09, .41, .59, .91]) {const p = at(i, j); ell(c, p[0], p[1], P * .016, P * .009); c.fill();}
+}
+// A copper steam pipe on a platform's back corner, with flanges and a red valve wheel (the tower's answer to a pillar).
+function pipe(c, t, x, y, h, P, fog = 0) {
+  const f = fog * .85, copper = mix('#c8743a', t.abyss[1], f), light = mix('#f2a86c', t.abyss[1], f), dark = mix('#7a3f1c', t.abyss[1], f), w = P * .075, lw = Math.max(1, P * .014);
+  const g = c.createLinearGradient(x - w, 0, x + w, 0);
+  g.addColorStop(0, dark); g.addColorStop(.35, light); g.addColorStop(1, copper);
+  c.fillStyle = g; c.fillRect(x - w, y - h, w * 2, h);
+  c.strokeStyle = mix('#3a1d0c', t.abyss[1], f); c.lineWidth = lw; c.strokeRect(x - w, y - h, w * 2, h);
+  // The pipe bends away at the top, toward the back.
+  c.fillStyle = g; c.fillRect(x - w, y - h - w * 1.6, w * 2, w * 1.6); c.strokeRect(x - w, y - h - w * 1.6, w * 2, w * 1.6);
+  for (const k of [0, .5, 1]) {
+    rr(c, x - w * 1.45, y - h * k - P * .028, w * 2.9, P * .056, P * .01); c.fillStyle = k === 1 ? copper : dark; c.fill(); c.stroke();
+  }
+  const vx = x - w * 1.9, vy = y - h * .72, vr = P * .065;
+  c.strokeStyle = mix('#c8323a', t.abyss[1], f); c.lineWidth = Math.max(1.5, P * .02);
+  ell(c, vx, vy, vr, vr); c.stroke();
+  c.beginPath(); c.moveTo(vx - vr, vy); c.lineTo(vx + vr, vy); c.moveTo(vx, vy - vr); c.lineTo(vx, vy + vr); c.stroke();
+  c.fillStyle = dark; c.fillRect(vx, vy - P * .012, w * .9, P * .024);
+}
 const MOSS = ['#46762f', '#5f913b', '#7fb04b'];
 // A vine hanging from (x, y): a wavy stem with leaves, fading into the dark as it falls.
 function vineStrand(c, x, y, len, P, moss, seed) {
@@ -526,6 +623,7 @@ function platform(c, t, s, P, fog = 0) {
   const T = [s.x, s.y - hh], R = [s.x + hw, s.y], B = [s.x, s.y + hh], L = [s.x - hw, s.y];
   const seed = s.x * .13 + s.y * .29;
   if (t.books) {shelfFace(c, t, L, B, depth, k.left, fog, P, seed); shelfFace(c, t, B, R, depth, k.right, fog, P, seed + 5);}
+  else if (t.gears) {ironFace(c, L, B, depth, k.left, k.mortar, P, seed); ironFace(c, B, R, depth, k.right, k.mortar, P, seed + 5);}
   else {columnFace(c, L, B, depth, k.left, k.mortar, P, seed); columnFace(c, B, R, depth, k.right, k.mortar, P, seed + 5);}
   // Cap stones just under the rim.
   const lip = P * .07;
@@ -542,16 +640,17 @@ function platform(c, t, s, P, fog = 0) {
   poly(c, [T, R, B, L]); c.fillStyle = top; c.fill();
   const n = s.boss ? 4 : 3, at = (i, j) => [T[0] + (R[0] - T[0]) * i / n + (L[0] - T[0]) * j / n, T[1] + (R[1] - T[1]) * i / n + (L[1] - T[1]) * j / n];
   if (t.books) planks(c, k, P, seed, T, R, B, L);
+  else if (t.gears) brassPlates(c, k, P, seed, T, R, B, L);
   else for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
     const v = wave(seed + i * 3.1 + j * 7.7);
     if (v > .58) {c.fillStyle = v > .82 ? '#ffffff14' : '#00000018'; poly(c, [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]); c.fill();}
   }
   c.strokeStyle = k.seam; c.lineWidth = Math.max(1, P * .014);
-  if (!t.books) for (let i = 1; i < n; i++) {
+  if (!t.books && !t.gears) for (let i = 1; i < n; i++) {
     c.beginPath(); c.moveTo(...at(i, 0)); c.lineTo(...at(i, n)); c.stroke();
     c.beginPath(); c.moveTo(...at(0, i)); c.lineTo(...at(n, i)); c.stroke();
   }
-  if (!t.books && wave(seed * 1.7) > .5) {
+  if (!t.books && !t.gears && wave(seed * 1.7) > .5) {
     const a = at(.6 + wave(seed) * 1.2, .5 + wave(seed * 3) * 1.5);
     c.beginPath(); c.moveTo(...a); c.lineTo(a[0] + P * .08, a[1] + P * .03); c.lineTo(a[0] + P * .12, a[1] - P * .02); c.lineTo(a[0] + P * .2, a[1] + P * .01); c.stroke();
   }
@@ -710,13 +809,15 @@ export function paintBackdrop(tower, lay, castle, scale) {
   for (const d of lay.decor) items.push({level:d.level, draw:() => {
     platform(c, t, d, P, d.fog);
     if (d.pillar) (t.crystals ? cluster(c, t, d.x, d.y - d.half * P * .8, d.pillar * .85, P, d.fog)
-      : t.books ? bookStack(c, t, d.x, d.y - d.half * P * .8, d.pillar * .7, P, d.fog) : pillar(c, t, d.x, d.y - d.half * P * .8, d.pillar, P, d.fog));
+      : t.books ? bookStack(c, t, d.x, d.y - d.half * P * .8, d.pillar * .7, P, d.fog)
+      : t.gears ? pipe(c, t, d.x, d.y - d.half * P * .8, d.pillar, P, d.fog) : pillar(c, t, d.x, d.y - d.half * P * .8, d.pillar, P, d.fog));
     else if (t.frost && wave(d.x * .37 + d.y * .11) > .4) coffin(c, t, d.x, d.y, P, d.fog);
   }});
   for (const s of Object.values(lay.spots)) items.push({level:s.level, draw:() => {
     platform(c, t, s, P);
     if (s.boss) bossWalls(c, t, s, P);
-    for (const p of s.pillars) (t.crystals && !p.torch ? cluster(c, t, p.x, p.y, p.h * .85, P) : t.books && !p.torch ? bookStack(c, t, p.x, p.y, p.h * .62, P) : pillar(c, t, p.x, p.y, p.h, P));
+    for (const p of s.pillars) (t.crystals && !p.torch ? cluster(c, t, p.x, p.y, p.h * .85, P) : t.books && !p.torch ? bookStack(c, t, p.x, p.y, p.h * .62, P)
+      : t.gears && !p.torch ? pipe(c, t, p.x, p.y, p.h, P) : pillar(c, t, p.x, p.y, p.h, P));
   }});
   for (const [a, b] of lay.links) {
     const A = lay.spots[a], B = lay.spots[b], lo = A.level < B.level ? A : B, hi = lo === A ? B : A;
@@ -1373,8 +1474,140 @@ function kraken(c, x, y, s, t, king) {
   c.fillStyle = '#2a1d55'; ell(c, qx - s * .07, qy + s * .14 + drip * s * .25, s * .018, s * .024); c.fill();
   if (king) crown(c, x + s * .02, hy - s * .3, s * .26);
 }
+// A wind-up key: a stem and a bow of two loops that turns, so the loops widen and narrow (`spin` is its cosine).
+function windKey(c, x, y, len, size, spin, lw) {
+  rr(c, x, y - size * .14, len, size * .28, size * .1); paint(c, '#c99a3e', lw * .8);
+  const w = Math.max(size * .08, Math.abs(spin) * size * .5);
+  for (const side of [-1, 1]) {ell(c, x + len + size * .32, y + side * size * .3 * Math.sign(spin || 1), size * .34, w * .62); paint(c, '#ffd044', lw * .8);}
+  ell(c, x + len + size * .32, y, size * .14, size * .14); paint(c, '#c99a3e', lw * .6);
+}
+// A clockwork mouse on little wheels, nose twitching, its key turning on its back.
+function clockMouse(c, x, y, s, t) {
+  const lw = Math.max(2, s * .045), by = y - s * .1 - Math.abs(Math.sin(t * 7)) * s * .012, roll = t * 5;
+  // A curly wire tail.
+  const tail = () => {c.beginPath(); c.moveTo(x + s * .34, by - s * .12); c.bezierCurveTo(x + s * .52, by - s * .1, x + s * .58, by - s * .32, x + s * .47, by - s * .35); c.bezierCurveTo(x + s * .38, by - s * .38, x + s * .38, by - s * .25, x + s * .47, by - s * .25); c.stroke();};
+  c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = lw * 1.8; tail(); c.strokeStyle = '#d4a64e'; c.lineWidth = lw * .75; tail();
+  ell(c, x + s * .02, by - s * .44, s * .11, s * .12); paint(c, '#b8743a', lw);
+  windKey(c, x + s * .12, by - s * .5, s * .02, s * .22, Math.cos(t * 5), lw);
+  // A round tin body tapering to a pointed nose.
+  c.beginPath(); c.moveTo(x - s * .46, by - s * .1);
+  c.bezierCurveTo(x - s * .3, by - s * .46, x + s * .22, by - s * .5, x + s * .37, by - s * .14);
+  c.quadraticCurveTo(x + s * .39, by, x + s * .22, by); c.lineTo(x - s * .3, by); c.quadraticCurveTo(x - s * .42, by, x - s * .46, by - s * .1); c.closePath();
+  const g = c.createLinearGradient(0, by - s * .46, 0, by);
+  g.addColorStop(0, '#eef1f6'); g.addColorStop(1, '#8b92a3'); paint(c, g, lw);
+  c.strokeStyle = '#6d7486'; c.lineWidth = lw * .6;
+  c.beginPath(); c.moveTo(x + s * .02, by - s * .4); c.quadraticCurveTo(x + s * .07, by - s * .2, x + s * .03, by - s * .02); c.stroke();
+  c.fillStyle = '#5d6476';
+  for (const k of [.32, .2, .09]) {ell(c, x + s * .075 + (k - .2) * s * .1, by - s * k, s * .016, s * .016); c.fill();}
+  ell(c, x - s * .15, by - s * .42, s * .125, s * .135); paint(c, '#d98c4a', lw);
+  c.fillStyle = '#f2b27c'; ell(c, x - s * .15, by - s * .42, s * .065, s * .075); c.fill();
+  c.fillStyle = INK; ell(c, x - s * .27, by - s * .24, s * .042, s * .048); c.fill();
+  c.fillStyle = '#fff'; ell(c, x - s * .285, by - s * .26, s * .014, s * .014); c.fill();
+  const twitch = Math.sin(t * 11) * s * .008;
+  ink(c, Math.max(1, lw * .4));
+  for (const dy of [-.06, .02]) {c.beginPath(); c.moveTo(x - s * .38, by - s * .13); c.lineTo(x - s * .58, by - s * .13 + dy * s + twitch); c.stroke();}
+  ell(c, x - s * .465, by - s * .11 + twitch, s * .042, s * .042); paint(c, '#e8424f', lw * .7);
+  for (const wx of [-.2, .17]) {
+    ell(c, x + wx * s, by + s * .01, s * .075, s * .075); paint(c, '#c99a3e', lw * .8);
+    c.strokeStyle = '#6b4a20'; c.lineWidth = Math.max(1, lw * .45);
+    for (let j = 0; j < 3; j++) {const a = roll + j * Math.PI / 3; c.beginPath(); c.moveTo(x + wx * s - Math.cos(a) * s * .055, by + s * .01 - Math.sin(a) * s * .055); c.lineTo(x + wx * s + Math.cos(a) * s * .055, by + s * .01 + Math.sin(a) * s * .055); c.stroke();}
+  }
+}
+// A gear spider: a turning bronze gear for a body with one glowing eye, a smaller gear behind, and eight jointed legs
+// tapping the floor.
+function gearSpider(c, x, y, s, t) {
+  const lw = Math.max(2, s * .04), cy = y - s * .36 + Math.sin(t * 3) * s * .015;
+  // Three jointed legs a side, spread wide so each one reads: up and out to a brass knee, then down to the floor.
+  // They tap the floor in turn.
+  const LEGS = [[.12, -.03, .3, -.3, .38, 0], [.15, .03, .45, -.21, .57, -.03], [.13, .09, .58, -.09, .74, -.07]];
+  LEGS.forEach(([hx, hy, kx, ky, fx, fy], i) => {
+    for (const side of [1, -1]) {
+      const lift = Math.max(0, Math.sin(t * 6 + i * 2.1 + (side > 0 ? 0 : Math.PI))) * s * .06;
+      const knee = [x + side * kx * s, cy + ky * s - lift], foot = [x + side * fx * s, y + fy * s - s * .02 - lift * .5];
+      limb(c, [[x + side * hx * s, cy + hy * s], knee, foot], s * .03, i === 1 ? '#7d8597' : '#a8b0c2', lw * .55);
+      c.fillStyle = '#d4a64e'; ell(c, knee[0], knee[1], s * .032, s * .032); c.fill(); ink(c, Math.max(1, lw * .4)); c.stroke();
+    }
+  });
+  gearPath(c, x + s * .2, cy - s * .13, s * .15, s * .15, 8, -t * 1.3); paint(c, '#8c6a36', lw);
+  c.fillStyle = '#5a4322'; ell(c, x + s * .2, cy - s * .13, s * .05, s * .05); c.fill();
+  gearPath(c, x, cy, s * .25, s * .25, 10, t * .8);
+  const g = c.createLinearGradient(0, cy - s * .25, 0, cy + s * .25);
+  g.addColorStop(0, '#e8b866'); g.addColorStop(1, '#9a6a2c'); paint(c, g, lw);
+  ell(c, x, cy, s * .16, s * .16); paint(c, '#b98b45', lw * .7);
+  const eye = c.createRadialGradient(x - s * .04, cy - s * .02, 1, x - s * .03, cy, s * .1);
+  eye.addColorStop(0, '#fff1b0'); eye.addColorStop(.45, '#ff9a3c'); eye.addColorStop(1, '#d8342a');
+  ell(c, x - s * .03, cy, s * .095, s * .095); paint(c, eye, lw * .8);
+  c.fillStyle = INK; ell(c, x - s * .055, cy, s * .022, s * .055); c.fill();
+  c.fillStyle = '#fff'; ell(c, x - s * .07, cy - s * .04, s * .016, s * .016); c.fill();
+  for (const dx of [-.12, -.04]) {
+    c.beginPath(); c.moveTo(x + dx * s, cy + s * .19); c.quadraticCurveTo(x + dx * s - s * .045, cy + s * .26, x + dx * s - s * .01, cy + s * .3);
+    c.lineTo(x + dx * s + s * .02, cy + s * .21); c.closePath(); paint(c, '#d9dde6', lw * .6);
+  }
+}
+// A wind-up tin knight that rocks from foot to foot, a toy sword raised and a big key turning in its back. The boss,
+// the Great Clock Knight, is a bigger brass knight with a ticking clock in its chest and gears on its shoulders.
+function windKnight(c, x, y, s, t, king, boss) {
+  const lw = Math.max(2, s * .04), step = Math.sin(t * (boss ? 3 : 4)), metal = boss ? ['#f0cf86', '#9a7232'] : ['#e3e7ef', '#7f8798'];
+  const trim = boss ? '#6b4a1e' : '#c99a3e', dark = boss ? '#7a5626' : '#5d6476';
+  windKey(c, x + s * .2, y - s * .5, s * .14, s * (boss ? .32 : .28), Math.cos(t * (boss ? 2.4 : 4)), lw);
+  c.save(); c.translate(x, y); c.rotate(step * .05); c.translate(-x, -y);
+  for (const side of [-1, 1]) {
+    const lift = Math.max(0, side * step) * s * .05;
+    rr(c, x + side * s * .1 - s * .06, y - s * .25 - lift, s * .12, s * .21, s * .03); paint(c, dark, lw);
+    ell(c, x + side * s * .1 - s * .03, y - s * .035 - lift, s * .1, s * .05); paint(c, '#3f4552', lw);
+  }
+  rr(c, x - s * .25, y - s * .68, s * .5, s * .47, s * .13);
+  const g = c.createLinearGradient(x - s * .25, 0, x + s * .25, 0);
+  g.addColorStop(0, metal[0]); g.addColorStop(1, metal[1]); paint(c, g, lw);
+  rr(c, x - s * .255, y - s * .36, s * .51, s * .065, s * .02); paint(c, trim, lw * .8);
+  c.fillStyle = dark;
+  for (let i = 0; i < 5; i++) {ell(c, x - s * .18 + i * s * .09, y - s * .64, s * .014, s * .014); c.fill();}
+  if (boss) {
+    // A clock face in its chest, the hands ticking round.
+    const fx = x - s * .02, fy = y - s * .5, r = s * .12;
+    ell(c, fx, fy, r * 1.15, r * 1.15); paint(c, '#c99a3e', lw * .8);
+    ell(c, fx, fy, r, r); paint(c, '#fbf3dc', lw * .6);
+    ink(c, Math.max(1, lw * .4));
+    for (let i = 0; i < 12; i++) {const a = i * Math.PI / 6; c.beginPath(); c.moveTo(fx + Math.cos(a) * r * .78, fy + Math.sin(a) * r * .78); c.lineTo(fx + Math.cos(a) * r * .92, fy + Math.sin(a) * r * .92); c.stroke();}
+    const tick = Math.floor(t * 2) / 2;
+    ink(c, Math.max(1.5, lw * .7));
+    c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx + Math.cos(tick * .3 - 1.6) * r * .5, fy + Math.sin(tick * .3 - 1.6) * r * .5); c.stroke();
+    c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx + Math.cos(tick * 1.2 - 1.6) * r * .8, fy + Math.sin(tick * 1.2 - 1.6) * r * .8); c.stroke();
+    c.fillStyle = '#e8424f'; ell(c, fx, fy, r * .1, r * .1); c.fill();
+  } else {
+    gearPath(c, x - s * .03, y - s * .5, s * .075, s * .075, 7, t * 1.5); paint(c, '#d4a64e', lw * .6);
+    c.fillStyle = INK; ell(c, x - s * .03, y - s * .5, s * .022, s * .022); c.fill();
+  }
+  for (const side of [-1, 1]) {
+    if (boss) {gearPath(c, x + side * s * .23, y - s * .63, s * .1, s * .1, 8, side * t); paint(c, '#d4a64e', lw * .7); c.fillStyle = INK; ell(c, x + side * s * .23, y - s * .63, s * .03, s * .03); c.fill();}
+    else {ell(c, x + side * s * .22, y - s * .62, s * .085, s * .06); paint(c, trim, lw * .7);}
+  }
+  const hy = y - s * .68;
+  rr(c, x - s * .17, hy - s * .31, s * .34, s * .33, s * .1);
+  const hg = c.createLinearGradient(x - s * .17, 0, x + s * .17, 0);
+  hg.addColorStop(0, metal[0]); hg.addColorStop(1, metal[1]); paint(c, hg, lw);
+  rr(c, x - s * .16, hy - s * .2, s * .25, s * .065, s * .03); c.fillStyle = INK; c.fill();
+  c.fillStyle = boss ? '#ff6a3c' : '#ffe066';
+  for (const ex of [-.11, -.03]) {ell(c, x + ex * s, hy - s * .168, s * .024, s * .02); c.fill();}
+  if (king) crown(c, x, hy - s * .3, s * .3);
+  else {
+    c.beginPath(); c.moveTo(x - s * .02, hy - s * .3); c.bezierCurveTo(x + s * .02, hy - s * .5, x + s * .22, hy - s * .5, x + s * .26, hy - s * .34);
+    c.bezierCurveTo(x + s * .16, hy - s * .42, x + s * .08, hy - s * .38, x + s * .06, hy - s * .3); c.closePath(); paint(c, '#e0473f', lw * .8);
+  }
+  // The sword arm, out in front toward Leo.
+  const swing = Math.sin(t * 2.2) * .12, hx = x - s * .33, hy2 = y - s * .47;
+  limb(c, [[x - s * .19, y - s * .58], [hx, hy2]], s * .075, metal[1], lw * .8);
+  c.save(); c.translate(hx, hy2); c.rotate(-.45 + swing);
+  const blade = s * (boss ? .62 : .46);
+  poly(c, [[-s * .03, -s * .04], [s * .03, -s * .04], [s * .02, -blade], [0, -blade - s * .06], [-s * .02, -blade]]); paint(c, '#e3ecf7', lw * .8);
+  rr(c, -s * .1, -s * .06, s * .2, s * .045, s * .02); paint(c, '#ffd044', lw * .7);
+  c.restore();
+  c.fillStyle = metal[1]; ell(c, hx, hy2, s * .05, s * .05); c.fill(); ink(c, lw * .7); c.stroke();
+  c.restore();
+}
+const clockKnight = (c, x, y, s, t, king) => windKnight(c, x, y, s, t, king, true);
 const MONSTERS = {slime, bat, goblin, skeleton, ogre, dragon, mole, golem, crystal:crystalGolem, frog, monkey, vine:snapper, guardian,
-  ice:iceSlime, wolf, frost:frostSkeleton, yeti, worm:bookworm, paper:paperBat, jelly:inkJelly, kraken};
+  ice:iceSlime, wolf, frost:frostSkeleton, yeti, worm:bookworm, paper:paperBat, jelly:inkJelly, kraken, mouse:clockMouse, spider:gearSpider, knight:windKnight, clock:clockKnight};
 
 // ---------- Items, Leo, the cage and badges ----------
 function sword(c, x, y, s, t) {
@@ -1722,6 +1955,36 @@ function stall(c, x, y, s, t) {
   ell(c, x + w * .3, sy, s * .09, s * .09); paint(c, '#ffd044', lw * .8);
   c.fillStyle = INK; c.font = 'italic 900 '+(s * .13)+'px '+FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('G', x + w * .3, sy + s * .01);
 }
+// A clockwork number gate: an iron frame with a dial on top and bars that wind up out of the way as it opens.
+function numberGate(c, x, y, s, t, open) {
+  const lw = Math.max(2, s * .045), w = s * .8, h = s * 1.02, top = y - h;
+  for (const side of [-1, 1]) {rr(c, x + side * w / 2 - s * .07, top, s * .14, h, s * .03); paint(c, '#4d5260', lw);}
+  c.save();
+  c.beginPath(); c.rect(x - w / 2 + s * .07, top + s * .08, w - s * .14, h - s * .08); c.clip();
+  const lift = open * h, bars = 5;
+  for (let i = 0; i < bars; i++) {
+    const bx = x - w / 2 + s * .14 + i * (w - s * .28) / (bars - 1);
+    c.beginPath(); c.moveTo(bx, top - lift); c.lineTo(bx, y - s * .04 - lift);
+    ink(c, s * .065); c.stroke(); c.strokeStyle = '#9aa3b6'; c.lineWidth = s * .03; c.stroke();
+  }
+  for (const k of [.3, .66]) {
+    rr(c, x - w / 2 + s * .07, y - h * k - lift - s * .025, w - s * .14, s * .05, s * .02); paint(c, '#6d7486', lw * .7);
+  }
+  c.restore();
+  rr(c, x - w / 2 - s * .08, top - s * .03, w + s * .16, s * .12, s * .03); paint(c, '#b8863c', lw);
+  for (const side of [-1, 1]) {
+    gearPath(c, x + side * w / 2, top - s * .03, s * .1, s * .1, 7, side * (t * 1.2 + open * 6)); paint(c, '#d4a64e', lw * .7);
+    c.fillStyle = INK; ell(c, x + side * w / 2, top - s * .03, s * .025, s * .025); c.fill();
+  }
+  const dy = top - s * .2;
+  ell(c, x, dy, s * .18, s * .18); paint(c, '#c99a3e', lw);
+  ell(c, x, dy, s * .135, s * .135); paint(c, '#fbf3dc', lw * .6);
+  ink(c, Math.max(1, lw * .4));
+  for (let i = 0; i < 8; i++) {const a = i * Math.PI / 4; c.beginPath(); c.moveTo(x + Math.cos(a) * s * .1, dy + Math.sin(a) * s * .1); c.lineTo(x + Math.cos(a) * s * .125, dy + Math.sin(a) * s * .125); c.stroke();}
+  const a = -Math.PI / 2 + Math.sin(t * 1.3) * .25 + open * Math.PI * 2;
+  ink(c, Math.max(1.5, lw * .7)); c.beginPath(); c.moveTo(x, dy); c.lineTo(x + Math.cos(a) * s * .11, dy + Math.sin(a) * s * .11); c.stroke();
+  c.fillStyle = '#e8424f'; ell(c, x, dy, s * .022, s * .022); c.fill();
+}
 export function drawOccupant(c, lay, room, t, opts = {}) {
   const p = occupantSpot(lay, room.id), s = monsterSize(lay, room);
   c.save();
@@ -1738,6 +2001,7 @@ export function drawOccupant(c, lay, room, t, opts = {}) {
       : room.item === 'torch' ? torch(g, x, y, s, t) : potion(g, x, y, s, t, room.value === 3)
     : room.kind === 'chest' ? chest(g, x, y, s, t, opts.open || 0, opts.empty, lay.frost)
     : room.kind === 'plate' ? plate(g, x, y, s, t, opts.pressed)
+    : room.kind === 'lock' ? numberGate(g, x, y, s, t, opts.open || 0)
     : room.kind === 'vendor' ? stall(g, x, y, s, t)
     : MONSTERS[room.monster](g, x, y, s, still, room.kind === 'boss');
   art(c);
@@ -1835,6 +2099,21 @@ export function drawTorches(c, lay, t) {
       ell(c, p.x, bottom - P * .26, P * .018, P * .018); ink(c, lw * .8); c.stroke();
       return;
     }
+    // In the clockwork tower each post holds a gas lamp: a glass globe on an iron cap.
+    if (lay.gears) {
+      const bottom = p.y + P * .08, glow = c.createRadialGradient(p.x, bottom - P * .12, 1, p.x, bottom - P * .12, P * .72);
+      glow.addColorStop(0, '#ffb85c'+(f > 1.05 ? '58' : '4c')); glow.addColorStop(1, '#ffb85c00');
+      c.fillStyle = glow; c.fillRect(p.x - P * .72, bottom - P * .84, P * 1.44, P * 1.44);
+      const lw = Math.max(1.5, P * .016);
+      rr(c, p.x - P * .055, bottom - P * .04, P * .11, P * .04, P * .01); paint(c, '#3f4552', lw);
+      ell(c, p.x, bottom - P * .12, P * .065, P * .075);
+      const glass = c.createRadialGradient(p.x, bottom - P * .12, 1, p.x, bottom - P * .12, P * .07);
+      glass.addColorStop(0, '#fffbe6'); glass.addColorStop(1, '#ffb347');
+      paint(c, glass, lw);
+      c.fillStyle = '#ffffff'; ell(c, p.x, bottom - P * .12, P * .02 * f, P * .032 * f); c.fill();
+      rr(c, p.x - P * .035, bottom - P * .215, P * .07, P * .03, P * .01); paint(c, '#3f4552', lw);
+      return;
+    }
     const [halo, outer, inner] = lay.lamps ? ['#5ff5e0', '#2fe0c8', '#e6fffb'] : lay.frost ? ['#8fdcff', '#3fa8ff', '#eefbff'] : ['#ffcf6a', '#ff8a2e', '#ffe680'];
     const glow = c.createRadialGradient(p.x, p.y - P * .08, 1, p.x, p.y - P * .08, P * .7);
     glow.addColorStop(0, halo + '50'); glow.addColorStop(1, halo + '00');
@@ -1856,6 +2135,23 @@ export function drawAmbient(c, lay, castle, t) {
       if (blink < .05) continue;
       c.globalAlpha = blink * .22; c.fillStyle = theme.mote; ell(c, x, y, 7, 7); c.fill();
       c.globalAlpha = blink * .9; c.fillStyle = '#fbffd8'; ell(c, x, y, 1.8, 1.8); c.fill();
+    }
+    c.restore();
+    return;
+  }
+  // Steam puffs drift up through the clockwork tower, with sparks from the furnace below.
+  if (theme.gears) {
+    for (let i = 0; i < Math.round(n * .35); i++) {
+      const span = H + 160, k = ((t * (9 + wave(i * 2.3) * 8) + wave(i * 5.1) * span) % span) / span;
+      const y = H + 80 - k * span, x = wave(i * 3.3) * lay.width + Math.sin(t * .3 + i) * 30, r = 12 + k * 46;
+      c.globalAlpha = .08 * Math.sin(k * Math.PI); c.fillStyle = '#efe9df';
+      ell(c, x, y, r, r * .75); c.fill(); ell(c, x + r * .5, y + r * .15, r * .6, r * .45); c.fill();
+    }
+    c.fillStyle = theme.mote;
+    for (let i = 0; i < Math.round(n * .5); i++) {
+      const speed = 26 * (.5 + wave(i * 2.3)), span = H + 60, y = H + 30 - ((t * speed + wave(i * 5.1) * span) % span), x = wave(i * 3.3) * lay.width + Math.sin(t * .8 + i) * 14;
+      c.globalAlpha = (.2 + wave(i * 7.7) * .5) * Math.min(1, (H - y) / 140 + .2);
+      ell(c, x, y, 1.2 + wave(i * 1.9) * 1.3, 1.2 + wave(i * 1.9) * 1.3); c.fill();
     }
     c.restore();
     return;
@@ -1894,9 +2190,29 @@ export function drawAmbient(c, lay, castle, t) {
   }
   c.restore();
 }
-// Books flying past far behind the library's shelves, flapping their covers like wings. Drawn over the far dark and
-// under the castle, so they never cover a platform or a number.
-export function drawFlyers(c, lay, castle, t) {
+// Things moving far behind the castle, drawn over the far dark and under the castle so they never cover a platform or
+// a number: in the clockwork tower, giant gears turning in pairs; in the library, books flying past, flapping their
+// covers like wings.
+const BIG_GEARS = [[.07, .3, 1.35, 16, .22], [.07, .3, .8, 10, 0, .95], [.92, .64, 1.6, 20, -.15], [.92, .64, .72, 9, 0, 3.6]];
+export function drawBehind(c, lay, castle, t) {
+  if (THEMES[castle].gears) {
+    const P = lay.P;
+    c.save(); c.globalAlpha = .6;
+    let last = null;
+    for (const [fx, fy, size, teeth, speed, angle] of BIG_GEARS) {
+      const r = P * size;
+      // A small gear meshes with the big one before it, turning the other way, faster.
+      const g = speed ? {x:lay.width * fx, y:H * fy, r, teeth, turn:t * speed} : (() => {
+        const d = last.r + r * .86;
+        return {x:last.x + Math.cos(angle) * d, y:last.y + Math.sin(angle) * d, r, teeth, turn:-last.turn * last.teeth / teeth + Math.PI / teeth};
+      })();
+      farGear(c, g.x, g.y, g.r, g.teeth, g.turn, '#4a3a26', '#1d1712');
+      c.strokeStyle = '#7a6038'; c.lineWidth = Math.max(1.5, P * .02); gearPath(c, g.x, g.y, g.r, g.r, g.teeth, g.turn); c.stroke();
+      last = g;
+    }
+    c.restore();
+    return;
+  }
   if (!THEMES[castle].books) return;
   c.save();
   for (let i = 0; i < 4; i++) {
@@ -1960,8 +2276,58 @@ export function drawWater(c, lay, h, t) {
   }
   c.restore();
 }
+// A clockwork turning bridge: a brass turntable set into its platform, and a railed ramp from it to one of two arm
+// platforms. `bridge` gives the turntable's platform, the platform its own stair comes from, and the arm the ramp
+// swings from and to; `k` (0 to 1) is how far through the swing it is. The ramp swings round on the turntable the
+// way that misses the stair, lifting a little as it goes.
+const groundAngle = (a, b) => Math.atan2((Math.sign(b.level - a.level) - Math.sign(b.spot - a.spot)) / 2, (Math.sign(b.spot - a.spot) + Math.sign(b.level - a.level)) / 2);
+export function drawBridge(c, lay, bridge, k, t) {
+  const P = lay.P, s = lay.spots[bridge.pivot], A = lay.spots[bridge.from], B = lay.spots[bridge.to], R = lay.spots[bridge.root];
+  const ground = (phi, r) => [(Math.cos(phi) - Math.sin(phi)) * r * P, -(Math.cos(phi) + Math.sin(phi)) * r * P / 2];
+  const a0 = groundAngle(s, A), a1 = groundAngle(s, B), ar = groundAngle(s, R);
+  let turn = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0));
+  if (Math.abs(Math.abs(turn) - Math.PI) < .01) {
+    const mid = a0 + Math.PI / 2;
+    turn = Math.abs(Math.atan2(Math.sin(mid - ar), Math.cos(mid - ar))) < .01 ? -Math.PI : Math.PI;
+  }
+  const e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2, phi = a0 + turn * e;
+  const rise = side => Math.sign(side.level - s.level) * RISE * P;
+  const h = rise(A) + (rise(B) - rise(A)) * e + Math.sin(Math.PI * k) * P * .18;
+  const lw = Math.max(1.5, P * .018), cx = s.x, cy = s.y;
+  // The turntable: a toothed brass disc on the platform, turning with the ramp.
+  const rx = P * .38, ry = P * .19;
+  c.fillStyle = '#3a2a18'; ell(c, cx, cy + P * .035, rx * 1.06, ry * 1.06); c.fill();
+  gearPath(c, cx, cy, rx * 1.06, ry * 1.06, 14, phi * 1.5, .12);
+  const g = c.createLinearGradient(0, cy - ry, 0, cy + ry);
+  g.addColorStop(0, '#e6c072'); g.addColorStop(1, '#a87c36'); paint(c, g, lw);
+  ell(c, cx, cy, rx * .74, ry * .74); c.strokeStyle = '#7a5626'; c.lineWidth = lw; c.stroke();
+  c.fillStyle = '#5a4322'; ell(c, cx, cy, rx * .18, ry * .18); c.fill();
+  // The ramp, from the hub out to the arm's edge.
+  const r0 = .14, r1 = .7, w = .12, dir = ground(phi, 1), side = ground(phi + Math.PI / 2, w);
+  const at = (r, sgn) => [cx + dir[0] * r + side[0] * sgn, cy + dir[1] * r + side[1] * sgn - h * Math.max(0, (r - r0) / (r1 - r0))];
+  const thick = P * .07;
+  for (const sgn of [1, -1]) {poly(c, [at(r0, sgn), at(r1, sgn), down(at(r1, sgn), thick), down(at(r0, sgn), thick)]); paint(c, '#5c4020', lw);}
+  poly(c, [at(r0, 1), at(r1, 1), at(r1, -1), at(r0, -1)]);
+  const deck = c.createLinearGradient(...at(r0, 0), ...at(r1, 0));
+  deck.addColorStop(0, '#b88a42'); deck.addColorStop(1, '#d6a95a'); paint(c, deck, lw);
+  c.strokeStyle = '#7a5626'; c.lineWidth = Math.max(1, P * .012);
+  for (let i = 1; i < 6; i++) {const r = r0 + (r1 - r0) * i / 6; c.beginPath(); c.moveTo(...at(r, .85)); c.lineTo(...at(r, -.85)); c.stroke();}
+  // Railings: posts along both edges with a bar across their tops.
+  for (const sgn of [1, -1]) {
+    const tops = [];
+    for (let i = 0; i <= 4; i++) {
+      const p = at(r0 + .04 + (r1 - r0 - .06) * i / 4, sgn * .92), q = [p[0], p[1] - P * .12];
+      ink(c, lw * 2.2); c.beginPath(); c.moveTo(...p); c.lineTo(...q); c.stroke();
+      c.strokeStyle = '#8a93a6'; c.lineWidth = lw; c.stroke();
+      tops.push(q);
+    }
+    ink(c, lw * 2.4); c.beginPath(); c.moveTo(...tops[0]); tops.forEach(q => c.lineTo(...q)); c.stroke();
+    c.strokeStyle = '#d4a64e'; c.lineWidth = lw * 1.1; c.stroke();
+  }
+}
 const BADGES = {leo:['#2f7bff', '#fff'], monster:['#e3303f', '#fff'], boss:['#a8122b', '#fff'], add:['#3fcf91', INK], times:['#a77bff', '#fff'],
-  shield:['#4f8cff', '#fff'], gold:['#ffcf49', INK], crystal:['#36d6c6', INK], minus:['#3b2a55', '#d4ff7a'], frozen:['#dff4ff', '#123a5e'], torch:['#ff9f2e', INK]};
+  shield:['#4f8cff', '#fff'], gold:['#ffcf49', INK], crystal:['#36d6c6', INK], minus:['#3b2a55', '#d4ff7a'], frozen:['#dff4ff', '#123a5e'], torch:['#ff9f2e', INK],
+  lock:['#2b3d5c', '#ffe08a']};
 export function badge(c, x, y, text, size, kind, pulse = 0) {
   const [fill, color] = BADGES[kind];
   c.save();

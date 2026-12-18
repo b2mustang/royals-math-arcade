@@ -229,6 +229,7 @@ const climbHelp = [
   'In the Mossy Temple Ruins, monsters show a subtraction: work it out before you pick a fight. Cursed idols take power away but guard golden relics worth more, and stepping on a carved sun plate opens a secret room.',
   'In the Frozen Crypt, frozen monsters show only a rounded number: about 40 is anything from 35 to 44. Fight one only when its biggest number is lower than Leo’s power, or melt the ice with a torch to see the real number. Leo slides down icy chutes until something stops him.',
   'In the Sunken Library, monsters show page puzzles like 2 + 3 × 4. Work out brackets first, then multiply and divide, then add and subtract: 2 + 3 × 4 = 2 + 12 = 14. The tide rises every few moves and carries off any treasure chest it reaches, so open the low chests early.',
+  'In the Clockwork Tower, some monsters show a count like 5, 10, 15, ?. Find the jump between the numbers and take one more: the answer is 20. Number gates open only when Leo’s power fits their sign: Even, Odd, or a count like 5s (5, 10, 15…). The turning bridges swing to their other platform every few moves; the gear counter shows how many are left.',
   'Leo can only walk past monsters he has beaten. Drag the dungeon, or use the mouse wheel, to look around the castle.',
   'Beat the boss at the top to free the lamb. A monster with a bigger number knocks Leo back down the stairs: he keeps his progress, but only towers cleared without a knock-back earn 10 XP.'
 ];
