@@ -20,7 +20,12 @@ export const CASTLES = [
   // pressure plate pulls back the vines over a secret room.
   {name:'Mossy Temple Ruins', skill:'Subtract and plan ahead', start:[12, 18], rooms:[14, 15, 16, 17, 18], small:[.1, .22],
     swords:[1, 1, 2, 2, 2], doubles:[0, 0, 1, 1, 1], triples:[0, 0, 0, 0, 0], gates:[1, 1, 1, 2, 2], facts:'minus', boss:'guardian',
-    ranks:['frog', 'monkey', 'vine'], idols:true}
+    ranks:['frog', 'monkey', 'vine'], idols:true},
+  // Frozen Crypt monsters frozen in ice show only a rounded number until a torch melts the ice, and icy chutes send
+  // Leo sliding down to whatever waits at the bottom.
+  {name:'Frozen Crypt', skill:'Round and estimate', start:[14, 20], rooms:[14, 15, 16, 17, 18], small:[.1, .22],
+    swords:[1, 1, 2, 2, 2], doubles:[0, 0, 1, 1, 1], triples:[0, 0, 0, 0, 0], gates:[1, 1, 1, 2, 2], facts:false, boss:'yeti',
+    ranks:['ice', 'wolf', 'frost'], frost:true}
 ];
 const RANKS = ['slime', 'bat', 'goblin', 'skeleton', 'ogre'];
 
@@ -60,6 +65,10 @@ function minusFor(r, value) {
   if (value >= 60 && r() < .35) b = Math.max(10, Math.round(b / 10) * 10);
   return {value, label:(value + b)+' − '+b};
 }
+// In the Frozen Crypt a frozen monster shows only its number rounded: to the nearest ten below 150 and the nearest
+// hundred from there, so "about 40" is anything from 35 to 44 and "about 300" anything from 250 to 349.
+export const about = n => n < 150 ? Math.round(n / 10) * 10 : Math.round(n / 100) * 100;
+export const aboutRange = a => a <= 150 ? [a - 5, a + 4] : [a - 50, a + 49];
 // A monster worth about `value`, always below Leo's power. In Dragon Keep and the temple most show a fact instead.
 function monsterFor(r, value, power, facts) {
   if (facts === 'minus') return r() < .7 ? minusFor(r, value) : {value, label:String(value)};
@@ -123,8 +132,9 @@ function potionsEarly(order, home) {
 
 // Tries every order the stairs allow, keeping the least power Leo can have for each set of cleared platforms
 // (potions drunk at the worst moments). Returns the least power after clearing everything, and every set where
-// Leo would have no fight he can win.
-function weakestFinish(places, home, start) {
+// Leo would have no fight he can win. A `careful` player only fights a frozen monster when even the biggest number
+// its rounding allows is lower than Leo's power.
+function weakestFinish(places, home, start, careful = false) {
   const n = places.length, near = places.map(p => places.reduce((m, q, j) => joined(p, q) ? m | (1 << j) : m, 0));
   const first = places.reduce((m, q, j) => joined(home, q) ? m | (1 << j) : m, 0);
   let layer = new Map([[0, start]]);
@@ -136,6 +146,7 @@ function weakestFinish(places, home, start) {
       for (let i = 0; i < n; i++) if (S & (1 << i)) open |= near[i];
       open &= ~S;
       for (let i = 0; i < n; i++) if (open & (1 << i)) {
+        if (careful && places[i].frozen !== undefined && aboutRange(places[i].frozen)[1] >= p) continue;
         const o = strike(p, places[i]);
         if (!o.win) continue;
         moved = true;
@@ -191,6 +202,8 @@ function build(r, castle, index, seed) {
       const value = Math.max(1, Math.min(power - 1, Math.round(power * f)));
       const m = monsterFor(r, value, power, cfg.facts);
       Object.assign(room, {kind:'monster', value:m.value, label:m.label});
+      // In the crypt many monsters past the first few are frozen, and most gate monsters.
+      if (cfg.frost && m.value >= 15 && r() < (kind === 'gate' ? .8 : index ? .55 : .45)) room.frozen = about(m.value);
       power += m.value;
     } else if (kind === 'add') {
       const value = Math.max(2, Math.round(power * (.18 + r() * .18)));
@@ -214,6 +227,8 @@ function build(r, castle, index, seed) {
   const boss = low - between(r, 1, slack);
   const bossNear = places.reduce((m, q, j) => joined(map.boss, q) ? m | (1 << j) : m, 0);
   if (stuck.some(([S, p]) => !((S & bossNear) && boss < p))) return null;
+  // Frozen monsters must never force a guess: a careful player always has a sure fight left, or can beat the boss.
+  if (cfg.frost && weakestFinish(places, home, start, true).stuck.some(([S, p]) => !((S & bossNear) && boss < p))) return null;
   const bossRoom = {kind:'boss', value:boss, label:String(boss), monster:cfg.boss, ...map.boss};
   const spread = sprawl(r, castle, index, home, rooms, bossRoom, start, after);
   if (!spread) return null;
@@ -227,6 +242,8 @@ function build(r, castle, index, seed) {
 const WIDE = 5;
 // A splitting crystal breaks a monster into 2, 3 or 4 equal pieces.
 const crystalItem = d => ({kind:'item', op:'crystal', value:d, label:'÷'+d, item:'crystal'});
+// A torch melts the ice on one frozen monster, showing its real number.
+const torchItem = () => ({kind:'item', op:'torch', value:1, label:'Torch', item:'torch'});
 // A crystal golem guarding a side tunnel: a multiple of 12 (so every crystal splits it evenly) that is too strong
 // for Leo to beat whole when he gets there, but whose quarters he can beat. Null if Leo is already too strong.
 function guardValue(r, power) {
@@ -239,7 +256,7 @@ const friendly = n => n < 20 ? Math.round(n) : n < 100 ? Math.round(n / 5) * 5 :
 const spotKey = p => p.level+','+p.spot;
 const around = p => [[1, -1], [1, 1], [-1, -1], [-1, 1]].map(([a, b]) => ({level:p.level + a, spot:p.spot + b}));
 function sprawl(r, castle, index, home, core, bossRoom, start, after) {
-  const cfg = CASTLES[castle], potions = cfg.doubles[index] + cfg.triples[index] > 0, mines = Boolean(cfg.crystals);
+  const cfg = CASTLES[castle], potions = cfg.doubles[index] + cfg.triples[index] > 0, mines = Boolean(cfg.crystals), frost = Boolean(cfg.frost);
   const divisor = () => [2, 3, 3, 4, 4][Math.floor(r() * 5)];
   const nodes = [], links = [], taken = new Map(), est = new Map();
   const place = node => {nodes.push(node); taken.set(spotKey(node), node); return node;};
@@ -277,25 +294,69 @@ function sprawl(r, castle, index, home, core, bossRoom, start, after) {
     }
     return spots;
   }
-  // Where a side path may start: any platform but the boss's, spread from the bottom of the tower to the top. The
-  // nearest root with room for at least `least` platforms gets the path.
+  // Lays a side path along `spots`, each joined to the one before it, starting from `root`.
+  function pave(root, spots) {
+    let tip = root;
+    return spots.map(p => {
+      const node = place({kind:'empty', level:p.level, spot:p.spot, side:true});
+      est.set(node, est.get(tip)); links.push([tip, node]);
+      return tip = node;
+    });
+  }
+  // Where a side path may start: any platform but the boss's (or a crypt chute's ice), spread from the bottom of the
+  // tower to the top. The nearest root with room for at least `least` platforms gets the path.
   function grow(share, length, least = 1) {
-    const roots = [base, ...nodes].filter(n => n.kind !== 'boss' && around(n).some(p => open(p) && alone(p, n)));
+    const roots = [base, ...nodes].filter(n => n.kind !== 'boss' && !n.ice && around(n).some(p => open(p) && alone(p, n)));
     if (!roots.length) return null;
     roots.sort((a, b) => Math.abs(a.level - share * top) - Math.abs(b.level - share * top) + (r() - .5) * 4);
     for (const root of roots) {
       const spots = sidePath(root, length);
       if (spots.length < least) continue;
-      let tip = root;
-      return spots.map(p => {
-        const node = place({kind:'empty', level:p.level, spot:p.spot, side:true});
-        est.set(node, est.get(tip)); links.push([tip, node]);
-        return tip = node;
-      });
+      return pave(root, spots);
     }
     return null;
   }
+  // A crypt chute: two spots of ice and the spot Leo slides down to, in a straight run down the tower from a platform
+  // on the main climb. A guarded chute has one more spot past the bottom for the chest; chutes with room for it
+  // come first.
+  function chute(share, guarded) {
+    const roots = [...nodes].filter(n => !n.side && n.kind !== 'boss');
+    roots.sort((a, b) => Math.abs(a.level - share * top) - Math.abs(b.level - share * top) + (r() - .5) * 4);
+    let fallback = null;
+    for (const root of roots) {
+      for (const way of r() < .5 ? [-1, 1] : [1, -1]) {
+        const spots = [];
+        let tip = root;
+        while (spots.length < 3) {
+          const p = {level:tip.level - 1, spot:tip.spot + way};
+          if (!open(p) || !alone(p, tip)) break;
+          spots.push(p); tip = p;
+        }
+        if (spots.length < 3) continue;
+        // Room past the bottom: the chest must touch nothing but the bottom spot.
+        const beyond = around(tip).find(p => open(p) && !spots.some(q => spotKey(q) === spotKey(p)) && around(p).every(q => spotKey(q) === spotKey(tip) || !taken.has(spotKey(q))));
+        if (!guarded || beyond) {
+          const path = pave(root, spots);
+          return {root, path:guarded ? [...path, ...pave(path[2], [beyond])] : path};
+        }
+        fallback ??= {root, spots};
+      }
+    }
+    return fallback && {root:fallback.root, path:pave(fallback.root, fallback.spots)};
+  }
   const lengths = () => [1, 2, 2, 3][Math.floor(r() * 4)];
+  // The crypt's icy chutes claim their room first: each needs a straight run down the tower. Two spots of ice, then
+  // a frozen guard and the chest behind it, or just a chest.
+  const runs = [];
+  if (frost) {
+    for (let i = 0, n = 1 + (index >= 1 ? 1 : 0); i < n; i++) {
+      const found = chute(.3 + (i + r()) * .55 / n, i === 0 || r() < .5);
+      // Marked at once, so no later side path branches off the ice.
+      if (found) {found.path[0].ice = found.path[1].ice = true; runs.push(found);}
+    }
+    // Every crypt tower has a chute: build the tower again if none fits.
+    if (!runs.length) return null;
+  }
   // The trader sets up partway up the tower, so Leo has found some gold by then.
   const trader = grow(.35 + r() * .25, lengths())?.at(-1);
   if (!trader) return null;
@@ -306,6 +367,7 @@ function sprawl(r, castle, index, home, core, bossRoom, start, after) {
     {type:'shield', value:1, cost:between(r, 5, 7), name:'Shield', label:'Shield'},
     mines
       ? (d => ({type:'crystal', value:d, cost:between(r, 8, 11), name:'Splitting crystal', label:'÷'+d}))(divisor())
+      : frost ? {type:'torch', value:1, cost:between(r, 6, 9), name:'Torch', label:'Torch'}
       : potions
         ? {type:'times', value:2, cost:between(r, 13, 16), name:'Doubling potion', label:'×2'}
         : (v => ({type:'add', value:v, cost:between(r, 12, 15), name:'Giant sword', label:'+'+v}))(Math.max(6, Math.round(traderPower * (.75 + r() * .2))))
@@ -313,11 +375,13 @@ function sprawl(r, castle, index, home, core, bossRoom, start, after) {
   Object.assign(trader, {kind:'vendor', label:'Shop', offers});
   // Treasure chests hold gold or, now and then, an upgrade. Upgrades also lie in the open at the ends of side paths.
   const upgrade = power => mines && r() < .3 ? {type:'crystal', value:divisor()}
+    : frost && r() < .3 ? {type:'torch', value:1}
     : potions && r() < .2 ? {type:'times', value:2}
     : r() < .65 ? {type:'add', value:Math.max(2, Math.round(power * (.2 + r() * .15)))} : {type:'shield', value:1};
   const setUpgrade = (spot, u) => Object.assign(spot, u.type === 'add' ? {kind:'item', op:'add', value:u.value, label:'+'+u.value, item:'sword'}
     : u.type === 'times' ? {kind:'item', op:'times', value:2, label:'×2', item:'potion'}
     : u.type === 'crystal' ? crystalItem(u.value)
+    : u.type === 'torch' ? torchItem()
     : {kind:'item', op:'shield', value:1, label:'Shield', item:'shield'});
   // In the mines, a first crystal lies low down, and crystal golems block side tunnels with treasure at the far end.
   if (mines) {
@@ -364,11 +428,34 @@ function sprawl(r, castle, index, home, core, bossRoom, start, after) {
       Object.assign(prize, {kind:'chest', label:'?', loot:r() < .45 ? {type:'gold', value:between(r, 14, 22)} : upgrade(est.get(prize))});
     } else if (plate) setUpgrade(plate, upgrade(est.get(plate)));
   }
+  // In the crypt, icy chutes run straight down from the main climb. Leo slides to the bottom, where a chest waits,
+  // often behind a frozen guard he fights as soon as he lands. Torches lie about for melting the ice on frozen monsters.
+  const slides = [];
+  if (frost) {
+    for (const {root, path} of runs) {
+      const prize = path.at(-1);
+      if (path.length === 4) {
+        // A guard close to Leo's power, so its rounded number is worth a careful look (or a torch) before he slides.
+        const value = Math.max(15, Math.round(est.get(root) * (.75 + r() * .45)));
+        Object.assign(path[2], {kind:'monster', monster:r() < .5 ? 'wolf' : 'frost', value, label:String(value), frozen:about(value), guard:true});
+      }
+      Object.assign(prize, {kind:'chest', label:'?', loot:r() < .45 ? {type:'gold', value:between(r, 14, 22)} : upgrade(est.get(prize))});
+      slides.push({root, tiles:path.slice(0, 2), end:path[2]});
+    }
+    if (index === 0) {
+      const early = grow(.06 + r() * .14, lengths());
+      if (early) Object.assign(early.at(-1), torchItem());
+    }
+    const spare = grow(.25 + r() * .45, lengths())?.at(-1);
+    if (spare) Object.assign(spare, torchItem());
+  }
   // A side path that ran out of room may end in an empty platform: those stay as quiet dead ends.
   // Number platforms bottom to top and left to right (the boss is alone on the top level, so it comes last).
   nodes.sort((a, b) => a.level - b.level || a.spot - b.spot);
   nodes.forEach((node, id) => {node.id = id;});
   base.id = START;
+  // Each chute's ice knows the platform at its top and the one Leo slides down to.
+  for (const {root, tiles, end} of slides) for (const tile of tiles) tile.slide = [root.id, end.id];
   const adj = {[START]:[]};
   for (const node of nodes) adj[node.id] = [];
   const pairs = links.map(([a, b]) => [a.id, b.id]);
@@ -430,8 +517,8 @@ export function mathText(before, room, after) {
   return before+' + '+room.value+' = '+after;
 }
 export const NAMES = {slime:'slime', bat:'bat', goblin:'goblin', skeleton:'skeleton', ogre:'ogre', dragon:'dragon', mole:'mole miner', golem:'rock golem', crystal:'crystal golem',
-  frog:'stone frog', monkey:'temple monkey', vine:'snapping vine', guardian:'stone guardian'};
-const ITEMS = {crystal:'splitting crystal', idol:'cursed idol', relic:'golden relic'};
+  frog:'stone frog', monkey:'temple monkey', vine:'snapping vine', guardian:'stone guardian', ice:'ice slime', wolf:'snow wolf', frost:'frost skeleton', yeti:'Yeti King'};
+const ITEMS = {crystal:'splitting crystal', idol:'cursed idol', relic:'golden relic', torch:'torch'};
 export function roomName(room) {
   if (room.kind === 'item') return ITEMS[room.item] || room.item;
   if (room.kind === 'plate') return 'pressure plate';

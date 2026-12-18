@@ -1,7 +1,7 @@
-import {TOWERS, CASTLES, START, makeTower, newSeed, strike, split, mathText, roomName, openGround, region, reachable, route} from './climb-engine.mjs';
+import {TOWERS, CASTLES, START, makeTower, newSeed, strike, split, mathText, roomName, openGround, region, reachable, route, aboutRange} from './climb-engine.mjs';
 import {H, layout, edgeSpot, centerSpot, occupantSpot, cageSpot, leoHeight, monsterSize, reachOf, roomBox, badgeSize, paintBackdrop, dropBackdrop,
   drawOccupant, drawRing, drawWisp, drawLeo, drawCage, drawTorches, drawAmbient, drawVeil, badge, badgeFor, badgeWidth, highlight, reachGlow,
-  clearedMark, drawEffects, drawThrown, aimGlow, drawVines, drawCurse, preload} from './climb-art.mjs';
+  clearedMark, drawEffects, drawThrown, aimGlow, drawVines, drawCurse, drawFlame, preload} from './climb-art.mjs';
 
 const CASTLE_KEY = 'kh-royals-castle-climb-castle-v1';
 const BEST_KEY = 'kh-royals-castle-climb-best-v1';
@@ -18,7 +18,8 @@ const artwork = {
   coin:'<circle cx="12" cy="12" r="8.5" fill="#ffd044" stroke="#1c1630" stroke-width="2"/><circle cx="12" cy="12" r="4.6" stroke="#c99127" stroke-width="1.8"/>',
   shield:'<path d="M5 4h14v7.5c0 4.6-3.3 7.6-7 9.5-3.7-1.9-7-4.9-7-9.5z" fill="#4f8cff" stroke="#1c1630" stroke-width="2"/><path d="m12 8 1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 14.2l-2.5 1.4.6-2.8L8 10.9l2.8-.3z" fill="#fff4c2" stroke="none"/>',
   shop:'<path d="M4 10h16l-1.5-5h-13zM5 10v9h14v-9M9 19v-5h6v5"/>',
-  crystal:'<path d="M12 2.5 6.5 9 12 21.5 17.5 9z" fill="#7ff5ea" stroke="#1c1630" stroke-width="2"/><path d="M12 2.5 9.5 9 12 21.5M6.5 9h11" stroke="#1c1630" stroke-width="1.3" fill="none"/>'
+  crystal:'<path d="M12 2.5 6.5 9 12 21.5 17.5 9z" fill="#7ff5ea" stroke="#1c1630" stroke-width="2"/><path d="M12 2.5 9.5 9 12 21.5M6.5 9h11" stroke="#1c1630" stroke-width="1.3" fill="none"/>',
+  torch:'<path d="M10.2 13h3.6l-.9 8.5h-1.8z" fill="#8a5a32" stroke="#1c1630" stroke-width="1.6"/><path d="M8.6 10.6h6.8l-1.3 2.6H9.9z" fill="#5d6678" stroke="#1c1630" stroke-width="1.6"/><path d="M12 2c2.8 2.6 4.2 4.7 4.2 6.5 0 1.4-.6 2.1-1 2.1H8.8c-.4 0-1-.7-1-2.1 0-1.6 1-3 2-4 .2 1.3.8 2 1.6 2.2-.4-1.5-.2-3.1.6-4.7z" fill="#ff9f2e" stroke="#1c1630" stroke-width="1.6"/><path d="M12 6.6c1 1 1.6 2 1.6 2.9 0 .6-.3 1-.6 1h-2c-.3 0-.6-.4-.6-1 0-.9.6-1.9 1.6-2.9z" fill="#ffe680" stroke="none"/>'
 };
 function icon(type) {
   return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'+artwork[type]+'</svg>';
@@ -82,6 +83,9 @@ function createSound() {
     curse() {play((a, t) => {tone(a, 620, t, .55, 'sawtooth', .03, 140); tone(a, 466, t + .06, .5, 'sine', .07, 120); tone(a, 311, t + .2, .45, 'triangle', .05, 90);});},
     rumble() {play((a, t) => {tone(a, 70, t, .9, 'square', .05, 45); tone(a, 95, t + .1, .8, 'sawtooth', .03, 55);});},
     click() {play((a, t) => {tone(a, 1500, t, .05, 'square', .04, 700); tone(a, 220, t + .04, .18, 'triangle', .08, 160);});},
+    sizzle() {play((a, t) => {tone(a, 3200, t, .5, 'sawtooth', .015, 1800); tone(a, 2400, t + .05, .55, 'square', .012, 1200); tone(a, 520, t, .3, 'triangle', .05, 900);});},
+    shatter() {play((a, t) => [2637, 3520, 2093, 3136, 2794].forEach((f, i) => tone(a, f, t + i * .035, .16, 'triangle', .05, f * .8)));},
+    whoosh() {play((a, t) => {tone(a, 900, t, .45, 'sawtooth', .02, 260); tone(a, 1400, t + .03, .4, 'sine', .04, 500);});},
     close() {audio?.close?.().catch?.(() => {});}
   };
 }
@@ -95,7 +99,9 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   // part of it joined to his start. Gold and shields last for the whole castle; `entry` is what he had at the tower door.
   let leoNode = START, leoFace = 1, ground = new Set(), reach = new Set([START]), results = [], retried = false, nudge = null, touched = false;
   // Splitting crystals are kept by their divisor; `aiming` is the one Leo holds ready to throw.
-  let gold = 0, shields = 0, crystals = [], aiming = null, entry = {gold:0, shields:0, crystals:[]}, bought = new Set();
+  let gold = 0, shields = 0, crystals = [], aiming = null, entry = {gold:0, shields:0, crystals:[], torches:0}, bought = new Set();
+  // Crypt torches, whether Leo holds one ready to throw, and the frozen monsters whose ice is gone.
+  let torches = 0, lighting = false, melted = new Set();
   // The temple's pressure plates Leo has stepped on, so their secret rooms are open.
   let opened = new Set();
   let anim = null, hover = null, overlay = '', exitCallback = null, modeBeforeExit = '';
@@ -120,7 +126,8 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
           <div class="cl-math"><small>Last move</small><strong data-math></strong></div>
           <div class="cl-purse"><small>Pack</small><div><span class="cl-gold" title="Gold">${icon('coin')}<strong data-gold>0</strong><span class="cl-sr"> gold</span></span>
             <span class="cl-shields" title="Shields" hidden>${icon('shield')}<strong data-shields>0</strong><span class="cl-sr"> shields</span></span>
-            <span class="cl-crystals" role="group" aria-label="Splitting crystals" hidden></span></div></div>
+            <span class="cl-crystals" role="group" aria-label="Splitting crystals" hidden></span>
+            <span class="cl-torches" role="group" aria-label="Torches" hidden></span></div></div>
           <div class="cl-meter"><div><small>Towers</small><span data-count></span></div><div class="cl-slots" aria-hidden="true">${'<i></i>'.repeat(TOWERS)}</div></div>
           <div class="cl-tools">
             <button type="button" class="cl-tool" data-action="restart" aria-label="Start this tower over" title="Start this tower over">${icon('restart')}</button>
@@ -158,21 +165,25 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   }
   const mines = () => Boolean(CASTLES[castle].crystals);
   const temple = () => Boolean(CASTLES[castle].idols);
+  const crypt = () => Boolean(CASTLES[castle].frost);
   const startHint = () => towerIndex === 0 && castle === 0
     ? 'Tap a glowing platform next to Leo. He beats a monster only if its number is lower than his power. Chests hold gold for Tally’s shop.'
     : towerIndex === 0 && mines()
       ? 'Welcome to the Crystal Mines! Find a splitting crystal, tap it in Leo’s pack, then tap a big monster to split it into equal pieces.'
       : towerIndex === 0 && temple()
         ? 'Welcome to the Mossy Temple Ruins! Monsters show a subtraction: work it out, then pick one lower than Leo’s power. Cursed idols take power but guard golden relics.'
+      : towerIndex === 0 && crypt()
+        ? 'Welcome to the Frozen Crypt! Frozen monsters show only about how strong they are: about 40 means 35 to 44. Find a torch to melt the ice and see the real number.'
       : mines() ? 'Explore the mines: beat monsters with lower numbers, split big ones with crystals, and shop with Tally before the boss at the top.'
       : temple() ? 'Explore the temple: subtract to size up each monster, trade an idol’s curse for its relic, and find the sun plate that opens a secret room.'
+      : crypt() ? 'Explore the crypt: fight a frozen monster only when even its biggest possible number is lower than Leo’s power, and look before you slide down a chute.'
       : 'Explore the castle: beat monsters with lower numbers, open chests and shop for upgrades before the boss at the top.';
 
   // ---------- Towers ----------
   // `again` rebuilds the same tower: Leo gets back the gold and shields he brought in, and the chests fill up again.
   function buildTower(index, keepRetry = false, again = false) {
-    if (again) {({gold, shields} = entry); crystals = [...entry.crystals];} else entry = {gold, shields, crystals:[...crystals]};
-    aiming = null; opened = new Set();
+    if (again) {({gold, shields, torches} = entry); crystals = [...entry.crystals];} else entry = {gold, shields, crystals:[...crystals], torches};
+    aiming = null; opened = new Set(); lighting = false; melted = new Set();
     towerIndex = index;
     tower = makeTower(castle, index, seed);
     power = shownPower = tower.start;
@@ -215,6 +226,13 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   const cleared = id => ground.has(id) && !['empty', 'vendor', 'plate'].includes(tower.rooms[id].kind);
   // A temple platform still under vines, until Leo steps on the pressure plate that opens it.
   const shut = id => tower.rooms[id]?.sealed !== undefined && !opened.has(tower.rooms[id].sealed);
+  // A crypt monster still in its ice shows only its rounded number.
+  const frozen = room => room.frozen !== undefined && !melted.has(room.id) && !ground.has(room.id);
+  const shownLabel = room => frozen(room) ? 'about '+room.frozen : room.label;
+  const range = room => aboutRange(room.frozen);
+  // The ice of a crypt chute: Leo can't stop on it. Knocked back onto it, he tumbles all the way to the top.
+  const slick = id => Boolean(tower.rooms[id]?.slide);
+  const offIce = id => slick(id) ? tower.rooms[id].slide[0] : id;
   // Where Leo stands, and anything he could walk to, fight or open from there.
   function refreshReach() {reach = region(tower, ground);}
   const canWalk = id => ground.has(id) && reach.has(id) && id !== leoNode;
@@ -229,14 +247,18 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     const where = room.kind === 'boss' ? 'Top platform' : 'Level '+room.level+', '+side;
     if (id === leoNode) return where+': Leo is here';
     if (shut(id)) return where+': covered in thick vines. A pressure plate with a carved sun opens them';
+    if (room.slide) return where+': icy chute. Leo slides down it to the bottom'+(reach.has(id) ? '' : '. Leo can’t get there yet');
     if (room.kind === 'plate') return where+': pressure plate'+(opened.has(room.opens) ? ', pressed' : reach.has(id) ? '. Step on it to open a secret room' : '. Leo can’t get there yet');
     if (room.kind === 'empty') return where+': empty landing'+(reach.has(id) ? '' : '. Leo can’t get there yet');
     if (room.kind === 'vendor') return where+': Tally the trader’s shop'+(reach.has(id) ? '' : '. No stairs reach it yet');
     if (cleared(id)) return where+': '+(room.kind === 'chest' ? 'opened chest' : 'cleared');
     const what = room.kind === 'item' ? (room.op === 'minus' ? 'cursed idol, takes away '+room.value+' power' : room.item === 'relic' ? 'golden relic, adds '+room.value
         : room.op === 'add' ? 'sword, adds '+room.value : room.op === 'times' ? 'potion, multiplies by '+room.value
-        : room.op === 'crystal' ? 'splitting crystal, splits a monster into '+room.value+' equal pieces' : 'shield, blocks one monster that is too strong')
-      : room.kind === 'chest' ? 'treasure chest' : roomName(room)+', power '+room.label;
+        : room.op === 'crystal' ? 'splitting crystal, splits a monster into '+room.value+' equal pieces'
+        : room.op === 'torch' ? 'torch, melts the ice on one frozen monster' : 'shield, blocks one monster that is too strong')
+      : room.kind === 'chest' ? 'treasure chest'
+      : frozen(room) ? 'frozen '+roomName(room)+', power about '+room.frozen+', so anywhere from '+range(room).join(' to ')
+      : roomName(room)+', power '+room.label;
     return where+': '+what+(canTake(id) ? '' : '. No stairs to it yet');
   }
   function makeRoomButtons() {
@@ -277,7 +299,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     el('[data-shields]').textContent = String(shields);
     el('.cl-shields').hidden = !shields;
     el('.cl-shields .cl-sr').textContent = shields === 1 ? ' shield' : ' shields';
-    el('.cl-hud').classList.toggle('cl-mines', mines());
+    el('.cl-hud').classList.toggle('cl-mines', mines() || crypt());
     const gems = el('.cl-crystals'), off = !started || finished || Boolean(overlay) || Boolean(anim), key = crystals.join()+'|'+aiming+'|'+off;
     if (gems.dataset.key !== key) {
       const focused = document.activeElement?.closest?.('[data-crystal]')?.dataset.crystal;
@@ -285,6 +307,14 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       gems.innerHTML = crystals.map((d, i) => '<button type="button" class="cl-crystal" data-crystal="'+i+'" aria-pressed="'+(aiming === i)+'"'+(off ? ' disabled' : '')+
         ' aria-label="Splitting crystal, splits into '+d+' equal pieces" title="Tap, then tap a monster to split it into '+d+' equal pieces">'+icon('crystal')+'÷'+d+'</button>').join('');
       if (focused !== undefined) gems.querySelector('[data-crystal="'+Math.min(Number(focused), crystals.length - 1)+'"]')?.focus({preventScroll:true});
+    }
+    const flames = el('.cl-torches'), lit = torches+'|'+lighting+'|'+off;
+    if (flames.dataset.key !== lit) {
+      const focused = document.activeElement?.closest?.('[data-torch]');
+      flames.dataset.key = lit; flames.hidden = !torches;
+      flames.innerHTML = torches ? '<button type="button" class="cl-crystal cl-torch" data-torch aria-pressed="'+lighting+'"'+(off ? ' disabled' : '')+
+        ' aria-label="Torch, melts the ice on a frozen monster. Leo has '+torches+'" title="Tap, then tap a frozen monster to melt its ice">'+icon('torch')+'×'+torches+'</button>' : '';
+      if (focused) flames.querySelector('[data-torch]')?.focus({preventScroll:true});
     }
     slots.forEach((slot, i) => slot.className = results[i] || (i === towerIndex && started && !finished ? 'now' : ''));
     el('[data-action="restart"]').disabled = !started || finished || Boolean(overlay) || Boolean(anim) || !touched;
@@ -295,6 +325,12 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   function choose(id) {
     if (anim || overlay || !started || id === leoNode) return;
     sound.unlock();
+    // Tapping a chute's ice sends Leo to its far end: down to whatever waits at the bottom, or back up to the top.
+    if (slick(id)) {
+      const [top, bottom] = tower.rooms[id].slide, way = route(tower, ground, leoNode, id);
+      id = way && way.includes(bottom) ? top : bottom;
+      if (id === leoNode) return;
+    }
     const target = tower.rooms[id];
     if (shut(id)) {
       sound.nope();
@@ -316,6 +352,17 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       nudge = {id, until:performance.now() / 1000 + .8};
       say('The cursed idol takes '+target.value+' power, and Leo has only '+power+'. He needs more than '+target.value+' to break its curse. Grow stronger first.', 'wrong');
       return;
+    }
+    // With a torch held ready, tapping a frozen monster melts its ice; tapping anything but a monster puts it away.
+    if (lighting) {
+      if (target.kind === 'monster' && frozen(target)) {startMelt(id); return;}
+      if (target.kind === 'monster' || target.kind === 'boss') {
+        sound.nope();
+        nudge = {id, until:performance.now() / 1000 + .8};
+        say((target.kind === 'boss' ? 'The boss' : 'That '+roomName(target))+' isn’t frozen: its number is '+target.value+'. Tap a monster in ice, or tap the torch again to put it away.');
+        return;
+      }
+      lighting = false;
     }
     // With a crystal held ready, tapping a monster throws it; tapping anything else puts it away.
     let cut = 0;
@@ -342,22 +389,63 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     sound.hop();
     const path = route(tower, ground, leoNode, id);
     anim = {type:'walk', t:0, path, to:id, from:path.at(-2), stroll:ground.has(id), cut};
-    anim.dur = Math.max(.5, Math.min(3.2, pathLength(walkPoints(anim)) / (lay.P * 3)));
+    anim.dur = walkTime(anim);
     hover = null; nudge = null; freeCam = false; touched = true;
     syncRoomButtons(); syncHud();
   }
+  // Leo walks up to a frozen monster (stopping at the top of a chute rather than sliding down it), then throws a torch.
+  function startMelt(id) {
+    torches--; lighting = false;
+    const way = route(tower, ground, leoNode, id);
+    let stand = leoNode;
+    for (let i = way.length - 2; i >= 0; i--) if (!slick(way[i])) {stand = way[i]; break;}
+    hover = null; nudge = null; touched = true;
+    if (stand === leoNode) throwTorch(id);
+    else {
+      sound.hop();
+      const path = route(tower, ground, leoNode, stand);
+      anim = {type:'walk', t:0, path, to:stand, from:path.at(-2), stroll:true, cut:0, melt:id};
+      anim.dur = walkTime(anim);
+      freeCam = false;
+      say('Leo carries the torch over to the frozen '+roomName(tower.rooms[id])+'…');
+    }
+    syncRoomButtons(); syncHud();
+  }
+  function throwTorch(id) {
+    anim = {type:'melt', t:0, dur:1.7, to:id};
+    sound.swipe();
+    const leo = centerSpot(lay, leoNode), m = occupantSpot(lay, id);
+    leoFace = Math.sign(m.x - leo.x) || leoFace;
+    freeCam = true; aim({x:(leo.x + m.x) / 2, y:(leo.y + m.y) / 2}, .55);
+    say('Leo throws a torch at the frozen '+roomName(tower.rooms[id])+'…');
+  }
   // Leo's walk: across each platform, along each stair, and onto the platform he picked. He walks right onto open
-  // ground or an item, and stops on the stair to face a monster or open a chest.
+  // ground or an item, and stops on the stair to face a monster or open a chest. Each point says how fast Leo moves
+  // along the stretch that ends there: heading down a chute, he whooshes over the ice.
   const stops = a => !a.stroll && (tower.rooms[a.to].kind !== 'item' || tower.rooms[a.to].op === 'minus');
+  const SLIDE = 3.2;
   function walkPoints(a) {
-    const pts = [centerSpot(lay, a.path[0])];
+    const pts = [{...centerSpot(lay, a.path[0]), v:1}];
     for (let i = 1; i < a.path.length; i++) {
       const from = a.path[i - 1], to = a.path[i];
-      pts.push(edgeSpot(lay, from, to));
-      if (i === a.path.length - 1 && stops(a)) pts.push(landing(a));
-      else pts.push(edgeSpot(lay, to, from), centerSpot(lay, to));
+      const down = (tower.rooms[to]?.level ?? 0) < (tower.rooms[from]?.level ?? 0), fast = on => down && on ? SLIDE : 1;
+      pts.push({...edgeSpot(lay, from, to), v:fast(slick(from))});
+      if (i === a.path.length - 1 && stops(a)) pts.push({...landing(a), v:fast(slick(from) || slick(to))});
+      else pts.push({...edgeSpot(lay, to, from), v:fast(slick(from) || slick(to))}, {...centerSpot(lay, to), v:fast(slick(to))});
     }
     return pts;
+  }
+  function pathCost(pts) {let n = 0; for (let i = 1; i < pts.length; i++) n += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y) / pts[i].v; return n;}
+  const walkTime = a => Math.max(.5, Math.min(3.2, pathCost(walkPoints(a)) / (lay.P * 3)));
+  // Where Leo is once `c` of a walk's cost is behind him: his spot, how far he has gone (for his bob) and whether he is sliding.
+  function alongCost(pts, c) {
+    let d = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], len = Math.hypot(b.x - a.x, b.y - a.y), cost = len / b.v;
+      if (c <= cost || i === pts.length - 1) {const k = cost ? Math.min(1, c / cost) : 1; return {x:a.x + (b.x - a.x) * k, y:a.y + (b.y - a.y) * k, dx:b.x - a.x, d:d + len * k, slide:b.v > 1};}
+      c -= cost; d += len;
+    }
+    return {...pts[0], dx:0, d:0, slide:false};
   }
   // Leo faces a monster from partway down the stair, leaving it room in the middle of its platform.
   function landing(a) {
@@ -377,6 +465,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   }
   function floatText(text, x, y, color, size = 34) {fx.texts.push({text, x, y, color, size, age:0, life:1.2});}
   function factNote(room) {return room.label === String(room.value) ? '' : room.label+' = '+room.value+'. ';}
+  const iceNote = room => 'Leo smashed the ice: about '+room.frozen+' was really '+room.value+'. ';
   const goldText = () => gold === 1 ? '1 gold' : gold+' gold';
   function finish(a) {
     const room = tower.rooms[a.to];
@@ -385,12 +474,13 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
         // A walk across open ground. Arriving at the trader's opens the shop.
         anim = null;
         leoNode = a.to;
-        if (room.kind === 'vendor') {
+        if (a.melt !== undefined) throwTorch(a.melt);
+        else if (room?.kind === 'vendor') {
           leoFace = Math.sign(occupantSpot(lay, a.to).x - centerSpot(lay, a.to).x) || leoFace;
           sound.coins();
           say('Tally the owl hoots hello. Gold buys upgrades here.');
           changeOverlay('shop');
-        } else if (room.kind === 'plate' && !opened.has(room.opens)) startReveal(room);
+        } else if (room?.kind === 'plate' && !opened.has(room.opens)) startReveal(room);
       } else if (room.op === 'minus') {
         // A cursed idol: its curse flies into Leo and takes power away, then the idol crumbles.
         const before = power;
@@ -403,7 +493,11 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
         const before = power, out = strike(power, room), p = centerSpot(lay, a.to);
         anim = {type:'collect', t:0, dur:.7, to:a.to, from:a.from};
         sound.power();
-        if (room.op === 'crystal') {
+        if (room.op === 'torch') {
+          torches++;
+          floatText('Torch', p.x, p.y - leoHeight(lay) - lay.P * .45, '#ffc46b');
+          say('A torch! Tap it in Leo’s pack, then a frozen monster, to melt the ice and see its real number.', 'right');
+        } else if (room.op === 'crystal') {
           crystals.push(room.value);
           floatText('÷'+room.value, p.x, p.y - leoHeight(lay) - lay.P * .45, '#9ff7ee');
           say('A splitting crystal! It breaks a monster into '+room.value+' equal pieces. Tap it in Leo’s pack, then tap a monster.', 'right');
@@ -428,10 +522,12 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
         sound.chime();
         say('The ÷'+a.cut+' crystal splits the '+roomName(room)+'’s '+room.value+' into '+a.cut+' equal pieces: '+room.value+' ÷ '+a.cut+' = '+room.value / a.cut+'.');
       } else {
-        anim = {type:'clash', t:0, dur:.45, to:a.to, from:a.from};
+        anim = {type:'clash', t:0, dur:.45, to:a.to, from:a.from, iced:frozen(room)};
         sound.swipe();
         const p = occupantSpot(lay, a.to), s = monsterSize(lay, room);
         fx.slashes.push({x:p.x, y:p.y - s * .5, size:s * 1.3, angle:-.4, age:0, life:.3});
+        // Leo's first blow shatters a frozen monster's ice.
+        if (anim.iced) {melted.add(room.id); sound.shatter(); burst(p.x, p.y - s * .5, ['#ffffff', '#cfefff', '#8fd0f2'], 18, false);}
       }
     } else if (a.type === 'split') {
       const before = power, cut = {d:a.d, piece:a.piece};
@@ -469,16 +565,23 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
         burst(p.x, p.y - s * .5, ['#ffd044', '#fff6c4', '#ff9bd2', '#81e6af']);
         const leo = landing(a);
         floatText('+'+room.value, leo.x, leo.y - leoHeight(lay) - lay.P * .45, '#ffd044');
+        const note = a.iced ? iceNote(room) : factNote(room);
         say(room.kind === 'boss'
-          ? factNote(room)+room.value+' is less than '+before+'. Leo beat the boss! '+lastMath+'.'
-          : factNote(room)+room.value+' is less than '+before+', so Leo wins! '+lastMath+'.', 'right');
+          ? note+room.value+' is less than '+before+'. Leo beat the boss! '+lastMath+'.'
+          : note+room.value+' is less than '+before+', so Leo wins! '+lastMath+'.', 'right');
       } else {
         // A shield takes the blow instead of Leo, once.
         const blocked = shields > 0;
         if (blocked) shields--;
-        anim = {type:'hit', t:0, dur:.5, to:a.to, from:a.from, before, blocked};
+        anim = {type:'hit', t:0, dur:.5, to:a.to, from:a.from, before, blocked, iced:a.iced};
         hitFx(a, blocked);
       }
+    } else if (a.type === 'melt') {
+      // The ice is gone: the real number shows, and how it rounds to the one the ice showed.
+      anim = null; melted.add(a.to); freeCam = false;
+      const v = room.value, f = room.frozen, how = v === f ? v+' needed no rounding' : v+' rounds '+(v > f ? 'down' : 'up')+' to '+f;
+      say('The ice melted! About '+f+' was really '+v+': '+how+'. '+(v < power ? v+' is less than Leo’s '+power+', so he can beat it.'
+        : v+' is not less than Leo’s '+power+' yet. Grow stronger before you fight it.'), v < power ? 'right' : '');
     } else if (a.type === 'reveal') {
       // The vines are gone: the secret room joins the temple.
       anim = null; opened.add(a.seal);
@@ -496,15 +599,17 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
         burst(p.x, p.y - lay.P * .35, ['#ffd044', '#fff', '#71dbff', '#ff9bd2'], 28);
       } else anim = null;
     } else if (a.type === 'hit') {
-      anim = {type:'knock', t:0, dur:a.blocked ? .55 : .75, from:a.from, to:a.to, before:a.before, blocked:a.blocked, d:a.d, piece:a.piece};
+      // Knocked back onto a chute's ice, Leo tumbles all the way back up to its top.
+      const back = offIce(a.from), far = back !== a.from;
+      anim = {type:'knock', t:0, dur:a.blocked ? (far ? .9 : .55) : (far ? 1.1 : .75), from:a.from, to:a.to, before:a.before, blocked:a.blocked, d:a.d, piece:a.piece, iced:a.iced, back};
     } else if (a.type === 'knock') {
       anim = null;
-      leoNode = a.from;
+      leoNode = a.back ?? a.from;
       if (a.blocked && a.d) say('Leo’s shield blocked a piece and broke. Each piece is '+a.piece+', and '+a.piece+' is not less than '+a.before+'. More pieces make smaller pieces.', 'wrong');
       else if (a.blocked) {
         const what = room.kind === 'boss' ? 'the boss' : 'the '+roomName(room);
-        say('Leo’s shield blocked '+what+'’s '+room.value+' and broke. '+room.value+' is not less than '+a.before+'. Grow stronger first.', 'wrong');
-      } else lost(room, a.before, a.d ? {d:a.d, piece:a.piece} : null);
+        say('Leo’s shield blocked '+what+'’s '+room.value+' and broke. '+(a.iced ? 'About '+room.frozen+' was really '+room.value+', and ' : '')+room.value+' is not less than '+a.before+'. Grow stronger first.', 'wrong');
+      } else lost(room, a.before, a.d ? {d:a.d, piece:a.piece} : null, a.iced);
     } else if (a.type === 'free') {
       anim = null;
       towerWon();
@@ -575,11 +680,22 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   function toggleAim(i) {
     if (anim || overlay || !started || i >= crystals.length) return;
     sound.unlock();
-    aiming = aiming === i ? null : i;
+    aiming = aiming === i ? null : i; lighting = false;
     if (aiming === null) say('Leo puts the crystal away.');
     else {
       sound.chime();
       say('Tap a monster to split it into '+crystals[i]+' equal pieces with the ÷'+crystals[i]+' crystal. Tap the crystal again to put it away.');
+    }
+    syncHud();
+  }
+  function toggleTorch() {
+    if (anim || overlay || !started || !torches) return;
+    sound.unlock();
+    lighting = !lighting; aiming = null;
+    if (!lighting) say('Leo puts the torch away.');
+    else {
+      sound.chime();
+      say('Tap a frozen monster to melt its ice and see its real number. Tap the torch again to put it away.');
     }
     syncHud();
   }
@@ -596,6 +712,10 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       shields++;
       floatText('Shield', p.x, top - lay.P * .2, '#9fd0ff');
       say('Treasure! A shield. It will block one monster that is too strong.', 'right');
+    } else if (loot.type === 'torch') {
+      torches++;
+      floatText('Torch', p.x, top - lay.P * .2, '#ffc46b');
+      say('Treasure! A torch. Tap it in Leo’s pack, then a frozen monster, to melt the ice and see its real number.', 'right');
     } else if (loot.type === 'crystal') {
       crystals.push(loot.value);
       floatText('÷'+loot.value, p.x, top - lay.P * .2, '#9ff7ee');
@@ -616,6 +736,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     let effect;
     if (offer.type === 'shield') {shields++; effect = 'Leo has '+shields+' shield'+(shields > 1 ? 's' : '')+'.';}
     else if (offer.type === 'crystal') {crystals.push(offer.value); effect = 'Tap it in Leo’s pack, then a monster, to split it into '+offer.value+' equal pieces.';}
+    else if (offer.type === 'torch') {torches++; effect = 'Tap it in Leo’s pack, then a frozen monster, to melt its ice.';}
     else {
       power = offer.type === 'add' ? power + offer.value : power * offer.value;
       lastMath = offer.type === 'add' ? was+' + '+offer.value+' = '+power : was+' × '+offer.value+' = '+power;
@@ -623,7 +744,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     }
     sound.power();
     const p = centerSpot(lay, leoNode);
-    floatText(offer.label, p.x, p.y - leoHeight(lay) - lay.P * .45, offer.type === 'shield' ? '#9fd0ff' : offer.type === 'add' ? '#7ff0b8' : offer.type === 'crystal' ? '#9ff7ee' : '#d7b8ff');
+    floatText(offer.label, p.x, p.y - leoHeight(lay) - lay.P * .45, offer.type === 'shield' ? '#9fd0ff' : offer.type === 'add' ? '#7ff0b8' : offer.type === 'crystal' ? '#9ff7ee' : offer.type === 'torch' ? '#ffc46b' : '#d7b8ff');
     say('Leo bought the '+offer.name.toLowerCase()+'. '+before+' − '+offer.cost+' = '+goldText()+' left. '+effect, 'right');
     const next = tower.rooms[leoNode].offers.findIndex((o, i) => !bought.has(i) && o.cost <= gold);
     changeOverlay('shop', next >= 0 ? '[data-buy="'+next+'"]' : '[data-action="close-shop"]');
@@ -633,16 +754,18 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     const first = usingKeys && roomLayer.querySelector('button:not(:disabled):not([aria-disabled="true"]):not([tabindex="-1"])');
     (first || roomLayer).focus({preventScroll:true});
   }
-  function lost(room, before, cut) {
+  function lost(room, before, cut, iced) {
     retried = true;
     const what = room.kind === 'boss' ? 'The boss' : 'The '+roomName(room);
     const compare = n => n === before ? 'is the same as' : 'is more than';
     const detail = cut
       ? room.value+' ÷ '+cut.d+' = '+cut.piece+'. Each piece '+compare(cut.piece)+' Leo’s '+before+'.'
+      : iced ? 'About '+room.frozen+' was really '+room.value+', and '+room.value+' '+compare(room.value)+' Leo’s '+before+'.'
       : what+'’s '+(room.label === String(room.value) ? room.value : room.label+' = '+room.value)+' '+compare(room.value)+' Leo’s '+before+'.';
     const left = tower.rooms.filter(r => r.kind === 'monster' && !ground.has(r.id)).length;
     const tip = cut ? 'More pieces make smaller pieces. Try a crystal that splits into more pieces, or grow stronger first.'
-      : room.guard ? 'Crystal golems are too big to beat whole. Tap a splitting crystal in Leo’s pack, then the golem, to break it into equal pieces.'
+      : iced ? 'About '+room.frozen+' means anything from '+range(room).join(' to ')+'. Fight a frozen monster only when '+range(room)[1]+' is lower than Leo’s power, or melt its ice with a torch first.'
+      : room.guard && room.monster === 'crystal' ? 'Crystal golems are too big to beat whole. Tap a splitting crystal in Leo’s pack, then the golem, to break it into equal pieces.'
       : room.label.includes('−') ? 'Work out each subtraction before you fight, and pick monsters whose answer is lower than Leo’s power.'
       : room.kind === 'boss' && left
       ? 'Beat the other monsters first to grow stronger.'
@@ -678,12 +801,14 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       '<li><b class="cl-chip cl-chip-gold">?</b><b class="cl-chip cl-chip-shield">'+icon('shield')+'</b><span>Open chests for gold to spend at Tally’s shop. A shield blocks one monster that is too strong.</span></li>'+
       (temple() ? '<li><b class="cl-chip cl-chip-monster">9 − 4</b><span>Temple monsters show a subtraction. Work it out first: 9 − 4 = 5, so Leo needs more than 5.</span></li>'+
         '<li><b class="cl-chip cl-chip-minus">−8</b><b class="cl-chip cl-chip-add">+20</b><span>Cursed idols take power away but guard golden relics worth more. A carved sun plate opens a secret room.</span></li>' : '')+
+      (crypt() ? '<li><b class="cl-chip cl-chip-frozen">about 40</b><span>Frozen monsters show a rounded number. About 40 is anything from 35 to 44, and about 300 anything from 250 to 349. Fight one only when its biggest number is lower than Leo’s power.</span></li>'+
+        '<li><b class="cl-chip cl-chip-torch">'+icon('torch')+'</b><span>A torch melts the ice to show the real number. Leo slides down icy chutes until something stops him, so look before he slides.</span></li>' : '')+
       (mines() ? '<li><b class="cl-chip cl-chip-crystal">÷3</b><span>A splitting crystal breaks a monster into equal pieces. Tap it in Leo’s pack, then a monster: if one piece is lower than his power, he beats them all.</span></li>' : '')+
       '<li><b class="cl-chip cl-chip-boss">'+icon('crown')+'</b><span>Climb the stairs to the boss at the top and free the lamb.</span></li></ul>';
   }
   function changeOverlay(mode, focusSelector, info = {}) {
     overlay = mode;
-    if (mode) aiming = null;
+    if (mode) {aiming = null; lighting = false;}
     cover.hidden = !mode;
     if (!mode) {
       panel.replaceChildren();
@@ -722,11 +847,11 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       body = '<p class="cl-purse-line">Leo has '+icon('coin')+' <b>'+goldText()+'</b> and '+power+' power.</p><ul class="cl-shop">'+offers.map((o, i) => {
         const sold = bought.has(i), short = o.cost - gold;
         const what = o.type === 'add' ? 'Adds '+o.value+' to Leo’s power' : o.type === 'times' ? 'Doubles Leo’s power'
-          : o.type === 'crystal' ? 'Splits a monster into '+o.value+' equal pieces' : 'Blocks one monster that is too strong';
+          : o.type === 'crystal' ? 'Splits a monster into '+o.value+' equal pieces' : o.type === 'torch' ? 'Melts the ice on a frozen monster' : 'Blocks one monster that is too strong';
         const chip = o.type === 'add' ? 'add' : o.type === 'times' ? 'times' : o.type;
         const action = sold ? '<em>Sold</em>'
           : '<button type="button" class="cl-buy" data-buy="'+i+'"'+(short > 0 ? ' disabled' : '')+' aria-label="'+(short > 0 ? o.name+' costs '+o.cost+' gold. Leo needs '+short+' more' : 'Buy the '+o.name.toLowerCase()+' for '+o.cost+' gold')+'">'+icon('coin')+o.cost+'</button>';
-        return '<li><b class="cl-chip cl-chip-'+chip+'">'+(o.type === 'shield' ? icon('shield') : o.label)+'</b><span><strong>'+o.name+'</strong><small>'+what+(sold || short <= 0 ? '' : ' · need '+short+' more gold')+'</small></span>'+action+'</li>';
+        return '<li><b class="cl-chip cl-chip-'+chip+'">'+(o.type === 'shield' || o.type === 'torch' ? icon(o.type) : o.label)+'</b><span><strong>'+o.name+'</strong><small>'+what+(sold || short <= 0 ? '' : ' · need '+short+' more gold')+'</small></span>'+action+'</li>';
       }).join('')+'</ul>';
       actions = '<button class="button gold" data-action="close-shop">Back to climbing</button>';
     } else if (mode === 'exit') {
@@ -739,7 +864,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     syncRoomButtons(); syncHud();
   }
   function newRun(next = castle) {
-    castle = next; seed = newSeed(); results = []; finished = false; newBest = false; gold = 0; shields = 0; crystals = [];
+    castle = next; seed = newSeed(); results = []; finished = false; newBest = false; gold = 0; shields = 0; crystals = []; torches = 0;
     buildTower(0);
   }
   function requestExit(callback = onExit) {
@@ -754,6 +879,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     if (room) {choose(Number(room.dataset.room)); return;}
     const gem = event.target.closest('[data-crystal]');
     if (gem) {toggleAim(Number(gem.dataset.crystal)); return;}
+    if (event.target.closest('[data-torch]')) {toggleTorch(); return;}
     const offer = event.target.closest('[data-buy]');
     if (offer) {buy(Number(offer.dataset.buy)); return;}
     const pick = event.target.closest('[data-pick]');
@@ -825,7 +951,10 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   for (const type of ['pointerout', 'focusout']) roomLayer.addEventListener(type, () => {hover = null;}, listen);
   document.querySelector('#help')?.addEventListener('close', () => {if (!overlay) focusTower();}, listen);
   window.addEventListener('keydown', event => {if (event.key === 'Tab' || event.key === 'Enter' || event.key === ' ') usingKeys = true;}, {...listen, capture:true});
-  window.addEventListener('keydown', event => {if (event.key === 'Escape' && aiming !== null && !overlay) {aiming = null; say('Leo puts the crystal away.'); syncHud();}}, listen);
+  window.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || overlay || (aiming === null && !lighting)) return;
+    say('Leo puts the '+(lighting ? 'torch' : 'crystal')+' away.'); aiming = null; lighting = false; syncHud();
+  }, listen);
   window.addEventListener('pointerdown', () => {usingKeys = false;}, {...listen, capture:true});
 
   // ---------- Drawing ----------
@@ -841,9 +970,16 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   function leoPose() {
     const P = lay.P, pose = {rot:0, squash:0, flash:0, ring:1};
     if (anim?.type === 'walk') {
-      const pts = walkPoints(anim), len = pathLength(pts), d = ease(Math.min(1, anim.t / anim.dur)) * len, p = along(pts, d);
+      const pts = walkPoints(anim), p = alongCost(pts, ease(Math.min(1, anim.t / anim.dur)) * pathCost(pts));
       if (Math.abs(p.dx) > 1) leoFace = Math.sign(p.dx);
-      return {...pose, x:p.x, y:p.y - Math.abs(Math.sin(d / (P * .3) * Math.PI)) * P * .07};
+      // Sliding down a chute, Leo leans into it instead of stepping.
+      if (p.slide) return {...pose, x:p.x, y:p.y, rot:leoFace * .16, slide:true};
+      return {...pose, x:p.x, y:p.y - Math.abs(Math.sin(p.d / (P * .3) * Math.PI)) * P * .07};
+    }
+    if (anim?.type === 'melt') {
+      const k = Math.min(1, anim.t / anim.dur), p = centerSpot(lay, leoNode), m = occupantSpot(lay, anim.to);
+      leoFace = Math.sign(m.x - p.x) || leoFace;
+      return {...pose, x:p.x, y:p.y, rot:leoFace * Math.sin(Math.min(1, k / .22) * Math.PI) * .14};
     }
     if (anim && anim.from !== undefined && ['clash', 'hit', 'defeat', 'knock', 'open', 'split', 'shard', 'curse'].includes(anim.type)) {
       const k = Math.min(1, anim.t / anim.dur), p = landing(anim), m = occupantSpot(lay, anim.to);
@@ -859,7 +995,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       if (anim.type === 'clash') return {...pose, x:p.x + (m.x - p.x) * .25 * Math.sin(k * Math.PI), y:p.y + (m.y - p.y) * .25 * Math.sin(k * Math.PI), rot:leoFace * Math.sin(k * Math.PI) * .14};
       if (anim.type === 'hit') return {...pose, x:p.x - leoFace * Math.sin(k * Math.PI) * P * .12, y:p.y, flash:.6 * Math.sin(k * Math.PI)};
       if (anim.type === 'knock') {
-        const b = centerSpot(lay, anim.from);
+        const b = centerSpot(lay, anim.back ?? anim.from);
         // A blocked blow only pushes Leo back down the stair; a real hit sends him tumbling.
         if (anim.blocked) return {...pose, x:p.x + (b.x - p.x) * ease(k), y:p.y + (b.y - p.y) * ease(k) - Math.sin(Math.PI * k) * P * .25};
         return {...pose, x:p.x + (b.x - p.x) * k, y:p.y + (b.y - p.y) * k - Math.sin(Math.PI * k) * P * .9, rot:-leoFace * k * Math.PI * 2, flash:.4 * (1 - k), ring:1 - k};
@@ -879,7 +1015,8 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   function occupantOpts(room, leo) {
     const opts = {}, p = occupantSpot(lay, room.id);
     // Monsters turn to face Leo once he is clearly on their right.
-    opts.mirror = room.kind !== 'chest' && room.kind !== 'vendor' && leo.x > p.x + lay.P * .3;
+    opts.mirror = room.kind !== 'chest' && room.kind !== 'vendor' && !frozen(room) && leo.x > p.x + lay.P * .3;
+    if (room.frozen !== undefined) opts.ice = frozen(room) ? 1 : 0;
     if (room.kind === 'plate') opts.pressed = opened.has(room.opens) || (anim?.type === 'reveal' && anim.to === room.id);
     if (room.kind === 'chest') {
       opts.empty = ground.has(room.id);
@@ -891,6 +1028,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       if (anim.type === 'defeat') {opts.flash = 1 - k; opts.scale = 1 - k; opts.alpha = 1 - k;}
       if (anim.type === 'hit') opts.dx = Math.sign(leo.x - p.x) * Math.sin(k * Math.PI) * lay.P * .2;
       if (anim.type === 'collect') {opts.dx = (leo.x - p.x) * ease(k); opts.dy = -leoHeight(lay) * .3 * ease(k); opts.scale = 1 - k * .7; opts.alpha = 1 - k;}
+      if (anim.type === 'melt') opts.ice = Math.max(0, Math.min(1, 1 - (k - .3) / .45));
       if (anim.type === 'curse') {const e = Math.max(0, Math.min(1, (k - .36) / .4)); opts.flash = k < .36 ? k / .36 * .7 : .7 * (1 - e); opts.scale = 1 - e * .5; opts.alpha = 1 - e; opts.dy = e * lay.P * .08;}
       // The crystal lands: the monster flashes and shudders before it cracks apart.
       if (anim.type === 'split' && k > .38) {opts.flash = Math.min(1, (k - .38) / .07); opts.dx = Math.sin(k * 90) * lay.P * .025;}
@@ -919,6 +1057,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       else if (calm && (canTake(room.id) || ((room.kind === 'vendor' || (room.kind === 'plate' && !opened.has(room.opens))) && canWalk(room.id)))) reachGlow(ctx, lay, room.id, now);
     }
     if (calm && aiming !== null) for (const room of tower.rooms) if (room.kind === 'monster' && seen(room) && canTake(room.id)) aimGlow(ctx, lay, room.id, now);
+    if (calm && lighting) for (const room of tower.rooms) if (room.kind === 'monster' && frozen(room) && seen(room) && canTake(room.id)) aimGlow(ctx, lay, room.id, now, true);
     if (calm && hover !== null && hover !== leoNode && !cleared(hover)) highlight(ctx, lay, hover, now, canWalk(hover) || canTake(hover));
     if (nudge && now < nudge.until) highlight(ctx, lay, nudge.id, now, false);
     // Monsters, chests, the stall, the cage and Leo, back to front.
@@ -965,11 +1104,11 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
         });
         continue;
       }
-      const p = occupantSpot(lay, room.id), s = room.kind === 'boss' ? size * 1.12 : size * (room.label.length > 6 ? .9 : 1);
+      const label = shownLabel(room), p = occupantSpot(lay, room.id), s = room.kind === 'boss' ? size * 1.12 : size * (label.length > 6 ? .9 : 1);
       const y = Math.max(s * 1.15, p.y - reachOf(lay, room) - 3);
-      shown.push({room, x:p.x, y, s, w:badgeWidth(ctx, room.label, s)});
+      shown.push({room:{...room, label}, kind:frozen(room) ? 'frozen' : badgeFor(room), x:p.x, y, s, w:badgeWidth(ctx, label, s)});
     }
-    shown.forEach(b => badge(ctx, b.x, b.y, b.room.label, b.s, badgeFor(b.room)));
+    shown.forEach(b => badge(ctx, b.x, b.y, b.room.label, b.s, b.kind || badgeFor(b.room)));
     // Leo's badge steps aside if it would cover the badge of the monster he is facing.
     let lx = pose.x;
     const ly = Math.max(size * 1.15, pose.y - leoHeight(lay) - 3), lw = badgeWidth(ctx, String(Math.round(shownPower)), size);
@@ -988,6 +1127,12 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       const k = anim.t / anim.dur / .42, m = occupantSpot(lay, anim.to), s = monsterSize(lay, tower.rooms[anim.to]);
       const x0 = pose.x + leoFace * lay.P * .25, y0 = pose.y - leoHeight(lay) * .6, x1 = m.x, y1 = m.y - s * .5;
       drawThrown(ctx, lay, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * lay.P * .6, now);
+    }
+    // The torch tumbles from Leo's paw to the frozen monster.
+    if (anim?.type === 'melt' && anim.t / anim.dur < .3) {
+      const k = anim.t / anim.dur / .3, m = occupantSpot(lay, anim.to), s = monsterSize(lay, tower.rooms[anim.to]);
+      const x0 = pose.x + leoFace * lay.P * .25, y0 = pose.y - leoHeight(lay) * .7, x1 = m.x, y1 = m.y - s * .55;
+      drawFlame(ctx, lay, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * lay.P * .7, now);
     }
     // The idol's curse drifts from the idol to Leo in three wisps.
     if (anim?.type === 'curse' && anim.t / anim.dur < .36) {
@@ -1039,12 +1184,33 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
         burst(leo.x, leo.y - leoHeight(lay) * .5, ['#d4ff7a', '#b6ff5a', '#c7a6ff'], 14, false);
         burst(m.x, m.y - lay.P * .3, ['#a3a184', '#8e8c72', '#5f913b', '#d4ff7a'], 16, false);
       }
+      if (anim.type === 'melt') {
+        const m = occupantSpot(lay, anim.to), s = monsterSize(lay, tower.rooms[anim.to]), k = anim.t / anim.dur;
+        if (!anim.hit && k >= .3) {
+          anim.hit = true; sound.sizzle();
+          burst(m.x, m.y - s * .6, ['#ffd36a', '#ff8a2e', '#fff1b0'], 12);
+          burst(m.x, m.y - s * .5, ['#ffffff', '#e6f6ff', '#cfe9f7'], 18, false);
+        }
+        if (!anim.shown && k >= .62) {anim.shown = true; melted.add(anim.to);}
+        // Meltwater drips off the shrinking block.
+        if (anim.hit && k < .8 && !reducedMotion.matches && Math.random() < dt * 24) {
+          fx.particles.push({x:m.x + (Math.random() - .5) * s * 1.1, y:m.y - Math.random() * s * .4, vx:0, vy:40, age:0, life:.45, size:2.5 + Math.random() * 2, color:'#9fdcff', star:false});
+        }
+      }
       if (anim.type === 'reveal') {
         const sp = lay.spots[anim.at], leaves = ['#5f913b', '#7fb04b', '#46762f', '#c9e07a'];
         if (!anim.rumbled && anim.t >= 1.25) {anim.rumbled = true; sound.rumble(); shake = reducedMotion.matches ? 0 : .5; burst(sp.x, sp.y - lay.P * .35, leaves, 24, false);}
         if (!anim.rustled && anim.t >= 1.95) {anim.rustled = true; burst(sp.x, sp.y - lay.P * .2, leaves, 18, false);}
       }
       if (anim.t >= anim.dur) finish(anim);
+    }
+    // A whoosh and a spray of ice crystals as Leo slides down a chute.
+    if (anim?.type === 'walk' && lastPose?.slide) {
+      if (!anim.whooshed) {anim.whooshed = true; sound.whoosh();}
+      if (!reducedMotion.matches && Math.random() < dt * 40) {
+        fx.particles.push({x:lastPose.x + (Math.random() - .5) * lay.P * .3, y:lastPose.y - Math.random() * lay.P * .05, vx:-leoFace * (40 + Math.random() * 60), vy:-60 - Math.random() * 80,
+          age:0, life:.4 + Math.random() * .25, size:2 + Math.random() * 3, color:Math.random() < .5 ? '#ffffff' : '#bfe9ff', star:false});
+      }
     }
     // Leo's power counts up to its new value, never past it.
     if (shownPower !== power) {

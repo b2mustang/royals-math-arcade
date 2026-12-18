@@ -21,7 +21,10 @@ const THEMES = [
     mortar:'#2e2522', lip:'#d0c1b2', banner:'#1f9d8f', mote:'#9ff7ee', crystals:true},
   // Mossy Temple Ruins: green-gold stone under moss and vines, over a deep jungle green with waterfalls and fireflies.
   {abyss:['#1f3d2c','#10241a','#050e09'], glow:'#d6e86a', top:'#b8b48c', topDark:'#96936c', seam:'#61613f', left:'#4c5436', right:'#677049',
-    mortar:'#2c3220', lip:'#ddd8ac', banner:'#3d8f3a', mote:'#eaff8f', moss:true}
+    mortar:'#2c3220', lip:'#ddd8ac', banner:'#3d8f3a', mote:'#eaff8f', moss:true},
+  // Frozen Crypt: pale frosted stone under snow and icicles, over a deep icy blue with burial niches and falling snow.
+  {abyss:['#1c3a5a','#0d1d33','#040a16'], glow:'#7fd8ff', top:'#cbd9e8', topDark:'#a5b8cd', seam:'#71859f', left:'#495d7a', right:'#61779a',
+    mortar:'#2a3956', lip:'#f2f8ff', banner:'#3b78c4', mote:'#ffffff', frost:true}
 ];
 const wave = n => Math.sin(n * 37.31 + 18) * .5 + .5;
 const images = {};
@@ -100,11 +103,11 @@ export function layout(tower, width) {
   const spots = {}, torches = [];
   for (const n of nodes) {
     const boss = n.kind === 'boss', half = boss ? BOSS_HALF : HALF;
-    const s = {id:n.id, kind:n.kind, x:ox + n.spot * P, y:oy - n.level * LEVEL * P, level:n.level, spot:n.spot, half, boss, pillars:[], sealed:n.sealed !== undefined};
+    const s = {id:n.id, kind:n.kind, x:ox + n.spot * P, y:oy - n.level * LEVEL * P, level:n.level, spot:n.spot, half, boss, pillars:[], sealed:n.sealed !== undefined, ice:Boolean(n.ice)};
     const hw = half * 2 * P, hh = half * P;
     // Pillars: torch pillars at the boss's side corners, a pillar at the back corner of some platforms.
     if (boss) s.pillars.push({x:s.x - hw * .84, y:s.y, h:P * .95, torch:true}, {x:s.x + hw * .84, y:s.y, h:P * .95, torch:true});
-    else if (n.id !== START && n.kind !== 'vendor' && n.kind !== 'chest' && wave(seed + n.id * 3.3) > (n.kind === 'empty' ? .7 : .5)) {
+    else if (n.id !== START && n.kind !== 'vendor' && n.kind !== 'chest' && !n.ice && wave(seed + n.id * 3.3) > (n.kind === 'empty' ? .7 : .5)) {
       s.pillars.push({x:s.x, y:s.y - hh * .8, h:P * (.7 + wave(seed + n.id) * .25), torch:wave(seed * 2 + n.id * 5.1) > .45});
     }
     for (const p of s.pillars) if (p.torch) torches.push({x:p.x, y:p.y - p.h - P * .09});
@@ -130,7 +133,8 @@ export function layout(tower, width) {
     decor.push({x, y, level, half:HALF * (.85 + wave(level * 1.7 + spot) * .35), fog:.45 + Math.min(.4, sink / P * .28),
       pillar:wave(spot * 9.1 + level + seed) > .6 ? P * (.6 + wave(spot + level * 2) * .5) : 0});
   }
-  return {P, width, mapW, mapH, spots, links:tower.links, boss:tower.rooms.at(-1).id, decor, torches, seed, lamps:Boolean(THEMES[tower.castle]?.crystals)};
+  return {P, width, mapW, mapH, spots, links:tower.links, boss:tower.rooms.at(-1).id, decor, torches, seed, lamps:Boolean(THEMES[tower.castle]?.crystals),
+    frost:Boolean(THEMES[tower.castle]?.frost)};
 }
 // A flat step along the stair joining platform a to its neighbor b.
 function axis(lay, a, b) {return {x:Math.sign(b.spot - a.spot) * lay.P, y:-Math.sign(b.level - a.level) * lay.P / 2};}
@@ -147,7 +151,8 @@ export function occupantSpot(lay, id) {
 }
 export function cageSpot(lay) {const s = lay.spots[lay.boss]; return {x:s.x + lay.P * .34, y:s.y - lay.P * .06};}
 export const leoHeight = lay => lay.P * 1.02;
-const SIZES = {slime:.56, bat:.64, goblin:.74, skeleton:.8, ogre:.86, dragon:1, mole:.72, golem:.86, crystal:.88, frog:.62, monkey:.7, vine:.84, guardian:1};
+const SIZES = {slime:.56, bat:.64, goblin:.74, skeleton:.8, ogre:.86, dragon:1, mole:.72, golem:.86, crystal:.88, frog:.62, monkey:.7, vine:.84, guardian:1,
+  ice:.58, wolf:.76, frost:.82, yeti:1};
 const THINGS = {boss:1.1, item:.56, chest:.62, vendor:.95, empty:.3, plate:.5};
 export function monsterSize(lay, room) {return lay.P * (THINGS[room.kind] ?? SIZES[room.monster]);}
 // How far above its feet a monster or item reaches.
@@ -191,6 +196,7 @@ function abyss(c, t, w, H, P, seed) {
     c.globalAlpha = 1;
   }
   if (t.moss) jungle(c, t, w, H, P, seed);
+  if (t.frost) catacomb(c, t, w, H, P, seed);
   const veil = c.createLinearGradient(0, 0, 0, H);
   veil.addColorStop(0, t.abyss[0] + '00'); veil.addColorStop(1, t.abyss[2] + 'cc');
   c.fillStyle = veil; c.fillRect(0, 0, w, H);
@@ -226,6 +232,114 @@ function jungle(c, t, w, H, P, seed) {
     c.fillStyle = i % 2 ? mix(t.abyss[1], '#3f7a32', .55) : mix(t.abyss[1], '#2f6228', .6);
     ell(c, lx, ly, 26 + wave(i * 3.1) * 16, 12 + wave(i * 1.9) * 8, (wave(i * 4.4) - .5) * .8); c.fill();
   }
+}
+// The crypt's far dark: burial niches with stone coffins down the huge pillars, frozen falls hanging from the roof,
+// and a fringe of icicles along the top.
+function catacomb(c, t, w, H, P, seed) {
+  for (let i = 0; i < Math.ceil(w / 140); i++) {
+    // The same pillars the far dark already holds.
+    const px = (i + .2 + wave(seed + i * 4.7) * .6) * 140, pw = (.3 + wave(i * 2.9 + seed) * .4) * P, top = wave(i * 6.1 + seed) * H * .45;
+    const nw = pw * .62, nh = nw * .7;
+    c.globalAlpha = .75;
+    for (let y = top + pw * .45, j = 0; y < H - nh; y += nh * 1.9, j++) {
+      if (wave(seed + i * 3.3 + j * 1.7) < .35) continue;
+      c.fillStyle = mix(t.abyss[2], '#000000', .3);
+      c.beginPath(); c.moveTo(px - nw / 2, y + nh); c.lineTo(px - nw / 2, y + nw / 2); c.arc(px, y + nw / 2, nw / 2, Math.PI, 0); c.lineTo(px + nw / 2, y + nh); c.closePath(); c.fill();
+      // A coffin lying in the niche, its end toward us, frosted along the top.
+      c.fillStyle = mix(t.abyss[1], t.top, .32);
+      poly(c, [[px - nw * .34, y + nh], [px - nw * .4, y + nh * .72], [px - nw * .26, y + nh * .56], [px + nw * .26, y + nh * .56], [px + nw * .4, y + nh * .72], [px + nw * .34, y + nh]]); c.fill();
+      c.fillStyle = mix(t.abyss[1], '#ffffff', .45);
+      poly(c, [[px - nw * .4, y + nh * .72], [px - nw * .26, y + nh * .56], [px + nw * .26, y + nh * .56], [px + nw * .4, y + nh * .72], [px + nw * .3, y + nh * .66], [px - nw * .3, y + nh * .66]]); c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+  // Frozen falls: curtains of pale ice from the roof, ending in ragged points.
+  for (let i = 0; i < Math.ceil(w / 260); i++) {
+    const px = (i + .3 + wave(seed + i * 3.1) * .4) * 260, fw = P * (.28 + wave(seed + i * 1.9) * .3), len = H * (.3 + wave(seed + i * 6.7) * .35);
+    const g = c.createLinearGradient(px - fw / 2, 0, px + fw / 2, 0);
+    g.addColorStop(0, '#cfefff26'); g.addColorStop(.35, '#eefaff50'); g.addColorStop(1, '#8fc8ea1c');
+    c.fillStyle = g;
+    c.beginPath(); c.moveTo(px - fw / 2, 0); c.lineTo(px + fw / 2, 0);
+    for (let j = 5; j >= 0; j--) {
+      const x = px - fw / 2 + fw * j / 5;
+      c.lineTo(x, len * (.7 + wave(seed + i * 5 + j) * .12));
+      if (j) c.lineTo(x - fw / 10, len * (.84 + wave(i * 7 + j * 3) * .16));
+    }
+    c.closePath(); c.fill();
+    c.strokeStyle = '#ffffff1e'; c.lineWidth = Math.max(1, fw * .05);
+    for (let j = 1; j < 4; j++) {const sx = px - fw / 2 + fw * j / 4; c.beginPath(); c.moveTo(sx, 0); c.lineTo(sx, len * (.5 + wave(i + j) * .25)); c.stroke();}
+  }
+  for (let i = 0; i < Math.ceil(w / 16); i++) {
+    const x = i * 16 + wave(seed + i * 1.3) * 9, len = 12 + wave(seed + i * 2.7) * 44, wid = 3 + wave(i * 3.9) * 5;
+    c.fillStyle = mix(t.abyss[1], '#cfefff', .3 + wave(i * 1.1) * .25);
+    poly(c, [[x - wid, 0], [x + wid, 0], [x, len]]); c.fill();
+  }
+}
+const SNOW = '#f3f9ff';
+// Icicles along a front edge from a to b, hanging below the rim.
+function icicles(c, a, b, P, drop, seed, color) {
+  const n = 3 + Math.floor(wave(seed) * 3);
+  c.fillStyle = color;
+  for (let i = 0; i < n; i++) {
+    const f = (i + .3 + wave(seed + i * 2.3) * .4) / n, p = lerp(a, b, f), len = P * (.05 + wave(seed + i * 4.1) * .14), wid = P * (.014 + wave(seed + i) * .014);
+    poly(c, [[p[0] - wid, p[1] + drop], [p[0] + wid, p[1] + drop], [p[0], p[1] + drop + len]]); c.fill();
+  }
+}
+// Snow drifted against a crypt platform's back edges, frost sparkles, and icicles hanging from its front edges. A
+// chute's ice (`bare`) only gets the icicles.
+function frostCap(c, t, P, fog, seed, T, R, B, L, bare) {
+  const snow = mix(SNOW, t.abyss[1], fog * .85);
+  if (!bare) frostTop(c, P, fog, seed, T, R, B, L, snow);
+  const lip = P * .07, ice = mix('#d9f2ff', t.abyss[1], fog * .85);
+  icicles(c, L, B, P, lip, seed, ice);
+  icicles(c, B, R, P, lip, seed + 7, ice);
+}
+function frostTop(c, P, fog, seed, T, R, B, L, snow) {
+  c.save(); poly(c, [T, R, B, L]); c.clip();
+  c.fillStyle = snow;
+  for (const [a, b] of [[L, T], [T, R]]) for (let i = 0; i < 5; i++) {
+    const p = lerp(a, b, (i + .5) / 5);
+    ell(c, p[0], p[1] + P * .02, P * (.1 + wave(seed + i * 3.7) * .08), P * (.045 + wave(seed + i * 1.3) * .03)); c.fill();
+  }
+  for (let i = 0; i < 2; i++) {
+    const p = lerp(lerp(L, R, .3 + wave(seed + i * 5.1) * .4), lerp(T, B, .5), .4);
+    c.globalAlpha = .7; ell(c, p[0] + (wave(seed * 3 + i) - .5) * P * .4, p[1] + (wave(seed + i * 9) - .5) * P * .12, P * .09, P * .03); c.fill();
+  }
+  c.globalAlpha = 1;
+  if (!fog) {
+    c.fillStyle = '#ffffff';
+    for (let i = 0; i < 4; i++) {const p = lerp(lerp(L, R, wave(seed + i * 2.2)), lerp(T, B, wave(seed + i * 6.6)), .5); ell(c, p[0], p[1], P * .012, P * .012); c.fill();}
+  }
+  c.restore();
+}
+// A crypt chute's ice: a glossy sheet over the whole platform top, with bright streaks and a crack.
+function iceSheet(c, P, T, R, B, L) {
+  const g = c.createLinearGradient(L[0], T[1], R[0], B[1]);
+  g.addColorStop(0, '#e6f8ff'); g.addColorStop(.5, '#a9dcf6'); g.addColorStop(1, '#7cbfe6');
+  poly(c, [T, R, B, L]); c.fillStyle = g; c.fill();
+  c.save(); c.clip();
+  c.strokeStyle = '#ffffffb0'; c.lineCap = 'round';
+  for (const [f, w] of [[.3, .03], [.42, .015], [.62, .022]]) {
+    const a = lerp(L, T, f), b = lerp(B, R, f);
+    c.lineWidth = P * w; c.beginPath(); c.moveTo(...lerp(a, b, .15)); c.lineTo(...lerp(a, b, .6)); c.stroke();
+  }
+  c.strokeStyle = '#5f9cc4'; c.lineWidth = Math.max(1, P * .01);
+  const k = lerp(lerp(L, R, .55), lerp(T, B, .62), .5);
+  c.beginPath(); c.moveTo(...k); c.lineTo(k[0] + P * .1, k[1] - P * .03); c.lineTo(k[0] + P * .16, k[1] + P * .02); c.moveTo(k[0] + P * .1, k[1] - P * .03); c.lineTo(k[0] + P * .13, k[1] - P * .08); c.stroke();
+  c.restore();
+  c.strokeStyle = '#ffffff'; c.lineWidth = Math.max(1.5, P * .025); poly(c, [T, R, B, L]); c.stroke();
+}
+// A stone coffin lying on a background platform of the crypt, its lid crusted with snow.
+function coffin(c, t, x, y, P, fog) {
+  const k = shade(t, fog), a = P * .26, b = P * .12, h = P * .16, U = [1, .5], V = [1, -.5];
+  const at = (u, v, z) => [x + U[0] * u + V[0] * v, y + U[1] * u + V[1] * v - z];
+  const lw = Math.max(1, P * .015);
+  c.strokeStyle = k.mortar; c.lineWidth = lw;
+  poly(c, [at(-a, -b, 0), at(a, -b, 0), at(a, -b, h), at(-a, -b, h)]); c.fillStyle = k.left; c.fill(); c.stroke();
+  poly(c, [at(a, -b, 0), at(a, b, 0), at(a, b, h), at(a, -b, h)]); c.fillStyle = k.right; c.fill(); c.stroke();
+  poly(c, [at(-a * 1.08, -b * 1.15, h), at(a * 1.08, -b * 1.15, h), at(a * 1.08, b * 1.15, h), at(-a * 1.08, b * 1.15, h)]); c.fillStyle = k.top; c.fill(); c.stroke();
+  poly(c, [at(-a * .9, -b * .7, h + P * .045), at(a * .9, -b * .7, h + P * .045), at(a * .9, b * .7, h + P * .045), at(-a * .9, b * .7, h + P * .045)]);
+  c.fillStyle = mix(SNOW, t.abyss[1], fog * .85); c.fill();
 }
 const MOSS = ['#46762f', '#5f913b', '#7fb04b'];
 // A vine hanging from (x, y): a wavy stem with leaves, fading into the dark as it falls.
@@ -319,6 +433,8 @@ function platform(c, t, s, P, fog = 0) {
   poly(c, [T, R, B, L]); c.stroke();
   c.globalAlpha = 1;
   if (t.moss) overgrow(c, t, P, fog, seed, T, R, B, L);
+  if (s.ice) iceSheet(c, P, T, R, B, L);
+  if (t.frost) frostCap(c, t, P, fog, seed, T, R, B, L, s.ice);
 }
 function pillar(c, t, x, y, h, P, fog = 0) {
   const k = shade(t, fog), hw = P * .12, hh = hw / 2;
@@ -348,6 +464,15 @@ function pillar(c, t, x, y, h, P, fog = 0) {
     c.fillStyle = moss[2];
     pts.forEach((p, i) => {ell(c, p[0], p[1], P * .04, P * .02, (i % 2 ? .6 : -.6) + wave(seed + i) * .3); c.fill();});
     if (wave(seed) > .45) vineStrand(c, x + hw * .9, y - h + P * .02, P * (.25 + wave(seed * 2) * .3), P, moss, seed);
+  }
+  // In the crypt every pillar wears a cap of snow, with icicles under its rim.
+  if (t.frost) {
+    const snow = mix(SNOW, t.abyss[1], fog * .85), w = hw * 1.35, cy = y - h + P * .08;
+    c.fillStyle = snow; ell(c, x, y - h - P * .02, w * 1.02, w * .5); c.fill();
+    ell(c, x - w * .35, y - h - P * .05, w * .55, w * .3); c.fill();
+    const ice = mix('#d9f2ff', t.abyss[1], fog * .85);
+    icicles(c, [x - w, cy], [x, cy + w / 2], P * .7, 0, x * .3 + y, ice);
+    icicles(c, [x, cy + w / 2], [x + w, cy], P * .7, 0, x * .7 + y, ice);
   }
 }
 // One crystal: two lit faces meeting at a point, its base at (x, y), leaning by `ang` radians from straight up.
@@ -401,6 +526,21 @@ function stair(c, t, lo, hi, P, fog = 0) {
     c.strokeStyle = k.lip; c.globalAlpha = .7; c.beginPath(); c.moveTo(...at(f0, -w, z1)); c.lineTo(...at(f0, w, z1)); c.stroke();
     c.globalAlpha = 1; c.strokeStyle = k.mortar;
   }
+  // A crypt chute: smooth ice poured over the steps, filling them in along the near side.
+  if (t.frost && (lo.ice || hi.ice)) {
+    const z0 = rise / n, bend = 1 - 1 / n, lw = Math.max(1.2, P * .02);
+    const near = [at(0, w, z0), at(bend, w, rise), at(1, w, rise)];
+    for (let q = n - 1; q >= 0; q--) near.push(at((q + 1) / n, w, rise * (q + 1) / n), at(q / n, w, rise * (q + 1) / n));
+    poly(c, near); c.fillStyle = '#a9d8f2d8'; c.fill();
+    poly(c, [at(0, -w, z0), at(bend, -w, rise), at(1, -w, rise), at(1, w, rise), at(bend, w, rise), at(0, w, z0)]);
+    const g = c.createLinearGradient(S[0], S[1], E[0], E[1]);
+    g.addColorStop(0, '#93cdeef0'); g.addColorStop(1, '#e2f6fff0');
+    c.fillStyle = g; c.fill(); c.strokeStyle = '#ffffff'; c.lineWidth = lw; c.stroke();
+    c.strokeStyle = '#ffffffb8'; c.lineWidth = P * .025; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(...at(.12, -w * .3, rise * (.12 + 1 / n))); c.lineTo(...at(.62, -w * .3, rise * (.62 + 1 / n))); c.stroke();
+    c.lineWidth = P * .012;
+    c.beginPath(); c.moveTo(...at(.3, w * .35, rise * (.3 + 1 / n))); c.lineTo(...at(.55, w * .35, rise * (.55 + 1 / n))); c.stroke();
+  }
 }
 // The boss platform: low battlement walls along the back edges, with banners.
 function bossWalls(c, t, s, P) {
@@ -443,6 +583,7 @@ export function paintBackdrop(tower, lay, castle, scale) {
   for (const d of lay.decor) items.push({level:d.level, draw:() => {
     platform(c, t, d, P, d.fog);
     if (d.pillar) (t.crystals ? cluster(c, t, d.x, d.y - d.half * P * .8, d.pillar * .85, P, d.fog) : pillar(c, t, d.x, d.y - d.half * P * .8, d.pillar, P, d.fog));
+    else if (t.frost && wave(d.x * .37 + d.y * .11) > .4) coffin(c, t, d.x, d.y, P, d.fog);
   }});
   for (const s of Object.values(lay.spots)) items.push({level:s.level, draw:() => {
     platform(c, t, s, P);
@@ -826,7 +967,138 @@ function guardian(c, x, y, s, t, king) {
   moss(hx + s * .05, hy - s * .12, s * .06);
   if (king) crown(c, hx, hy - s * .13, s * .26);
 }
-const MONSTERS = {slime, bat, goblin, skeleton, ogre, dragon, mole, golem, crystal:crystalGolem, frog, monkey, vine:snapper, guardian};
+// An ice slime: a pale blue blob with icicle spikes on top and cold pink cheeks.
+function iceSlime(c, x, y, s, t) {
+  const k = Math.sin(t * 3.2) * .05, w = s * 1.2 * (1 + k), h = s * (1 - k), lw = Math.max(2, s * .045);
+  for (const [dx, len, ang] of [[-.17, .22, -.4], [0, .3, 0], [.17, .2, .4]]) spike(c, x + dx * w, y - h * .9 + Math.abs(dx) * h * .4, s * len, s * .06, ang, '#f2fbff', '#9fd4f2', lw * .8);
+  c.beginPath(); c.moveTo(x - w / 2, y);
+  c.bezierCurveTo(x - w / 2, y - h * .72, x - w * .26, y - h, x, y - h);
+  c.bezierCurveTo(x + w * .26, y - h, x + w / 2, y - h * .72, x + w / 2, y);
+  c.quadraticCurveTo(x, y + s * .05, x - w / 2, y);
+  const g = c.createLinearGradient(0, y - h, 0, y);
+  g.addColorStop(0, '#e2f7ff'); g.addColorStop(.55, '#8cc8ee'); g.addColorStop(1, '#3f8ccc');
+  paint(c, g, lw);
+  c.fillStyle = '#ffffffb0'; ell(c, x - w * .22, y - h * .72, w * .08, h * .13, -.5); c.fill();
+  c.fillStyle = '#ffffff70'; ell(c, x + w * .2, y - h * .2, w * .1, h * .05); c.fill();
+  eyes(c, x, y - h * .5, w * .15, s * .1, -1, '#fff', '#16385c');
+  c.fillStyle = '#ff9fc488'; ell(c, x - w * .3, y - h * .35, w * .06, h * .04); c.fill(); ell(c, x + w * .27, y - h * .35, w * .06, h * .04); c.fill();
+  ink(c, lw); c.beginPath(); c.arc(x - s * .03, y - h * .3, s * .07, .2 * Math.PI, .8 * Math.PI); c.stroke();
+}
+// A snow wolf sitting up, facing Leo: a fluffy white coat, a bushy tail and frosty breath.
+function wolf(c, x, y, s, t) {
+  const fur = '#eef4fa', shadow = '#b8c8da', lw = Math.max(2, s * .035), breathe = Math.sin(t * 2.2) * s * .01;
+  c.beginPath(); c.moveTo(x + s * .18, y - s * .06);
+  c.quadraticCurveTo(x + s * .52, y - s * .08, x + s * .5, y - s * .42);
+  c.quadraticCurveTo(x + s * .47, y - s * .6, x + s * .37, y - s * .52);
+  c.quadraticCurveTo(x + s * .38, y - s * .26, x + s * .14, y - s * .2);
+  c.closePath(); paint(c, fur, lw);
+  c.fillStyle = shadow; ell(c, x + s * .44, y - s * .5, s * .045, s * .06, .4); c.fill();
+  ell(c, x + s * .12, y - s * .19, s * .22, s * .19); paint(c, fur, lw);
+  ell(c, x - s * .02, y - s * .4 + breathe, s * .19, s * .29, .25); paint(c, fur, lw);
+  rr(c, x - s * .03, y - s * .34, s * .08, s * .34, s * .04); paint(c, shadow, lw);
+  rr(c, x - s * .17, y - s * .38, s * .09, s * .38, s * .04); paint(c, fur, lw);
+  for (const px of [x - s * .14, x + s * .01]) {ell(c, px, y - s * .01, s * .065, s * .032); paint(c, fur, lw);}
+  // The ruff of fur on its chest.
+  poly(c, [[x - s * .2, y - s * .58], [x - s * .05, y - s * .6], [x - s * .07, y - s * .5], [x - s * .01, y - s * .46], [x - s * .09, y - s * .4], [x - s * .05, y - s * .32], [x - s * .15, y - s * .34], [x - s * .21, y - s * .43]]);
+  paint(c, '#ffffff', lw * .8);
+  const hx = x - s * .14, hy = y - s * .7 + breathe;
+  for (const [base, tip] of [[.06, [.15, -.34]], [-.07, [-.06, -.36]]]) {
+    poly(c, [[hx + base * s - s * .07, hy - s * .07], [hx + tip[0] * s, hy + tip[1] * s], [hx + base * s + s * .06, hy - s * .1]]); paint(c, fur, lw);
+    poly(c, [[hx + base * s - s * .03, hy - s * .1], [hx + tip[0] * s * .9 + base * s * .1, hy + tip[1] * s * .75], [hx + base * s + s * .03, hy - s * .11]]); c.fillStyle = '#9fb4cc'; c.fill();
+  }
+  ell(c, hx, hy, s * .18, s * .16); paint(c, fur, lw);
+  // A blue-grey cap over the brow and down the back of the head, like a husky's.
+  c.save(); ell(c, hx, hy, s * .18 - lw / 2, s * .16 - lw / 2); c.clip();
+  c.fillStyle = shadow; ell(c, hx + s * .06, hy - s * .1, s * .16, s * .08, .2); c.fill();
+  c.restore();
+  c.beginPath(); c.moveTo(hx - s * .1, hy - s * .05); c.quadraticCurveTo(hx - s * .27, hy - s * .04, hx - s * .29, hy + s * .04);
+  c.quadraticCurveTo(hx - s * .28, hy + s * .12, hx - s * .1, hy + s * .12); c.closePath(); paint(c, '#f8fbff', lw);
+  c.fillStyle = INK; ell(c, hx - s * .275, hy + s * .025, s * .042, s * .032); c.fill();
+  ink(c, lw * .8); c.beginPath(); c.moveTo(hx - s * .26, hy + s * .09); c.quadraticCurveTo(hx - s * .19, hy + s * .11, hx - s * .12, hy + s * .085); c.stroke();
+  c.fillStyle = '#fff'; poly(c, [[hx - s * .21, hy + s * .097], [hx - s * .175, hy + s * .1], [hx - s * .19, hy + s * .14]]); c.fill(); ink(c, lw * .5); c.stroke();
+  eyes(c, hx - s * .04, hy - s * .02, s * .055, s * .038, -1, '#d4f7ff', '#16385c');
+  brows(c, hx - s * .04, hy - s * .02, s * .055, s * .04);
+  const puff = (t * .8) % 1;
+  c.globalAlpha = (1 - puff) * .3; c.fillStyle = '#ffffff';
+  ell(c, hx - s * .33 - puff * s * .14, hy + s * .08 - puff * s * .05, s * .025 + puff * s * .04, s * .02 + puff * s * .03); c.fill();
+  c.globalAlpha = 1;
+}
+// A frost skeleton: frosted bones under a horned ice helm, a tattered blue cape and a sword of ice.
+function frostSkeleton(c, x, y, s, t) {
+  const bone = '#e3eef8', lw = Math.max(2, s * .035), sway = Math.sin(t * 2.4) * s * .01, glow = '#5fe1ff';
+  poly(c, [[x - s * .17 + sway, y - s * .62], [x + s * .17 + sway, y - s * .62], [x + s * .24, y - s * .12], [x + s * .12, y - s * .18], [x + s * .04, y - s * .1], [x - s * .06, y - s * .2], [x - s * .16, y - s * .12]]);
+  paint(c, '#2f5f9a', lw);
+  for (const side of [-1, 1]) {limb(c, [[x + side * s * .07, y - s * .34], [x + side * s * .1, y - s * .17], [x + side * s * .09, y - s * .02]], s * .045, bone, lw); ell(c, x + side * s * .12, y - s * .02, s * .07, s * .03); paint(c, bone, lw);}
+  rr(c, x - s * .12, y - s * .4, s * .24, s * .08, s * .03); paint(c, bone, lw);
+  limb(c, [[x + sway, y - s * .4], [x + sway, y - s * .64]], s * .04, bone, lw);
+  for (let i = 0; i < 3; i++) {
+    const ry = y - s * .6 + i * s * .065, rw = s * (.15 - i * .02);
+    c.beginPath(); c.ellipse(x + sway, ry, rw, s * .035, 0, Math.PI * .05, Math.PI * .95);
+    ink(c, s * .04 + lw * 2); c.stroke(); c.strokeStyle = bone; c.lineWidth = s * .04; c.stroke();
+  }
+  for (const side of [-1, 1]) spike(c, x + sway + side * s * .14, y - s * .62, s * .14, s * .035, side * .7, '#f2fbff', '#9fd4f2', lw * .7);
+  limb(c, [[x + sway + s * .15, y - s * .6], [x + s * .2, y - s * .44]], s * .04, bone, lw);
+  limb(c, [[x + sway - s * .15, y - s * .6], [x - s * .26, y - s * .46]], s * .04, bone, lw);
+  // The ice sword, pointed up at Leo.
+  c.beginPath(); c.moveTo(x - s * .28, y - s * .5); c.lineTo(x - s * .5, y - s * .84); c.lineTo(x - s * .42, y - s * .82); c.lineTo(x - s * .24, y - s * .53); c.closePath();
+  const g = c.createLinearGradient(x - s * .5, y - s * .84, x - s * .26, y - s * .5);
+  g.addColorStop(0, '#f2fbff'); g.addColorStop(1, '#7fc4ec');
+  paint(c, g, lw * .8);
+  limb(c, [[x - s * .34, y - s * .42], [x - s * .2, y - s * .56]], s * .035, '#5c7fa6', lw * .7);
+  const hy = y - s * .8 + sway;
+  ell(c, x, hy, s * .17, s * .16); paint(c, bone, lw);
+  rr(c, x - s * .09, hy + s * .08, s * .18, s * .09, s * .03); paint(c, bone, lw);
+  c.save(); c.shadowColor = glow; c.shadowBlur = s * .08;
+  for (const side of [-1, 1]) {c.fillStyle = INK; ell(c, x + side * s * .065, hy, s * .05, s * .055); c.fill(); c.fillStyle = glow; ell(c, x + side * s * .065 - s * .01, hy + s * .005, s * .02, s * .02); c.fill();}
+  c.restore();
+  c.fillStyle = INK; c.beginPath(); c.moveTo(x, hy + s * .04); c.lineTo(x - s * .02, hy + s * .08); c.lineTo(x + s * .02, hy + s * .08); c.fill();
+  ink(c, lw * .7); for (let i = -1; i <= 1; i++) {c.beginPath(); c.moveTo(x + i * s * .04, hy + s * .1); c.lineTo(x + i * s * .04, hy + s * .16); c.stroke();}
+  // The horned helm of ice.
+  c.beginPath(); c.ellipse(x, hy - s * .04, s * .18, s * .13, 0, Math.PI, 0); c.closePath(); paint(c, '#bfe6fa', lw);
+  for (const side of [-1, 1]) spike(c, x + side * s * .15, hy - s * .06, s * .2, s * .045, side * .55, '#f2fbff', '#8ccbee', lw * .8);
+  spike(c, x, hy - s * .15, s * .12, s * .04, 0, '#f2fbff', '#8ccbee', lw * .7);
+}
+// A scalloped, furry outline round an ellipse, for the Yeti King.
+function fluff(c, cx, cy, rx, ry, n, amp, rot = 0) {
+  c.beginPath();
+  for (let i = 0; i <= n; i++) {
+    const a = rot + i / n * Math.PI * 2, p = [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry];
+    if (!i) {c.moveTo(...p); continue;}
+    const m = a - Math.PI / n;
+    c.quadraticCurveTo(cx + Math.cos(m) * rx * (1 + amp), cy + Math.sin(m) * ry * (1 + amp), ...p);
+  }
+  c.closePath();
+}
+// The Yeti King: a huge shaggy white beast with a blue face, one fist raised at Leo.
+function yeti(c, x, y, s, t, king) {
+  const fur = '#f2f6fb', shade = '#c3d1e0', skin = '#7d9cc4', lw = Math.max(2, s * .03), breathe = Math.sin(t * 1.8) * s * .012, swing = Math.sin(t * 1.8) * .1;
+  for (const side of [-1, 1]) {
+    fluff(c, x + side * s * .14, y - s * .14, s * .12, s * .14, 7, .14); paint(c, fur, lw);
+    ell(c, x + side * s * .15 - s * .03, y - s * .025, s * .13, s * .05); paint(c, skin, lw);
+  }
+  fluff(c, x + s * .33, y - s * .42, s * .1, s * .21, 7, .16, .3); paint(c, shade, lw);
+  ell(c, x + s * .36, y - s * .21, s * .08, s * .07); paint(c, skin, lw);
+  fluff(c, x, y - s * .48 + breathe, s * .34, s * .36, 14, .08); paint(c, fur, lw);
+  c.fillStyle = '#e1e9f2'; ell(c, x - s * .03, y - s * .34 + breathe, s * .18, s * .16); c.fill();
+  // The raised fist on Leo's side.
+  c.save(); c.translate(x - s * .26, y - s * .58 + breathe); c.rotate(2.25 + swing);
+  fluff(c, 0, s * .14, s * .1, s * .19, 7, .16); paint(c, fur, lw);
+  ell(c, 0, s * .32, s * .1, s * .09); paint(c, skin, lw);
+  ink(c, lw * .7); for (const k of [-.4, .1]) {c.beginPath(); c.moveTo(-s * .06, s * .32 + k * s * .1); c.lineTo(s * .02, s * .32 + k * s * .1); c.stroke();}
+  c.restore();
+  const hx = x - s * .05, hy = y - s * .7 + breathe;
+  ell(c, hx, hy, s * .17, s * .14); paint(c, skin, lw);
+  c.fillStyle = fur;
+  for (let i = 0; i < 6; i++) {const fx = hx - s * .16 + i * s * .064; poly(c, [[fx - s * .04, hy - s * .13], [fx + s * .05, hy - s * .13], [fx + s * .01, hy - s * .05 - (i % 2) * s * .02]]); c.fill();}
+  eyes(c, hx, hy - s * .015, s * .07, s * .045, -1, '#fff', INK);
+  brows(c, hx, hy - s * .015, s * .07, s * .05);
+  c.fillStyle = '#5c7aa3'; ell(c, hx - s * .01, hy + s * .04, s * .035, s * .022); c.fill();
+  c.beginPath(); c.moveTo(hx - s * .1, hy + s * .07); c.quadraticCurveTo(hx, hy + s * .13, hx + s * .09, hy + s * .07); c.closePath(); paint(c, '#2b2244', lw * .8);
+  for (const fx of [hx - s * .06, hx + s * .05]) {poly(c, [[fx - s * .018, hy + s * .1], [fx + s * .018, hy + s * .1], [fx, hy + s * .065]]); paint(c, '#fff', lw * .5);}
+  if (king) crown(c, hx, hy - s * .19, s * .3);
+}
+const MONSTERS = {slime, bat, goblin, skeleton, ogre, dragon, mole, golem, crystal:crystalGolem, frog, monkey, vine:snapper, guardian,
+  ice:iceSlime, wolf, frost:frostSkeleton, yeti};
 
 // ---------- Items, Leo, the cage and badges ----------
 function sword(c, x, y, s, t) {
@@ -885,6 +1157,64 @@ export function drawThrown(c, lay, x, y, t) {
   c.fillStyle = glow; ell(c, 0, 0, P * .3, P * .3); c.fill();
   spike(c, 0, P * .12, P * .26, P * .06, 0, '#dcfffb', '#33cbbd', Math.max(1.5, P * .02));
   c.restore();
+}
+// A torch: a wooden handle with an iron cup and a warm, flickering flame, floating in its glow.
+function torch(c, x, y, s, t) {
+  const cy = y - s * .42 + Math.sin(t * 2.6 + 1.5) * s * .05, lw = Math.max(2, s * .05), f = 1 + Math.sin(t * 14) * .08 + Math.sin(t * 9.3) * .06;
+  const glow = c.createRadialGradient(x, cy - s * .35, 2, x, cy - s * .35, s * .9);
+  glow.addColorStop(0, '#ffb34a88'); glow.addColorStop(1, '#ff8a2e00');
+  c.fillStyle = glow; ell(c, x, cy - s * .35, s * .9, s * .9); c.fill();
+  c.save(); c.translate(x, cy); c.rotate(.18);
+  rr(c, -s * .055, -s * .1, s * .11, s * .52, s * .04); paint(c, '#8a5a32', lw);
+  c.strokeStyle = '#5d6678'; c.lineWidth = lw * 1.4;
+  for (const by of [.12, .28]) {c.beginPath(); c.moveTo(-s * .055, by * s); c.lineTo(s * .055, by * s); c.stroke();}
+  poly(c, [[-s * .14, -s * .22], [s * .14, -s * .22], [s * .08, -s * .06], [-s * .08, -s * .06]]); paint(c, '#5d6678', lw);
+  c.beginPath(); c.moveTo(-s * .13, -s * .22); c.quadraticCurveTo(-s * .17, -s * .44 * f, 0, -s * .66 * f); c.quadraticCurveTo(s * .17, -s * .44 * f, s * .13, -s * .22); c.closePath();
+  paint(c, '#ff8a2e', lw * .8);
+  c.beginPath(); c.moveTo(-s * .065, -s * .23); c.quadraticCurveTo(-s * .085, -s * .38 * f, 0, -s * .5 * f); c.quadraticCurveTo(s * .085, -s * .38 * f, s * .065, -s * .23); c.closePath();
+  c.fillStyle = '#ffe680'; c.fill();
+  c.restore();
+}
+// The torch Leo throws at a frozen monster, tumbling end over end in a ball of fire.
+export function drawFlame(c, lay, x, y, t) {
+  const P = lay.P;
+  c.save(); c.translate(x, y);
+  const glow = c.createRadialGradient(0, 0, 1, 0, 0, P * .34);
+  glow.addColorStop(0, '#fff1b0ee'); glow.addColorStop(.4, '#ff9a3cb0'); glow.addColorStop(1, '#ff5a2400');
+  c.fillStyle = glow; ell(c, 0, 0, P * .34, P * .34); c.fill();
+  c.rotate(t * 10);
+  rr(c, -P * .022, 0, P * .044, P * .17, P * .015); paint(c, '#8a5a32', Math.max(1.2, P * .015));
+  c.fillStyle = '#ff8a2e'; ell(c, 0, -P * .03, P * .075, P * .1); c.fill();
+  c.fillStyle = '#ffe680'; ell(c, 0, -P * .02, P * .04, P * .06); c.fill();
+  c.restore();
+}
+// The block of ice round a frozen monster. `k` (0 to 1) is how much of it is left as it melts.
+function iceBlock(c, x, y, s, k, t) {
+  if (k <= 0) return;
+  const a = s * .3, h = s * 1.12 * k, lw = Math.max(1.5, s * .025);
+  const L = [x - a * 2, y], F = [x, y + a], R = [x + a * 2, y], B = [x, y - a], up = p => [p[0], p[1] - h];
+  c.save(); c.globalAlpha *= Math.min(1, .3 + k * .7);
+  poly(c, [L, F, up(F), up(L)]); c.fillStyle = 'rgba(200,238,255,.4)'; c.fill();
+  poly(c, [F, R, up(R), up(F)]); c.fillStyle = 'rgba(140,204,240,.42)'; c.fill();
+  poly(c, [up(L), up(F), up(R), up(B)]); c.fillStyle = 'rgba(234,249,255,.62)'; c.fill();
+  c.strokeStyle = '#ffffffd8'; c.lineWidth = lw;
+  c.beginPath(); c.moveTo(...up(L)); c.lineTo(...up(F)); c.lineTo(...up(R)); c.moveTo(...F); c.lineTo(...up(F)); c.stroke();
+  c.strokeStyle = '#ffffff90'; c.lineCap = 'round';
+  c.lineWidth = lw * 2.2; c.beginPath(); c.moveTo(L[0] + a * .45, y + a * .1 - h * .2); c.lineTo(L[0] + a * 1.05, y + a * .35 - h * .72); c.stroke();
+  c.lineWidth = lw * 1.1; c.beginPath(); c.moveTo(L[0] + a * .95, y + a * .35 - h * .2); c.lineTo(L[0] + a * 1.3, y + a * .5 - h * .45); c.stroke();
+  // Frost round the foot of the block.
+  c.fillStyle = '#f3f9ff';
+  for (let i = 0; i < 5; i++) {const p = i < 3 ? lerp(L, F, (i + .5) / 3) : lerp(F, R, (i - 2.5) / 2); ell(c, p[0], p[1] - s * .015, s * .07, s * .03); c.fill();}
+  ink(c, lw); c.globalAlpha *= .6; poly(c, [L, F, R, up(R), up(B), up(L)]); c.stroke();
+  c.restore();
+  const tw = (t * .7 + x * .013) % 1;
+  if (tw < .3 && k > .5) {
+    const q = Math.sin(tw / .3 * Math.PI), sx = L[0] + a * .8, sy = y - h * .62;
+    c.save(); c.globalAlpha = q; c.fillStyle = '#ffffff';
+    poly(c, [[sx, sy - s * .09 * q], [sx + s * .02, sy], [sx, sy + s * .09 * q], [sx - s * .02, sy]]); c.fill();
+    poly(c, [[sx - s * .09 * q, sy], [sx, sy - s * .02], [sx + s * .09 * q, sy], [sx, sy + s * .02]]); c.fill();
+    c.restore();
+  }
 }
 // A cursed idol: a squat stone head with glowing eyes and a grim mouth, wrapped in a green curse.
 function idol(c, x, y, s, t) {
@@ -1028,8 +1358,19 @@ function shield(c, x, y, s, t) {
   c.fillStyle = glow; ell(c, x, cy, s * .8, s * .8); c.fill();
   shieldIcon(c, x, cy, s * 1.1, lw);
 }
-// A treasure chest. `open` swings the lid back (0 to 1); an emptied chest shows its dark inside.
-function chest(c, x, y, s, t, open, empty) {
+// A treasure chest. `open` swings the lid back (0 to 1); an emptied chest shows its dark inside. In the crypt a
+// closed chest wears snow on its lid and icicles along its edge.
+function chest(c, x, y, s, t, open, empty, frosty) {
+  chestBody(c, x, y, s, t, open, empty);
+  if (!frosty || open > .4) return;
+  const lid = s * .3, ly = y - s * .46 - open / .4 * lid * .25;
+  c.fillStyle = SNOW;
+  ell(c, x, ly - lid * .9, s * .36, lid * .2); c.fill();
+  ell(c, x - s * .26, ly - lid * .7, s * .16, lid * .17); c.fill();
+  ell(c, x + s * .24, ly - lid * .74, s * .14, lid * .15); c.fill();
+  icicles(c, [x - s * .44, ly], [x + s * .44, ly], s * 1.1, 0, x * .1 + y * .3, '#e4f6ff');
+}
+function chestBody(c, x, y, s, t, open, empty) {
   const lw = Math.max(2, s * .05), w = s * .92, h = s * .46, lid = s * .3, top = y - h;
   if (!open) {
     const glow = c.createRadialGradient(x, y - h, 2, x, y - h, s * .9);
@@ -1114,15 +1455,19 @@ export function drawOccupant(c, lay, room, t, opts = {}) {
   if (room.kind !== 'plate') {c.fillStyle = '#00000040'; ell(c, x, y, s * .34, s * .12); c.fill();}
   // Monsters are drawn facing left; they turn to face Leo when he is on their right.
   if (opts.mirror) {c.translate(x, 0); c.scale(-1, 1); c.translate(-x, 0);}
+  // A monster frozen in ice holds still, tinted blue inside its block.
+  const ice = opts.ice || 0, still = ice > 0 ? 0 : t;
   const art = g => room.kind === 'item' ? room.item === 'sword' ? sword(g, x, y, s, t) : room.item === 'shield' ? shield(g, x, y, s, t)
       : room.item === 'crystal' ? crystal(g, x, y, s, t) : room.item === 'idol' ? idol(g, x, y, s, t) : room.item === 'relic' ? relic(g, x, y, s, t)
-      : potion(g, x, y, s, t, room.value === 3)
-    : room.kind === 'chest' ? chest(g, x, y, s, t, opts.open || 0, opts.empty)
+      : room.item === 'torch' ? torch(g, x, y, s, t) : potion(g, x, y, s, t, room.value === 3)
+    : room.kind === 'chest' ? chest(g, x, y, s, t, opts.open || 0, opts.empty, lay.frost)
     : room.kind === 'plate' ? plate(g, x, y, s, t, opts.pressed)
     : room.kind === 'vendor' ? stall(g, x, y, s, t)
-    : MONSTERS[room.monster](g, x, y, s, t, room.kind === 'boss');
+    : MONSTERS[room.monster](g, x, y, s, still, room.kind === 'boss');
   art(c);
-  if (opts.flash) tinted(c, {x:x - s * 1.1, y:y - s * 1.45, w:s * 2.2, h:s * 1.6}, '#fff', opts.flash * .8, art);
+  const box = {x:x - s * 1.1, y:y - s * 1.45, w:s * 2.2, h:s * 1.6};
+  if (ice > 0) {tinted(c, box, '#bfe6ff', .42 * Math.min(1, ice * 1.5), art); iceBlock(c, x, y, s, ice, t);}
+  if (opts.flash) tinted(c, box, '#fff', opts.flash * .8, art);
   c.restore();
 }
 // The glowing ring Leo stands on, like a hero's spotlight.
@@ -1197,7 +1542,7 @@ export function drawTorches(c, lay, t) {
   const P = lay.P;
   lay.torches.forEach((p, i) => {
     const f = 1 + Math.sin(t * 13 + i * 2.1) * .12 + Math.sin(t * 7.3 + i) * .08;
-    const [halo, outer, inner] = lay.lamps ? ['#5ff5e0', '#2fe0c8', '#e6fffb'] : ['#ffcf6a', '#ff8a2e', '#ffe680'];
+    const [halo, outer, inner] = lay.lamps ? ['#5ff5e0', '#2fe0c8', '#e6fffb'] : lay.frost ? ['#8fdcff', '#3fa8ff', '#eefbff'] : ['#ffcf6a', '#ff8a2e', '#ffe680'];
     const glow = c.createRadialGradient(p.x, p.y - P * .08, 1, p.x, p.y - P * .08, P * .7);
     glow.addColorStop(0, halo + '50'); glow.addColorStop(1, halo + '00');
     c.fillStyle = glow; c.fillRect(p.x - P * .7, p.y - P * .78, P * 1.4, P * 1.4);
@@ -1222,6 +1567,18 @@ export function drawAmbient(c, lay, castle, t) {
     c.restore();
     return;
   }
+  // Snow drifts down through the crypt, big flakes nearer and slower than the small ones.
+  if (theme.frost) {
+    c.fillStyle = theme.mote;
+    for (let i = 0; i < Math.round(n * 1.3); i++) {
+      const r = 1 + wave(i * 1.9) * 2.6, speed = 14 + r * 9, span = H + 60;
+      const y = (t * speed + wave(i * 5.1) * span) % span - 30, x = wave(i * 3.3) * lay.width + Math.sin(t * .7 + i * 1.7) * 22;
+      c.globalAlpha = .25 + wave(i * 7.7) * .5;
+      ell(c, x, y, r, r); c.fill();
+    }
+    c.restore();
+    return;
+  }
   c.fillStyle = theme.mote;
   for (let i = 0; i < n; i++) {
     const speed = (theme.embers ? 34 : 12) * (.5 + wave(i * 2.3)), span = H + 60;
@@ -1234,15 +1591,20 @@ export function drawAmbient(c, lay, castle, t) {
   c.restore();
 }
 const BADGES = {leo:['#2f7bff', '#fff'], monster:['#e3303f', '#fff'], boss:['#a8122b', '#fff'], add:['#3fcf91', INK], times:['#a77bff', '#fff'],
-  shield:['#4f8cff', '#fff'], gold:['#ffcf49', INK], crystal:['#36d6c6', INK], minus:['#3b2a55', '#d4ff7a']};
+  shield:['#4f8cff', '#fff'], gold:['#ffcf49', INK], crystal:['#36d6c6', INK], minus:['#3b2a55', '#d4ff7a'], frozen:['#dff4ff', '#123a5e'], torch:['#ff9f2e', INK]};
 export function badge(c, x, y, text, size, kind, pulse = 0) {
   const [fill, color] = BADGES[kind];
   c.save();
   c.font = 'italic 900 '+size+'px '+FONT;
   const w = c.measureText(text).width + size * .75, h = size * 1.12;
   c.translate(x, y - h / 2); c.scale(1 + pulse * .25, 1 + pulse * .25);
+  // A frozen monster's badge is a slab of ice with icicles hanging from it.
+  if (kind === 'frozen') for (const [f, len] of [[-.3, .34], [-.08, .22], [.22, .4]]) {
+    poly(c, [[f * w - size * .1, h * .4], [f * w + size * .1, h * .4], [f * w, h / 2 + size * len]]); c.fillStyle = fill; c.fill(); ink(c, Math.max(1.5, size * .07)); c.stroke();
+  }
   rr(c, -w / 2, -h / 2, w, h, h * .3);
   c.fillStyle = fill; c.fill(); ink(c, Math.max(2, size * .1)); c.stroke();
+  if (kind === 'frozen') {c.fillStyle = '#ffffffc0'; rr(c, -w / 2 + h * .25, -h / 2 + h * .14, w * .4, h * .13, h * .06); c.fill();}
   if (kind === 'boss') {crown(c, -w / 2 + 2, -h / 2 + 3, size * .62);}
   c.fillStyle = color; c.textAlign = 'center'; c.textBaseline = 'middle';
   c.fillText(text, 0, size * .05);
@@ -1263,11 +1625,12 @@ export function highlight(c, lay, id, t, open) {
   c.stroke();
   c.restore();
 }
-// While Leo holds a crystal ready, monsters he could split get a dashed cyan ring.
-export function aimGlow(c, lay, id, t) {
+// While Leo holds a crystal ready, monsters he could split get a dashed cyan ring; with a torch, frozen ones get an
+// orange ring.
+export function aimGlow(c, lay, id, t, warm = false) {
   c.save();
   diamond(c, lay, id, .01);
-  c.strokeStyle = '#9ff7ee'; c.shadowColor = '#2fe0c8'; c.shadowBlur = 12; c.lineWidth = Math.max(2.5, lay.P * .035);
+  c.strokeStyle = warm ? '#ffc46b' : '#9ff7ee'; c.shadowColor = warm ? '#ff8a2e' : '#2fe0c8'; c.shadowBlur = 12; c.lineWidth = Math.max(2.5, lay.P * .035);
   c.setLineDash([lay.P * .12, lay.P * .08]); c.lineDashOffset = -t * lay.P * .3;
   c.stroke();
   c.restore();
