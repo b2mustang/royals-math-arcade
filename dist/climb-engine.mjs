@@ -25,7 +25,12 @@ export const CASTLES = [
   // Leo sliding down to whatever waits at the bottom.
   {name:'Frozen Crypt', skill:'Round and estimate', start:[14, 20], rooms:[14, 15, 16, 17, 18], small:[.1, .22],
     swords:[1, 1, 2, 2, 2], doubles:[0, 0, 1, 1, 1], triples:[0, 0, 0, 0, 0], gates:[1, 1, 1, 2, 2], facts:false, boss:'yeti',
-    ranks:['ice', 'wolf', 'frost'], frost:true}
+    ranks:['ice', 'wolf', 'frost'], frost:true},
+  // Sunken Library monsters show two-step page puzzles, and the tide rises one level every few moves (`tide`, per
+  // tower), carrying off any treasure chest it reaches.
+  {name:'Sunken Library', skill:'Two-step problems', start:[12, 18], rooms:[14, 15, 16, 17, 18], small:[.1, .22],
+    swords:[1, 1, 2, 2, 2], doubles:[0, 0, 1, 1, 1], triples:[0, 0, 0, 0, 0], gates:[1, 1, 1, 2, 2], facts:'steps', boss:'kraken',
+    ranks:['worm', 'paper', 'jelly'], tide:[3, 3, 3, 2, 2]}
 ];
 const RANKS = ['slime', 'bat', 'goblin', 'skeleton', 'ogre'];
 
@@ -69,8 +74,76 @@ function minusFor(r, value) {
 // hundred from there, so "about 40" is anything from 35 to 44 and "about 300" anything from 250 to 349.
 export const about = n => n < 150 ? Math.round(n / 10) * 10 : Math.round(n / 100) * 100;
 export const aboutRange = a => a <= 150 ? [a - 5, a + 4] : [a - 50, a + 49];
-// A monster worth about `value`, always below Leo's power. In Dragon Keep and the temple most show a fact instead.
-function monsterFor(r, value, power, facts) {
+// In the Sunken Library a monster's number is the answer to a two-step page puzzle. Multiplying and dividing come
+// before adding and subtracting unless brackets say otherwise, so 2 + 3 × 4 is 14. The first tower sticks to × with
+// + or −; division joins in the second and brackets in the third. Each puzzle keeps its middle step (`work`) for the
+// message after the fight: 2 + 3 × 4 = 2 + 12 = 14.
+const PUZZLES = [
+  ['times-plus', 'times-minus', 'plus-times', 'plus-times'],
+  ['times-plus', 'times-minus', 'plus-times', 'plus-times', 'minus-times', 'divide-plus'],
+  ['times-plus', 'times-minus', 'plus-times', 'plus-times', 'minus-times', 'divide-plus', 'brackets-plus', 'brackets-minus']
+];
+const FACTORS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 20, 30, 40, 50, 60, 70, 80, 90, 100, 200, 300, 400, 500, 600, 700, 800, 900];
+// How big the added or taken-away part of a puzzle may be, so the multiplying does most of the work.
+const leeway = v => v < 20 ? 9 : v < 100 ? 19 : v < 400 ? 49 : 99;
+const choose = (r, list) => list[Math.floor(r() * list.length)];
+function puzzle(r, v, form) {
+  const facts = (lo, hi) => {
+    const out = [];
+    for (let a = 2; a <= 9; a++) for (const b of FACTORS) if (a * b >= lo && a * b <= hi) out.push([a, b]);
+    return out;
+  };
+  const times = ([a, b]) => r() < .5 ? a+' × '+b : b+' × '+a;
+  if (form === 'times-plus' || form === 'plus-times') {
+    const fits = facts(v - leeway(v), v - 1);
+    if (!fits.length) return null;
+    const ab = choose(r, fits), p = ab[0] * ab[1], c = v - p;
+    return form === 'times-plus' ? {label:times(ab)+' + '+c, work:p+' + '+c} : {label:c+' + '+times(ab), work:c+' + '+p};
+  }
+  if (form === 'times-minus') {
+    const fits = facts(v + 1, v + leeway(v));
+    if (!fits.length) return null;
+    const ab = choose(r, fits), p = ab[0] * ab[1];
+    return {label:times(ab)+' − '+(p - v), work:p+' − '+(p - v)};
+  }
+  if (form === 'minus-times') {
+    // A small times fact taken from a round number when one works: 370 − 5 × 5.
+    const fits = facts(4, Math.max(12, Math.min(81, v))).filter(([, b]) => b <= 9), round = fits.filter(([a, b]) => (v + a * b) % (v < 40 ? 5 : 10) === 0);
+    const ab = choose(r, round.length && r() < .8 ? round : fits), p = ab[0] * ab[1];
+    return {label:(v + p)+' − '+ab[0]+' × '+ab[1], work:(v + p)+' − '+p};
+  }
+  if (form === 'divide-plus') {
+    const fits = [];
+    for (const q of FACTORS.slice(0, 19)) for (let b = 2; b <= 9; b++) if (v - q >= 1 && v - q <= leeway(v) && q * b <= (q <= 12 ? 100 : 900)) fits.push([q, b]);
+    if (!fits.length) return null;
+    const [q, b] = choose(r, fits);
+    return {label:(q * b)+' ÷ '+b+' + '+(v - q), work:q+' + '+(v - q)};
+  }
+  // Brackets: a sum or difference, then times a small number.
+  const fits = [];
+  for (let k = 2; k <= 9; k++) if (v % k === 0 && v / k >= (form === 'brackets-plus' ? 5 : 3) && v / k <= 60) fits.push(k);
+  if (!fits.length) return null;
+  const k = choose(r, fits), s = v / k;
+  let a, b;
+  if (form === 'brackets-plus') {
+    if (s >= 20 && s % 10) {a = s - s % 10; b = s % 10;}
+    else {a = 2 + Math.floor(r() * (s - 3)); b = s - a;}
+  } else {b = 2 + Math.floor(r() * 8); a = s + b;}
+  const inside = '('+a+(form === 'brackets-plus' ? ' + ' : ' − ')+b+')';
+  return {label:r() < .7 ? inside+' × '+k : k+' × '+inside, work:s+' × '+k};
+}
+function stepsFor(r, value, index) {
+  const forms = PUZZLES[Math.min(index, PUZZLES.length - 1)];
+  for (let tries = 0; tries < 8; tries++) {
+    const p = puzzle(r, value, choose(r, forms));
+    if (p) return {value, ...p};
+  }
+  return null;
+}
+// A monster worth about `value`, always below Leo's power. In Dragon Keep, the temple and the library most show a fact
+// or puzzle instead.
+function monsterFor(r, value, power, facts, index) {
+  if (facts === 'steps') return (r() < .85 && stepsFor(r, value, index)) || {value, label:String(value)};
   if (facts === 'minus') return r() < .7 ? minusFor(r, value) : {value, label:String(value)};
   if (facts && r() < .85) {
     const fact = factFor(r, Math.max(1, Math.round(value * .8)), Math.min(power - 1, Math.max(value, Math.round(value * 1.2))));
@@ -200,8 +273,9 @@ function build(r, castle, index, seed) {
       // The first few fights are close ones, while the numbers are still small.
       const f = kind === 'gate' ? .58 + r() * .3 : fights++ < 3 ? .3 + r() * .35 : cfg.small[0] + r() * (cfg.small[1] - cfg.small[0]);
       const value = Math.max(1, Math.min(power - 1, Math.round(power * f)));
-      const m = monsterFor(r, value, power, cfg.facts);
+      const m = monsterFor(r, value, power, cfg.facts, index);
       Object.assign(room, {kind:'monster', value:m.value, label:m.label});
+      if (m.work) room.work = m.work;
       // In the crypt many monsters past the first few are frozen, and most gate monsters.
       if (cfg.frost && m.value >= 15 && r() < (kind === 'gate' ? .8 : index ? .55 : .45)) room.frozen = about(m.value);
       power += m.value;
@@ -232,7 +306,7 @@ function build(r, castle, index, seed) {
   const bossRoom = {kind:'boss', value:boss, label:String(boss), monster:cfg.boss, ...map.boss};
   const spread = sprawl(r, castle, index, home, rooms, bossRoom, start, after);
   if (!spread) return null;
-  return {castle, index, seed, start, ...spread, best:power};
+  return {castle, index, seed, start, ...spread, best:power, ...(cfg.tide ? {tide:cfg.tide[index]} : {})};
 }
 
 // ---------- Spreading the tower out ----------
@@ -405,6 +479,8 @@ function sprawl(r, castle, index, home, core, bossRoom, start, after) {
     if (!spot) return;
     const power = est.get(spot), x = r();
     if (what === 'chest') Object.assign(spot, {kind:'chest', label:'?', loot:x < .6 ? {type:'gold', value:between(r, 6, 12)} : upgrade(power)});
+    // In the library every find is packed in a chest, for the tide to carry off if Leo is too slow.
+    else if (cfg.tide) Object.assign(spot, {kind:'chest', label:'?', loot:upgrade(power)});
     else setUpgrade(spot, upgrade(power));
   });
   // In the temple, cursed idols stand at the mouths of side paths with a golden relic at the far end, worth more than
@@ -517,7 +593,8 @@ export function mathText(before, room, after) {
   return before+' + '+room.value+' = '+after;
 }
 export const NAMES = {slime:'slime', bat:'bat', goblin:'goblin', skeleton:'skeleton', ogre:'ogre', dragon:'dragon', mole:'mole miner', golem:'rock golem', crystal:'crystal golem',
-  frog:'stone frog', monkey:'temple monkey', vine:'snapping vine', guardian:'stone guardian', ice:'ice slime', wolf:'snow wolf', frost:'frost skeleton', yeti:'Yeti King'};
+  frog:'stone frog', monkey:'temple monkey', vine:'snapping vine', guardian:'stone guardian', ice:'ice slime', wolf:'snow wolf', frost:'frost skeleton', yeti:'Yeti King',
+  worm:'bookworm', paper:'paper bat', jelly:'ink jellyfish', kraken:'Ink Kraken'};
 const ITEMS = {crystal:'splitting crystal', idol:'cursed idol', relic:'golden relic', torch:'torch'};
 export function roomName(room) {
   if (room.kind === 'item') return ITEMS[room.item] || room.item;

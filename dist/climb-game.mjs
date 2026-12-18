@@ -1,7 +1,7 @@
 import {TOWERS, CASTLES, START, makeTower, newSeed, strike, split, mathText, roomName, openGround, region, reachable, route, aboutRange} from './climb-engine.mjs';
 import {H, layout, edgeSpot, centerSpot, occupantSpot, cageSpot, leoHeight, monsterSize, reachOf, roomBox, badgeSize, paintBackdrop, dropBackdrop,
   drawOccupant, drawRing, drawWisp, drawLeo, drawCage, drawTorches, drawAmbient, drawVeil, badge, badgeFor, badgeWidth, highlight, reachGlow,
-  clearedMark, drawEffects, drawThrown, aimGlow, drawVines, drawCurse, drawFlame, preload} from './climb-art.mjs';
+  clearedMark, drawEffects, drawThrown, aimGlow, drawVines, drawCurse, drawFlame, drawWater, drawFlyers, preload} from './climb-art.mjs';
 
 const CASTLE_KEY = 'kh-royals-castle-climb-castle-v1';
 const BEST_KEY = 'kh-royals-castle-climb-best-v1';
@@ -19,7 +19,8 @@ const artwork = {
   shield:'<path d="M5 4h14v7.5c0 4.6-3.3 7.6-7 9.5-3.7-1.9-7-4.9-7-9.5z" fill="#4f8cff" stroke="#1c1630" stroke-width="2"/><path d="m12 8 1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 14.2l-2.5 1.4.6-2.8L8 10.9l2.8-.3z" fill="#fff4c2" stroke="none"/>',
   shop:'<path d="M4 10h16l-1.5-5h-13zM5 10v9h14v-9M9 19v-5h6v5"/>',
   crystal:'<path d="M12 2.5 6.5 9 12 21.5 17.5 9z" fill="#7ff5ea" stroke="#1c1630" stroke-width="2"/><path d="M12 2.5 9.5 9 12 21.5M6.5 9h11" stroke="#1c1630" stroke-width="1.3" fill="none"/>',
-  torch:'<path d="M10.2 13h3.6l-.9 8.5h-1.8z" fill="#8a5a32" stroke="#1c1630" stroke-width="1.6"/><path d="M8.6 10.6h6.8l-1.3 2.6H9.9z" fill="#5d6678" stroke="#1c1630" stroke-width="1.6"/><path d="M12 2c2.8 2.6 4.2 4.7 4.2 6.5 0 1.4-.6 2.1-1 2.1H8.8c-.4 0-1-.7-1-2.1 0-1.6 1-3 2-4 .2 1.3.8 2 1.6 2.2-.4-1.5-.2-3.1.6-4.7z" fill="#ff9f2e" stroke="#1c1630" stroke-width="1.6"/><path d="M12 6.6c1 1 1.6 2 1.6 2.9 0 .6-.3 1-.6 1h-2c-.3 0-.6-.4-.6-1 0-.9.6-1.9 1.6-2.9z" fill="#ffe680" stroke="none"/>'
+  torch:'<path d="M10.2 13h3.6l-.9 8.5h-1.8z" fill="#8a5a32" stroke="#1c1630" stroke-width="1.6"/><path d="M8.6 10.6h6.8l-1.3 2.6H9.9z" fill="#5d6678" stroke="#1c1630" stroke-width="1.6"/><path d="M12 2c2.8 2.6 4.2 4.7 4.2 6.5 0 1.4-.6 2.1-1 2.1H8.8c-.4 0-1-.7-1-2.1 0-1.6 1-3 2-4 .2 1.3.8 2 1.6 2.2-.4-1.5-.2-3.1.6-4.7z" fill="#ff9f2e" stroke="#1c1630" stroke-width="1.6"/><path d="M12 6.6c1 1 1.6 2 1.6 2.9 0 .6-.3 1-.6 1h-2c-.3 0-.6-.4-.6-1 0-.9.6-1.9 1.6-2.9z" fill="#ffe680" stroke="none"/>',
+  wave:'<path d="M2.5 9.5c2.4 0 2.4-2 4.8-2s2.4 2 4.7 2 2.4-2 4.7-2 2.4 2 4.8 2M2.5 15.5c2.4 0 2.4-2 4.8-2s2.4 2 4.7 2 2.4-2 4.7-2 2.4 2 4.8 2"/>'
 };
 function icon(type) {
   return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'+artwork[type]+'</svg>';
@@ -86,6 +87,7 @@ function createSound() {
     sizzle() {play((a, t) => {tone(a, 3200, t, .5, 'sawtooth', .015, 1800); tone(a, 2400, t + .05, .55, 'square', .012, 1200); tone(a, 520, t, .3, 'triangle', .05, 900);});},
     shatter() {play((a, t) => [2637, 3520, 2093, 3136, 2794].forEach((f, i) => tone(a, f, t + i * .035, .16, 'triangle', .05, f * .8)));},
     whoosh() {play((a, t) => {tone(a, 900, t, .45, 'sawtooth', .02, 260); tone(a, 1400, t + .03, .4, 'sine', .04, 500);});},
+    splash() {play((a, t) => {tone(a, 520, t, .35, 'sine', .06, 180); tone(a, 1300, t + .04, .25, 'triangle', .03, 600); tone(a, 260, t + .12, .5, 'sine', .05, 110);});},
     close() {audio?.close?.().catch?.(() => {});}
   };
 }
@@ -104,6 +106,9 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   let torches = 0, lighting = false, melted = new Set();
   // The temple's pressure plates Leo has stepped on, so their secret rooms are open.
   let opened = new Set();
+  // The library's tide: platforms Leo has taken this tower (each is a move), how many levels the water has risen (and
+  // the height drawn, which catches up), the chests it carried off and when each started drifting away.
+  let moves = 0, water = 0, shownWater = 0, washed = new Set(), drifts = [];
   let anim = null, hover = null, overlay = '', exitCallback = null, modeBeforeExit = '';
   let started = false, finished = false, disposed = false, newBest = false;
   let width = 960, scale = 1, lastFrame = 0, frameId = 0, shake = 0, lastMath = '', usingKeys = false;
@@ -127,7 +132,8 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
           <div class="cl-purse"><small>Pack</small><div><span class="cl-gold" title="Gold">${icon('coin')}<strong data-gold>0</strong><span class="cl-sr"> gold</span></span>
             <span class="cl-shields" title="Shields" hidden>${icon('shield')}<strong data-shields>0</strong><span class="cl-sr"> shields</span></span>
             <span class="cl-crystals" role="group" aria-label="Splitting crystals" hidden></span>
-            <span class="cl-torches" role="group" aria-label="Torches" hidden></span></div></div>
+            <span class="cl-torches" role="group" aria-label="Torches" hidden></span>
+            <span class="cl-tide" hidden>${icon('wave')}<strong data-tide>3</strong><span class="cl-sr" data-tide-words></span></span></div></div>
           <div class="cl-meter"><div><small>Towers</small><span data-count></span></div><div class="cl-slots" aria-hidden="true">${'<i></i>'.repeat(TOWERS)}</div></div>
           <div class="cl-tools">
             <button type="button" class="cl-tool" data-action="restart" aria-label="Start this tower over" title="Start this tower over">${icon('restart')}</button>
@@ -166,6 +172,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   const mines = () => Boolean(CASTLES[castle].crystals);
   const temple = () => Boolean(CASTLES[castle].idols);
   const crypt = () => Boolean(CASTLES[castle].frost);
+  const library = () => Boolean(CASTLES[castle].tide);
   const startHint = () => towerIndex === 0 && castle === 0
     ? 'Tap a glowing platform next to Leo. He beats a monster only if its number is lower than his power. Chests hold gold for Tally’s shop.'
     : towerIndex === 0 && mines()
@@ -174,9 +181,12 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
         ? 'Welcome to the Mossy Temple Ruins! Monsters show a subtraction: work it out, then pick one lower than Leo’s power. Cursed idols take power but guard golden relics.'
       : towerIndex === 0 && crypt()
         ? 'Welcome to the Frozen Crypt! Frozen monsters show only about how strong they are: about 40 means 35 to 44. Find a torch to melt the ice and see the real number.'
+      : towerIndex === 0 && library()
+        ? 'Welcome to the Sunken Library! Monsters show page puzzles: multiply before you add, so 2 + 3 × 4 = 14. The tide rises every few moves and carries off any chest it reaches.'
       : mines() ? 'Explore the mines: beat monsters with lower numbers, split big ones with crystals, and shop with Tally before the boss at the top.'
       : temple() ? 'Explore the temple: subtract to size up each monster, trade an idol’s curse for its relic, and find the sun plate that opens a secret room.'
       : crypt() ? 'Explore the crypt: fight a frozen monster only when even its biggest possible number is lower than Leo’s power, and look before you slide down a chute.'
+      : library() ? 'Explore the library: solve each page puzzle in the right order, and open the low chests before the tide carries them off.'+(towerIndex === 3 ? ' The tide comes in faster now!' : '')
       : 'Explore the castle: beat monsters with lower numbers, open chests and shop for upgrades before the boss at the top.';
 
   // ---------- Towers ----------
@@ -184,6 +194,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   function buildTower(index, keepRetry = false, again = false) {
     if (again) {({gold, shields, torches} = entry); crystals = [...entry.crystals];} else entry = {gold, shields, crystals:[...crystals], torches};
     aiming = null; opened = new Set(); lighting = false; melted = new Set();
+    moves = 0; water = 0; shownWater = 0; washed = new Set(); drifts = [];
     towerIndex = index;
     tower = makeTower(castle, index, seed);
     power = shownPower = tower.start;
@@ -233,6 +244,11 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   // The ice of a crypt chute: Leo can't stop on it. Knocked back onto it, he tumbles all the way to the top.
   const slick = id => Boolean(tower.rooms[id]?.slide);
   const offIce = id => slick(id) ? tower.rooms[id].slide[0] : id;
+  // The library's tide rises a level every `tower.tide` moves, until it is a few levels short of the boss.
+  const rising = () => Boolean(tower.tide) && water < tower.levels - 3;
+  const tideLeft = () => tower.tide - moves % tower.tide;
+  // A chest the tide will reach when it next rises.
+  const soaked = room => rising() && room.kind === 'chest' && !ground.has(room.id) && room.level < water + 1;
   // Where Leo stands, and anything he could walk to, fight or open from there.
   function refreshReach() {reach = region(tower, ground);}
   const canWalk = id => ground.has(id) && reach.has(id) && id !== leoNode;
@@ -251,12 +267,13 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     if (room.kind === 'plate') return where+': pressure plate'+(opened.has(room.opens) ? ', pressed' : reach.has(id) ? '. Step on it to open a secret room' : '. Leo can’t get there yet');
     if (room.kind === 'empty') return where+': empty landing'+(reach.has(id) ? '' : '. Leo can’t get there yet');
     if (room.kind === 'vendor') return where+': Tally the trader’s shop'+(reach.has(id) ? '' : '. No stairs reach it yet');
+    if (washed.has(id)) return where+': empty platform. The tide carried its chest away';
     if (cleared(id)) return where+': '+(room.kind === 'chest' ? 'opened chest' : 'cleared');
     const what = room.kind === 'item' ? (room.op === 'minus' ? 'cursed idol, takes away '+room.value+' power' : room.item === 'relic' ? 'golden relic, adds '+room.value
         : room.op === 'add' ? 'sword, adds '+room.value : room.op === 'times' ? 'potion, multiplies by '+room.value
         : room.op === 'crystal' ? 'splitting crystal, splits a monster into '+room.value+' equal pieces'
         : room.op === 'torch' ? 'torch, melts the ice on one frozen monster' : 'shield, blocks one monster that is too strong')
-      : room.kind === 'chest' ? 'treasure chest'
+      : room.kind === 'chest' ? 'treasure chest'+(soaked(room) ? ', the tide reaches it '+(tideLeft() === 1 ? 'after the next move' : 'in '+tideLeft()+' moves') : '')
       : frozen(room) ? 'frozen '+roomName(room)+', power about '+room.frozen+', so anywhere from '+range(room).join(' to ')
       : roomName(room)+', power '+room.label;
     return where+': '+what+(canTake(id) ? '' : '. No stairs to it yet');
@@ -299,7 +316,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     el('[data-shields]').textContent = String(shields);
     el('.cl-shields').hidden = !shields;
     el('.cl-shields .cl-sr').textContent = shields === 1 ? ' shield' : ' shields';
-    el('.cl-hud').classList.toggle('cl-mines', mines() || crypt());
+    el('.cl-hud').classList.toggle('cl-mines', mines() || crypt() || library());
     const gems = el('.cl-crystals'), off = !started || finished || Boolean(overlay) || Boolean(anim), key = crystals.join()+'|'+aiming+'|'+off;
     if (gems.dataset.key !== key) {
       const focused = document.activeElement?.closest?.('[data-crystal]')?.dataset.crystal;
@@ -315,6 +332,14 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       flames.innerHTML = torches ? '<button type="button" class="cl-crystal cl-torch" data-torch aria-pressed="'+lighting+'"'+(off ? ' disabled' : '')+
         ' aria-label="Torch, melts the ice on a frozen monster. Leo has '+torches+'" title="Tap, then tap a frozen monster to melt its ice">'+icon('torch')+'×'+torches+'</button>' : '';
       if (focused) flames.querySelector('[data-torch]')?.focus({preventScroll:true});
+    }
+    const tide = el('.cl-tide'), left = rising() ? tideLeft() : 0;
+    tide.hidden = !left;
+    if (left) {
+      el('[data-tide]').textContent = String(left);
+      tide.title = left === 1 ? 'The tide rises after the next move' : 'The tide rises in '+left+' moves';
+      el('[data-tide-words]').textContent = left === 1 ? ' move until the tide rises' : ' moves until the tide rises';
+      tide.toggleAttribute('data-soon', left === 1);
     }
     slots.forEach((slot, i) => slot.className = results[i] || (i === towerIndex && started && !finished ? 'now' : ''));
     el('[data-action="restart"]').disabled = !started || finished || Boolean(overlay) || Boolean(anim) || !touched;
@@ -464,7 +489,9 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     }
   }
   function floatText(text, x, y, color, size = 34) {fx.texts.push({text, x, y, color, size, age:0, life:1.2});}
-  function factNote(room) {return room.label === String(room.value) ? '' : room.label+' = '+room.value+'. ';}
+  // A monster's number as its fact or puzzle worked out, with a page puzzle's middle step: 2 + 3 × 4 = 2 + 12 = 14.
+  const worked = room => room.label === String(room.value) ? String(room.value) : room.label+' = '+(room.work ? room.work+' = ' : '')+room.value;
+  function factNote(room) {return room.label === String(room.value) ? '' : worked(room)+'. ';}
   const iceNote = room => 'Leo smashed the ice: about '+room.frozen+' was really '+room.value+'. ';
   const goldText = () => gold === 1 ? '1 gold' : gold+' gold';
   function finish(a) {
@@ -592,6 +619,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     } else if (a.type === 'collect' || a.type === 'defeat' || a.type === 'open' || a.type === 'curse') {
       ground.add(a.to); refreshReach();
       leoNode = a.to;
+      if (room.kind !== 'boss') tideStep();
       if (room.kind === 'boss') {
         anim = {type:'free', t:0, dur:1.7, to:a.to};
         sound.fanfare();
@@ -628,6 +656,25 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       sound.bonk();
       shake = reducedMotion.matches ? 0 : 1;
       try {navigator.vibrate?.(80);} catch {}
+    }
+  }
+  // Each platform Leo takes is a move. Every few moves the library's tide rises a level and carries off any chest it
+  // reaches; the chest's platform is left as open ground.
+  function tideStep() {
+    if (!rising()) return;
+    moves++;
+    if (moves % tower.tide) return;
+    water++;
+    sound.splash();
+    const now = performance.now() / 1000, lost = tower.rooms.filter(r => r.kind === 'chest' && !ground.has(r.id) && r.level < water);
+    for (const room of lost) {
+      washed.add(room.id); ground.add(room.id); drifts.push({id:room.id, at:now});
+      const p = occupantSpot(lay, room.id);
+      burst(p.x, p.y - lay.P * .3, ['#d8fff8', '#9ff0e4', '#ffffff'], 14, false);
+    }
+    if (lost.length) {
+      refreshReach();
+      message.textContent += ' '+(lost.length === 1 ? 'Splash! The tide rose and carried off a treasure chest.' : 'Splash! The tide rose and carried off '+lost.length+' treasure chests.');
     }
   }
   // The pieces of a split monster stand in a row across the platform's widest line (corner to corner), nudged away
@@ -761,11 +808,12 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     const detail = cut
       ? room.value+' ÷ '+cut.d+' = '+cut.piece+'. Each piece '+compare(cut.piece)+' Leo’s '+before+'.'
       : iced ? 'About '+room.frozen+' was really '+room.value+', and '+room.value+' '+compare(room.value)+' Leo’s '+before+'.'
-      : what+'’s '+(room.label === String(room.value) ? room.value : room.label+' = '+room.value)+' '+compare(room.value)+' Leo’s '+before+'.';
+      : what+'’s '+worked(room)+' '+compare(room.value)+' Leo’s '+before+'.';
     const left = tower.rooms.filter(r => r.kind === 'monster' && !ground.has(r.id)).length;
     const tip = cut ? 'More pieces make smaller pieces. Try a crystal that splits into more pieces, or grow stronger first.'
       : iced ? 'About '+room.frozen+' means anything from '+range(room).join(' to ')+'. Fight a frozen monster only when '+range(room)[1]+' is lower than Leo’s power, or melt its ice with a torch first.'
       : room.guard && room.monster === 'crystal' ? 'Crystal golems are too big to beat whole. Tap a splitting crystal in Leo’s pack, then the golem, to break it into equal pieces.'
+      : room.work ? puzzleTip(room)
       : room.label.includes('−') ? 'Work out each subtraction before you fight, and pick monsters whose answer is lower than Leo’s power.'
       : room.kind === 'boss' && left
       ? 'Beat the other monsters first to grow stronger.'
@@ -774,6 +822,12 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
         : 'Leo needs a higher number than the monster. Try smaller monsters first, or find chests and upgrades.';
     say(detail+' '+tip, 'wrong');
     changeOverlay('lost', '', {detail, tip});
+  }
+  // What to remember about a page puzzle after losing to it. Skipping the brackets makes a monster look weaker than it
+  // is, so that tip shows the puzzle without them next to the right working.
+  function puzzleTip(room) {
+    if (room.label.includes('(')) return 'Work out the brackets first: '+room.label+' is '+room.work+', not '+room.label.replace(/[()]/g, '')+'.';
+    return 'Work out each page puzzle before you fight: multiply and divide first, then add and take away.';
   }
   function towerWon() {
     results[towerIndex] = retried ? 'retry' : 'clean';
@@ -803,6 +857,8 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
         '<li><b class="cl-chip cl-chip-minus">−8</b><b class="cl-chip cl-chip-add">+20</b><span>Cursed idols take power away but guard golden relics worth more. A carved sun plate opens a secret room.</span></li>' : '')+
       (crypt() ? '<li><b class="cl-chip cl-chip-frozen">about 40</b><span>Frozen monsters show a rounded number. About 40 is anything from 35 to 44, and about 300 anything from 250 to 349. Fight one only when its biggest number is lower than Leo’s power.</span></li>'+
         '<li><b class="cl-chip cl-chip-torch">'+icon('torch')+'</b><span>A torch melts the ice to show the real number. Leo slides down icy chutes until something stops him, so look before he slides.</span></li>' : '')+
+      (library() ? '<li><b class="cl-chip cl-chip-monster">2 + 3 × 4</b><span>Library monsters show a page puzzle. Do brackets first, then × and ÷, then + and −: 2 + 3 × 4 = 2 + 12 = 14.</span></li>'+
+        '<li><b class="cl-chip cl-chip-tide">'+icon('wave')+'</b><span>The tide rises every few moves and carries off any chest it reaches. Open the low chests before the water gets there.</span></li>' : '')+
       (mines() ? '<li><b class="cl-chip cl-chip-crystal">÷3</b><span>A splitting crystal breaks a monster into equal pieces. Tap it in Leo’s pack, then a monster: if one piece is lower than his power, he beats them all.</span></li>' : '')+
       '<li><b class="cl-chip cl-chip-boss">'+icon('crown')+'</b><span>Climb the stairs to the boss at the top and free the lamb.</span></li></ul>';
   }
@@ -1012,8 +1068,10 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     const land = anim?.type === 'collect' ? Math.max(0, .1 - anim.t) : 0;
     return {...pose, ...p, squash:land};
   }
-  function occupantOpts(room, leo) {
+  function occupantOpts(room, leo, now) {
     const opts = {}, p = occupantSpot(lay, room.id);
+    // A chest the tide reaches next starts to bob, more and more as the water nears it.
+    if (soaked(room)) opts.dy = -Math.abs(Math.sin(now * 3.4)) * lay.P * (tideLeft() === 1 ? .07 : .025);
     // Monsters turn to face Leo once he is clearly on their right.
     opts.mirror = room.kind !== 'chest' && room.kind !== 'vendor' && !frozen(room) && leo.x > p.x + lay.P * .3;
     if (room.frozen !== undefined) opts.ice = frozen(room) ? 1 : 0;
@@ -1045,6 +1103,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     const spanX = lay.mapW - lay.width, spanY = lay.mapH - H;
     const fx0 = spanX > 0 ? camX / spanX * (layers.farW - lay.width) : 0, fy0 = spanY > 0 ? camY / spanY * (layers.farH - H) : 0;
     ctx.drawImage(layers.far, -fx0, -fy0, layers.far.width / layers.scale, layers.far.height / layers.scale);
+    drawFlyers(ctx, lay, castle, now);
     ctx.setTransform(scale, 0, 0, scale, jx - camX * scale, jy - camY * scale);
     ctx.drawImage(layers.map, 0, 0, layers.map.width / layers.mapScale, layers.map.height / layers.mapScale);
     drawTorches(ctx, lay, now);
@@ -1071,6 +1130,15 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
         if (veil < .6) continue;
       }
       if (room.kind === 'empty') continue;
+      // A chest the tide carried off floats up, drifts away and fades.
+      if (washed.has(room.id)) {
+        const drift = drifts.find(d => d.id === room.id), k = drift ? (now - drift.at) / 2.4 : 1;
+        if (k < 1) {
+          const e = ease(k), side = room.spot >= 0 ? 1 : -1;
+          actors.push({y:occupantSpot(lay, room.id).y, draw:() => drawOccupant(ctx, lay, room, now, {dx:side * e * lay.P * .9 + Math.sin(now * 3) * lay.P * .04, dy:-e * lay.P * .55, alpha:1 - k, scale:1 - e * .2})});
+        }
+        continue;
+      }
       if (room.kind === 'boss') {
         const open = cleared(room.id) ? 1 : anim?.type === 'free' && anim.to === room.id ? Math.min(1, anim.t / .6) : 0;
         actors.push({y:cageSpot(lay).y, draw:() => drawCage(ctx, lay, now, open, anim?.type === 'free' || cleared(room.id))});
@@ -1078,7 +1146,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       if (cleared(room.id) && room.kind !== 'chest') continue;
       const pieces = pieceViews(room), base = occupantSpot(lay, room.id);
       if (pieces) pieces.forEach(v => v && actors.push({y:base.y + v.dy, draw:() => drawOccupant(ctx, lay, room, now, {...v, mirror:pose.x > base.x + v.dx + lay.P * .3})}));
-      else actors.push({y:base.y, draw:() => drawOccupant(ctx, lay, room, now, occupantOpts(room, pose))});
+      else actors.push({y:base.y, draw:() => drawOccupant(ctx, lay, room, now, occupantOpts(room, pose, now))});
     }
     actors.push({y:pose.y + .5, draw:() => {
       if (pose.ring > 0) drawRing(ctx, lay, pose.x, pose.y, now, pose.ring);
@@ -1087,6 +1155,8 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     }});
     actors.sort((a, b) => a.y - b.y).forEach(actor => actor.draw());
     lastPose = pose;
+    // The library's water covers everything below its surface, but never the number badges.
+    if (tower.tide) drawWater(ctx, lay, shownWater, now);
     // Number badges float above everyone. The shop's sign stays up; a chest's goes once it is opened.
     const size = badgeSize(lay), shown = [];
     for (const room of tower.rooms) {
@@ -1221,6 +1291,9 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     }
     pulse = Math.max(0, pulse - dt * 3);
     shake = Math.max(0, shake - dt * 3);
+    // The water rises smoothly to its new level.
+    if (shownWater !== water) shownWater = Math.abs(water - shownWater) < .005 ? water : shownWater + (water - shownWater) * Math.min(1, dt * 1.4);
+    drifts = drifts.filter(d => performance.now() / 1000 - d.at < 2.6);
     for (const p of fx.particles) {p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 520 * dt;}
     for (const s of fx.slashes) s.age += dt;
     for (const f of fx.texts) f.age += dt;

@@ -24,7 +24,10 @@ const THEMES = [
     mortar:'#2c3220', lip:'#ddd8ac', banner:'#3d8f3a', mote:'#eaff8f', moss:true},
   // Frozen Crypt: pale frosted stone under snow and icicles, over a deep icy blue with burial niches and falling snow.
   {abyss:['#1c3a5a','#0d1d33','#040a16'], glow:'#7fd8ff', top:'#cbd9e8', topDark:'#a5b8cd', seam:'#71859f', left:'#495d7a', right:'#61779a',
-    mortar:'#2a3956', lip:'#f2f8ff', banner:'#3b78c4', mote:'#ffffff', frost:true}
+    mortar:'#2a3956', lip:'#f2f8ff', banner:'#3b78c4', mote:'#ffffff', frost:true},
+  // Sunken Library: tall wooden bookcases with plank floors, lit by lanterns, over deep teal water with floating books.
+  {abyss:['#123b47','#0a222e','#020b11'], glow:'#4fd0c4', top:'#b48c5f', topDark:'#916d47', seam:'#5f442b', left:'#4b3121', right:'#66432c',
+    mortar:'#2a1b12', lip:'#dcbd8f', banner:'#7d2e4f', mote:'#ffe7a3', books:true}
 ];
 const wave = n => Math.sin(n * 37.31 + 18) * .5 + .5;
 const images = {};
@@ -134,7 +137,7 @@ export function layout(tower, width) {
       pillar:wave(spot * 9.1 + level + seed) > .6 ? P * (.6 + wave(spot + level * 2) * .5) : 0});
   }
   return {P, width, mapW, mapH, spots, links:tower.links, boss:tower.rooms.at(-1).id, decor, torches, seed, lamps:Boolean(THEMES[tower.castle]?.crystals),
-    frost:Boolean(THEMES[tower.castle]?.frost)};
+    frost:Boolean(THEMES[tower.castle]?.frost), books:Boolean(THEMES[tower.castle]?.books)};
 }
 // A flat step along the stair joining platform a to its neighbor b.
 function axis(lay, a, b) {return {x:Math.sign(b.spot - a.spot) * lay.P, y:-Math.sign(b.level - a.level) * lay.P / 2};}
@@ -152,7 +155,7 @@ export function occupantSpot(lay, id) {
 export function cageSpot(lay) {const s = lay.spots[lay.boss]; return {x:s.x + lay.P * .34, y:s.y - lay.P * .06};}
 export const leoHeight = lay => lay.P * 1.02;
 const SIZES = {slime:.56, bat:.64, goblin:.74, skeleton:.8, ogre:.86, dragon:1, mole:.72, golem:.86, crystal:.88, frog:.62, monkey:.7, vine:.84, guardian:1,
-  ice:.58, wolf:.76, frost:.82, yeti:1};
+  ice:.58, wolf:.76, frost:.82, yeti:1, worm:.62, paper:.66, jelly:.8, kraken:1};
 const THINGS = {boss:1.1, item:.56, chest:.62, vendor:.95, empty:.3, plate:.5};
 export function monsterSize(lay, room) {return lay.P * (THINGS[room.kind] ?? SIZES[room.monster]);}
 // How far above its feet a monster or item reaches.
@@ -197,6 +200,7 @@ function abyss(c, t, w, H, P, seed) {
   }
   if (t.moss) jungle(c, t, w, H, P, seed);
   if (t.frost) catacomb(c, t, w, H, P, seed);
+  if (t.books) archive(c, t, w, H, P, seed);
   const veil = c.createLinearGradient(0, 0, 0, H);
   veil.addColorStop(0, t.abyss[0] + '00'); veil.addColorStop(1, t.abyss[2] + 'cc');
   c.fillStyle = veil; c.fillRect(0, 0, w, H);
@@ -341,6 +345,128 @@ function coffin(c, t, x, y, P, fog) {
   poly(c, [at(-a * .9, -b * .7, h + P * .045), at(a * .9, -b * .7, h + P * .045), at(a * .9, b * .7, h + P * .045), at(-a * .9, b * .7, h + P * .045)]);
   c.fillStyle = mix(SNOW, t.abyss[1], fog * .85); c.fill();
 }
+// Book bindings: old leather in deep reds, blues, greens, golds and plums.
+const BINDINGS = ['#8c2f39', '#2f4f8c', '#2f7a4f', '#b88a2e', '#5a3a7a', '#a3552e', '#2c6b72', '#7a2f5c', '#c9b48a'];
+const binding = n => BINDINGS[Math.floor(wave(n) * BINDINGS.length) % BINDINGS.length];
+// One side of a library platform: a bookcase whose shelves are packed with books, fading into the dark below.
+function shelfFace(c, t, a, b, depth, color, fog, P, seed) {
+  poly(c, [a, b, down(b, depth), down(a, depth)]);
+  c.fillStyle = color; c.fill();
+  c.save(); c.clip();
+  c.fillStyle = '#00000080'; c.fill();
+  const shelf = P * .34, board = P * .045, lw = Math.max(.8, P * .009);
+  for (let row = 0, y = P * .09; y < depth * .75; row++, y += shelf) {
+    for (let j = 0, f = .05; f < .95; j++) {
+      const f1 = Math.min(.95, f + .045 + wave(seed + row * 7.1 + j * 1.3) * .05), tall = shelf * (.55 + wave(seed + row * 3.3 + j * 5.7) * .35);
+      // Now and then a gap where a book is missing.
+      if (wave(seed * 1.9 + row * 2.2 + j * 3.1) > .9) {f = f1 + .02; continue;}
+      const p0 = down(lerp(a, b, f), y + shelf), p1 = down(lerp(a, b, f1), y + shelf);
+      poly(c, [p0, p1, down(p1, -tall), down(p0, -tall)]); c.fillStyle = mix(binding(seed + row * 5.3 + j * 2.9), t.abyss[1], fog * .85); c.fill();
+      if (wave(seed + j * 4.4 + row) > .45) {
+        const q0 = down(p0, -tall * .8), q1 = down(p1, -tall * .8);
+        poly(c, [q0, q1, down(q1, -tall * .08), down(q0, -tall * .08)]); c.fillStyle = mix('#e8c45a', t.abyss[1], Math.min(1, fog * .85 + .2)); c.fill();
+      }
+      c.strokeStyle = '#00000066'; c.lineWidth = lw; c.beginPath(); c.moveTo(...p1); c.lineTo(...down(p1, -tall)); c.stroke();
+      f = f1;
+    }
+    const b0 = down(a, y + shelf), b1 = down(b, y + shelf);
+    poly(c, [b0, b1, down(b1, board), down(b0, board)]); c.fillStyle = color; c.fill();
+    c.fillStyle = '#ffffff1a'; poly(c, [b0, b1, down(b1, board * .35), down(b0, board * .35)]); c.fill();
+  }
+  // The uprights at both ends of the case.
+  for (const [f0, f1] of [[0, .05], [.95, 1]]) {
+    const p0 = lerp(a, b, f0), p1 = lerp(a, b, f1);
+    poly(c, [p0, p1, down(p1, depth), down(p0, depth)]); c.fillStyle = color; c.fill();
+  }
+  c.restore();
+}
+// A library floor of wooden planks, with staggered joints.
+function planks(c, k, P, seed, T, R, B, L) {
+  const n = 6;
+  c.save(); poly(c, [T, R, B, L]); c.clip();
+  for (let i = 0; i < n; i++) {
+    const a0 = lerp(T, L, i / n), a1 = lerp(T, L, (i + 1) / n), b0 = lerp(R, B, i / n), b1 = lerp(R, B, (i + 1) / n);
+    const v = wave(seed + i * 3.7);
+    if (v > .55) {poly(c, [a0, b0, b1, a1]); c.fillStyle = v > .8 ? '#ffffff12' : '#0000001a'; c.fill();}
+    c.strokeStyle = k.seam; c.lineWidth = Math.max(1, P * .012);
+    if (i) {c.beginPath(); c.moveTo(...a0); c.lineTo(...b0); c.stroke();}
+    for (const g of [.2 + wave(seed + i * 1.9) * .25, .6 + wave(seed + i * 5.1) * .3]) {
+      c.beginPath(); c.moveTo(...lerp(a0, b0, g)); c.lineTo(...lerp(a1, b1, g)); c.stroke();
+    }
+  }
+  c.restore();
+}
+// A stack of big old books on a platform's back corner (the library's answer to a pillar).
+function bookStack(c, t, x, y, h, P, fog = 0) {
+  const n = Math.max(3, Math.min(6, Math.round(h / (P * .12)))), th = h / n, lw = Math.max(1, P * .012), edge = mix(INK, t.abyss[1], fog * .6);
+  for (let i = 0, z = 0; i < n; i++, z += th) {
+    const w = P * (.19 - i * .012), cx = x + (wave(x * .3 + y * .1 + i * 2.7) - .5) * P * .06, cy = y - z;
+    const L = [cx - w, cy], B = [cx, cy + w / 2], R = [cx + w, cy], T = [cx, cy - w / 2];
+    const cover = mix(binding(x * .7 + y + i * 3.1), t.abyss[1], fog * .85), pages = mix('#efe3c4', t.abyss[1], fog * .85);
+    // Pages on one side and the spine on the other, swapping from book to book.
+    const [left, right] = i % 2 ? [cover, pages] : [pages, cover];
+    poly(c, [L, B, down(B, -th), down(L, -th)]); c.fillStyle = left; c.fill();
+    poly(c, [B, R, down(R, -th), down(B, -th)]); c.fillStyle = right; c.fill();
+    c.fillStyle = '#00000026'; c.fill();
+    const face = i % 2 ? [B, R] : [L, B];
+    c.strokeStyle = '#00000030'; c.lineWidth = lw * .7;
+    for (let j = 1; j < 3; j++) {c.beginPath(); c.moveTo(...down(face[0], -th * j / 3)); c.lineTo(...down(face[1], -th * j / 3)); c.stroke();}
+    poly(c, [down(T, -th), down(R, -th), down(B, -th), down(L, -th)]); c.fillStyle = cover; c.fill();
+    c.strokeStyle = edge; c.lineWidth = lw;
+    poly(c, [L, B, R, down(R, -th), down(T, -th), down(L, -th)]); c.stroke();
+    c.beginPath(); c.moveTo(...down(B, -th)); c.lineTo(...B); c.stroke();
+  }
+}
+// The library's far dark: giant bookcases on the huge pillars, shafts of light from above, lanterns hanging on long
+// chains, floating books, and still water far below.
+function archive(c, t, w, H, P, seed) {
+  for (let i = 0; i < Math.ceil(w / 140); i++) {
+    // The same pillars the far dark already holds, lined with shelves.
+    const px = (i + .2 + wave(seed + i * 4.7) * .6) * 140, pw = (.3 + wave(i * 2.9 + seed) * .4) * P, top = wave(i * 6.1 + seed) * H * .45;
+    const rowH = Math.max(14, pw * .5);
+    c.globalAlpha = .6;
+    for (let y = top + pw * .35, row = 0; y < H; y += rowH, row++) {
+      for (let x = px - pw * .44, j = 0; x < px + pw * .42; j++) {
+        const bw = Math.max(2, pw * (.06 + wave(seed + i * 9 + row * 3.1 + j * 1.7) * .07)), bh = rowH * (.55 + wave(i + row * 5.3 + j * 2.3) * .35);
+        c.fillStyle = mix(binding(seed + i * 2 + row * 3.7 + j * 1.1), t.abyss[1], .6);
+        c.fillRect(x, y + rowH - bh, bw * .88, bh);
+        x += bw;
+      }
+      c.fillStyle = mix(t.abyss[1], '#7a5536', .45); c.fillRect(px - pw / 2, y + rowH, pw, Math.max(2, rowH * .1));
+    }
+    c.globalAlpha = 1;
+  }
+  for (let i = 0; i < Math.ceil(w / 320); i++) {
+    const x0 = (i + .1 + wave(seed + i * 2.3) * .6) * 320, wid = 30 + wave(seed + i * 4.1) * 60, lean = H * .3;
+    const g = c.createLinearGradient(0, 0, 0, H * .9);
+    g.addColorStop(0, '#c8f5ec26'); g.addColorStop(1, '#c8f5ec00');
+    c.fillStyle = g; poly(c, [[x0, 0], [x0 + wid, 0], [x0 + wid + lean, H * .9], [x0 + lean, H * .9]]); c.fill();
+  }
+  for (let i = 0; i < Math.ceil(w / 170); i++) {
+    const lx = (i + .5 + (wave(seed + i * 6.3) - .5) * .6) * 170, ly = H * (.1 + wave(seed + i * 3.9) * .32), r = 4 + wave(i * 2.1 + seed) * 4;
+    c.strokeStyle = mix(t.abyss[1], '#8a7a5a', .35); c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(lx, 0); c.lineTo(lx, ly - r * 1.6); c.stroke();
+    const g = c.createRadialGradient(lx, ly, 1, lx, ly, r * 7);
+    g.addColorStop(0, '#ffcf6a66'); g.addColorStop(1, '#ffcf6a00');
+    c.fillStyle = g; c.fillRect(lx - r * 7, ly - r * 7, r * 14, r * 14);
+    c.fillStyle = mix(t.abyss[1], '#3b2a1e', .5); c.fillRect(lx - r * .9, ly - r * 1.6, r * 1.8, r * .5);
+    c.fillStyle = '#ffd98a'; rr(c, lx - r * .7, ly - r * 1.1, r * 1.4, r * 1.9, r * .3); c.fill();
+  }
+  for (let i = 0; i < Math.ceil(w / 110); i++) {
+    const bx = (i + wave(seed + i * 7.9)) * 110, by = H * (.15 + wave(seed + i * 2.7) * .55), bs = 6 + wave(i * 3.3 + seed) * 7, tilt = (wave(i * 5.5) - .5) * .6;
+    c.save(); c.translate(bx, by); c.rotate(tilt); c.globalAlpha = .45;
+    c.fillStyle = mix(t.abyss[1], '#efe3c4', .35);
+    poly(c, [[0, 0], [-bs, -bs * .35], [-bs * 1.05, bs * .25], [0, bs * .5]]); c.fill();
+    poly(c, [[0, 0], [bs, -bs * .35], [bs * 1.05, bs * .25], [0, bs * .5]]); c.fill();
+    c.restore();
+  }
+  c.globalAlpha = 1;
+  const wy = H * .86, g = c.createLinearGradient(0, wy, 0, H);
+  g.addColorStop(0, '#2b9aa255'); g.addColorStop(1, '#05303a99');
+  c.fillStyle = g; c.fillRect(0, wy, w, H - wy);
+  c.strokeStyle = '#a8f2e655'; c.lineWidth = 2;
+  c.beginPath(); for (let x = 0; x <= w; x += 12) c.lineTo(x, wy + Math.sin(x * .05 + seed) * 2); c.stroke();
+}
 const MOSS = ['#46762f', '#5f913b', '#7fb04b'];
 // A vine hanging from (x, y): a wavy stem with leaves, fading into the dark as it falls.
 function vineStrand(c, x, y, len, P, moss, seed) {
@@ -399,8 +525,8 @@ function platform(c, t, s, P, fog = 0) {
   const k = shade(t, fog), hw = s.half * 2 * P, hh = s.half * P, depth = DEPTH * P;
   const T = [s.x, s.y - hh], R = [s.x + hw, s.y], B = [s.x, s.y + hh], L = [s.x - hw, s.y];
   const seed = s.x * .13 + s.y * .29;
-  columnFace(c, L, B, depth, k.left, k.mortar, P, seed);
-  columnFace(c, B, R, depth, k.right, k.mortar, P, seed + 5);
+  if (t.books) {shelfFace(c, t, L, B, depth, k.left, fog, P, seed); shelfFace(c, t, B, R, depth, k.right, fog, P, seed + 5);}
+  else {columnFace(c, L, B, depth, k.left, k.mortar, P, seed); columnFace(c, B, R, depth, k.right, k.mortar, P, seed + 5);}
   // Cap stones just under the rim.
   const lip = P * .07;
   c.fillStyle = mix(t.lip, t.abyss[1], Math.min(1, fog + .35));
@@ -415,16 +541,17 @@ function platform(c, t, s, P, fog = 0) {
   top.addColorStop(0, k.top); top.addColorStop(1, k.topDark);
   poly(c, [T, R, B, L]); c.fillStyle = top; c.fill();
   const n = s.boss ? 4 : 3, at = (i, j) => [T[0] + (R[0] - T[0]) * i / n + (L[0] - T[0]) * j / n, T[1] + (R[1] - T[1]) * i / n + (L[1] - T[1]) * j / n];
-  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+  if (t.books) planks(c, k, P, seed, T, R, B, L);
+  else for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
     const v = wave(seed + i * 3.1 + j * 7.7);
     if (v > .58) {c.fillStyle = v > .82 ? '#ffffff14' : '#00000018'; poly(c, [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]); c.fill();}
   }
   c.strokeStyle = k.seam; c.lineWidth = Math.max(1, P * .014);
-  for (let i = 1; i < n; i++) {
+  if (!t.books) for (let i = 1; i < n; i++) {
     c.beginPath(); c.moveTo(...at(i, 0)); c.lineTo(...at(i, n)); c.stroke();
     c.beginPath(); c.moveTo(...at(0, i)); c.lineTo(...at(n, i)); c.stroke();
   }
-  if (wave(seed * 1.7) > .5) {
+  if (!t.books && wave(seed * 1.7) > .5) {
     const a = at(.6 + wave(seed) * 1.2, .5 + wave(seed * 3) * 1.5);
     c.beginPath(); c.moveTo(...a); c.lineTo(a[0] + P * .08, a[1] + P * .03); c.lineTo(a[0] + P * .12, a[1] - P * .02); c.lineTo(a[0] + P * .2, a[1] + P * .01); c.stroke();
   }
@@ -582,13 +709,14 @@ export function paintBackdrop(tower, lay, castle, scale) {
   const items = [];
   for (const d of lay.decor) items.push({level:d.level, draw:() => {
     platform(c, t, d, P, d.fog);
-    if (d.pillar) (t.crystals ? cluster(c, t, d.x, d.y - d.half * P * .8, d.pillar * .85, P, d.fog) : pillar(c, t, d.x, d.y - d.half * P * .8, d.pillar, P, d.fog));
+    if (d.pillar) (t.crystals ? cluster(c, t, d.x, d.y - d.half * P * .8, d.pillar * .85, P, d.fog)
+      : t.books ? bookStack(c, t, d.x, d.y - d.half * P * .8, d.pillar * .7, P, d.fog) : pillar(c, t, d.x, d.y - d.half * P * .8, d.pillar, P, d.fog));
     else if (t.frost && wave(d.x * .37 + d.y * .11) > .4) coffin(c, t, d.x, d.y, P, d.fog);
   }});
   for (const s of Object.values(lay.spots)) items.push({level:s.level, draw:() => {
     platform(c, t, s, P);
     if (s.boss) bossWalls(c, t, s, P);
-    for (const p of s.pillars) (t.crystals && !p.torch ? cluster(c, t, p.x, p.y, p.h * .85, P) : pillar(c, t, p.x, p.y, p.h, P));
+    for (const p of s.pillars) (t.crystals && !p.torch ? cluster(c, t, p.x, p.y, p.h * .85, P) : t.books && !p.torch ? bookStack(c, t, p.x, p.y, p.h * .62, P) : pillar(c, t, p.x, p.y, p.h, P));
   }});
   for (const [a, b] of lay.links) {
     const A = lay.spots[a], B = lay.spots[b], lo = A.level < B.level ? A : B, hi = lo === A ? B : A;
@@ -1097,8 +1225,156 @@ function yeti(c, x, y, s, t, king) {
   for (const fx of [hx - s * .06, hx + s * .05]) {poly(c, [[fx - s * .018, hy + s * .1], [fx + s * .018, hy + s * .1], [fx, hy + s * .065]]); paint(c, '#fff', lw * .5);}
   if (king) crown(c, hx, hy - s * .19, s * .3);
 }
+// A bookworm wriggling out of an open book, peering at Leo through round spectacles.
+function bookworm(c, x, y, s, t) {
+  const lw = Math.max(2, s * .045), sway = Math.sin(t * 2.6) * s * .03, bw = s * .6, by = y - s * .04, bh = s * .24;
+  // One page of the open book: it bows up from the spine, with lines of text across it.
+  const page = side => {
+    c.beginPath(); c.moveTo(x, by + bh * .3);
+    c.quadraticCurveTo(x + side * bw * .5, by + bh * .1, x + side * bw * .95, by + bh * .2);
+    c.lineTo(x + side * bw * .95, by - bh * .45);
+    c.quadraticCurveTo(x + side * bw * .5, by - bh * .72, x, by - bh * .38);
+    c.closePath(); paint(c, '#f6ecd2', lw);
+    c.strokeStyle = '#a39373'; c.lineWidth = Math.max(1, s * .014);
+    for (let i = 0; i < 3; i++) {
+      const k = .3 + i * .22;
+      c.beginPath(); c.moveTo(x + side * bw * .16, by - bh * (.4 - k * .55)); c.quadraticCurveTo(x + side * bw * .5, by - bh * (.58 - k * .55), x + side * bw * .82, by - bh * (.42 - k * .55)); c.stroke();
+    }
+  };
+  // The red cover, a little bigger than the pages, with the page edges showing along its front.
+  poly(c, [[x - bw * 1.08, by + bh * .42], [x + bw * 1.08, by + bh * .42], [x + bw * 1.03, by - bh * .3], [x - bw * 1.03, by - bh * .3]]); paint(c, '#8c2f39', lw);
+  c.fillStyle = '#e4d6b2'; poly(c, [[x - bw * .97, by + bh * .22], [x + bw * .97, by + bh * .22], [x + bw * .97, by + bh * .34], [x - bw * .97, by + bh * .34]]); c.fill();
+  page(-1);
+  // The worm's body rises from between the pages toward Leo, ending in its head. The right page is laid over the
+  // lowest coil, so the worm comes out of the book rather than sitting on it.
+  const hx = x - s * .2 + sway, hy = y - s * .7;
+  const pts = [[x + s * .1, by - bh * .25], [x + s * .11, y - s * .34], [x + s * .03, y - s * .52], [hx + s * .1, hy + s * .1]];
+  const radii = [.12, .125, .12, .115];
+  for (let i = 0; i < pts.length; i++) {
+    if (i === 1) page(1);
+    ell(c, pts[i][0], pts[i][1], s * radii[i], s * radii[i] * .95); paint(c, i % 2 ? '#7cc95c' : '#94dc74', lw);
+  }
+  ell(c, hx, hy, s * .18, s * .16); paint(c, '#a8e88a', lw);
+  c.fillStyle = '#ff9fb488'; ell(c, hx + s * .08, hy + s * .07, s * .035, s * .022); c.fill();
+  // Round spectacles with a gold rim.
+  for (const side of [-1, 1]) {
+    const ex = hx + side * s * .075;
+    c.fillStyle = '#fff'; ell(c, ex, hy - s * .01, s * .062, s * .062); c.fill();
+    c.fillStyle = INK; ell(c, ex - s * .02, hy, s * .026, s * .03); c.fill();
+    ell(c, ex, hy - s * .01, s * .068, s * .068); c.strokeStyle = '#c99127'; c.lineWidth = Math.max(1.5, s * .03); c.stroke();
+    c.fillStyle = '#ffffff90'; ell(c, ex - s * .025, hy - s * .035, s * .018, s * .012); c.fill();
+  }
+  c.beginPath(); c.moveTo(hx - s * .01, hy - s * .02); c.quadraticCurveTo(hx, hy - s * .04, hx + s * .01, hy - s * .02); c.strokeStyle = '#c99127'; c.stroke();
+  ink(c, lw * .8); c.beginPath(); c.arc(hx - s * .02, hy + s * .06, s * .045, .15 * Math.PI, .85 * Math.PI); c.stroke();
+}
+// A paper bat folded from an old page: crisp creased wings with lines of writing, and inked-on angry eyes.
+function paperBat(c, x, y, s, t) {
+  const cy = y - s * .62 + Math.sin(t * 4) * s * .05, flap = Math.sin(t * 11), lw = Math.max(2, s * .04);
+  c.fillStyle = '#00000030'; ell(c, x, y - 2, s * .28, s * .05); c.fill();
+  for (const side of [-1, 1]) {
+    const tip = [x + side * s * .64, cy - s * .3 - flap * s * .16], root = [x + side * s * .09, cy - s * .08];
+    const notches = [[x + side * s * .52, cy + s * .03], [x + side * s * .38, cy - s * .04], [x + side * s * .25, cy + s * .1], [x + side * s * .1, cy + s * .08]];
+    poly(c, [root, tip, ...notches]); paint(c, '#f5edd8', lw);
+    // The lower fold, in shade, and the creases running in from each notch.
+    poly(c, [root, [x + side * s * .4, cy - s * .12 - flap * s * .05], ...notches]); c.fillStyle = '#e0d2ae'; c.fill();
+    c.strokeStyle = '#b9a67c'; c.lineWidth = Math.max(1, s * .015);
+    for (const n of notches.slice(0, 3)) {c.beginPath(); c.moveTo(...n); c.lineTo(...lerp(root, tip, .35)); c.stroke();}
+    c.strokeStyle = '#7d8aa0'; c.lineWidth = Math.max(1, s * .012);
+    for (let i = 0; i < 3; i++) {const a = lerp(root, tip, .3 + i * .15); c.beginPath(); c.moveTo(a[0], a[1] + s * .04); c.lineTo(a[0] + side * s * .08, a[1] + s * .025); c.stroke();}
+    poly(c, [root, tip, ...notches]); ink(c, lw); c.stroke();
+  }
+  for (const side of [-1, 1]) {poly(c, [[x + side * s * .03, cy - s * .2], [x + side * s * .13, cy - s * .38], [x + side * s * .15, cy - s * .14]]); paint(c, '#efe4c8', lw);}
+  poly(c, [[x, cy - s * .25], [x + s * .14, cy - s * .04], [x, cy + s * .17], [x - s * .14, cy - s * .04]]); paint(c, '#f2e8cf', lw);
+  c.strokeStyle = '#c9b994'; c.lineWidth = Math.max(1, s * .015); c.beginPath(); c.moveTo(x, cy - s * .25); c.lineTo(x, cy + s * .17); c.stroke();
+  for (const side of [-1, 1]) {c.fillStyle = INK; ell(c, x + side * s * .055 - s * .01, cy - s * .07, s * .028, s * .034); c.fill();}
+  brows(c, x - s * .01, cy - s * .06, s * .055, s * .028);
+  ink(c, lw * .7); c.beginPath(); c.moveTo(x - s * .05, cy + s * .04); c.lineTo(x - s * .025, cy + s * .02); c.lineTo(x, cy + s * .04); c.lineTo(x + s * .025, cy + s * .02); c.stroke();
+}
+// An ink jellyfish: a glowing violet bell trailing inky tentacles that drip.
+function inkJelly(c, x, y, s, t) {
+  const bob = Math.sin(t * 2.2) * s * .05, cy = y - s * .66 + bob, lw = Math.max(2, s * .04), base = cy + s * .08;
+  c.fillStyle = '#00000030'; ell(c, x, y - 2, s * .26, s * .05); c.fill();
+  const halo = c.createRadialGradient(x, cy, 2, x, cy, s * .7);
+  halo.addColorStop(0, '#9b7bff40'); halo.addColorStop(1, '#9b7bff00');
+  c.fillStyle = halo; ell(c, x, cy, s * .7, s * .62); c.fill();
+  for (let i = 0; i < 5; i++) {
+    const tx = x + (i - 2) * s * .12, len = s * (.42 + wave(i * 2.7) * .12) - bob, pts = [];
+    for (let j = 0; j <= 8; j++) pts.push([tx + Math.sin(t * 2.4 + i * 1.3 + j * .8) * s * .04 * (j / 8), base + len * j / 8]);
+    limb(c, pts, s * .045 * (i % 2 ? .8 : 1), '#4a2f99', lw * .8);
+    const end = pts.at(-1), drip = ((t * .7 + i * .23) % 1);
+    c.fillStyle = '#2a1d55';
+    c.beginPath(); c.moveTo(end[0], end[1] + drip * s * .12 - s * .03); c.quadraticCurveTo(end[0] + s * .03, end[1] + drip * s * .12 + s * .03, end[0], end[1] + drip * s * .12 + s * .04);
+    c.quadraticCurveTo(end[0] - s * .03, end[1] + drip * s * .12 + s * .03, end[0], end[1] + drip * s * .12 - s * .03); c.fill();
+  }
+  c.beginPath(); c.moveTo(x - s * .35, base);
+  c.bezierCurveTo(x - s * .37, cy - s * .3, x - s * .15, cy - s * .38, x, cy - s * .38);
+  c.bezierCurveTo(x + s * .15, cy - s * .38, x + s * .37, cy - s * .3, x + s * .35, base);
+  for (let i = 3; i >= 0; i--) {const x0 = x - s * .35 + s * .175 * i; c.quadraticCurveTo(x0 + s * .0875, base + s * .08, x0, base);}
+  c.closePath();
+  const g = c.createLinearGradient(0, cy - s * .38, 0, base);
+  g.addColorStop(0, '#b9a2ff'); g.addColorStop(.6, '#7656d8'); g.addColorStop(1, '#4a2f99');
+  paint(c, g, lw);
+  c.fillStyle = '#2a1d5560';
+  for (const [dx, dy, r] of [[.17, -.17, .045], [.24, -.04, .03], [-.21, -.06, .035]]) {ell(c, x + dx * s, cy + dy * s, r * s, r * s * .8); c.fill();}
+  c.fillStyle = '#ffffffa0'; ell(c, x - s * .14, cy - s * .24, s * .07, s * .035, -.5); c.fill();
+  eyes(c, x - s * .02, cy - s * .06, s * .085, s * .055, -1, '#fff', '#21154a');
+  ink(c, lw * .8); c.beginPath(); c.arc(x - s * .03, cy + s * .01, s * .05, .2 * Math.PI, .8 * Math.PI); c.stroke();
+}
+// One kraken arm: a chain of blobs that narrows toward its curled tip, with pale suckers on the inside.
+function tentacle(c, pts, r0, color, lw, suckers) {
+  const at = k => {
+    const n = pts.length - 1, i = Math.min(n - 1, Math.floor(k * n)), f = k * n - i;
+    return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f];
+  };
+  const steps = 22, r = k => r0 * (1 - k * .78);
+  c.fillStyle = INK;
+  for (let i = 0; i <= steps; i++) {const p = at(i / steps); ell(c, p[0], p[1], r(i / steps) + lw, r(i / steps) + lw); c.fill();}
+  c.fillStyle = color;
+  for (let i = 0; i <= steps; i++) {const p = at(i / steps); ell(c, p[0], p[1], r(i / steps), r(i / steps)); c.fill();}
+  if (suckers) {
+    c.fillStyle = '#e9d2ff';
+    for (let i = 2; i < steps - 3; i += 3) {const p = at(i / steps), q = r(i / steps); ell(c, p[0], p[1] + q * .45, q * .32, q * .26); c.fill();}
+  }
+}
+// The Ink Kraken: a great violet squid of the deep stacks, arms curling across the floor, a quill raised at Leo.
+function kraken(c, x, y, s, t, king) {
+  const lw = Math.max(2, s * .03), breathe = Math.sin(t * 1.8) * s * .015, sw = Math.sin(t * 1.6), body = '#6a4bc4', deep = '#46308f';
+  // Arms curling out along the floor behind and beside the body.
+  tentacle(c, [[x + s * .15, y - s * .3], [x + s * .42, y - s * .18], [x + s * .56, y - s * .3 + sw * s * .03], [x + s * .5, y - s * .44]], s * .08, deep, lw, false);
+  tentacle(c, [[x + s * .05, y - s * .2], [x + s * .3, y - s * .05], [x + s * .5, y - s * .06], [x + s * .58, y - s * .16 - sw * s * .02]], s * .085, body, lw, true);
+  tentacle(c, [[x - s * .08, y - s * .2], [x - s * .3, y - s * .04], [x - s * .48, y - s * .06], [x - s * .55, y - s * .17 + sw * s * .02]], s * .085, body, lw, true);
+  tentacle(c, [[x - s * .02, y - s * .22], [x - s * .02, y - s * .04], [x + s * .12, y + s * .01], [x + s * .2, y - s * .05]], s * .075, body, lw, true);
+  // The mantle: a tall rounded head with darker spots and a sheen.
+  const hy = y - s * .6 + breathe;
+  ell(c, x + s * .02, hy, s * .3, s * .34);
+  const g = c.createLinearGradient(0, hy - s * .34, 0, hy + s * .34);
+  g.addColorStop(0, '#9d86ea'); g.addColorStop(.5, body); g.addColorStop(1, deep);
+  paint(c, g, lw);
+  c.fillStyle = deep;
+  for (const [dx, dy, r] of [[.14, -.2, .05], [.2, -.05, .035], [-.06, -.27, .04], [.07, -.32, .025]]) {ell(c, x + dx * s, hy + dy * s, r * s, r * s * .8); c.fill();}
+  c.fillStyle = '#ffffff55'; ell(c, x - s * .11, hy - s * .2, s * .08, s * .04, -.6); c.fill();
+  // Big golden eyes with slit pupils, glaring at Leo.
+  for (const side of [-1, 1]) {
+    const ex = x - s * .04 + side * s * .11, ey = hy + s * .08;
+    ell(c, ex, ey, s * .075, s * .085); paint(c, '#ffd044', lw * .8);
+    c.fillStyle = INK; ell(c, ex - s * .02, ey, s * .016, s * .06); c.fill();
+    c.fillStyle = '#fff'; ell(c, ex - s * .035, ey - s * .035, s * .014, s * .014); c.fill();
+  }
+  brows(c, x - s * .04, hy + s * .1, s * .11, s * .05);
+  // The front arm on Leo's side, raised with a dripping quill.
+  const qx = x - s * .5, qy = y - s * .86 + sw * s * .03;
+  tentacle(c, [[x - s * .14, hy + s * .26], [x - s * .36, hy + s * .24], [x - s * .46, y - s * .62], [qx, qy]], s * .075, body, lw, true);
+  c.save(); c.translate(qx, qy); c.rotate(-.5 + sw * .08);
+  c.beginPath(); c.moveTo(0, s * .06); c.quadraticCurveTo(-s * .1, -s * .16, s * .02, -s * .38); c.quadraticCurveTo(s * .1, -s * .14, 0, s * .06); paint(c, '#f4efe2', lw * .8);
+  c.strokeStyle = '#b8ad95'; c.lineWidth = Math.max(1, s * .012); c.beginPath(); c.moveTo(0, s * .06); c.quadraticCurveTo(0, -s * .15, s * .02, -s * .36); c.stroke();
+  c.beginPath(); c.moveTo(0, s * .06); c.lineTo(-s * .012, s * .14); c.lineTo(s * .012, s * .08); c.closePath(); paint(c, '#2a1d55', lw * .6);
+  c.restore();
+  const drip = (t * .8) % 1;
+  c.fillStyle = '#2a1d55'; ell(c, qx - s * .07, qy + s * .14 + drip * s * .25, s * .018, s * .024); c.fill();
+  if (king) crown(c, x + s * .02, hy - s * .3, s * .26);
+}
 const MONSTERS = {slime, bat, goblin, skeleton, ogre, dragon, mole, golem, crystal:crystalGolem, frog, monkey, vine:snapper, guardian,
-  ice:iceSlime, wolf, frost:frostSkeleton, yeti};
+  ice:iceSlime, wolf, frost:frostSkeleton, yeti, worm:bookworm, paper:paperBat, jelly:inkJelly, kraken};
 
 // ---------- Items, Leo, the cage and badges ----------
 function sword(c, x, y, s, t) {
@@ -1542,6 +1818,23 @@ export function drawTorches(c, lay, t) {
   const P = lay.P;
   lay.torches.forEach((p, i) => {
     const f = 1 + Math.sin(t * 13 + i * 2.1) * .12 + Math.sin(t * 7.3 + i) * .08;
+    // In the library each post holds a brass lantern, its flame flickering behind the glass.
+    if (lay.books) {
+      const bottom = p.y + P * .08, glow = c.createRadialGradient(p.x, bottom - P * .1, 1, p.x, bottom - P * .1, P * .75);
+      glow.addColorStop(0, '#ffcf6a'+(f > 1.05 ? '5c' : '50')); glow.addColorStop(1, '#ffcf6a00');
+      c.fillStyle = glow; c.fillRect(p.x - P * .75, bottom - P * .85, P * 1.5, P * 1.5);
+      const lw = Math.max(1.5, P * .016);
+      rr(c, p.x - P * .065, bottom - P * .035, P * .13, P * .035, P * .01); paint(c, '#7a5a2e', lw);
+      rr(c, p.x - P * .05, bottom - P * .19, P * .1, P * .155, P * .02);
+      const glass = c.createLinearGradient(0, bottom - P * .19, 0, bottom - P * .035);
+      glass.addColorStop(0, '#fff3c4'); glass.addColorStop(1, '#ffb347');
+      paint(c, glass, lw);
+      c.fillStyle = '#fffbe8'; ell(c, p.x, bottom - P * .1, P * .022 * f, P * .04 * f); c.fill();
+      ink(c, lw * .7); c.beginPath(); c.moveTo(p.x, bottom - P * .19); c.lineTo(p.x, bottom - P * .035); c.stroke();
+      c.beginPath(); c.moveTo(p.x - P * .065, bottom - P * .19); c.lineTo(p.x, bottom - P * .24); c.lineTo(p.x + P * .065, bottom - P * .19); c.closePath(); paint(c, '#7a5a2e', lw);
+      ell(c, p.x, bottom - P * .26, P * .018, P * .018); ink(c, lw * .8); c.stroke();
+      return;
+    }
     const [halo, outer, inner] = lay.lamps ? ['#5ff5e0', '#2fe0c8', '#e6fffb'] : lay.frost ? ['#8fdcff', '#3fa8ff', '#eefbff'] : ['#ffcf6a', '#ff8a2e', '#ffe680'];
     const glow = c.createRadialGradient(p.x, p.y - P * .08, 1, p.x, p.y - P * .08, P * .7);
     glow.addColorStop(0, halo + '50'); glow.addColorStop(1, halo + '00');
@@ -1567,6 +1860,17 @@ export function drawAmbient(c, lay, castle, t) {
     c.restore();
     return;
   }
+  // Dust glints in the lantern light over the library.
+  if (theme.books) {
+    c.fillStyle = theme.mote;
+    for (let i = 0; i < n; i++) {
+      const span = H + 60, y = H + 30 - ((t * (6 + wave(i * 2.3) * 8) + wave(i * 5.1) * span) % span), x = wave(i * 3.3) * lay.width + Math.sin(t * .4 + i) * 26;
+      c.globalAlpha = .15 + wave(i * 7.7) * .4;
+      ell(c, x, y, 1 + wave(i * 1.9) * 1.4, 1 + wave(i * 1.9) * 1.4); c.fill();
+    }
+    c.restore();
+    return;
+  }
   // Snow drifts down through the crypt, big flakes nearer and slower than the small ones.
   if (theme.frost) {
     c.fillStyle = theme.mote;
@@ -1587,6 +1891,72 @@ export function drawAmbient(c, lay, castle, t) {
     c.globalAlpha = (.18 + wave(i * 7.7) * .45) * Math.min(1, (H - y) / 120 + .3);
     const r = (theme.embers ? 1.6 : 1.2) + wave(i * 1.9) * 1.6;
     ell(c, x, y, r, r); c.fill();
+  }
+  c.restore();
+}
+// Books flying past far behind the library's shelves, flapping their covers like wings. Drawn over the far dark and
+// under the castle, so they never cover a platform or a number.
+export function drawFlyers(c, lay, castle, t) {
+  if (!THEMES[castle].books) return;
+  c.save();
+  for (let i = 0; i < 4; i++) {
+    const way = i % 2 ? -1 : 1, span = lay.width + 300, speed = 20 + wave(i * 4.1) * 18;
+    const along = (t * speed + wave(i * 6.7) * span) % span - 150, x = way > 0 ? along : lay.width - along;
+    const y = H * (.12 + wave(i * 2.1) * .6) + Math.sin(t * .8 + i * 2) * 26, size = 22 + wave(i * 3.3) * 12, flap = Math.sin(t * 6 + i * 2.4);
+    const lw = Math.max(1.2, size * .07);
+    c.globalAlpha = .85;
+    for (const side of [-1, 1]) {
+      // A cover swinging on the spine, with the page block inside it.
+      const tip = [x + side * size, y - size * (.1 + flap * .42)], back = [x + side * size * .96, y + size * (.5 - flap * .3)];
+      poly(c, [[x, y - size * .02], tip, back, [x, y + size * .56]]); paint(c, binding(i * 4.7 + 1), lw);
+      poly(c, [[x, y + size * .03], lerp([x, y], tip, .86), lerp([x, y + size * .5], back, .86), [x, y + size * .5]]); paint(c, '#f4ead2', lw * .7);
+      c.strokeStyle = '#a39373'; c.lineWidth = lw * .5;
+      for (const k of [.3, .55]) {c.beginPath(); c.moveTo(...lerp([x, y + size * .5 * k], lerp(tip, back, k), .2)); c.lineTo(...lerp([x, y + size * .5 * k], lerp(tip, back, k), .7)); c.stroke();}
+    }
+  }
+  c.restore();
+}
+// The library's tide: teal water up to `h` levels high, drawn over the castle (but under the number badges), with a
+// rippling bright surface, light playing just below it, rising bubbles and a few books bobbing on top.
+export function drawWater(c, lay, h, t) {
+  const P = lay.P, y = lay.spots[START].y - (h - .4) * LEVEL * P, x0 = -P, x1 = lay.mapW + P;
+  if (y > lay.mapH + P) return;
+  const surface = x => y + Math.sin(x * .035 + t * 1.6) * 3 + Math.sin(x * .013 - t) * 2;
+  c.save();
+  c.beginPath(); c.moveTo(x0, lay.mapH + P);
+  for (let x = x0; x <= x1; x += 16) c.lineTo(x, surface(x));
+  c.lineTo(x1, lay.mapH + P); c.closePath();
+  const g = c.createLinearGradient(0, y, 0, y + P * 4);
+  g.addColorStop(0, '#46c9c040'); g.addColorStop(.3, '#1f8a9a5e'); g.addColorStop(1, '#0a4a5e90');
+  c.fillStyle = g; c.fill();
+  c.strokeStyle = '#bff7ee'; c.globalAlpha = .75; c.lineWidth = 2.5;
+  c.beginPath(); for (let x = x0; x <= x1; x += 16) c.lineTo(x, surface(x)); c.stroke();
+  c.globalAlpha = .2; c.strokeStyle = '#c8fff6'; c.lineWidth = 1.5;
+  for (let i = 0; i < Math.ceil(lay.mapW / 90); i++) {
+    const cx = i * 90 + wave(i * 3.1) * 60 + Math.sin(t * .9 + i) * 8, cy = y + P * (.25 + wave(i * 1.7) * .8), r = 14 + wave(i * 5.3) * 16;
+    if (cy > lay.mapH) continue;
+    c.beginPath(); c.ellipse(cx, cy, r, r * .3, 0, 0, Math.PI * 1.4 + Math.sin(t + i) * .5); c.stroke();
+  }
+  c.globalAlpha = .55; c.strokeStyle = '#d8fff8'; c.lineWidth = 1.2;
+  for (let i = 0; i < Math.ceil(lay.mapW / 70); i++) {
+    const span = P * 3, k = (t * (18 + wave(i * 2.3) * 14) / span + wave(i * 7.1)) % 1;
+    const bx = i * 70 + wave(i * 4.4) * 50 + Math.sin(t * 2 + i) * 4, by = y + span * (1 - k), r = 1.6 + wave(i) * 2.4;
+    if (by < y + 5 || by > lay.mapH) continue;
+    ell(c, bx, by, r, r); c.stroke();
+  }
+  c.globalAlpha = 1;
+  for (let i = 0; i < Math.ceil(lay.mapW / 240); i++) {
+    const bx = (i + .3 + wave(i * 8.3 + lay.seed) * .4) * 240, by = surface(bx) + Math.sin(t * 1.3 + i) * 1.5, sz = P * .2, tilt = Math.sin(t * 1.1 + i * 2) * .08;
+    c.save(); c.translate(bx, by); c.rotate(tilt);
+    const lw = Math.max(1.5, P * .016);
+    poly(c, [[-sz * 1.06, sz * .14], [sz * 1.06, sz * .14], [sz * 1.02, -sz * .12], [-sz * 1.02, -sz * .12]]); paint(c, binding(i * 5.9 + 2), lw);
+    for (const side of [-1, 1]) {
+      c.beginPath(); c.moveTo(0, sz * .08); c.quadraticCurveTo(side * sz * .5, -sz * .02, side * sz * .96, sz * .04);
+      c.lineTo(side * sz * .96, -sz * .26); c.quadraticCurveTo(side * sz * .5, -sz * .36, 0, -sz * .2); c.closePath(); paint(c, '#f4ead2', lw);
+      c.strokeStyle = '#a39373'; c.lineWidth = lw * .55;
+      for (const k of [-.12, -.03]) {c.beginPath(); c.moveTo(side * sz * .2, k * sz - sz * .04); c.lineTo(side * sz * .8, k * sz - sz * .02); c.stroke();}
+    }
+    c.restore();
   }
   c.restore();
 }

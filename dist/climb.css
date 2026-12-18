@@ -27,7 +27,10 @@
 .cl-purse strong{font:italic 900 clamp(1.3rem,2.3vw,1.7rem)/1 var(--display);color:#fff4c2;font-variant-numeric:tabular-nums}
 .cl-purse svg{width:22px;height:22px}
 .cl-purse .cl-shields[hidden]{display:none}
-.cl-purse .cl-crystals{gap:5px}.cl-purse .cl-crystals[hidden],.cl-purse .cl-torches[hidden]{display:none}
+.cl-purse .cl-crystals{gap:5px}.cl-purse .cl-crystals[hidden],.cl-purse .cl-torches[hidden],.cl-purse .cl-tide[hidden]{display:none}
+.cl-purse .cl-tide{padding:2px 8px 2px 4px;border-radius:9px;border:2px solid #1c1630;background:#14454c;color:#9ff0e4;box-shadow:0 0 0 1px #2b9aa2 inset}
+.cl-purse .cl-tide strong{color:#dffffb}
+.cl-purse .cl-tide[data-soon]{background:#1f7a84;animation:cl-ready 1s ease-in-out infinite alternate;box-shadow:0 0 0 2px #fff inset,0 0 14px #46f0e0}
 .cl-crystal{display:inline-flex;align-items:center;gap:2px;min-height:34px;padding:2px 8px 2px 4px;border-radius:9px;border:2px solid #1c1630;background:#20504f;
   color:#dffffb;font:italic 900 1.15rem/1 var(--display);box-shadow:0 0 0 1px #36d6c6 inset;cursor:pointer}
 .cl-crystal svg{width:20px;height:20px}
@@ -92,6 +95,7 @@
 .cl-chip-minus{background:#3b2a55;color:#d4ff7a}
 .cl-chip-frozen{background:#dff4ff;color:#123a5e;white-space:nowrap;font-size:1rem}
 .cl-chip-torch{background:#ff9f2e;color:#1c1630}
+.cl-chip-tide{background:#2b9aa2;color:#fff}
 .cl-purse-line{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
 .cl-purse-line svg{width:20px;height:20px}
 .cl-shop{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px;text-align:left}
@@ -104,8 +108,8 @@
 .cl-buy:hover:not(:disabled){background:#4a4128}
 .cl-buy:disabled{opacity:.45;border-color:#57637b;background:#273249;color:#c4d0e4}
 .cl-buy svg{width:18px;height:18px}
-.cl-picker{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:0 0 18px}
-.cl-picker button{grid-column:span 2}
+.cl-picker{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px;margin:0 0 18px}
+.cl-picker button{grid-column:span 3}.cl-picker button:nth-child(n+5){grid-column:span 4}
 .cl-picker button{display:grid;gap:3px;padding:10px 6px;border-radius:8px;border:1px solid #445271;background:#1f2a42;color:#dfe6f4;text-align:center}
 .cl-picker button:hover{background:#2a3754}
 .cl-picker small{font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;color:#9fb0cc;font-weight:800}
@@ -145,7 +149,7 @@
  .cl-stage{height:clamp(380px,calc(100svh - 290px),600px)}
  .cl-comms{padding:9px 10px;gap:7px}.cl-comms p{font-size:.875rem}
  .cl-picker{gap:5px;margin-bottom:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
- .cl-picker button{grid-column:auto}.cl-picker button:last-child:nth-child(odd){grid-column:1/-1}
+ .cl-picker button,.cl-picker button:nth-child(n+5){grid-column:auto}.cl-picker button:last-child:nth-child(odd){grid-column:1/-1}
  .cl-picker button{padding:8px 4px;align-content:start}.cl-picker b{font-size:1.05rem}.cl-picker span{display:none}
  .cl-panel h2{font-size:1.8rem}.cl-panel-icon svg{width:24px;height:24px}
  .cl-rules{margin:8px 0 12px;gap:6px}.cl-rules li{font-size:.84rem;gap:8px}.cl-chip{height:26px;min-width:34px;font-size:1.05rem}
@@ -175,7 +179,7 @@
  .cl-rules{margin:6px 0;gap:4px}.cl-rules li{font-size:.8rem}.cl-chip{height:24px;min-width:32px;font-size:1rem}
  .cl-picker{margin-bottom:8px}.cl-picker button{padding:6px}.cl-picker span{display:none}
 }
-@media(prefers-reduced-motion:reduce){.cl-power.cl-bump strong,.cl-crystal[aria-pressed=true]{animation:none}}
+@media(prefers-reduced-motion:reduce){.cl-power.cl-bump strong,.cl-crystal[aria-pressed=true],.cl-purse .cl-tide[data-soon]{animation:none}}
 
 /* Library card and progress thumbnail for Castle Climb: a scene from the stone dungeon (made with the game's own drawing code). */
 .game-cover.climb-cover,.record-art.climb-cover{background-color:#141b2f;background-image:url("assets/climb/cover.webp");background-size:cover;background-position:50% 50%}
