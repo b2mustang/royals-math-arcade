@@ -4,6 +4,8 @@ Every picture the arcade still needs, taken from the game code on 19 December 20
 
 **130 images needed, plus 10 optional.**
 
+**This is Batch 1 (numbers 1–140).** Batch 2 carries on from number 141, starting with Royal Architect: see `batch-2/ART-BRIEF-BATCH-2.md`.
+
 | Priority | What | Images |
 |---|---|---|
 | P1 | Castle Climb monsters and bosses | 28 |
