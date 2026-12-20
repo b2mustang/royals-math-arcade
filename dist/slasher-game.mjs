@@ -1,5 +1,6 @@
 import {FIELD_HEIGHT, LEVELS, ROUND_LENGTH, START_LIVES, BASE_POINTS, MAX_BONUS, createRound, update, slash, slashValue, currentQuestion, notify, timeLeft} from './slasher-engine.mjs';
-import {paintStage, drawField, TRAIL_LIFE} from './slasher-art.mjs';
+import {paintStage, dropStage, drawField, TRAIL_LIFE} from './slasher-art.mjs';
+import {frameMeter} from './painted-art.mjs';
 
 const CHECKPOINT = 'kh-royals-number-slasher-next-level-v1';
 const SOUND_KEY = 'kh-royals-number-slasher-sound-v1';
@@ -146,6 +147,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   const root = container.querySelector('.ns');
   const el = selector => root.querySelector(selector);
   const canvas = el('canvas'), ctx = canvas.getContext('2d');
+  const report = frameMeter(canvas);
   const stage = el('.ns-stage'), cover = el('.ns-overlay'), panel = el('.ns-panel');
   const formula = el('.ns-formula'), equation = el('[data-equation]'), message = el('[data-message]');
   const lives = el('.ns-lives'), crowns = [...lives.querySelectorAll('svg')], slots = [...root.querySelectorAll('.ns-slots i')];
@@ -162,6 +164,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     const key = level+'|'+width.toFixed(1)+'|'+scale.toFixed(3);
     if (key === paintedFor) return;
     paintedFor = key;
+    dropStage(layers);
     layers = paintStage(level, width, scale);
   }
   function resize() {
@@ -400,10 +403,11 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   function draw(now) {
     trail = trail.filter(p => now - p.t < TRAIL_LIFE);
     const jolt = reducedMotion.matches ? 0 : s.shake * 32;
-    drawField(ctx, s, {scale, layers, trail, now, shake:{x:(Math.random() - .5) * jolt, y:(Math.random() - .5) * jolt}});
+    drawField(ctx, s, {scale, layers, trail, now, quiet:reducedMotion.matches, shake:{x:(Math.random() - .5) * jolt, y:(Math.random() - .5) * jolt}});
   }
   function tick(ms) {
     if (disposed) return;
+    const start = report && performance.now();
     const now = ms / 1000, dt = lastFrame ? Math.min(.05, now - lastFrame) : 0;
     lastFrame = now;
     if (!overlay && started && !document.hidden && !document.querySelector('dialog[open]')) {
@@ -414,6 +418,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     syncHud();
     syncClock();
     draw(now);
+    report?.(ms, start);
     frameId = requestAnimationFrame(tick);
   }
   const observer = new ResizeObserver(resize);
@@ -425,5 +430,6 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   frameId = requestAnimationFrame(tick);
   return {requestExit, destroy() {
     disposed = true; cancelAnimationFrame(frameId); observer.disconnect(); events.abort(); sound.close();
+    dropStage(layers);
   }};
 }

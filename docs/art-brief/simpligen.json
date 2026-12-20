@@ -1,0 +1,470 @@
+{
+  "gallery": "Royals Math Arcade",
+  "preset": "local-core-pack:sdxl-refiner",
+  "backend": "local",
+  "key": "Asset numbers refer to art-manifest.json. The game loads the exports under dist. Other takes remain in the local SimpliGen Gallery.",
+  "assets": {
+    "1": {
+      "jobId": "db6ad557-7a06-41bd-90d1-f3210ffe15b3",
+      "seed": 8001
+    },
+    "2": {
+      "jobId": "38521a63-cd85-4aba-99ff-01e2ae6ac52d",
+      "seed": 8002
+    },
+    "3": {
+      "jobId": "e164681c-20e3-49d1-b274-d1957b0414c2",
+      "seed": 11232
+    },
+    "4": {
+      "jobId": "a3960145-61fa-4d0d-a12e-ee45286eb96d",
+      "seed": 8004
+    },
+    "5": {
+      "jobId": "26e3e917-ac17-4ce0-a626-009b1722eedd",
+      "seed": 8005
+    },
+    "6": {
+      "jobId": "88729eec-c6ae-4810-95c3-2dec0a383edd",
+      "seed": 8006
+    },
+    "7": {
+      "jobId": "211c64dd-f732-4c2a-bb0e-0359e4fb2966",
+      "seed": 8007
+    },
+    "8": {
+      "jobId": "2fd301e2-0fec-4364-a8c6-b2d595110d88",
+      "seed": 8004
+    },
+    "9": {
+      "jobId": "dfe7baaf-4958-4857-bfe3-24e134a7261a",
+      "seed": 8001
+    },
+    "10": {
+      "jobId": "cf2924e4-1303-4129-a7cd-471bfeb33c2e",
+      "seed": 8010
+    },
+    "11": {
+      "jobId": "a7aba6ab-1b05-4a33-ad6d-f012d448958a",
+      "seed": 8011
+    },
+    "12": {
+      "jobId": "eade6d55-bd65-413d-865a-b6fcda27ce05",
+      "seed": 8001
+    },
+    "13": {
+      "jobId": "52cf262c-d91a-4d95-b806-37fea38cccf7",
+      "seed": 8004
+    },
+    "14": {
+      "jobId": "61f7b24b-b426-40fe-abf4-e8a7e5bc4c85",
+      "seed": 8014
+    },
+    "15": {
+      "jobId": "9bcb5c1a-7cc6-40bc-a22f-0eb1e7104974",
+      "seed": 8001
+    },
+    "16": {
+      "jobId": "51a70bf2-b7ae-49ea-8540-c0db16dd860b",
+      "seed": 8016
+    },
+    "17": {
+      "jobId": "9f66e930-32ac-41eb-98b5-2565684493f6",
+      "seed": 8017
+    },
+    "18": {
+      "jobId": "2a82fa08-be49-477f-90e7-7f668bb62045",
+      "seed": 8018
+    },
+    "19": {
+      "jobId": "ef500c5b-f354-47e1-9e06-6e9f5d5d5b75",
+      "seed": 8002
+    },
+    "20": {
+      "jobId": "dca5a698-6c1b-4294-ae6a-af5f6528aa65",
+      "seed": 8020
+    },
+    "21": {
+      "jobId": "654ca284-ffe3-4676-afb8-d8957b506e8c",
+      "seed": 8021
+    },
+    "22": {
+      "jobId": "a06e55a8-4664-4669-a9da-7e7ec78fa345",
+      "seed": 8022
+    },
+    "23": {
+      "jobId": "78047a56-74cc-47ff-a446-2ae4c63d8b7f",
+      "seed": 8023
+    },
+    "24": {
+      "jobId": "9ede40c1-4969-40bb-8646-77602ccfcd30",
+      "seed": 8024
+    },
+    "25": {
+      "jobId": "3e32d575-0851-4f5d-b810-2d6c3945d7af",
+      "seed": 8004
+    },
+    "26": {
+      "jobId": "47d916d8-3102-401b-aef7-bb4915db1c08",
+      "seed": 8004
+    },
+    "27": {
+      "jobId": "ffa1bad0-1dc0-47c6-8755-bc14a1967513",
+      "seed": 8027
+    },
+    "28": {
+      "jobId": "e60381e7-86bf-48c2-8f1b-a39e568e61e3",
+      "seed": 8028
+    },
+    "29": {
+      "jobId": "d366db43-cb46-4144-85d9-901958a76415",
+      "seed": 8261
+    },
+    "30": {
+      "jobId": "06e1f8cb-f537-4725-a724-f007083e3408",
+      "seed": 8262
+    },
+    "31": {
+      "jobId": "fd47665f-4263-4c31-86e0-754e275a1297",
+      "seed": 8004
+    },
+    "32": {
+      "jobId": "9350a1a3-6180-487d-a0ed-e7f14c1eec0a",
+      "seed": 8263
+    },
+    "33": {
+      "jobId": "8a345203-c5df-4388-a4d0-48dfabbcdf87",
+      "seed": 8264
+    },
+    "34": {
+      "jobId": "296a0db2-b129-4930-802a-c8637876be2c",
+      "seed": 8265
+    },
+    "35": {
+      "jobId": "7b9398e4-42a0-48cc-b290-1ff48e47e6c5",
+      "seed": 8266
+    },
+    "36": {
+      "jobId": "fdf3a1d7-deac-4273-9b9f-ec4ca300eb25",
+      "seed": 8267
+    },
+    "37": {
+      "jobId": "d4d4ec87-7781-4ad5-a9c8-befa6760490e",
+      "seed": 8755
+    },
+    "38": {
+      "jobId": "a237b391-599c-48ed-9273-adc6da7760b6",
+      "seed": 8206
+    },
+    "39": {
+      "jobId": "ba5906cc-64e4-4805-a98e-3f801aac48e1",
+      "seed": 8384
+    },
+    "40": {
+      "jobId": "00ab4888-125e-469d-9e03-a730e67dbfd7",
+      "seed": 8755
+    },
+    "41": {
+      "jobId": "90ace750-54cc-4c9e-994e-76abe9c0d744",
+      "seed": 6541
+    },
+    "42": {
+      "jobId": "92eaa79f-04ba-4eb0-9d79-8fa03010aec9",
+      "seed": 6541
+    },
+    "43": {
+      "jobId": "39de7473-c7de-49e3-a34f-93bab6835fef",
+      "seed": 8643
+    },
+    "44": {
+      "jobId": "cfd3e685-f110-4a44-9fa3-7720e3e7ff69",
+      "seed": 6444
+    },
+    "45": {
+      "jobId": "cfd3e685-f110-4a44-9fa3-7720e3e7ff69",
+      "seed": 6444
+    },
+    "46": {
+      "jobId": "147596a3-2a47-4e7e-99ce-8ed15af90f07",
+      "seed": 28186
+    },
+    "47": {
+      "jobId": "748e3fd4-fb0c-49b1-a447-28b19e335d24",
+      "seed": 28308
+    },
+    "48": {
+      "jobId": "f8565eb6-4da6-43e0-84f0-98f633ac1cfc",
+      "seed": 8893
+    },
+    "49": {
+      "jobId": "7f0ffa53-e3d3-4ed4-8d17-0be782bc7ca4",
+      "seed": 60049
+    },
+    "50": {
+      "jobId": "b61044d2-90b6-41af-acc7-66e554fcac73",
+      "seed": 13050
+    },
+    "51": {
+      "jobId": "ed2ae535-54da-42d2-bf1e-8a45a70c82ed",
+      "seed": 13051
+    },
+    "55": {
+      "jobId": "a65fe6ee-3b36-43f1-8553-a8121ab36831",
+      "seed": 60055
+    },
+    "56": {
+      "jobId": "3aca2896-6f8b-4c1c-a92d-8d6a3a9f5328",
+      "seed": 13056
+    },
+    "57": {
+      "jobId": "1ebac21d-43be-4907-b724-5a8647deead3",
+      "seed": 13057
+    },
+    "61": {
+      "jobId": "2b5bb047-e400-45f0-9920-b88e40608783",
+      "seed": 60061
+    },
+    "62": {
+      "jobId": "b2e1e016-1d14-475e-a9d6-7e67236abbbe",
+      "seed": 13062
+    },
+    "63": {
+      "jobId": "fcdb7a71-1513-4a3c-a4d7-7b350bc2bcc2",
+      "seed": 13063
+    },
+    "67": {
+      "jobId": "95fe8602-a682-4db9-bfd9-01e4fe2e68a8",
+      "seed": 60067
+    },
+    "68": {
+      "jobId": "3a3978d3-85d7-4854-9400-140a7e890265",
+      "seed": 13068
+    },
+    "69": {
+      "jobId": "838d9ebb-8446-435c-92f0-e797f98bf8e9",
+      "seed": 13069
+    },
+    "73": {
+      "jobId": "67561734-a432-4a0b-a40c-2b22687b98da",
+      "seed": 60073
+    },
+    "74": {
+      "jobId": "cb23b394-9626-4f24-9b67-d0c7d478e029",
+      "seed": 13074
+    },
+    "75": {
+      "jobId": "faca5922-ffea-493c-8035-461a80fd8928",
+      "seed": 13075
+    },
+    "80": {
+      "jobId": "8472410e-3ea2-42e0-8560-ce4dc02c868e",
+      "seed": 60080
+    },
+    "81": {
+      "jobId": "26a85c34-c7b3-446d-9146-4ad26547a03a",
+      "seed": 13081
+    },
+    "82": {
+      "jobId": "a9d7c99a-2e16-408c-bc53-c797384a8711",
+      "seed": 13082
+    },
+    "89": {
+      "jobId": "a779640c-9d7e-40cb-98f7-544269cf74c4",
+      "seed": 60089
+    },
+    "90": {
+      "jobId": "897655d6-4084-4f7e-bb37-c36cd4fd9ee0",
+      "seed": 13090
+    },
+    "91": {
+      "jobId": "1bd0dc5b-68f4-47bd-b99a-af048b91d417",
+      "seed": 13091
+    },
+    "98": {
+      "jobId": "2c246985-052b-473e-a0a7-1e1599ff1679",
+      "seed": 60098
+    },
+    "99": {
+      "jobId": "2d582a21-a0a6-4d7b-8fd6-348b43b43b19",
+      "seed": 13099
+    },
+    "100": {
+      "jobId": "6c4ce379-b47c-43c4-b33a-3d4ea3512c9b",
+      "seed": 13100
+    },
+    "106": {
+      "jobId": "1f0eccbb-cac9-4a3f-9835-57909975e1b9",
+      "seed": 8867
+    },
+    "107": {
+      "jobId": "af7ab924-f2a3-4914-832f-903aca5e3072",
+      "seed": 8867
+    },
+    "108": {
+      "jobId": "1d0afa19-4efb-413c-ab87-298a617b0905",
+      "seed": 8867
+    },
+    "109": {
+      "jobId": "0bdaff33-fa0d-4106-b982-5d027dbf2397",
+      "seed": 8867
+    },
+    "110": {
+      "jobId": "4ee721d1-c595-4c3b-9f38-36b52b049013",
+      "seed": 8867
+    },
+    "111": {
+      "jobId": "4d831ff4-5113-449c-a773-68fbdc68c3c1",
+      "seed": 60111
+    },
+    "112": {
+      "jobId": "b5b0e8fc-a3cd-4e41-9abb-0577ab6dc8c2",
+      "seed": 10144
+    },
+    "113": {
+      "jobId": "2c539b92-5f62-4d49-a00f-bd67b25a8a47",
+      "seed": 91304
+    },
+    "114": {
+      "jobId": "8fca5ffb-d2bd-429c-9b7a-8cd84ec44bbd",
+      "seed": 60114
+    },
+    "115": {
+      "jobId": "2082c32f-5624-49bd-a9cd-bf857aa8a137",
+      "seed": 10147
+    },
+    "116": {
+      "jobId": "c0f98701-0df2-4117-86d6-649f9a4b4f22",
+      "seed": 10347
+    },
+    "117": {
+      "jobId": "6ae287ca-b646-429a-b37a-85d4f73486d9",
+      "seed": 60117
+    },
+    "118": {
+      "jobId": "3a34793a-3f00-4b5c-9268-f8b26b0397df",
+      "seed": 10150
+    },
+    "119": {
+      "jobId": "b6ddc541-96b5-4b6d-9b01-b4dd81c9a33c",
+      "seed": 91304
+    },
+    "121": {
+      "jobId": "f64c1165-423c-47cd-8f49-6a09b83ec41f",
+      "seed": 60162
+    },
+    "122": {
+      "jobId": "5bff2582-dcdf-4fde-a64c-7a9fb63251dc",
+      "seed": 28307
+    },
+    "130": {
+      "jobId": "4c4c11f7-b730-4949-8cb5-a33df8c879e9",
+      "seed": 8897
+    }
+  },
+  "otherTakes": [
+    {
+      "jobId": "f7044393-a79e-4859-b6a0-07ace66d2b77",
+      "subject": "Short mischievous green goblin rogue with long pointed ears and yellow eyes, leather tunic and brown boots"
+    },
+    {
+      "jobId": "b78f30e2-36ed-4dad-8835-9a5263e22545",
+      "subject": "(Full body:1.25) of a stocky golem made of translucent turquoise crystals, white glowing eyes"
+    },
+    {
+      "jobId": "6d4f184e-7215-43d6-9325-94130eec2cbf",
+      "subject": "(Full body:1.25) of a squat stone frog statue patched with green moss, golden eyes"
+    },
+    {
+      "jobId": "8f19f7e1-9277-403b-bcd7-a7d8b80cfa50",
+      "subject": "(Full body:1.25) of cute round icy blue jelly slime blob with icicle spikes, sparkling eyes and rosy pink cheeks"
+    },
+    {
+      "jobId": "94c048fc-f0f7-48c9-86e0-02d57157aa5a",
+      "subject": "(Full body:1.25) of fluffy white snow wolf with pale blue shadows, bushy tail"
+    },
+    {
+      "jobId": "75862043-7817-445c-a6da-0ba5847b3866",
+      "subject": "(Full body:1.25) of a cheerful lime green bookworm with (round spectacles), popping up out of an open ancient book"
+    },
+    {
+      "jobId": "113d1133-dd58-49c5-8ab7-4cd0548868b4",
+      "subject": "(Full body:1.25) of a brass mechanical spider with a single glowing orange eye, cogwheel body"
+    },
+    {
+      "jobId": "491e5509-73ea-4527-b182-80938d05a9d5",
+      "subject": "(Full body:1.25) of chibi mossy stone temple guardian with (gold crown), feather headdress"
+    },
+    {
+      "jobId": "a4ee67ec-b71e-4e9e-b60b-ad6f7c1c75d4",
+      "subject": "(Full body:1.25) of a shaggy white yeti king (wearing golden crown), bright blue face"
+    },
+    {
+      "jobId": "c97b80b8-e5cf-4f8d-bf44-fd4420063f6f",
+      "subject": "One small glass magic potion bottle, spherical flask with cork"
+    },
+    {
+      "jobId": "9aacce30-7fd0-4daf-8b8a-4b468d94b3ee",
+      "subject": "A single iron castle portcullis gate, symmetrical dark iron archway with brass rivets and gold clock mechanism on top"
+    },
+    {
+      "jobId": "36df0d15-9481-45e6-95bc-41c8c6d4e06c",
+      "subject": "One (empty golden birdcage:1.3) with only five widely spaced thin vertical straight gold bars, golden top and bottom rim"
+    },
+    {
+      "jobId": "dc7ae63c-f5d7-437c-8736-45fb9037064e",
+      "subject": "(solid pure white empty sky:1.45), seamless continuous long low midnight navy blue brick castle battlement wall"
+    },
+    {
+      "jobId": "6a0722e0-c852-459e-afaf-f430c130000d",
+      "subject": "(solid pure white empty sky:1.45), seamless continuous long low indigo purple brick castle battlement wall"
+    },
+    {
+      "jobId": "67255f8b-3c24-42be-9573-b697fb26b652",
+      "subject": "A tiny thatched cottage and red barn together on left, wooden fences"
+    },
+    {
+      "jobId": "c33266a0-f023-4319-94dc-1052b6b941a4",
+      "subject": "Dramatic windswept stormy ravine in rolling countryside, muddy cliff edge on left"
+    },
+    {
+      "jobId": "02b2aab6-d8de-456a-9f3a-3bb0d7ab4d57",
+      "subject": "View from a thatched farmhouse porch on left across sweeping green fields, distant hilltop castle in front of far mountain on right"
+    },
+    {
+      "jobId": "31941af5-f1b7-470c-8662-bcaf9ff914c4",
+      "subject": "A clockwork metal robot knight king with (large round clock set into chest), closed brass helmet and gold crown"
+    },
+    {
+      "jobId": "b1c7de1f-144d-4a35-80df-30cc7677c5b9",
+      "subject": "A closed wooden pirate treasure chest with gold bands and front lock plate, round lid"
+    },
+    {
+      "jobId": "e416682e-1672-4161-9824-cf9ad1da914e",
+      "subject": "An open wooden pirate treasure chest with gold bands and lock plate filled with heaps of gold coins, round lid open"
+    },
+    {
+      "jobId": "07e58152-96cf-4217-8b37-36fe3252e2c3",
+      "subject": "One round amber magic potion bottle, spherical flask with cork"
+    },
+    {
+      "jobId": "a60f8af2-bf94-48a5-b723-7eb75e413e9c",
+      "subject": "A distant fairy tale (castle on a rocky hill) overlooking rolling green farm meadows, cottage porch on the left"
+    },
+    {
+      "jobId": "5bfeb2ed-2497-47c8-bf38-da522ed42e6b",
+      "subject": "A medieval stone farmhouse with thatched roof, little red barn"
+    },
+    {
+      "jobId": "8e4ed1d0-2be9-4094-838b-d798814f1abe",
+      "subject": "(Open empty wooden coffer:1.3) with raised lid, deep dark brown empty compartment"
+    },
+    {
+      "jobId": "90e6b5fe-2b2a-4278-b9a7-900e5acd3129",
+      "subject": "a single cute yellow canary cage with five spaced out gold bars, white interior"
+    },
+    {
+      "jobId": "244993d2-3afd-493f-bb7b-0b61b0d06b40",
+      "subject": "(a single long deep crimson red brick wall:1.4), crenelated fantasy medieval castle rampart"
+    }
+  ]
+}

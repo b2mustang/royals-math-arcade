@@ -3,6 +3,9 @@ import {H, layout, edgeSpot, centerSpot, occupantSpot, cageSpot, leoHeight, mons
   drawOccupant, drawRing, drawWisp, drawLeo, drawCage, drawTorches, drawAmbient, drawVeil, badge, badgeFor, badgeWidth, highlight, reachGlow,
   clearedMark, drawEffects, drawThrown, aimGlow, drawVines, drawCurse, drawFlame, drawWater, drawBehind, drawBridge, preload} from './climb-art.mjs';
 
+import {prepareSprites} from './climb-sprites.mjs';
+import {frameMeter} from './painted-art.mjs';
+
 const CASTLE_KEY = 'kh-royals-castle-climb-castle-v1';
 const BEST_KEY = 'kh-royals-castle-climb-best-v1';
 const SOUND_KEY = 'kh-royals-castle-climb-sound-v1';
@@ -149,18 +152,23 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
         <div class="cl-stage">
           <canvas aria-hidden="true">Play Castle Climb using a browser that supports canvas.</canvas>
           <div class="cl-rooms" role="group" aria-label="Dungeon platforms" tabindex="-1"></div>
-          <button type="button" class="cl-peek cl-peek-up" data-action="peek-up" hidden>${icon('up')} See the boss</button>
-          <button type="button" class="cl-peek cl-peek-down" data-action="peek-down" hidden>${icon('down')} Back to Leo</button>
           <div class="cl-overlay" hidden><div class="cl-panel" role="group" aria-labelledby="cl-overlay-title"></div></div>
         </div>
-        <div class="cl-comms"><span class="cl-comms-mark" aria-hidden="true">${icon('sword')}</span><p data-message role="status" aria-live="polite"></p></div>
+        <div class="cl-comms">
+          <span class="cl-comms-mark" aria-hidden="true">${icon('sword')}</span><p data-message role="status" aria-live="polite"></p>
+          <button type="button" class="cl-peek cl-peek-up" data-action="peek-up" hidden>${icon('up')} See the boss</button>
+          <button type="button" class="cl-peek cl-peek-down" data-action="peek-down" hidden>${icon('down')} Back to Leo</button>
+        </div>
       </div>
       <p class="cl-key-guide"><span>${icon('tower')} Tap or click a platform to send Leo there. Drag to look around</span><span><kbd>Tab</kbd> then <kbd>Enter</kbd> Pick a platform with the keyboard</span></p>
     </section>`;
   const root = container.querySelector('.cl');
   const el = selector => root.querySelector(selector);
   const canvas = el('canvas'), ctx = canvas.getContext('2d');
+  const report = frameMeter(canvas);
   const stage = el('.cl-stage'), cover = el('.cl-overlay'), panel = el('.cl-panel'), roomLayer = el('.cl-rooms');
+  const peekUp = el('.cl-peek-up'), peekDown = el('.cl-peek-down');
+  let cssScale = 1;
   const message = el('[data-message]'), soundButton = el('[data-action="sound"]'), powerBox = el('.cl-power');
   const slots = [...root.querySelectorAll('.cl-slots i')];
 
@@ -208,6 +216,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     moves = 0; water = 0; shownWater = 0; washed = new Set(); drifts = [];
     towerIndex = index;
     tower = makeTower(castle, index, seed);
+    prepareSprites(tower);
     swings = (tower.bridges || []).map(b => ({...b, at:0, from:0, due:false, since:-9}));
     rewire();
     power = shownPower = tower.start;
@@ -1125,6 +1134,15 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     }
     return {...pts[0], dx:0};
   }
+  // Choose a whole number of strides for the path. Leo lands on the destination
+  // instead of losing a fraction of a step when the game switches animation.
+  function stride(p, distance, length) {
+    if (!length || reducedMotion.matches) return {x:p.x, y:p.y};
+    const count = Math.max(1, Math.round(length / (lay.P * .32)));
+    const phase = distance / length * count * Math.PI;
+    const height = Math.sin(phase) ** 2;
+    return {x:p.x, y:p.y - height * lay.P * .063, rot:leoFace * height * .06};
+  }
   function leoPose() {
     const P = lay.P, pose = {rot:0, squash:0, flash:0, ring:1};
     if (anim?.type === 'walk') {
@@ -1132,7 +1150,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       if (Math.abs(p.dx) > 1) leoFace = Math.sign(p.dx);
       // Sliding down a chute, Leo leans into it instead of stepping.
       if (p.slide) return {...pose, x:p.x, y:p.y, rot:leoFace * .16, slide:true};
-      return {...pose, x:p.x, y:p.y - Math.abs(Math.sin(p.d / (P * .3) * Math.PI)) * P * .07};
+      return {...pose, ...stride(p, p.d, pathLength(pts))};
     }
     if (anim?.type === 'melt') {
       const k = Math.min(1, anim.t / anim.dur), p = centerSpot(lay, leoNode), m = occupantSpot(lay, anim.to);
@@ -1163,7 +1181,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       if (anim.type === 'open') leoFace = Math.sign(m.x - centerSpot(lay, anim.to).x) || leoFace;
       const pts = [p, edgeSpot(lay, anim.to, anim.from), centerSpot(lay, anim.to)], d = ease(Math.max(0, (k - .45) / .55)) * pathLength(pts);
       const q = along(pts, d);
-      return {...pose, x:q.x, y:q.y - Math.abs(Math.sin(d / (P * .3) * Math.PI)) * P * .06};
+      return {...pose, ...stride(q, d, pathLength(pts))};
     }
     const p = centerSpot(lay, leoNode);
     if (anim?.type === 'free') return {...pose, ...p, y:p.y - Math.abs(Math.sin(anim.t * 9)) * P * .16};
@@ -1171,11 +1189,11 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     return {...pose, ...p, squash:land};
   }
   function occupantOpts(room, leo, now) {
-    const opts = {}, p = occupantSpot(lay, room.id);
+    const opts = {quiet:reducedMotion.matches}, p = occupantSpot(lay, room.id);
     // A chest the tide reaches next starts to bob, more and more as the water nears it.
     if (soaked(room)) opts.dy = -Math.abs(Math.sin(now * 3.4)) * lay.P * (tideLeft() === 1 ? .07 : .025);
     // Monsters turn to face Leo once he is clearly on their right.
-    opts.mirror = room.kind !== 'chest' && room.kind !== 'vendor' && room.kind !== 'lock' && !frozen(room) && leo.x > p.x + lay.P * .3;
+    opts.mirror = (room.kind === 'monster' || room.kind === 'boss') && !frozen(room) && leo.x > p.x + lay.P * .3;
     if (room.kind === 'lock') opts.open = ground.has(room.id) ? 1 : 0;
     if (room.frozen !== undefined) opts.ice = frozen(room) ? 1 : 0;
     if (room.kind === 'plate') opts.pressed = opened.has(room.opens) || (anim?.type === 'reveal' && anim.to === room.id);
@@ -1210,7 +1228,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     drawBehind(ctx, lay, castle, now);
     ctx.setTransform(scale, 0, 0, scale, jx - camX * scale, jy - camY * scale);
     ctx.drawImage(layers.map, 0, 0, layers.map.width / layers.mapScale, layers.map.height / layers.mapScale);
-    drawTorches(ctx, lay, now);
+    drawTorches(ctx, lay, now, inView);
     const P = lay.P, seen = room => inView(lay.spots[room.id], P * 2);
     // On the floor: gold seals on cleared platforms, a soft glow on the ones Leo can go to.
     const calm = started && !overlay && !anim;
@@ -1236,7 +1254,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       // A secret room's vines hide whatever is on it until they are mostly gone.
       const veil = vinesOver(room);
       if (veil !== null) {
-        actors.push({y:lay.spots[room.id].y + 1, draw:() => drawVines(ctx, lay, room.id, now, veil)});
+        actors.push({y:lay.spots[room.id].y + 1, draw:() => drawVines(ctx, lay, room.id, reducedMotion.matches ? 0 : now, veil)});
         if (veil < .6) continue;
       }
       if (room.kind === 'empty') continue;
@@ -1256,7 +1274,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       // An opened chest stays, empty, and an opened number gate stays with its bars wound up.
       if (cleared(room.id) && room.kind !== 'chest' && room.kind !== 'lock') continue;
       const pieces = pieceViews(room), base = occupantSpot(lay, room.id);
-      if (pieces) pieces.forEach(v => v && actors.push({y:base.y + v.dy, draw:() => drawOccupant(ctx, lay, room, now, {...v, mirror:pose.x > base.x + v.dx + lay.P * .3})}));
+      if (pieces) pieces.forEach(v => v && actors.push({y:base.y + v.dy, draw:() => drawOccupant(ctx, lay, room, now, {...v, quiet:reducedMotion.matches, mirror:pose.x > base.x + v.dx + lay.P * .3})}));
       else actors.push({y:base.y, draw:() => drawOccupant(ctx, lay, room, now, occupantOpts(room, pose, now))});
     }
     actors.push({y:pose.y + .5, draw:() => {
@@ -1289,7 +1307,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       const y = Math.max(s * 1.15, p.y - reachOf(lay, room) - 3);
       shown.push({room:{...room, label}, kind:frozen(room) ? 'frozen' : badgeFor(room), x:p.x, y, s, w:badgeWidth(ctx, label, s)});
     }
-    shown.forEach(b => badge(ctx, b.x, b.y, b.room.label, b.s, b.kind || badgeFor(b.room)));
+    shown.forEach(b => badge(ctx, b.x, b.y, b.room.label, b.s, b.kind || badgeFor(b.room), 0, b.w));
     // Leo's badge steps aside if it would cover the badge of the monster he is facing.
     let lx = pose.x;
     const ly = Math.max(size * 1.15, pose.y - leoHeight(lay) - 3), lw = badgeWidth(ctx, String(Math.round(shownPower)), size);
@@ -1302,7 +1320,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
         if (Math.abs(foe.y - ly) < (foe.s + size) * .58 && Math.abs(lx - foe.x) < gap) lx = foe.x + side * gap;
       }
     }
-    badge(ctx, lx, ly, String(Math.round(shownPower)), size, 'leo', pulse);
+    badge(ctx, lx, ly, String(Math.round(shownPower)), size, 'leo', pulse, lw);
     // The thrown crystal arcs from Leo's paw to the monster.
     if (anim?.type === 'split' && anim.t / anim.dur < .42) {
       const k = anim.t / anim.dur / .42, m = occupantSpot(lay, anim.to), s = monsterSize(lay, tower.rooms[anim.to]);
@@ -1329,7 +1347,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     ctx.setTransform(scale, 0, 0, scale, jx, jy);
     drawAmbient(ctx, lay, castle, now);
     drawVeil(ctx, lay, castle);
-    const k = stage.clientHeight / H, shift = 'translate('+(-camX * k).toFixed(1)+'px,'+(-camY * k).toFixed(1)+'px)';
+    const shift = 'translate('+(-camX * cssScale).toFixed(1)+'px,'+(-camY * cssScale).toFixed(1)+'px)';
     if (shift !== shownShift) {shownShift = shift; roomLayer.style.transform = shift;}
   }
   // The camera keeps Leo a little below the middle, so the way up shows. Buttons offer a look at the boss and a way back.
@@ -1344,8 +1362,8 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     const calm = started && !overlay, boss = lay.spots[lay.boss], P = lay.P;
     const bossHidden = boss.y - P * 1.2 < camY || boss.x < camX + P * .5 || boss.x > camX + lay.width - P * .5;
     const leoHidden = leo.y > camY + H - 20 || leo.y - P < camY || leo.x < camX + 10 || leo.x > camX + lay.width - 10;
-    setHidden(el('.cl-peek-up'), !(calm && bossHidden));
-    setHidden(el('.cl-peek-down'), !(calm && freeCam && leoHidden));
+    setHidden(peekUp, !(calm && bossHidden));
+    setHidden(peekDown, !(calm && freeCam && leoHidden));
   }
   function setHidden(node, hidden) {if (node.hidden !== hidden) node.hidden = hidden;}
   function step(dt) {
@@ -1414,19 +1432,21 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   }
   function tick(ms) {
     if (disposed) return;
+    const start = report && performance.now();
     // Turn-based, so a slow device can take big steps: animations keep their real length.
     const now = ms / 1000, dt = lastFrame ? Math.min(.25, now - lastFrame) : 0;
     lastFrame = now;
     if (!document.querySelector('dialog[open]') && !(overlay === 'exit')) step(dt);
     draw(now);
+    report?.(ms, start);
     frameId = requestAnimationFrame(tick);
   }
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(2, Math.max(window.devicePixelRatio || 1, w < 1100 ? 1.5 : 1));
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    width = H * w / h; scale = canvas.height / H;
+    width = H * w / h; scale = canvas.height / H; cssScale = h / H;
     relayout();
     draw(performance.now() / 1000);
   }
@@ -1441,5 +1461,6 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   frameId = requestAnimationFrame(tick);
   return {requestExit, destroy() {
     disposed = true; cancelAnimationFrame(frameId); observer.disconnect(); events.abort(); sound.close();
+    dropBackdrop(layers);
   }};
 }
