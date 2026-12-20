@@ -181,6 +181,21 @@ function hearts(c, x, y, left, size) {
     c.fillStyle = '#ff5d6c'; c.fill(); ink(c, Math.max(1, size * .14)); c.stroke();
   }
 }
+// When the lamb leaves the cage (seconds after Leo frees it) and how long its hop takes.
+const LAMB_WAIT = .5, LAMB_HOP = .4;
+// Where the freed lamb stands: towards an open floor square, beside Leo if it can.
+function lambSide(lay, look, g) {
+  const open = (x, y) => {
+    const ch = lay.tiles[y]?.[x];
+    return ch !== undefined && !'#oD'.includes(ch) && !lay.monsters.some((m, i) => m.x === x && m.y === y && (look.monsters[i]?.alpha ?? 1) > 0);
+  };
+  const face = look.leo.face < 0 ? -1 : 1;
+  for (const sx of [face, -face]) if (open(g.x + sx, g.y)) return {dx:sx * .78, dy:.06};
+  // Above or below, it goes a whole square, or Leo would hide it.
+  if (open(g.x, g.y + 1)) return {dx:face * .3, dy:.8};
+  if (open(g.x, g.y - 1)) return {dx:face * .3, dy:-1};
+  return {dx:face * .7, dy:.06};
+}
 // The gold arrow on the square in front of Leo: where his next step will take him.
 function arrow(c, v, x, y, angle, alpha, t) {
   const {T} = v, p = middle(v, x, y), r = T * (.86 + Math.sin(t * 5) * .04);
@@ -228,10 +243,17 @@ export function drawRoom(c, v, lay, look, layer, torches, t) {
     items.push({y:y - .01, draw:() => door(c, v, x, y, k, look.doorFlash?.[x+','+y] || 0)});
   }
   if (lay.goal) {
-    const f = feet(v, lay.goal.x, lay.goal.y), P = v.P;
+    const g = lay.goal, f = feet(v, g.x, g.y), T = v.T;
     // Castle Climb draws the cage a set distance from its spot; work back from that so the cage stands on its square.
-    const Q = P * 1.35, off = cageSpot({P:Q, spots:{c:{x:0, y:0}}, boss:'c'});
-    items.push({y:lay.goal.y, draw:() => drawCage(c, {P:Q, spots:{c:{x:f.x - off.x, y:f.y - off.y}}, boss:'c'}, t, look.cage || 0, look.cheer)});
+    const Q = v.P * 1.35, off = cageSpot({P:Q, spots:{c:{x:0, y:0}}, boss:'c'});
+    const cageAt = (x, y, open, cheer) => drawCage(c, {P:Q, spots:{c:{x:x - off.x, y:y - off.y}}, boss:'c'}, t, open, cheer);
+    // Once the bars are gone, the lamb hops off Leo's square to stand beside him, then cheers.
+    const out = look.freed ? Math.min(1, Math.max(0, (look.freed - LAMB_WAIT) / LAMB_HOP)) : 0;
+    if (out <= 0) items.push({y:g.y, draw:() => cageAt(f.x, f.y, look.cage || 0, false)});
+    else {
+      const side = lambSide(lay, look, g), e = out * out * (3 - 2 * out), arc = Math.sin(out * Math.PI) * T * .42;
+      items.push({y:g.y + side.dy * e + .1, draw:() => cageAt(f.x + side.dx * T * e, f.y + side.dy * T * e - arc, 1, out >= 1)});
+    }
   }
   items.push({y:L.y + .02, draw:() => {
     const f = feet(v, L.x, L.y);

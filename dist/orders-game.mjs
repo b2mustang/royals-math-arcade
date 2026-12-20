@@ -856,7 +856,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     for (const key of s.open) doors[key] = Math.min(1, (t - (doorAt[key] ?? t - 10)) / .4);
     const fid = f?.type === 'act' && f.order === 'open' && !f.fail && play && !play.over && k < 1 ? f.opened?.join(',') : null;
     if (fid) doors[fid] = Math.min(1, k * 1.2);
-    return {leo:{x, y, angle, face, hop, squash, flash, tint:'#ff5d6c'}, monsters, doors, cage:cageAt ? Math.min(1, (t - cageAt) / .8) : 0, cheer:Boolean(cageAt),
+    return {leo:{x, y, angle, face, hop, squash, flash, tint:'#ff5d6c'}, monsters, doors, cage:cageAt ? Math.min(1, (t - cageAt) / .5) : 0, cheer:Boolean(cageAt), freed:cageAt ? t - cageAt : 0,
       trail:play ? trail : [], fail:play?.over && failAt ? failAt : null, arrow:cageAt ? 0 : 1};
   }
   function draw(now) {
