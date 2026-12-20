@@ -1,0 +1,97 @@
+/* Tally's Treasury, played inside the quest shell. */
+.tt-trace{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.25fr);gap:22px;align-items:start;width:min(920px,100%)}
+.tt-scroll{padding:14px 16px 16px;border-radius:12px;background:linear-gradient(#f6ead0,#e8d6ad);color:#3a2510;box-shadow:inset 0 0 0 2px #c9a86a,0 6px 18px #05091240}
+.tt-scroll h3,.tt-prog h3{margin:0 0 8px;font:italic 900 1.15rem/1 var(--display);text-transform:uppercase;color:#7a5a2a}
+.tt-code{list-style:none;margin:0;padding:0;display:grid;gap:5px;counter-reset:tt}
+.tt-code>li{counter-increment:tt;position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 10px 7px 38px;border-radius:8px;background:#fffaf0;border:2px solid #e2cfa4;font:italic 900 1.3rem/1.1 var(--display);letter-spacing:.01em;transition:background .2s,border-color .2s,box-shadow .2s}
+.tt-code>li::before{content:counter(tt);position:absolute;left:9px;top:9px;width:20px;height:20px;border-radius:50%;background:#e2cfa4;color:#7a5a2a;font:800 .72rem/20px var(--body,sans-serif);text-align:center}
+.tt-code ol{list-style:none;margin:4px 0 0;padding:0 0 0 18px;width:100%;display:grid;gap:4px;border-left:3px solid #b08cff}
+.tt-code ol li{padding:5px 9px;border-radius:7px;background:#f4ecff;border:2px solid #d9c6ff;transition:background .2s,border-color .2s,box-shadow .2s}
+.tt-rep-head{display:inline-flex;align-items:center;gap:6px;color:#5b3aa8}
+.tt-rep-head svg{width:18px;height:18px}
+.tt-code li.tt-here{border-color:#59b0ff;box-shadow:0 0 0 3px #59b0ff55}
+.tt-code li.tt-on{border-color:#ffb020;background:#fff1c4;box-shadow:0 0 0 4px #ffd04488}
+.tt-side{display:grid;gap:12px;justify-items:center}
+.tt-chests{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.tt-chest{position:relative;display:grid;justify-items:center;gap:2px;min-width:92px;padding:8px 10px 10px;border-radius:12px;background:#1f2a42;border:2px solid #445271}
+.qs .tt-chest-art{width:58px;height:48px}
+.tt-chest-name{font-size:.72rem;letter-spacing:.09em;font-weight:850;text-transform:uppercase;color:var(--c)}
+.tt-chest-val{font:italic 900 2.1rem/1 var(--display);color:#fff4c2;min-width:1.2em;text-align:center;font-variant-numeric:tabular-nums}
+.tt-want{font-size:.74rem;color:#aab6cc;font-weight:700}
+.tt-want b{color:var(--gold);font:italic 900 1rem/1 var(--display)}
+.tt-bump{animation:tt-bump .35s ease-out}
+@keyframes tt-bump{40%{transform:translateY(-6px) scale(1.06)}}
+.tt-fly{position:absolute;top:-6px;right:6px;font:italic 900 1.3rem/1 var(--display);color:#9be36b;pointer-events:none;animation:tt-fly .9s ease-out forwards}
+.tt-fly.tt-down{color:#ff8a9a}
+@keyframes tt-fly{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-26px)}}
+.tt-table{display:grid;gap:5px;width:100%;max-width:380px}
+.tt-row{display:flex;align-items:center;gap:10px;padding:4px 6px 4px 10px;border-radius:9px;border:2px solid transparent}
+.tt-row-label{width:70px;flex:none}
+.tt-cell{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.tt-cell .tt-box{width:72px;flex:none}
+.tt-row.tt-at{border-color:#59b0ff;background:#1d2b46}
+.tt-row-label{font-size:.82rem;font-weight:800;color:#c4d0e4}
+.tt-row-chest{font:italic 900 1.1rem/1 var(--display);color:var(--c);text-transform:uppercase}
+.tt-box{height:44px;border-radius:8px;border:2px solid #57637b;background:#0d1424;color:var(--gold);font:italic 900 1.6rem/1 var(--display);padding:0}
+.tt-box.tt-sel{border-color:var(--gold);box-shadow:0 0 0 2px #ffd04455}
+.tt-box.tt-bad{border-color:#e84a5f!important;background:#3a1f26;color:#ffb3bd}
+.tt-box.tt-good{border-color:#5ccf6a;background:#1f3532;color:#9be36b}
+.tt-pad{display:grid;grid-template-columns:repeat(3,62px);gap:6px}
+.tt-pad button{min-height:44px;border-radius:8px;border:1px solid #57637b;background:#273249;color:#eaf0fc;font:italic 900 1.35rem/1 var(--display);touch-action:manipulation}
+.tt-pad button:hover{background:#34445e}
+.tt-pad .tt-ok-key{font-size:1rem;background:#34445e}
+.tt-done .tt-pad,.tt-done .tt-go{opacity:.35;pointer-events:none}
+
+.tt-build{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(250px,1fr);grid-template-areas:"top top" "cards prog";gap:16px 22px;width:min(940px,100%);align-items:start}
+.tt-top{grid-area:top;display:grid;justify-items:center;gap:10px}
+.tt-goal{display:flex;align-items:center;gap:8px;margin:0;color:#dfe6f4;font-weight:700;text-align:center}
+.tt-goal svg{color:var(--gold);width:22px;height:22px}
+.tt-goal b{color:var(--gold)}
+.tt-cards{grid-area:cards;display:grid;gap:8px;align-content:start}
+.tt-card{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px 6px 6px;border-radius:10px;border:2px solid #c9a86a;background:#f6ead0;color:#3a2510;font:italic 900 1.25rem/1.1 var(--display);text-align:left;box-shadow:0 3px 0 #8a6a3a;touch-action:manipulation}
+.tt-card i{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:7px;background:#3a2510;color:#f6ead0;font:800 .8rem/1 var(--body,sans-serif)}
+.tt-card svg{width:18px;height:18px;color:#5b3aa8;flex:none}
+.tt-card.tt-loop{background:#f4ecff;border-color:#b08cff;box-shadow:0 3px 0 #7d5fc4}
+.tt-card:hover:not(:disabled){transform:translateY(-1px);background:#fff3d9}
+.tt-card.tt-loop:hover:not(:disabled){background:#fbf7ff}
+.tt-card:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #8a6a3a}
+.tt-prog{grid-area:prog;display:grid;gap:10px;padding:12px 14px 14px;border-radius:12px;background:linear-gradient(#f6ead0,#e8d6ad);color:#3a2510;box-shadow:inset 0 0 0 2px #c9a86a}
+.tt-prog-head{display:flex;justify-content:space-between;align-items:center}
+.tt-prog h3{margin:0}
+.tt-count{font-size:.8rem;font-weight:850;color:#7a5a2a;background:#fffaf0;border:1px solid #c9a86a;border-radius:20px;padding:3px 10px}
+.tt-count.tt-par{color:#1f5c2a;border-color:#5ccf6a;background:#e6f8e8}
+.tt-mine>li{padding-left:38px}
+.tt-x{order:9;margin-left:auto;width:30px;height:30px;border-radius:7px;border:1px solid #c9a86a;background:#f6ead0;color:#7a2a1a;font:800 1.1rem/1 var(--body,sans-serif);padding:0}
+.tt-x:hover:not(:disabled){background:#ffd5d5}
+.tt-mine .tt-rep>.tt-x{position:absolute;right:8px;top:5px}
+.tt-empty{margin:0;padding:16px 10px;border:2px dashed #c9a86a;border-radius:9px;text-align:center;color:#7a5a2a;font-weight:700}
+.tt-prog .qs-btn{background:#fffaf0;color:#3a2510;border-color:#c9a86a}
+.tt-prog .qs-btn:hover:not(:disabled){background:#fff1c4}
+
+.game-cover.treasury-cover,.record-art.treasury-cover{background-color:#1b2a4c;background-image:url("assets/treasury/cover.webp");background-size:cover;background-position:50% 50%}
+
+@media(max-width:860px){
+ .tt-trace{grid-template-columns:1fr;gap:12px}
+ .tt-build{grid-template-columns:1fr;grid-template-areas:"top" "cards" "prog";gap:12px}
+}
+@media(max-width:600px){
+ .tt-code>li{font-size:1.1rem;padding:6px 8px 6px 34px}
+ .tt-code>li::before{left:7px;top:7px}
+ .tt-chest{min-width:74px;padding:6px 6px 8px}.qs .tt-chest-art{width:44px;height:36px}.tt-chest-val{font-size:1.7rem}
+ .tt-chests{gap:6px}
+ .tt-row{gap:6px;padding:2px 6px}.tt-row-label{width:56px}.tt-cell .tt-box{width:58px}.tt-cell{gap:5px}.tt-row-chest{font-size:.95rem}
+ .tt-box{height:38px;font-size:1.4rem}
+ .tt-table{gap:3px}
+ .tt-side{gap:9px}
+ .tt-pad{grid-template-columns:repeat(6,minmax(0,1fr));width:100%;max-width:360px;gap:5px}
+ .tt-pad button{min-height:42px}
+ .tt-trace .tt-chest{display:flex;align-items:center;gap:7px;min-width:0;padding:4px 10px}
+ .qs .tt-trace .tt-chest-art{width:30px;height:25px}
+ .tt-trace .tt-chest-val{font-size:1.5rem}
+ .tt-scroll{padding:10px 10px 12px}.tt-scroll h3{font-size:1rem;margin-bottom:6px}
+ .tt-code{gap:4px}
+ .tt-card{font-size:1.1rem;min-height:44px}
+ .tt-cards{grid-template-columns:1fr 1fr;gap:6px}
+ .tt-card{padding:5px 8px 5px 5px;gap:7px;font-size:1rem}.tt-card i{width:22px;height:22px}
+}
+@media(prefers-reduced-motion:reduce){.tt-bump,.tt-fly{animation:none}.tt-fly{display:none}}

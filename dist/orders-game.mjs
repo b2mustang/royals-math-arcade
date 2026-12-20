@@ -1,10 +1,11 @@
-import {CHAPTERS, COLS, ROWS, DIRS, run, count, parse, freshState, snap, walk} from './orders-engine.mjs';
+import {CHAPTERS, COLS, ROWS, DIRS, run, count, parse, freshState, snap, walk, tokens, changes} from './orders-engine.mjs';
 import {preload, boardView, paintRoom, dropRoom, torchesOf, drawRoom, drawEffects, feet, facingAngle} from './orders-art.mjs';
 
 // Royal Orders: a coding game. The player lines up order cards (step, turn, jump, swing, open, then Repeat, a spell and
 // If), presses Run, and Leo follows them across the castle floor to free the lamb. Each card lights up as it runs.
-const CHAPTER_KEY = 'kh-royals-royal-orders-chapter-v1';
-const BEST_KEY = 'kh-royals-royal-orders-best-v1';
+// The Jester's Mix-up plays on the same board in "debug" mode: each room starts with the jester's buggy program.
+const ORDERS = {chapters:CHAPTERS, title:'Royal <span>Orders</span>', debug:false,
+  keys:{chapter:'kh-royals-royal-orders-chapter-v1', best:'kh-royals-royal-orders-best-v1'}};
 const SOUND_KEY = 'kh-royals-royal-orders-sound-v1';
 const SPEED_KEY = 'kh-royals-royal-orders-speed-v1';
 const ROOMS = 5;
@@ -34,7 +35,8 @@ const artwork = {
   bolt:'<path d="m13 2-9 12h7l-1 8 9-12h-7z"/>',
   sound:'<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
   mute:'<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path d="m16.5 9.5 5 5m0-5-5 5"/>',
-  help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.8M12 16.8v.01"/>'
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.8M12 16.8v.01"/>',
+  jester:'<path d="M4 20h16M5.5 20c0-5-1.5-8.5-3-10.5 4 .2 6.8 2.6 8.3 6.3M18.5 20c0-5 1.5-8.5 3-10.5-4 .2-6.8 2.6-8.3 6.3M8.6 17c.2-5.6 1.5-9.6 3.4-12 1.9 2.4 3.2 6.4 3.4 12"/><circle cx="2.6" cy="8" r="1.3"/><circle cx="21.4" cy="8" r="1.3"/><circle cx="12" cy="3.4" r="1.3"/>'
 };
 function icon(type) {
   return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'+artwork[type]+'</svg>';
@@ -56,23 +58,26 @@ const aWord = cond => (cond === 'monster' ? 'a monster' : 'a '+cond);
 const plural = (n, word) => n+' '+word+(n === 1 ? '' : 's');
 const MONSTER_WORD = {goblin:'goblin', slime:'slime', bat:'bat', skeleton:'skeleton', wolf:'wolf', frog:'frog', mole:'mole', spider:'spider', yeti:'yeti', golem:'golem', ogre:'ogre'};
 
-function savedChapter() {
-  try {const n = Number(localStorage.getItem(CHAPTER_KEY)); return Number.isInteger(n) && n >= 0 && n < CHAPTERS.length ? n : 0;} catch {return 0;}
-}
-function rememberChapter(n) {try {localStorage.setItem(CHAPTER_KEY, String(n));} catch {}}
-// Best result per chapter: rooms won with a crown, 0 to 5.
-function bestScores() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(BEST_KEY)) || {};
-    return CHAPTERS.map((_, i) => {const n = saved[i]; return Number.isInteger(n) && n >= 0 && n <= ROOMS ? n : null;});
-  } catch {return CHAPTERS.map(() => null);}
-}
-function rememberBest(chapter, score) {
-  const best = bestScores();
-  if (best[chapter] !== null && score <= best[chapter]) return false;
-  best[chapter] = score;
-  try {localStorage.setItem(BEST_KEY, JSON.stringify(Object.fromEntries(best.map((n, i) => [i, n]))));} catch {}
-  return true;
+// The last chapter played, and the best result per chapter: rooms won with a crown, 0 to 5.
+function store({chapters, keys}) {
+  const bestScores = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(keys.best)) || {};
+      return chapters.map((_, i) => {const n = saved[i]; return Number.isInteger(n) && n >= 0 && n <= ROOMS ? n : null;});
+    } catch {return chapters.map(() => null);}
+  };
+  return {
+    savedChapter() {try {const n = Number(localStorage.getItem(keys.chapter)); return Number.isInteger(n) && n >= 0 && n < chapters.length ? n : 0;} catch {return 0;}},
+    rememberChapter(n) {try {localStorage.setItem(keys.chapter, String(n));} catch {}},
+    bestScores,
+    rememberBest(chapter, score) {
+      const best = bestScores();
+      if (best[chapter] !== null && score <= best[chapter]) return false;
+      best[chapter] = score;
+      try {localStorage.setItem(keys.best, JSON.stringify(Object.fromEntries(best.map((n, i) => [i, n]))));} catch {}
+      return true;
+    }
+  };
 }
 
 // Small synthesized sounds.
@@ -129,8 +134,12 @@ const durOf = f => f.type === 'check' ? DUR[f.yes ? 'yes' : 'no'] : f.type !== '
 const rampAt = i => 1 + Math.min(1.5, Math.max(0, i - 16) / 36);
 const ease = k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
 
-export function launchQuest(container, quest, {onComplete, onExit}) {
-  let chapter = savedChapter(), roomIndex = 0, results = [], fails = 0, showed = false, lastSolve = null;
+export function launchQuest(container, quest, callbacks) {return launchOrders(container, quest, callbacks, ORDERS);}
+export function launchOrders(container, quest, {onComplete, onExit}, setup) {
+  const CH = setup.chapters, keep = store(setup), debug = Boolean(setup.debug);
+  let chapter = keep.savedChapter(), roomIndex = 0, results = [], fails = 0, showed = false, lastSolve = null;
+  // In debug mode: the jester's program as tokens, to count the player's changes from it.
+  let original = {main:[], spell:[]};
   // The program: the main orders, the spell, the cursor (which list and where in it the next card goes) and any open picker.
   let main = [], spell = [], uid = 0, cursor = {ref:'main', index:0}, popover = null, clearArmed = 0;
   // The board: which hall is shown, the settled state, and the run being played.
@@ -144,10 +153,10 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   const events = new AbortController();
   const listen = {signal:events.signal};
   container.innerHTML = `
-    <section class="ro" aria-labelledby="ro-title">
+    <section class="ro${debug ? ' ro-jester' : ''}" aria-labelledby="ro-title">
       <div class="ro-heading">
         <div><button type="button" class="ro-back" data-action="exit">Game library</button>
-          <h1 id="ro-title">Royal <span>Orders</span></h1></div>
+          <h1 id="ro-title">${setup.title}</h1></div>
         <div class="ro-level"><span data-level></span><strong data-place></strong></div>
       </div>
       <div class="ro-cabinet">
@@ -173,7 +182,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
                 <button type="button" class="ro-step" data-action="prev" aria-label="Move the gold marker back" title="Move the marker back">${icon('prev')}</button>
                 <button type="button" class="ro-step" data-action="fwd" aria-label="Move the gold marker forward" title="Move the marker forward">${icon('fwd')}</button>
                 <button type="button" class="ro-step ro-wide" data-action="remove" title="Remove the card before the gold marker">${icon('back')}<span>Remove</span></button>
-                <button type="button" class="ro-step ro-wide" data-action="clear">${icon('clear')}<span>Clear</span></button>
+                <button type="button" class="ro-step ro-wide" data-action="clear">${icon(debug ? 'jester' : 'clear')}<span>${debug ? 'Start over' : 'Clear'}</span></button>
               </div>
               <div class="ro-go" role="group" aria-label="Run">
                 <button type="button" class="ro-step ro-wide" data-action="reset" title="Put Leo back at the start">${icon('reset')}<span>Reset</span></button>
@@ -184,7 +193,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
           </div>
           <div class="ro-overlay" hidden><div class="ro-panel" role="group" aria-labelledby="ro-overlay-title"></div></div>
         </div>
-        <div class="ro-comms"><span class="ro-comms-mark" aria-hidden="true">${icon('crown')}</span><p data-message role="status" aria-live="polite"></p>
+        <div class="ro-comms"><span class="ro-comms-mark" aria-hidden="true">${icon(debug ? 'jester' : 'crown')}</span><p data-message role="status" aria-live="polite"></p>
           <button type="button" class="ro-secondary ro-show" data-action="show" hidden>Show me</button></div>
         <p class="ro-sr" data-sr aria-live="polite"></p>
       </div>
@@ -196,7 +205,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   const stage = el('.ro-stage'), cover = el('.ro-overlay'), panel = el('.ro-panel'), program = el('[data-program]');
   const message = el('[data-message]'), soundButton = el('[data-action="sound"]'), speedButton = el('[data-action="speed"]');
   const slots = [...root.querySelectorAll('.ro-slots i')];
-  const chapterCfg = () => CHAPTERS[chapter];
+  const chapterCfg = () => CH[chapter];
   const room = () => chapterCfg().rooms[roomIndex];
   const lay = () => room().lays[hall];
   const busy = () => Boolean(play && !play.over) || Boolean(overlay) || !started;
@@ -222,6 +231,14 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
 
   // ---------- The program ----------
   const trees = () => [['main', main], ['spell', spell]];
+  const changesNow = () => changes(original.main, tokens(main)) + changes(original.spell, tokens(spell));
+  // Debug mode: put the jester's program on the desk.
+  function loadBug() {
+    const r = room(), ids = {n:uid};
+    main = parse(r.bug.main, ids); spell = parse(r.bug.spell, ids); uid = ids.n;
+    original = {main:tokens(main), spell:tokens(spell)};
+    cursor = {ref:'main', index:main.length}; popover = null; clearArmed = 0;
+  }
   function nodeById(id) {let found = null; for (const [, list] of trees()) walk(list, n => {if (n.id === id) found = n;}); return found;}
   // Where a card sits: the list it is in (as a ref) and its place in that list.
   function placeOf(id) {
@@ -322,8 +339,9 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   }
   function clearAll() {
     if (busy()) return;
-    if (!count(main) && !count(spell)) return;
-    if (!clearArmed) {clearArmed = performance.now(); syncTools(); say('Press Clear again to take away every card.'); return;}
+    if (debug ? !changesNow() : !count(main) && !count(spell)) return;
+    if (!clearArmed) {clearArmed = performance.now(); syncTools(); say(debug ? 'Press Start over again to bring back the jester’s cards.' : 'Press Clear again to take away every card.'); return;}
+    if (debug) {loadBug(); sound.pop(); say('The jester’s cards are back. Press Run to watch them again.'); edited(); return;}
     main = []; spell = []; cursor = {ref:'main', index:0};
     sound.pop(); say('All clear. Start again with the first card.');
     edited();
@@ -391,7 +409,9 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     const usedMain = count(main), usedSpell = count(spell);
     let html = '<div class="ro-row'+(treeOf(cursor.ref) === 'main' ? ' ro-row-on' : '')+'"><div class="ro-row-head"><button type="button" class="ro-row-name" data-start="main">'+icon('run')+'Orders</button>'+
       '<span class="ro-used" aria-label="'+usedMain+' of '+r.slots+' cards used">'+meter(usedMain, r.slots)+'</span>'+
-      '<span class="ro-par" title="Free the lamb with this many cards or fewer for a crown">'+icon('crown')+'<b>'+r.par+'</b></span></div>'+renderList(main, 'main')+'</div>';
+      (debug ? '<span class="ro-changes" aria-label="'+plural(changesNow(), 'change')+' made">Changes <b>'+changesNow()+'</b></span>'+
+        '<span class="ro-par" title="Fix it with this many changes or fewer for a crown" aria-label="Crown for '+plural(r.fixes, 'change')+' or fewer">'+icon('crown')+'<b>'+r.fixes+'</b></span>'
+        : '<span class="ro-par" title="Free the lamb with this many cards or fewer for a crown">'+icon('crown')+'<b>'+r.par+'</b></span>')+'</div>'+renderList(main, 'main')+'</div>';
     if (r.cards.includes('cast')) {
       html += '<div class="ro-row ro-spell'+(treeOf(cursor.ref) === 'spell' ? ' ro-row-on' : '')+'" data-spell-row><div class="ro-row-head"><button type="button" class="ro-row-name" data-start="spell">'+icon('cast')+'Spell</button>'+
         '<span class="ro-used" aria-label="'+usedSpell+' of '+r.spellSlots+' spell cards used">'+meter(usedSpell, r.spellSlots)+'</span></div>'+renderList(spell, 'spell')+'</div>';
@@ -499,19 +519,20 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       return;
     }
     play.over = true;
-    fails++;
+    const untouched = debug && !changesNow();
+    if (!untouched) fails++;
     const why = res.end.why, f = res.frames[res.end.frame];
     failAt = res.end.at || null;
     badId = f && why !== 'short' && why !== 'tired' ? f.stack.at(-1).id : null;
     if (why === 'wall' || why === 'door' || why === 'monster' || why === 'land') sound.bonk(); else sound.nope();
     markRun(null); renderProgram(); syncTools();
-    say((r.lays.length > 1 ? 'Hall '+(hall + 1)+': ' : '')+failText(res.end)+(fails >= 2 && !showed ? ' '+tipFor(res.end) : ''), 'wrong');
+    say((r.lays.length > 1 ? 'Hall '+(hall + 1)+': ' : '')+failText(res.end)+(untouched ? ' That’s the jester’s trick! Fix the cards, then Run again.' : fails >= 2 && !showed ? ' '+tipFor(res.end) : ''), 'wrong');
     el('[data-action="show"]').hidden = fails < 3 || showed;
   }
   function failText(end) {
     const l = lay(), name = end.monster !== undefined ? MONSTER_WORD[l.monsters[end.monster].kind] : 'monster';
     switch (end.why) {
-      case 'wall': return 'Bonk! Leo walked into a wall. The red card is where it went wrong.';
+      case 'wall': return 'Bonk! Leo walked into a wall'+(debug ? ' at the red card.' : '. The red card is where it went wrong.');
       case 'pit': return 'Whoa! There’s a pit in front of Leo. He needs to Jump over it.';
       case 'door': return 'The door is shut. Leo needs to Open it before he steps through.';
       case 'monster': {const left = shown.hp[end.monster]; return 'The '+name+' is in the way! '+(l.monsters[end.monster].hp > 1 ? 'It needs '+plural(left, 'more swing')+'.' : 'Swing at it first.');}
@@ -554,15 +575,16 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     if (f.type === 'check') program.querySelector('[data-block="'+f.stack.at(-1).id+'"]')?.classList.add(f.yes ? 'ro-yes' : 'ro-no');
   }
   function crownHint(r) {
+    if (debug) return 'Press Start over and change only the cards the jester tricked.';
     if (r.cards.includes('if')) return 'Look for checks your If blocks don’t need.';
     if (r.cards.includes('cast')) return 'Look for moves your spell could do.';
     if (r.cards.includes('repeat')) return 'Look for cards that repeat.';
     return 'Look for extra turns.';
   }
   function solved() {
-    const r = room(), cards = count(main) + count(spell), crown = cards <= r.par && !showed;
+    const r = room(), cards = count(main) + count(spell), made = changesNow(), crown = (debug ? made <= r.fixes : cards <= r.par) && !showed;
     results[roomIndex] = crown || results[roomIndex] === 'crown' ? 'crown' : 'done';
-    lastSolve = {cards, crown};
+    lastSolve = {cards, made, crown};
     sound.fanfare();
     changeOverlay('room');
   }
@@ -578,6 +600,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   // ---------- Rooms and chapters ----------
   function openRoom(i) {
     roomIndex = i; main = []; spell = []; cursor = {ref:'main', index:0}; popover = null; clearArmed = 0;
+    if (debug) loadBug();
     fails = 0; showed = false; passed = []; lastSolve = null;
     el('[data-action="show"]').hidden = true;
     resetBoard(0); renderPalette(); renderProgram(); syncHud(); syncTools();
@@ -624,7 +647,8 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     el('[data-action="reset"]').disabled = locked || (!play && !failAt);
     for (const b of root.querySelectorAll('.ro-edit button, [data-palette] button')) b.disabled = locked || running;
     const clear = el('[data-action="clear"]');
-    clear.querySelector('span').textContent = clearArmed ? 'Sure?' : 'Clear';
+    clear.querySelector('span').textContent = clearArmed ? 'Sure?' : debug ? 'Start over' : 'Clear';
+    clear.title = debug ? 'Bring back the jester’s cards' : 'Take away every card';
     clear.classList.toggle('ro-armed', Boolean(clearArmed));
     program.classList.toggle('ro-running', running);
     const r = room(), keys = r.cards.map(t => '<kbd>'+CARD[t].key.toUpperCase()+'</kbd> '+CARD[t].name).join(' · ');
@@ -633,13 +657,20 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
 
   // ---------- Overlay screens ----------
   function picker() {
-    const best = bestScores();
-    return '<div class="ro-picker" role="group" aria-label="Choose a chapter">'+CHAPTERS.map((c, i) =>
+    const best = keep.bestScores();
+    return '<div class="ro-picker" role="group" aria-label="Choose a chapter">'+CH.map((c, i) =>
       '<button type="button" data-pick="'+i+'" aria-pressed="'+(chapter === i)+'"><small>Chapter '+(i + 1)+'</small><b>'+c.name+'</b><span>'+c.skill+' · grades '+c.grades+'</span>'+
       (best[i] !== null ? '<em>Best '+best[i]+' / '+ROOMS+'</em>' : '')+'</button>').join('')+'</div>';
   }
   function rules() {
     const line = (cards, text) => '<li><span class="ro-rule-cards">'+cards.map(t => '<b class="ro-mini ro-c-'+t+'">'+icon(t)+'</b>').join('')+'</span><span>'+text+'</span></li>';
+    if (debug) return '<ul class="ro-rules">'+
+      line(['run'], 'Each room starts with the jester’s orders. Press <strong>Run</strong> and watch where Leo goes wrong: that card turns red.')+
+      (chapter === 0 ? line(['step', 'left', 'right'], 'Tap a card to pick it, then <strong>Remove</strong> it or add a new card after it. Turns are from Leo’s side.') : '')+
+      (chapter === 1 ? line(['repeat'], 'Check the cards inside each <strong>Repeat</strong>, and tap its number to change how many times it runs.') : '')+
+      (chapter === 2 ? line(['cast'], 'Check the <strong>Spell</strong> row and every <strong>Cast</strong> card. One mistake in a spell happens every time it is cast.') : '')+
+      (chapter === 3 ? line(['if'], 'Check what each <strong>If</strong> looks for, and which cards sit in “do” and “otherwise”. The halls change every time.') : '')+
+      '<li><span class="ro-rule-cards"><b class="ro-mini ro-c-crown">'+icon('crown')+'</b></span><span>Fix it with the crown number of changes or fewer for a crown and 10 XP. <strong>Start over</strong> brings back the jester’s cards.</span></li></ul>';
     return '<ul class="ro-rules">'+
       line(['step', 'left', 'right'], '<strong>Step</strong> moves Leo one square the way his gold arrow points. <strong>Left</strong> and <strong>Right</strong> turn him on the spot.')+
       (chapter === 0 ? line(['jump', 'swing', 'open'], '<strong>Jump</strong> hops a pit, <strong>Swing</strong> scares off a monster, <strong>Open</strong> opens a door. Leo must be facing it.') : '')+
@@ -656,23 +687,25 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     let title, body, actions, symbol = 'crown';
     const crowns = results.filter(r => r === 'crown').length;
     if (mode === 'intro') {
-      title = 'Give Leo his orders!';
-      body = '<p>'+chapterCfg().blurb+' The lamb is locked in a cage at the end of each room.</p>'+rules()+picker();
+      title = debug ? 'Fix the jester’s tricks!' : 'Give Leo his orders!';
+      body = '<p>'+chapterCfg().blurb+(debug ? ' Free the lamb in every room.' : ' The lamb is locked in a cage at the end of each room.')+'</p>'+rules()+picker();
+      if (debug) symbol = 'jester';
       actions = '<button class="button gold" data-action="start">'+icon('run')+' Start</button>';
     } else if (mode === 'room') {
       const r = room(), s = lastSolve, last = roomIndex === ROOMS - 1;
-      title = 'Lamb freed!';
-      body = '<div class="ro-final"><small>Cards used</small><b>'+s.cards+'</b>'+(s.crown ? '<em>Crown!</em>' : '<span>Crown at '+r.par+' or fewer</span>')+'</div>'+
-        '<p>'+(s.crown ? (s.cards < r.par ? 'Even fewer than the crown number. Brilliant! +10 XP' : 'That’s the crown number! +10 XP')
-          : showed ? 'That was the Show me answer, so no crown this time.' : 'Can you do it with fewer cards? '+crownHint(r))+'</p>';
+      title = debug ? 'Trick fixed!' : 'Lamb freed!';
+      const used = debug ? s.made : s.cards, par = debug ? r.fixes : r.par;
+      body = '<div class="ro-final"><small>'+(debug ? 'Changes made' : 'Cards used')+'</small><b>'+used+'</b>'+(s.crown ? '<em>Crown!</em>' : '<span>Crown at '+par+' or fewer</span>')+'</div>'+
+        '<p>'+(s.crown ? (used < par ? 'Even fewer than the crown number. Brilliant! +10 XP' : debug ? 'Just the jester’s '+(par === 1 ? 'trick' : 'tricks')+', fixed. +10 XP' : 'That’s the crown number! +10 XP')
+          : showed ? 'That was the Show me answer, so no crown this time.' : (debug ? 'Can you fix it with fewer changes? ' : 'Can you do it with fewer cards? ')+crownHint(r))+'</p>';
       actions = '<button class="button gold" data-action="next">'+(last ? icon('crown')+' Finish the chapter' : icon('run')+' Next room')+'</button>'+
         (s.crown || showed ? '' : '<button class="ro-secondary" data-action="again">Try for the crown</button>');
     } else if (mode === 'chapter') {
       title = chapterCfg().name+' done!';
-      const best = bestScores()[chapter];
+      const best = keep.bestScores()[chapter];
       body = '<div class="ro-final"><small>Crowns</small><b>'+crowns+' / '+ROOMS+'</b>'+(newBest ? '<em>New best!</em>' : best !== null ? '<span>Best '+best+' / '+ROOMS+'</span>' : '')+'</div>'+
         '<p>Every lamb is safe. '+crowns * 10+' XP</p>';
-      const nextName = chapter === CHAPTERS.length - 1 ? 'Play again' : 'Go to '+CHAPTERS[chapter + 1].name;
+      const nextName = chapter === CH.length - 1 ? 'Play again' : 'Go to '+CH[chapter + 1].name;
       actions = '<button class="button gold" data-action="advance">'+nextName+'</button><button class="ro-secondary" data-action="exit">Game library</button>';
     } else if (mode === 'exit') {
       title = 'Leave the castle?';
@@ -687,7 +720,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     if (roomIndex < ROOMS - 1) {changeOverlay(''); openRoom(roomIndex + 1); beginRoom(); return;}
     const score = results.filter(r => r === 'crown').length;
     finished = true;
-    newBest = rememberBest(chapter, score);
+    newBest = keep.rememberBest(chapter, score);
     onComplete(score);
     changeOverlay('chapter');
   }
@@ -698,7 +731,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     const pickButton = t.closest('[data-pick]');
     if (pickButton) {
       const n = Number(pickButton.dataset.pick);
-      if (n !== chapter) {newRun(n); rememberChapter(n);}
+      if (n !== chapter) {newRun(n); keep.rememberChapter(n);}
       changeOverlay('intro', '[data-pick="'+n+'"]');
       return;
     }
@@ -731,8 +764,12 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       case 'clear': clearAll(); break;
       case 'show': showAnswer(); break;
       case 'next': nextRoom(); break;
-      case 'again': changeOverlay(''); resetBoard(0); say('Can you free the lamb with '+room().par+' cards or fewer? '+crownHint(room())); break;
-      case 'advance': {const n = chapter === CHAPTERS.length - 1 ? chapter : chapter + 1; rememberChapter(n); newRun(n); changeOverlay('intro'); break;}
+      case 'again':
+        changeOverlay('');
+        if (debug) {loadBug(); edited(); say('The jester’s cards are back. Can you fix them with '+plural(room().fixes, 'change')+' or fewer?');}
+        else say('Can you free the lamb with '+room().par+' cards or fewer? '+crownHint(room()));
+        resetBoard(0); break;
+      case 'advance': {const n = chapter === CH.length - 1 ? chapter : chapter + 1; keep.rememberChapter(n); newRun(n); changeOverlay('intro'); break;}
       case 'speed': fast = !fast; try {localStorage.setItem(SPEED_KEY, fast ? 'fast' : 'slow');} catch {} showSpeed(); break;
       case 'sound': sound.toggle(); showSound(); break;
       case 'stay': changeOverlay(modeBeforeExit); break;

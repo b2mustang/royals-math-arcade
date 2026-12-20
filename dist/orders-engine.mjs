@@ -160,7 +160,24 @@ export function write(list = []) {
 // A room passes when its program frees the lamb in every version of the hall.
 export function solves(room, main, spell = []) {return room.lays.every(lay => run(lay, main, spell).end.win);}
 
-const room = r => ({spellSlots:0, forever:false, conds:[], ...r, lays:(r.maps || [r.map]).map(parseMap)});
+// Program tokens, for counting changes: every card, every block's start and end, and the line between do and otherwise.
+export function tokens(list = []) {
+  const back = Object.fromEntries(Object.entries(LETTER).map(([k, v]) => [v, k])), cond = Object.fromEntries(Object.entries(COND).map(([k, v]) => [v, k]));
+  return list.flatMap(n => n.t === 'repeat' ? [(n.n || '*')+'[', ...tokens(n.body), ']'] : n.t === 'if' ? ['?'+cond[n.cond]+'[', ...tokens(n.then), '|', ...tokens(n.else), ']'] : [back[n.t]]);
+}
+// How many changes turn one row of tokens into another: a card added, taken away or swapped for another counts as one.
+export function changes(a, b) {
+  let row = Array.from({length:b.length + 1}, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
+}
+
+export const makeRoom = r => ({spellSlots:0, forever:false, conds:[], ...r, lays:(r.maps || [r.map]).map(parseMap)});
+const room = makeRoom;
 export const CHAPTERS = [
   {name:'First Orders', skill:'Sequences', grades:'1–2', blurb:'Line up Step, Turn, Jump, Swing and Open cards, press Run, and Leo follows them in order.',
     rooms:[

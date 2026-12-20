@@ -1,0 +1,87 @@
+/* Drawbridge Logic, played inside the quest shell. */
+.db{display:grid;gap:14px;justify-items:center;width:min(880px,100%)}
+.db-wide{width:min(1060px,100%)}
+.db-rule{display:flex;align-items:center;gap:10px;margin:0;padding:10px 16px;border-radius:10px;background:linear-gradient(#f6ead0,#e8d6ad);color:#3a2510;font-weight:700;line-height:1.35;box-shadow:inset 0 0 0 2px #c9a86a;max-width:760px}
+.db-rule svg{color:#c27a0a;width:22px;height:22px}
+.db-rule b{color:#7a2a1a}
+.db-main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;width:100%}
+.db-board{display:grid;place-items:center;width:100%;min-width:0}
+.qs .db-circuit{width:min(100%,calc(var(--w) * 1.3px));height:auto;overflow:visible}
+.qs .db-circuit.db-down{width:min(100%,calc(var(--w) * 1px))}
+.db-wire{fill:none;stroke:#4d5872;stroke-width:5;stroke-linecap:round;transition:stroke .2s}
+.db-wire.db-off{stroke:#3a4762}
+.db-wire.db-on{stroke:#ffd044;filter:drop-shadow(0 0 4px #ffd044aa)}
+.db-box{fill:#1f2a42;stroke:#57637b;stroke-width:2.5}
+.db-lever.db-up .db-box{stroke:#ffd044;fill:#2b2a2a}
+.db-click{cursor:pointer}
+.db-click:hover .db-box,.db-click:hover .db-socket{stroke:#8ea4c8}
+.db-click:focus{outline:none}
+.db-click:focus-visible .db-box,.db-click:focus-visible .db-socket{stroke:#71dbff;stroke-width:4}
+.db-icon{fill:none;stroke:#c4d0e4;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.db-lever.db-up .db-icon{stroke:#ffd044}
+.db-name{font:italic 900 19px var(--display);fill:#fff4c2;text-transform:uppercase}
+.db-mid{text-anchor:middle}
+.db-state{font:800 12px var(--body,sans-serif);fill:#8a96ad;letter-spacing:.08em}
+.db-lever.db-up .db-state{fill:#ffd044}
+.db-track{fill:#0d1424;stroke:#57637b;stroke-width:2}
+.db-lever.db-up .db-track{fill:#5a4512;stroke:#ffd044}
+.db-knob{fill:#8a96ad;transition:cx .15s}
+.db-lever.db-up .db-knob{fill:#ffd044}
+.db-gate-shape{fill:#273249;stroke:#8ea4c8;stroke-width:3;stroke-linejoin:round}
+.db-gate.db-on .db-gate-shape{stroke:#ffd044;fill:#3a3218}
+.db-thru{fill:none;stroke-width:5}
+.db-gate-text{font:italic 900 18px var(--display);fill:#eaf0fc;text-anchor:middle}
+.db-gate-text.db-small{font-size:14px}
+.db-socket{fill:#ffffff08;stroke:#b08cff;stroke-width:2.5;stroke-dasharray:7 5}
+.db-socket.db-filled{stroke-dasharray:none;stroke:#7d5fc4;fill:#b08cff14}
+.db-socket-n{font:800 12px var(--body,sans-serif);fill:#b08cff;text-anchor:end}
+.db-out-box{fill:#ffffff06;stroke:#ffffff14;stroke-width:2}
+.db-wrong .db-out-box{stroke:#e84a5f;fill:#e84a5f1c}
+.db-right .db-out-box{stroke:#5ccf6a;fill:#5ccf6a14}
+.db-out-name{font:800 11px var(--body,sans-serif);fill:#9fb0cc;letter-spacing:.08em;text-transform:uppercase;text-anchor:middle}
+.db-lamp{fill:#1a2236;stroke:#4d5872;stroke-width:3;transition:fill .2s}
+.db-o-lamp.db-on .db-lamp{fill:#ffd044;stroke:#fff1a0;filter:drop-shadow(0 0 10px #ffd044)}
+.db-base{fill:#57637b;stroke:none}
+.db-bell-body{fill:#1a2236;stroke:#8a96ad;stroke-width:3;stroke-linejoin:round}
+.db-o-alarm.db-on .db-bell-body{fill:#ff8a96;stroke:#ffd5d5}
+.db-bell{transform-box:fill-box;transform-origin:50% 0}
+.db-o-alarm.db-on .db-bell{animation:db-ring .3s ease-in-out 3}
+@keyframes db-ring{25%{transform:rotate(10deg)}75%{transform:rotate(-10deg)}}
+.db-tower{fill:#4a5672;stroke:#1c1630;stroke-width:2.5}
+.db-arch{fill:#0d1424}
+.db-moat{fill:#2a6fb0}
+.db-plank{fill:#c8862a;stroke:#1c1630;stroke-width:2;transform-box:fill-box;transform-origin:0 50%;transform:rotate(-78deg);transition:transform .45s cubic-bezier(.4,1.4,.6,1)}
+.db-o-bridge.db-on .db-plank{transform:rotate(0)}
+.db-chain{stroke:#8a96ad;stroke-width:2;stroke-dasharray:3 3;fill:none}
+.db-want rect{fill:#0d1424;stroke:#57637b;stroke-width:2}
+.db-want-head{font:800 10px var(--body,sans-serif);letter-spacing:.08em;text-transform:uppercase;fill:#8a96ad!important}
+.db-want text{font:800 12px var(--body,sans-serif);fill:#c4d0e4;text-anchor:middle}
+.db-want.db-want-on rect{stroke:#ffd044}
+.db-want.db-want-on text{fill:#ffd044}
+.db-table{border-collapse:separate;border-spacing:0 4px;font-size:.88rem;align-self:start}
+.db-table th{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#9fb0cc;padding:0 8px 2px;text-align:center}
+.db-table td{padding:3px 6px;text-align:center;background:#1f2a42;font-weight:800;color:#dfe6f4}
+.db-table td:first-child{border-radius:8px 0 0 8px}
+.db-table td:last-child{border-radius:0 8px 8px 0}
+.db-table tr.db-now td{background:#2f3d5c;box-shadow:inset 0 2px 0 #71dbff,inset 0 -2px 0 #71dbff}
+.db-table tr.db-miss td{background:#3a1f26}
+.db-w{color:#c4d0e4}
+.db-g{min-width:64px}
+.db-chip{display:inline-block;min-width:38px;padding:3px 6px;border-radius:6px;background:#0d1424;color:#8a96ad;font-size:.76rem}
+.db-chip.db-chip-on{background:#ffd044;color:#201c11}
+.db-cell{min-width:70px;min-height:38px;border-radius:8px;border:2px solid #57637b;background:#0d1424;color:#c4d0e4;font:italic 900 1.1rem/1 var(--display);text-transform:uppercase}
+.db-cell.db-cell-on{border-color:#ffd044;color:#ffd044;background:#3a3218}
+.db-cell.db-cell-off{border-color:#8ea4c8;color:#dfe6f4}
+.db-cell.db-bad{border-color:#e84a5f!important;background:#3a1f26;color:#ffb3bd}
+.qs .db-cell:disabled{opacity:1}
+.game-cover.drawbridge-cover,.record-art.drawbridge-cover{background-color:#14203a;background-image:url("assets/drawbridge/cover.webp");background-size:cover;background-position:50% 50%}
+.db-main.db-stack{grid-template-columns:1fr;justify-items:center}
+@media(max-width:900px){.db-main{grid-template-columns:1fr;justify-items:center}}
+@media(max-width:600px){
+ .db-rule{padding:8px 10px;font-size:.86rem;gap:7px}
+ .db-table{font-size:.8rem}.db-table td{padding:2px 4px}.db-chip{min-width:30px;font-size:.7rem}
+ .db-cell{min-width:58px;min-height:30px;font-size:.95rem}
+ .db-table{border-spacing:0 3px}.db-chip{padding:2px 5px}
+ .qs .db-main .db-circuit.db-down{width:min(84%,calc(var(--w) * .84px))}
+}
+@media(prefers-reduced-motion:reduce){.db-plank,.db-knob{transition:none}.db-o-alarm.db-on .db-bell{animation:none}}

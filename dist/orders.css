@@ -226,3 +226,16 @@
 
 /* Library card and progress thumbnail for Royal Orders (made with the game's own drawing code). */
 .game-cover.orders-cover,.record-art.orders-cover{background-color:#1a1428;background-image:url("assets/orders/cover.webp");background-size:cover;background-position:50% 50%}
+
+/* The Jester's Mix-up: Royal Orders' cabinet in the jester's colours, with a counter for the changes made. */
+.ro-jester{--ro:#ff7ad9}
+.ro-jester .ro-picker button[aria-pressed=true]{background:#3a2140}
+.ro-jester .ro-panel{border-color:#8a5a86}
+.ro-changes{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:6px;background:#2c1d36;color:#f1d7ff;font-size:.72rem;font-weight:850;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.ro-changes b{font:italic 900 1.1rem/1 var(--display);color:#ff9be4;font-variant-numeric:tabular-nums;letter-spacing:0}
+.ro-jester .ro-used{margin-left:0;order:3}
+.ro-jester .ro-pips{display:none}
+.ro-jester .ro-changes{margin-left:auto}
+.ro-jester .ro-par{order:4}
+.ro-c-run{--c:#ffd044}
+.game-cover.jester-cover,.record-art.jester-cover{background-color:#1a1428;background-image:url("assets/jester/cover.webp");background-size:cover;background-position:50% 50%}

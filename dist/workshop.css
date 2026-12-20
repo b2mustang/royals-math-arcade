@@ -1,0 +1,87 @@
+/* The Clockwork Workshop, played inside the quest shell. */
+.ws{display:grid;gap:12px;justify-items:center;width:min(900px,100%)}
+.ws-gadgets{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.ws-gadgets>span{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:2px solid #57637b;background:#1f2a42;color:#dfe6f4;font-weight:800;font-size:.85rem}
+.qs .ws-gadgets svg{width:18px;height:18px}
+.ws-clock b{min-width:1.4em;font:italic 900 1.05rem/1 var(--display);color:#ffa94d}
+.ws-bell.ws-ring{border-color:#ffd044;color:#ffd044}
+.ws-bell.ws-ring svg{animation:ws-ring .5s ease-in-out;transform-origin:50% 15%}
+@keyframes ws-ring{20%{transform:rotate(22deg)}50%{transform:rotate(-18deg)}80%{transform:rotate(10deg)}}
+.ws-lamp{color:#8a96ad}
+.ws-lamp.ws-on{border-color:#ffd044;background:#3a3218;color:#ffe066;box-shadow:0 0 14px #ffd04466}
+.ws-lamp.ws-on svg{fill:#ffd04488}
+.ws-goal{margin:0;padding:6px 14px;border-radius:10px;background:linear-gradient(#f6ead0,#e8d6ad);color:#3a2510;font-weight:800;text-align:center;box-shadow:inset 0 0 0 2px #c9a86a}
+.ws-board{position:relative;width:min(100%,calc(var(--n) * 96px));padding-top:4px}
+.ws-tiles{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.ws-tile{display:grid;justify-items:center;gap:2px;min-width:0}
+.qs .ws-tile svg{display:block;width:100%;height:auto;overflow:visible}
+.ws-tile small{min-height:1.2em;color:#b9c4d8;font-weight:800;font-size:.7rem;line-height:1.2;text-align:center;white-space:nowrap}
+.ws-ground{fill:#5a7a3a}
+.ws-water{fill:#2f6fb0}
+.ws-fence{fill:none;stroke:#a8701c;stroke-width:4;stroke-linecap:round}
+.ws-barn{fill:#c8323c;stroke:#1c1630;stroke-width:2.5;stroke-linejoin:round}
+.ws-barn-door{fill:#8a2228;stroke:#f6ead0;stroke-width:2.5}
+.ws-plate{fill:#8a96ad;stroke:#1c1630;stroke-width:2;transition:transform .15s}
+.ws-pressed .ws-plate{fill:#ffd044;transform:translateY(3px)}
+.ws-sign{fill:#f6ead0;stroke:#1c1630;stroke-width:2.5}
+.ws-post{stroke:#6b4a2a;stroke-width:4;stroke-linecap:round}
+.ws-num{font:italic 900 17px var(--display);fill:#3a2510;text-anchor:middle}
+.ws-frame{fill:none;stroke:#3a2a1a;stroke-width:6;stroke-linecap:round}
+.ws-bars{fill:none;stroke:var(--g);stroke-width:5;stroke-linecap:round;transition:transform .35s ease-in-out}
+.ws-open .ws-bars{transform:translateY(-38px)}
+.ws-coil{fill:none;stroke:var(--g);stroke-width:3;stroke-linejoin:round}
+.ws-spring.ws-open .ws-coil{stroke:#fff}
+.ws-plank{fill:#a8701c;stroke:#1c1630;stroke-width:2;transform-box:fill-box;transform-origin:0 50%;transform:rotate(-72deg);transition:transform .45s ease-in-out}
+.ws-down .ws-plank{transform:none}
+.ws-stone{fill:#6b7385;stroke:#1c1630;stroke-width:2.5}
+.ws-hole{fill:#0b0a14;transition:fill .3s}
+.ws-lit .ws-hole{fill:#ffe9a0}
+.ws-tile.ws-stuck svg{animation:ws-shake .4s 2}
+.ws-tile.ws-stuck small{color:#ff8a98}
+@keyframes ws-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.ws-mover{position:absolute;top:4px;left:calc(var(--p,0) * 100% / var(--n));width:calc(100% / var(--n));transition:left .5s ease-in-out;pointer-events:none}
+.qs .ws-mover svg{display:block;width:100%;height:auto}
+.ws-jump{transition:none}
+.ws-lamb{z-index:2}
+.ws-lamb.ws-hop svg{animation:ws-hop .45s ease-in-out}
+@keyframes ws-hop{50%{transform:translateY(-9px)}}
+.ws-lamb.ws-home svg{transform:scale(.72) translateY(12%)}
+.ws-wool{fill:#fbf7ee;stroke:#1c1630;stroke-width:1.5}
+.ws-legs,.ws-face{fill:#2a2238}
+.ws-wolf{z-index:1;transition-duration:.8s}
+.ws-wolf svg{transform:translateX(-24%) scale(.8)}
+.ws-fur{fill:#6e7487;stroke:#1c1630;stroke-width:1.5}
+.ws-tail{fill:none;stroke:#6e7487;stroke-width:6;stroke-linecap:round}
+.ws-rules{display:grid;gap:8px;width:min(100%,680px);margin:0;padding:0;list-style:none}
+.ws-card{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;border:2px solid #57637b;background:#1f2a42;color:#dfe6f4;font-weight:700;line-height:1.9}
+.ws-card.ws-fixed{background:#18202f;border-style:dashed;color:#b9c4d8}
+.ws-card.ws-fire{border-color:#ffd044;box-shadow:0 0 0 3px #ffd04444;animation:ws-fire .5s ease-out}
+@keyframes ws-fire{30%{transform:scale(1.02)}}
+.ws-lock{display:grid;color:#8a96ad}.qs .ws-lock svg{width:16px;height:16px}
+.ws-say{flex:1;min-width:0}
+.ws-w{color:#9fb0cc;font-weight:800}
+.ws-arrow{color:#ffa94d;font-weight:900}
+.ws-part,.ws-blank{display:inline-block;padding:0 8px;border-radius:7px;background:#2c3a57;color:#fff4c2;font-weight:800;line-height:1.6;box-shadow:inset 4px 0 0 var(--g,transparent)}
+.ws-blank{position:relative;min-width:44px;min-height:32px;border:2px dashed #ffa94d;background:#2a2418;color:#ffa94d;font:inherit;font-weight:900;cursor:pointer}
+.ws-blank.ws-set{border-style:solid;border-color:#ffa94d;background:#2c3a57;color:#fff4c2}
+.ws-blank:hover:not(:disabled),.ws-blank:focus-visible{border-color:#ffd044;outline:none;box-shadow:0 0 0 3px #ffd04455,inset 4px 0 0 var(--g,transparent)}
+.ws-blank:disabled{cursor:default;opacity:.85}
+.ws-blank i{position:absolute;top:-8px;left:-8px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#ffa94d;color:#1c1630;font:normal 900 .66rem/1 var(--body,sans-serif)}
+.ws-timer{display:inline-flex;align-items:center;gap:3px;padding:0 8px;border-radius:999px;background:#ffa94d;color:#1c1630;font-weight:900}
+.ws-timer[hidden]{display:none}
+.qs .ws-timer svg{width:14px;height:14px}
+.game-cover.workshop-cover,.record-art.workshop-cover{background-color:#2a1e14;background-image:url("assets/workshop/cover.webp");background-size:cover;background-position:50% 50%}
+@media(max-width:600px){
+ .ws{gap:9px}
+ .ws-gadgets>span{padding:3px 9px;font-size:.78rem}
+ .ws-goal{padding:5px 10px;font-size:.84rem}
+ .ws-tile small{display:none}
+ .ws-card{padding:6px 9px;font-size:.86rem;line-height:1.8}
+ .ws-part,.ws-blank{padding:0 6px}
+ .ws-blank i{display:none}
+ .ws-rules{gap:6px}
+ .ws-card.ws-fixed{padding:3px 9px;font-size:.78rem;line-height:1.55}
+ .ws-fixed .ws-part{line-height:1.4}
+}
+@media(hover:none){.ws-blank i{display:none}}
+@media(prefers-reduced-motion:reduce){.ws-mover,.ws-bars,.ws-plank{transition:none}.ws-lamb.ws-hop svg,.ws-bell.ws-ring svg,.ws-card.ws-fire,.ws-tile.ws-stuck svg{animation:none}}

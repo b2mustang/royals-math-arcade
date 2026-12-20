@@ -48,6 +48,12 @@ const quests = [
   {id:'castle-climb',subject:'math',title:'Castle Climb',topic:'Compare, add, multiply & divide',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffcf65',art:1,cover:'climb-cover',hero:'Explore a big dungeon of stairs and stone platforms. Leo beats any monster with a lower number than his. Open chests, shop for upgrades and grab swords and potions to grow stronger, then beat the boss and free the lamb.'},
   {id:'royal-architect',subject:'math',title:'Royal Architect',topic:'Perimeter, area & angles',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#7fe3c4',art:1,cover:'architect-cover',hero:'Build pens, market floors and gardens that fit each villager’s order, then turn the ballista to the right angle to guard the village at night.'},
   {id:'royal-orders',subject:'coding',title:'Royal Orders',topic:'Sequences, loops, functions & conditions',grades:'1–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#9be36b',art:1,cover:'orders-cover',hero:'Line up order cards, press Run and watch Leo follow them through the castle to free the lamb. Then learn Repeat, spells and If as the rooms get trickier.'},
+  {id:'jesters-mixup',subject:'coding',title:'The Jester’s Mix-up',topic:'Debugging',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff7ad9',art:1,cover:'jester-cover',hero:'The court jester has played tricks on Leo’s orders! Run them, spot where Leo goes wrong, and fix each trick with as few changes as you can.'},
+  {id:'royal-codebreaker',subject:'coding',title:'Royal Codebreaker',topic:'Codes & secret messages',grades:'1–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#71dbff',art:1,cover:'codebreaker-cover',hero:'Paint banners from picture codes, signal numbers with castle lanterns, crack Roman spy scrolls and catch the jester’s flipped tile.'},
+  {id:'tallys-treasury',subject:'coding',title:'Tally’s Treasury',topic:'Variables',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffcf49',art:1,cover:'treasury-cover',hero:'Tally the owl keeps the kingdom’s riches in labelled chests. Follow the orders to count what each chest holds, then write your own orders to fill them just right.'},
+  {id:'drawbridge-logic',subject:'coding',title:'Drawbridge Logic',topic:'AND, OR & NOT',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffd044',art:1,cover:'drawbridge-cover',hero:'Levers, gates and glowing wires decide when the drawbridge drops. Set the levers, fill the empty gate sockets and complete truth tables to keep the castle safe.'},
+  {id:'royal-parade',subject:'coding',title:'The Royal Parade',topic:'Sorting & searching',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff7ab6',art:1,cover:'parade-cover',hero:'Line up the knights for the king’s parade! Sort them in the fewest swaps, find hidden numbers by halving, and merge lines into one perfect parade.'},
+  {id:'clockwork-workshop',subject:'coding',title:'The Clockwork Workshop',topic:'Events & timing',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffa94d',art:1,cover:'workshop-cover',hero:'Plates, bells, lamps and gates! Write “when this happens, do that” rules, press Start, and watch the lamb trot safely home through your machine.'},
   {id:'equation-forge',subject:'math',title:'Equation Forge',topic:'Two-step equations',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#ff9870',art:4,hero:'Enter the royal forge with Leo and solve two-step equations to finish your quest.'},
   {id:'treasure-trail',subject:'math',title:'Treasure Trail',topic:'Fractions',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af',art:2},
   {id:'ratio-rush',subject:'math',title:'Ratio Rush',topic:'Ratios & proportions',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#7bb7ff',art:3},
@@ -157,7 +163,13 @@ const gameModules = {
   'keys-of-the-kingdom':()=>import('./keys-game.mjs'),
   'castle-climb':()=>import('./climb-game.mjs'),
   'royal-architect':()=>import('./architect-game.mjs'),
-  'royal-orders':()=>import('./orders-game.mjs')
+  'royal-orders':()=>import('./orders-game.mjs'),
+  'jesters-mixup':()=>import('./jester-game.mjs'),
+  'royal-codebreaker':()=>import('./codebreaker-game.mjs'),
+  'tallys-treasury':()=>import('./treasury-game.mjs'),
+  'drawbridge-logic':()=>import('./drawbridge-game.mjs'),
+  'royal-parade':()=>import('./parade-game.mjs'),
+  'clockwork-workshop':()=>import('./workshop-game.mjs')
 };
 async function route() {
   const hash=location.hash.slice(1)||'library';
@@ -255,7 +267,54 @@ const ordersHelp = [
   'If something goes wrong, the card that caused it turns red. Press One order to play your cards one at a time and find the mistake. After three tries, Show me can fill in an answer.',
   'Free the lamb with the crown number of cards or fewer to earn a crown and 10 XP. Each chapter has 5 rooms.'
 ];
-const questHelp = {'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp,'castle-climb':climbHelp,'royal-architect':architectHelp,'royal-orders':ordersHelp};
+const jesterHelp = [
+  'Each room starts with the jester’s orders, and he has played a trick on them. Press Run to watch Leo try: the card where he goes wrong turns red.',
+  'Fix the trick: tap a card to put the gold marker after it, then press Remove to take it away, or tap a card below to add it at the marker. Tap a Repeat number or an If check to change it.',
+  'The Changes counter shows how many cards you have changed from the jester’s. Fix a room with the crown number of changes or fewer to earn a crown and 10 XP. Start over brings back the jester’s cards.',
+  'Press One order to play the cards one at a time and find the mistake. After three tries, Show me can fill in the fix.',
+  'The four chapters match Royal Orders: moves, Repeat, spells and If. Each chapter has 5 rooms.'
+];
+const codebreakerHelp = [
+  'Each chapter is a different kind of code, with 5 puzzles. Pick a chapter on the start screen.',
+  'Picture Codes: a code like 2 red, 3 gold means two red squares, then three gold ones, from left to right. Pick a colour and tap or drag across the squares to paint them, then press Hang it.',
+  'Lantern Numbers: each lantern is worth the number under it. A signal is the lit lanterns added up. Light the biggest lantern that fits first. For words, A is 1, B is 2, up to Z is 26.',
+  'Roman Scrolls: every letter moved the same number of places along the alphabet. Turn the code wheel to that shift. To decode, find the scroll letter on the inside ring and read the letter outside it.',
+  'The Spy’s Grid: check tiles make every row and column hold an even number of gold tiles. If one tile flips, its row and its column turn odd, and they cross at the flipped tile.',
+  'Solve a puzzle with no mistakes to earn a crown and 10 XP. After two misses you get a tip, and after three, Show me can show the answer.'
+];
+const treasuryHelp = [
+  'Each chest is a variable: a name that holds one number. An order like Gold = Gold + 2 takes what is in Gold, adds 2 and puts the answer back in Gold. Gold = 5 empties the chest and puts in exactly 5.',
+  'In trace puzzles, tap a box and type what is in the chest after that line, or at the end. Press Check, and watch the orders run.',
+  'Gems = Gold puts a copy of Gold’s number into Gems. Changing Gold later doesn’t change Gems. To swap two chests, use the Spare chest to hold one number.',
+  'In build puzzles, tap line cards to write orders, then press Run. Tap × to take a line away. Match Tally’s list in the crown number of lines for a crown.',
+  'Repeat runs its lines again and again. Each time round is called a pass.',
+  'Get a trace puzzle right first time for a crown and 10 XP. After two misses you get a tip, and after three, Show me can show the answer.'
+];
+const drawbridgeHelp = [
+  'Power flows from the levers along the wires, through gates, to the drawbridge, lamps and the alarm. Gold wires have power.',
+  'NOT flips power: no power in gives power out. AND gives power only when both wires have power. OR gives power when either wire does, or both.',
+  'Lever puzzles: tap levers to flip them so every sign matches, then press Test. Work it out before you test!',
+  'Socket puzzles: tap each empty socket to choose a gate. Test every way tries every lever setting against the rule, row by row.',
+  'Truth tables: tap the bridge cell in each row to show Down or Up, then press Check.',
+  'Get a puzzle right on the first test for a crown and 10 XP. After two misses you get a tip, and after three, Show me can show the answer.'
+];
+const paradeHelp = [
+  'Line Up: tap ⇄ between two knights to swap them, until they stand from shortest to tallest.',
+  'The crown number for Line Up is how many pairs are out of order. Only swap when the left knight is taller.',
+  'Hidden Heights: tap ? to peek at two neighbours. If the left one is taller, they swap. When every pair shows <, the line is sorted.',
+  'Find the Crown: chest numbers go up from left to right. Open the middle chest of the ones still lit, and half of them fade away.',
+  'Two Lines Meet: each line is already sorted. Tap the line whose front knight is shortest to send that knight into the parade.',
+  'Finish within the crown number for a crown and 10 XP. After two misses you get a tip, and after three, Show me can show the answer.'
+];
+const workshopHelp = [
+  'Each rule says: when something happens, do something. Tap a ? to choose what goes there, then press Start.',
+  'The lamb walks one tile every tick. Stepping on a plate is an event, and so are the bell ringing and the lamp lighting up.',
+  'The bell rings one tick after a rule rings it, so one rule can set off another, like dominoes.',
+  'Wait holds a rule back for some ticks. Spring gates snap shut two ticks after they open, so count the tiles!',
+  'A rule with “if” only works when its check is true. The same bell can do different things when the lamp is dark or lit.',
+  'Get the lamb home on the first Start for a crown and 10 XP. After two misses you get a tip, and after three, Show me can fill in the rules.'
+];
+const questHelp = {'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp,'castle-climb':climbHelp,'royal-architect':architectHelp,'royal-orders':ordersHelp,'jesters-mixup':jesterHelp,'royal-codebreaker':codebreakerHelp,'tallys-treasury':treasuryHelp,'drawbridge-logic':drawbridgeHelp,'royal-parade':paradeHelp,'clockwork-workshop':workshopHelp};
 document.querySelectorAll('.help-icon,.help-link').forEach(button=>button.addEventListener('click',()=>{
   const lines = questHelp[activeQuest?.id];
   modal.querySelector('ol').innerHTML = lines ? lines.map(line=>'<li>'+line+'</li>').join('') : generalHelp;

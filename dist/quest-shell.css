@@ -1,0 +1,101 @@
+/* The quest shell: the cabinet shared by the coding puzzle games. It matches Royal Orders; --qs is each game's colour. */
+.qs{max-width:1180px;margin:clamp(18px,2.6vw,35px) auto 32px;--qs:#9be36b}
+.qs svg{width:20px;height:20px;flex:none}
+.qs-heading,.qs-hud,.qs-comms,.qs-job,.qs-tools{display:flex;align-items:center}
+.qs-heading{justify-content:space-between;gap:20px;margin-bottom:16px}
+.qs-back{padding:0;background:none;color:#bbc5d7;font-size:.86rem;font-weight:650}
+.qs-back:hover{text-decoration:underline}
+.qs-heading h1{font:italic 900 clamp(2.35rem,4.6vw,4rem)/.94 var(--display);text-transform:uppercase;margin-top:5px;letter-spacing:-.02em}
+.qs-heading h1 span{color:var(--qs)}
+.qs-level{text-align:right;display:grid;gap:3px}
+.qs-level span,.qs-hud small{font-size:.78rem;letter-spacing:.09em;font-weight:800;text-transform:uppercase}
+.qs-level span{color:var(--gold)}
+.qs-level strong{font:italic 900 clamp(1.25rem,2vw,1.75rem)/1 var(--display)}
+.qs-cabinet{background:#192239;border:1px solid #475571;border-radius:14px;overflow:hidden;box-shadow:0 14px 38px #05091250}
+.qs-hud{gap:clamp(12px,2vw,26px);background:linear-gradient(110deg,#1c2841,#151e32);padding:13px clamp(14px,2.15vw,28px);border-bottom:3px solid #334864}
+.qs-hud small{color:#c4d0e4}
+.qs-job{gap:14px;min-width:0;margin-right:auto}
+.qs-job img{width:54px;height:54px;object-fit:cover;object-position:40% 10%;border:2px solid var(--qs);border-radius:10px;background:#344a64;box-shadow:0 2px 0 #080f20;flex:none}
+.qs-job div{display:grid;gap:3px;min-width:0}
+.qs-job strong{font:italic 900 clamp(1.3rem,2.6vw,2rem)/1.02 var(--display);color:#fff4c2}
+.qs-meter{min-width:134px}
+.qs-meter>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.qs-meter span{font-size:.9rem;color:var(--gold);font-weight:800}
+.qs-slots{display:flex;gap:5px;margin-top:7px}
+.qs-slots i{display:block;width:24px;height:11px;background:#0d1424;border:1px solid #4d5872;border-radius:2px;transform:skewX(-10deg)}
+.qs-slots i.crown{background:#ffcf49;border-color:#fff1a0;box-shadow:inset 0 -3px 0 #c99127}
+.qs-slots i.done{background:#8095bb;border-color:#c3d0e8;box-shadow:inset 0 -3px 0 #55688c}
+.qs-slots i.now{border-color:var(--gold);box-shadow:0 0 6px #ffd04480}
+.qs-tools{gap:8px}
+.qs-tool,.qs-secondary,.qs-btn{min-height:44px;border-radius:8px;border:1px solid #57637b;background:#273249;color:#eaf0fc;font-weight:750;display:inline-flex;justify-content:center;align-items:center;gap:6px;touch-action:manipulation}
+.qs-tool{min-width:44px;padding:0 8px}
+.qs-secondary,.qs-btn{padding:8px 13px}
+.qs-tool:hover:not(:disabled),.qs-secondary:hover,.qs-btn:hover:not(:disabled){background:#34445e}
+.qs button:disabled{cursor:default;opacity:.45}
+.qs-btn[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#3a3020}
+
+.qs-play{position:relative;min-height:clamp(430px,calc(100svh - 330px),640px);display:grid}
+.qs-stage:focus{outline:none}
+.qs-host{display:grid;place-items:center;align-content:center;width:100%;min-width:0}
+.qs-stage{position:relative;display:grid;min-width:0;background:radial-gradient(circle at 50% 30%,#22304d,#131a2c 75%);padding:clamp(12px,2vw,24px)}
+.qs-overlay{position:absolute;inset:0;display:grid;place-items:center;background:#08122bc4;line-height:1.35;text-align:center;z-index:3;padding:10px;overflow:auto}
+.qs-overlay[hidden]{display:none}
+.qs-panel{width:min(560px,100%);border-radius:12px;border:1px solid #5a6f8e;background:#17223a;padding:clamp(14px,2.6vw,28px);box-shadow:0 6px 30px #090e2190}
+.qs-panel-icon{display:inline-flex;color:var(--qs)}
+.qs-panel-icon svg{width:30px;height:30px}
+.qs-panel h2{font:italic 900 clamp(1.9rem,4vw,3rem)/1.1 var(--display);margin:3px 0 0;text-transform:uppercase}
+.qs-panel p{color:#d3dced;margin:10px 0 17px}
+.qs-panel-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.qs-panel-actions .button{display:inline-flex;align-items:center;gap:7px}
+.qs-panel-actions .button svg{width:17px;height:17px}
+.qs-rules{list-style:none;margin:12px 0 14px;padding:0;display:grid;gap:8px;text-align:left}
+.qs-rules li{display:flex;align-items:center;gap:10px;color:#dfe6f4;font-size:.92rem;line-height:1.3}
+.qs-rules li>span:last-child{flex:1}
+.qs-rule-mark{display:flex;gap:3px;flex:none;min-width:64px}
+.qs-mini{--c:#59b0ff;display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 4px;border-radius:7px;border:2px solid #1c1630;background:var(--c);color:#1c1630;font:italic 900 .95rem/1 var(--display)}
+.qs-mini svg{width:17px;height:17px}
+.qs-mini.qs-crown{--c:#c81e3c;color:#ffd044}
+.qs-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 18px}
+.qs-picker button{display:grid;gap:3px;padding:10px 6px;border-radius:8px;border:1px solid #445271;background:#1f2a42;color:#dfe6f4;text-align:center;align-content:start}
+.qs-picker button:hover{background:#2a3754}
+.qs-picker small{font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;color:#9fb0cc;font-weight:800}
+.qs-picker b{font:italic 900 1.15rem/1 var(--display);text-transform:uppercase}
+.qs-picker span{font-size:.72rem;line-height:1.25;color:#aab6cc}
+.qs-picker em{font-style:normal;font-size:.72rem;font-weight:800;color:var(--gold)}
+.qs-picker button[aria-pressed=true]{border-color:var(--qs);background:#203048;box-shadow:inset 0 0 0 1px var(--qs)}
+.qs-picker button[aria-pressed=true] small{color:var(--qs)}
+.qs-final{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:8px 0 0;min-height:8px}
+.qs-final small{font-size:.78rem;letter-spacing:.09em;font-weight:800;text-transform:uppercase;color:#c4d0e4}
+.qs-final b{font:italic 900 clamp(2.6rem,6vw,3.4rem)/1 var(--display);color:var(--gold);font-variant-numeric:tabular-nums}
+.qs-final em{font-style:normal;font-weight:850;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:#201c11;background:var(--gold);padding:3px 9px;border-radius:4px;transform:skewX(-8deg)}
+.qs-final span{color:#c4d0e4;font-weight:700;font-size:.9rem}
+.qs-comms{padding:11px clamp(14px,2.15vw,28px);gap:10px;background:#19243a;color:#e0e9f7;border-top:1px solid #405168;min-height:44px;transition:background .2s}
+.qs-comms p{margin:0;font-size:.96rem;line-height:1.45;flex:1}
+.qs-comms-mark{display:flex;color:var(--qs)}
+.qs-show{flex:none}
+.qs-show[hidden]{display:none}
+.qs-correction{background:#342b2c}
+.qs-praise{background:#1f3532}
+.qs-go{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.qs-go .button{display:inline-flex;align-items:center;gap:7px;min-height:44px}
+.qs-go .button svg{width:17px;height:17px}
+.qs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+.qs-key-guide{display:flex;gap:16px;align-items:center;margin:16px 0 0;color:#b3bed2;font-size:.86rem;flex-wrap:wrap}
+.qs-key-guide:empty{display:none}
+.qs-key-guide kbd{font:inherit;font-size:.78rem;padding:2px 6px;color:#e9edf7;background:#222c40;border:1px solid #3e4c65;border-bottom-width:2px;border-radius:4px}
+@media(max-width:860px){.qs-play{min-height:0}.qs-overlay{align-items:start}}
+@media(max-width:600px){
+ .qs{margin-top:16px}.qs-heading{margin-bottom:12px}
+ .qs-hud{flex-wrap:wrap;gap:8px 12px;padding:10px}
+ .qs-job{gap:9px;flex-basis:100%;order:2}.qs-job img{width:38px;height:38px}.qs-job strong{font-size:1.2rem}
+ .qs-hud small{font-size:.66rem;letter-spacing:.055em}
+ .qs-meter{min-width:83px}.qs-meter span{font-size:.79rem}.qs-tools{margin-left:auto}
+ .qs-slots{gap:3px}.qs-slots i{width:15px;height:9px}
+ .qs-tool{min-width:38px;min-height:38px}
+ .qs-stage{padding:10px 8px}
+ .qs-comms{padding:9px 10px;gap:7px}.qs-comms p{font-size:.875rem}
+ .qs-picker{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:14px}.qs-picker button{padding:8px 4px}.qs-picker b{font-size:1rem}.qs-picker span{font-size:.66rem}
+ .qs-panel{padding:12px}.qs-panel h2{font-size:1.75rem}.qs-panel-icon{display:none}.qs-panel p{font-size:.88rem;margin:6px 0 10px}
+ .qs-rules{margin:6px 0 10px;gap:5px}.qs-rules li{font-size:.8rem;gap:8px}.qs-rule-mark{min-width:0}.qs-mini{min-width:24px;height:24px}.qs-mini svg{width:14px;height:14px}
+}
+@media(pointer:coarse){.qs-key-guide{display:none}}

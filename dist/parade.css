@@ -1,0 +1,86 @@
+/* The Royal Parade, played inside the quest shell. */
+.pd{display:grid;gap:16px;justify-items:center;width:min(900px,100%)}
+.pd-rule{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;margin:0;padding:10px 16px;border-radius:10px;background:linear-gradient(#f6ead0,#e8d6ad);color:#3a2510;font-weight:700;line-height:1.35;box-shadow:inset 0 0 0 2px #c9a86a;text-align:center}
+.pd-rule>b{padding:2px 10px;border-radius:999px;background:#3a2510;color:#ffe7a0;font-size:.9rem;white-space:nowrap}
+.pd-rule>small{color:#7a5a2a;font-weight:800;font-size:.8rem;white-space:nowrap}
+.pd-goal{font-size:1.2em;color:#a2370f}
+.pd-field{width:min(100%,calc(var(--n,6) * 118px));display:grid;gap:8px}
+.pd-line,.pd-gaps{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:end}
+.pd-line{min-height:200px;padding:0 4px;border-bottom:6px solid #6b4a2a;background:linear-gradient(transparent 70%,#ffffff08)}
+.pd-slot{position:relative;display:grid;justify-items:center;align-items:end;gap:4px;padding-bottom:6px}
+.qs .pd-knight{width:min(100%,74px);height:auto;overflow:visible}
+.pd-metal{fill:#c4d0e4;stroke:#1c1630;stroke-width:2}
+.pd-tabard{stroke:#1c1630;stroke-width:2.5}
+.pd-belt{stroke:#ffd044;stroke-width:3}
+.pd-crest{fill:#fff4c2;opacity:.85}
+.pd-visor{fill:#1c1630}
+.pd-plume{stroke:#1c1630;stroke-width:1.5}
+.pd-flag{stroke:#1c1630;stroke-width:2.5}
+.pd-pole{stroke:#ffd044;stroke-width:5;stroke-linecap:round}
+.pd-q{font:italic 900 30px var(--display);fill:#fff;text-anchor:middle}
+.pd-plate{min-width:30px;padding:2px 6px;border-radius:6px;background:#f6ead0;color:#3a2510;font:italic 900 1rem/1.1 var(--display);text-align:center;box-shadow:inset 0 0 0 2px #c9a86a}
+.pd-from-r{animation:pd-from-r .35s ease-out}
+.pd-from-l{animation:pd-from-l .35s ease-out}
+@keyframes pd-from-r{from{transform:translateX(100%)}}
+@keyframes pd-from-l{from{transform:translateX(-100%)}}
+.pd-tall .pd-knight{transform:translateY(-10px);transition:transform .2s}
+.pd-short .pd-knight{transform:translateY(6px);transition:transform .2s}
+.pd-tag{position:absolute;top:-4px;padding:2px 7px;border-radius:999px;background:#ffd044;color:#201c11;font:800 .72rem/1.2 var(--body,sans-serif);font-style:normal}
+.pd-short .pd-tag{background:#71dbff}
+.pd-done{animation:pd-march .5s ease-in-out calc(var(--d) * 70ms) 2}
+@keyframes pd-march{50%{transform:translateY(-8px)}}
+.pd-gaps>*{grid-row:1}
+.pd-gap{justify-self:center;display:grid;place-items:center;width:44px;height:38px;border-radius:10px;border:2px solid #57637b;background:#1f2a42;color:#dfe6f4;font:italic 900 1.2rem/1 var(--display);cursor:pointer}
+.qs .pd-gap svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pd-gap:hover:not(:disabled){border-color:#ffd044;color:#ffd044}
+.pd-gap:disabled{opacity:.55;cursor:default}
+.pd-gap.pd-flip{border-color:#ff7ab6;color:#ff7ab6}
+.pd-known{border-style:dashed;border-color:#5ccf6a;color:#5ccf6a;background:transparent;cursor:default}
+.pd-chests{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:8px;width:min(100%,calc(var(--cols) * 78px))}
+.pd-chest{display:grid;justify-items:center;align-content:end;gap:2px;min-height:86px;padding:8px 2px 6px;border-radius:12px;border:2px solid #57637b;background:#1f2a42;color:#9fb0cc;cursor:pointer;transition:opacity .25s,transform .15s}
+.pd-chest small{font-weight:800;font-size:.72rem}
+.qs .pd-chest-art{width:min(100%,48px);height:auto}
+.pd-chest-box{fill:#8a5a2a;stroke:#1c1630;stroke-width:2}
+.pd-chest-lid{fill:#a8701c;stroke:#1c1630;stroke-width:2}
+.pd-chest-lock{fill:#ffd044;stroke:#1c1630;stroke-width:1.5}
+.pd-chest:hover:not(:disabled){border-color:#ffd044;transform:translateY(-2px)}
+.pd-chest.pd-cur{border-color:#71dbff;box-shadow:0 0 0 3px #71dbff55}
+.pd-chest.pd-out{opacity:.35}
+.pd-chest.pd-open{background:#2b2a2a;border-color:#c9a86a;cursor:default}
+.pd-num{font:italic 900 1.45rem/1.3 var(--display);color:#fff4c2}
+.pd-chest.pd-found{border-color:#ffd044;background:#3a3218;box-shadow:0 0 18px #ffd04488;animation:pd-found .6s ease-out}
+@keyframes pd-found{40%{transform:scale(1.12)}}
+.qs .pd-chest:disabled{opacity:inherit}
+.pd-chest.pd-out:disabled{opacity:.35}
+.pd-merge{display:grid;gap:10px;width:min(100%,640px)}
+.pd-row{display:grid;grid-template-columns:76px 1fr;align-items:end;gap:10px;min-height:92px;padding:8px 12px;border-radius:12px;border:2px solid #57637b;background:#1f2a42;color:#dfe6f4;text-align:left;cursor:pointer}
+.pd-row:hover:not(:disabled){border-color:#ffd044}
+.pd-row:disabled{cursor:default}
+.pd-row.pd-bad{border-color:#e84a5f;background:#3a1f26;animation:pd-shake .3s}
+@keyframes pd-shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.pd-row-label{align-self:center;font:italic 900 1.05rem/1 var(--display);text-transform:uppercase;color:#fff4c2}
+.pd-row-knights{display:flex;align-items:end;gap:4px;min-height:76px;flex-wrap:nowrap;overflow:hidden}
+.pd-mini{display:grid;justify-items:center;gap:2px;width:42px;flex:none}
+.qs .pd-mini .pd-knight{width:40px}
+.pd-mini .pd-plate{min-width:24px;padding:1px 4px;font-size:.82rem}
+.pd-front .pd-plate{background:#ffd044;box-shadow:inset 0 0 0 2px #a8701c}
+.pd-front .pd-knight{filter:drop-shadow(0 0 6px #ffd04499)}
+.pd-parade{cursor:default;border-color:#c9a86a;background:#2b2418}
+.pd-pop{animation:pd-pop .35s ease-out}
+@keyframes pd-pop{from{transform:translateY(-24px);opacity:0}}
+.pd-empty{align-self:center;color:#8a96ad;font-weight:700}
+.game-cover.parade-cover,.record-art.parade-cover{background-color:#2a1a3a;background-image:url("assets/parade/cover.webp");background-size:cover;background-position:50% 50%}
+@media(max-width:600px){
+ .pd-rule{padding:8px 10px;font-size:.86rem}
+ .pd-line{min-height:120px}
+ .pd-plate{min-width:24px;padding:1px 3px;font-size:.85rem}
+ .pd-gap{width:34px;height:34px}
+ .pd-chests{--cols:5!important;gap:6px}
+ .pd-chest{min-height:72px}
+ .pd-row{grid-template-columns:1fr;gap:4px;padding:6px 8px;min-height:0}
+ .pd-row-label{font-size:.85rem}
+ .pd-mini{width:28px}.qs .pd-mini .pd-knight{width:28px}
+ .pd-mini .pd-plate{min-width:20px;font-size:.72rem}
+ .pd-row-knights{min-height:60px;gap:2px}
+}
+@media(prefers-reduced-motion:reduce){.pd-from-r,.pd-from-l,.pd-done,.pd-pop,.pd-chest.pd-found,.pd-row.pd-bad{animation:none}}
