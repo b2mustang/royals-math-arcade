@@ -44,6 +44,7 @@ const quests = [
   {id:'crown-count',subject:'math',title:'Crown Count',topic:'Addition & subtraction',grades:'K–2',level:'Elementary',mascot:'assets/leo-royal.jpg',color:'#71dbff',art:0,hero:'Jump for the number that solves each equation. Collect five crown upgrades to blast through the castle gate.'},
   {id:'number-slasher',subject:'math',title:'Number Slasher',topic:'Speed math, all four operations',grades:'1–5',level:'Elementary',mascot:'assets/leo-champion.jpg',color:'#ff7a8a',art:0,cover:'slasher-cover',hero:'Equations flash and numbers fly. Swing Leo’s sword through the right answer before it drops!'},
   {id:'castle-climb',subject:'math',title:'Castle Climb',topic:'Compare, add, multiply & divide',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffcf65',art:1,cover:'climb-cover',hero:'Explore a big dungeon of stairs and stone platforms. Leo beats any monster with a lower number than his. Open chests, shop for upgrades and grab swords and potions to grow stronger, then beat the boss and free the lamb.'},
+  {id:'royal-architect',subject:'math',title:'Royal Architect',topic:'Perimeter, area & angles',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#7fe3c4',art:1,cover:'architect-cover',hero:'Build pens, market floors and gardens that fit each villager’s order, then turn the ballista to the right angle to guard the village at night.'},
   {id:'equation-forge',subject:'math',title:'Equation Forge',topic:'Two-step equations',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#ff9870',art:4,hero:'Enter the royal forge with Leo and solve two-step equations to finish your quest.'},
   {id:'treasure-trail',subject:'math',title:'Treasure Trail',topic:'Fractions',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af',art:2},
   {id:'ratio-rush',subject:'math',title:'Ratio Rush',topic:'Ratios & proportions',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#7bb7ff',art:3},
@@ -151,7 +152,8 @@ const gameModules = {
   'crown-count':()=>import('./crown-game.mjs'),
   'number-slasher':()=>import('./slasher-game.mjs'),
   'keys-of-the-kingdom':()=>import('./keys-game.mjs'),
-  'castle-climb':()=>import('./climb-game.mjs')
+  'castle-climb':()=>import('./climb-game.mjs'),
+  'royal-architect':()=>import('./architect-game.mjs')
 };
 async function route() {
   const hash=location.hash.slice(1)||'library';
@@ -233,7 +235,15 @@ const climbHelp = [
   'Leo can only walk past monsters he has beaten. Drag the dungeon, or use the mouse wheel, to look around the castle.',
   'Beat the boss at the top to free the lamb. A monster with a bigger number knocks Leo back down the stairs: he keeps his progress, but only towers cleared without a knock-back earn 10 XP.'
 ];
-const questHelp = {'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp,'castle-climb':climbHelp};
+const architectHelp = [
+  'Each day, villagers ask Leo to build something on the village plot. Drag across the squares to mark out a rectangle, or use the Across and Down buttons, then press Build.',
+  'Farm Fields is about perimeter: a pen takes one fence piece for every square along its edge, so add up all four sides. A pen 3 across and 4 down takes 3 + 4 + 3 + 4 = 14 pieces.',
+  'Market Square is about area: a floor takes one tile for every square inside. Rows × tiles in each row: 3 rows of 4 make 12 tiles.',
+  'Castle Courtyard mixes both: the same area can need more or less wall, and squarer shapes need the least wall and hold the most room.',
+  'Each night, Tally the owl calls out where a monster is. Drag on the field or use the arrow buttons to turn the ballista to that angle on the protractor, then press Fire. Acute angles are less than 90°, a right angle is 90° and obtuse angles are more.',
+  'Leo counts every tile and fence piece as he builds, so you can check the sum. A wrong build comes down and you can try again, with a tip after two tries. Finish a day with no mistakes for 10 XP.'
+];
+const questHelp = {'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp,'castle-climb':climbHelp,'royal-architect':architectHelp};
 document.querySelectorAll('.help-icon,.help-link').forEach(button=>button.addEventListener('click',()=>{
   const lines = questHelp[activeQuest?.id];
   modal.querySelector('ol').innerHTML = lines ? lines.map(line=>'<li>'+line+'</li>').join('') : generalHelp;
