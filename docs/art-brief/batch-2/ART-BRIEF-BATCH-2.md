@@ -1,8 +1,8 @@
 # Royals Arcade — art list, Batch 2
 
-Batch 2 starts where Batch 1 stopped. Batch 1 is items 1–140, in the folder above this one. These numbers go on from there, so the two batches never clash. This batch starts with **Royal Architect**, the geometry game, taken from its code on 19 December 2026. Right now Royal Architect draws all of its art with code as stand-ins; this list is what should be painted to replace it.
+Batch 2 starts where Batch 1 stopped. Batch 1 is items 1–140, in the folder above this one. These numbers go on from there, so the two batches never clash. This batch starts with **Royal Architect**, the geometry game, taken from its code on 19 December 2026, then adds **Royal Orders**, the coding game, taken from its code on 20 December 2026. Both games draw their own art with code as stand-ins; this list is what should be painted to replace it.
 
-**50 images needed, plus 1 optional (numbers 141–191).**
+**64 images needed, plus 3 optional (numbers 141–207).**
 
 | Priority | What | Images |
 |---|---|---|
@@ -10,13 +10,16 @@ Batch 2 starts where Batch 1 stopped. Batch 1 is items 1–140, in the folder ab
 | P2 | Royal Architect: the night watch | 9 |
 | P3 | Royal Architect: villager portraits | 12 |
 | Optional | Royal Architect: optional extras | 1 |
+| P1 | Royal Orders: the castle rooms | 11 |
+| P2 | Royal Orders: backdrop and characters | 3 |
+| Optional | Royal Orders: optional extras | 2 |
 
 Batch 2's priorities (P1–P3) are its own; they don't rank against Batch 1's.
 
 Files in this folder:
 
 - **ART-BRIEF-BATCH-2.md**: this list.
-- **art-manifest-batch-2.json** / **art-manifest-batch-2.csv**: the same 51 images, one per row, each with a complete prompt. They have the same columns as Batch 1's manifests.
+- **art-manifest-batch-2.json** / **art-manifest-batch-2.csv**: the same 67 images, one per row, each with a complete prompt. They have the same columns as Batch 1's manifests.
 - **reference/**: pictures to send along with the prompts (listed below).
 
 ### Reference pictures
@@ -24,11 +27,15 @@ Files in this folder:
 | File | What it's for |
 |---|---|
 | `../reference/painted-leo-knight-right.png` (Batch 1's folder) | **The main style anchor.** Attach to every request. |
-| `reference/current-architect-pieces.png` | Every day piece as the game draws it now, labelled with its Batch 2 number (P1). Keep each design, just paint it properly. |
+| `reference/current-architect-pieces.png` | Every Royal Architect day piece as the game draws it now, labelled with its Batch 2 number (P1). Keep each design, just paint it properly. |
 | `reference/current-architect-day.png` | A day in progress: how the plot, buildings and the marked-out rectangle sit together. |
 | `reference/current-architect-night.jpg` | The night watch as drawn now, labelled (P2). |
-| `reference/current-architect-cover.png` | The current menu card, drawn with code (#169 replaces it). |
+| `reference/current-architect-cover.png` | The current Royal Architect menu card, drawn with code (#169 replaces it). |
 | Tally the owl (Batch 1, #131), once painted | Attach to every Tally request (#176–178) so the owl matches. |
+| `reference/current-orders-pieces.png` | Every Royal Orders piece as the game draws it now, labelled with its Batch 2 number. Keep each design, just paint it properly. |
+| `reference/current-orders-room.jpg` | A room in play (The Gatehouse): how the floor, walls, pit, open door, torches, Leo, a monster and the cage sit together. |
+| `reference/current-orders-cover.png` | The current Royal Orders menu card, drawn with code (#202 replaces it). |
+| `../reference/painted-lamb-stand.png` (Batch 1's folder) | Attach to the cheering lamb request (#205) so the lamb matches. |
 
 ## House style
 
@@ -44,6 +51,15 @@ Bold, bright cartoon fantasy game art in the style of the attached Leo knight pi
 - **The night watch is seen straight on**, looking out from the top of the castle wall. The ballista is the exception: it is drawn flat from above, pointing right, with its pivot at the exact centre, because the game spins it to every angle.
 - One still picture per item. The game adds the bobbing, sway, counting numbers and hit flashes.
 - **No numbers, words or letters anywhere.** The game draws every side length, count, angle and protractor mark itself.
+
+### Royal Orders view rules
+
+- **The castle rooms are seen from above with a slight tilt.** Floor squares, pits and wall tops are straight top-down; each wall shows a short front face below it; doors, torches and characters stand upright in three-quarter view.
+- **Every floor square must read as one clear square.** Leo moves one square for each Step card and players count squares to plan their orders. A pit is exactly one square.
+- **Wall tops must join seamlessly** into solid walls, and the wall face must join along its ends.
+- **Monsters face LEFT**, as in Castle Climb; the game flips them. Leo's poses face RIGHT.
+- One still picture per item. The game adds the walking, hops, sword slashes, the door swinging open, the torch flicker and the lamb's hop out of its cage.
+- **No numbers, words or letters anywhere**, including on the order cards in the menu card: in the game, the cards and their words are drawn with code.
 
 ### Sprite rules (for every transparent picture)
 
@@ -158,12 +174,73 @@ Single character or object, centred, transparent background (PNG with alpha), no
 |---|---|---|---|---|---|
 | 191 | **Leo the royal architect**<br>`assets/architect/leo-architect.png` | Beside the plot on wide screens | 1024x1024, transparent | right | Adult Leo the lion knight, exactly as in the reference, in his armour, holding a rolled-up building plan in one paw and a long wooden measuring rod in the other, standing proud and ready to build, facing right. |
 
+## P1 — Royal Orders: the castle rooms (11)
+
+### Floor and pits
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 192 | **Floor square**<br>`assets/orders/floor-1.jpg` | Every open square of every room; the game mixes the three floor squares | 256x256 | n/a | One square of warm sandstone castle floor (#a39079, lighter #ae9b82) made of four worn square flagstones, two by two, with a thin dark grout line (#5d5248) round the edge of the square. Leo moves one square for each Step card and players count squares to plan their orders, so each square must read as one clear unit. |
+| 193 | **Floor square, other stones**<br>`assets/orders/floor-2.jpg` | Every open square of every room; the game mixes the three floor squares | 256x256 | n/a | The same sandstone castle floor square as #192 (four flagstones, the same colours and the same dark edge line), with slightly different stones and one small chipped corner, so a long hall does not look repeated. |
+| 194 | **Floor square, cracked**<br>`assets/orders/floor-3.jpg` | Every open square of every room; the game mixes the three floor squares | 256x256 | n/a | The same sandstone castle floor square as #192, with a thin crack running across one flagstone and a tiny tuft of moss in one joint. |
+| 195 | **Pit**<br>`assets/orders/pit.jpg` | Squares Leo must Jump over | 256x256 | n/a | One square of the same sandstone floor (#a39079) with a deep square hole cut into it: rounded inner corners and a thin rim of floor left all round, the inside falling away to near-black purple (#2a2030, #0b0710 at the bottom). The far (top) inside wall of the hole catches a little light (#4a3d36), so it reads as a deep hole, not a black tile. |
+
+### Walls, doors and torches
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 196 | **Wall top**<br>`assets/orders/wall-top.jpg` | Every wall square, seen from above | 256x256 | n/a | The flat top of a thick castle wall: big cut purple-grey stone blocks (#5c536f, mortar #4a4259) laid in two rows with staggered joins, seamless on all four sides so neighbouring wall squares join into one solid wall. |
+| 197 | **Wall face**<br>`assets/orders/wall-face.jpg` | Below a wall square, wherever floor lies in front of it | 256x72 | n/a | The short front face of the castle wall, just below its top: two rows of darker stone blocks (#3f374c, mortar #2c2638) under a slightly worn top edge, seamless at its left and right ends so the faces join along a wall. |
+| 198 | **Mossy wall top**<br>`assets/orders/wall-top-moss.jpg` | Mixed in among the wall squares | 256x256 | n/a | The same wall top as #196, with a soft patch of green moss (#5f8a4a) growing over a few of the stones. Seamless on all four sides so it sits among plain wall squares. |
+| 199 | **Door, closed**<br>`assets/orders/door-closed.png` | The Gatehouse: the door Leo must Open | 256x320, transparent | front | A sturdy wooden castle door (planks #9a6636 to #7a4c28) with two dark iron bands (#4a4458) and a round gold ring handle (#d9b75a), standing upright and closed. It is exactly one square of floor wide and stands on its bottom edge. |
+| 200 | **Door, open**<br>`assets/orders/door-open.png` | The Gatehouse, after Leo opens the door | 256x320, transparent | front | The same door as #199, swung right open: seen edge-on as a narrow upright plank flat against the left side of the doorway, with its iron hinges showing. Everything to the right of the plank is transparent, so the floor shows through the open doorway. |
+| 201 | **Wall torch**<br>`assets/orders/torch.png` | On the wall faces round each room | 128x192, transparent | front | A short iron wall bracket (#2a2030) holding a stubby wooden torch with a small orange flame (#ff8a2a, bright yellow core #ffe38a). No glow round it: the game adds the flicker and the warm light. |
+
+### Menu card
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 202 | **New Royal Orders library card**<br>`assets/orders/cover.webp` | Arcade menu | 2240x1068 | n/a | The Royal Orders menu card, split by a diagonal gold line. Left: a dark purple panel holding a neat stack of big glossy order cards, each a rounded square with one bold dark picture and no words: two blue cards with an up arrow, a purple card with a curved hop arrow glowing gold as if it is running right now, a red card with a sword, a teal card with a turn-right arrow, and an orange Repeat block wrapped round a blue up-arrow card, beside a yellow Run button with a play triangle. Right: a castle room seen from above with a slight tilt, sandstone floor squares and purple-grey walls; adult Leo the lion knight (as in the reference) strides along a corridor with a glowing gold arrow on the floor in front of him and a dotted gold trail behind, a dark pit ahead, a goblin further on, an ogre in the lower corridor and the lamb waiting in a small golden cage. Leave the top-left corner clear for the grade badge the game draws. |
+
+## P2 — Royal Orders: backdrop and characters (3)
+
+### Backdrop
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 203 | **Castle backdrop**<br>`assets/orders/backdrop.jpg` | Behind and round the room, filling the game screen | 1536x1536 | n/a | Dark castle stonework all round the room: very large, low-contrast stone blocks in deep purple-black (#2c2440 in the middle, darkening to #120d1c at the edges) with a few faint cracks. Keep it dark and quiet: the bright room is drawn over the middle, so nothing important belongs there. |
+
+### Characters
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 204 | **Yeti**<br>`assets/orders/yeti.png` | Guard Duty and The Great Hall: a guard that takes two swings to scare off | 512x512, transparent | left | A big, shaggy white yeti (fur #eef3fb, shading #b9c8e0) with a pale blue face (#7aa6dc), small curved horns and huge feet, both arms raised in a grumpy roar toward the hero. Big and a bit silly rather than scary. Not the Yeti King from Batch 1 (#26): no crown. |
+| 205 | **Lamb, cheering**<br>`assets/orders/lamb-cheer.png` | Beside Leo once he frees the lamb | 512x512, transparent | left | The same little lamb as the reference picture (painted-lamb-stand.png): fluffy cream-white wool, a pale peach face, pink-lined ears, big dark eyes and dark grey hooves. Here it leaps for joy with all four hooves off the ground, eyes squeezed shut in a big happy smile, facing left like the reference. |
+
+## Optional — Royal Orders: optional extras (2)
+
+### Optional extras
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 206 | **Leo jumping**<br>`assets/orders/leo-jump.png` | In the air as Leo jumps a pit | 1024x1024, transparent | right | Adult Leo the lion knight, exactly as in the reference, in his armour with sword and shield, mid-leap to the right with his knees tucked up and his mane flying, grinning with determination. |
+| 207 | **Leo swinging his sword**<br>`assets/orders/leo-swing.png` | When Leo swings at a monster | 1024x1024, transparent | right | Adult Leo the lion knight, exactly as in the reference, swinging his sword in a big sweeping arc to the right with his shield held close, brave and friendly. No hit effects: the game adds the slash. |
+
 ## Not in this list
+
+### Royal Architect
 
 - **Monsters.** The night watch uses Castle Climb's monsters, already in Batch 1: slime (#1), bat (#2), goblin (#3), skeleton (#4), ogre (#5) and snow wolf (#13).
 - **Drawn in code, on purpose:** the protractor and its numbers, the coloured angle wedge, the aim line, side-length tags, the counting numbers, the marked-out rectangle, the miss lines, fog, sparkles and the dusk fade. They must stay exact, so they stay code.
 - **Leo.** The game uses the painted Leo knight that already exists. The new architect pose (#191) is optional.
 
+### Royal Orders
+
+- **Leo, the monsters, the cage and the lamb.** Royal Orders uses Castle Climb's: the painted Leo knight, Batch 1's goblin (#3), ogre (#5), skeleton (#4), bat (#2), slime (#1) and snow wolf (#13), the cage (#47) and the painted lamb. Only the yeti is new (#204), because Batch 1's only yeti is the Yeti King boss (#26). The new Leo poses (#206–207) are optional.
+- **Drawn in code, on purpose:** the order cards and their pictures, the gold facing arrow, the gold trail, the red mistake ring, the monsters' hearts, sword slashes, sparkles and the hall tabs. They must stay sharp and exact at every size, so they stay code.
+
 ## After the art comes back
 
 Royal Architect draws all its art in code, so its pictures need a small code change to load them. The game keeps its drawn version as a fallback, so the art can arrive a few pieces at a time.
+
+Royal Orders is the same: its rooms are drawn in code and stay as the fallback. It also does not load Batch 1's painted monsters and cage yet, so it still shows the drawn ones; the same small code change can switch those on, with no new art needed.
