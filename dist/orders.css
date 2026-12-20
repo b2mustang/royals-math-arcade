@@ -1,0 +1,228 @@
+/* Royal Orders. The cabinet matches Castle Climb and Royal Architect; the card colors are the coding blocks. */
+.ro{max-width:1180px;margin:clamp(18px,2.6vw,35px) auto 32px;--ro:#9be36b}
+.ro svg{width:20px;height:20px;flex:none}
+.ro-heading,.ro-hud,.ro-comms,.ro-job,.ro-tools,.ro-bar,.ro-edit,.ro-go{display:flex;align-items:center}
+.ro-heading{justify-content:space-between;gap:20px;margin-bottom:16px}
+.ro-back{padding:0;background:none;color:#bbc5d7;font-size:.86rem;font-weight:650}
+.ro-back:hover{text-decoration:underline}
+.ro-heading h1{font:italic 900 clamp(2.35rem,4.6vw,4rem)/.94 var(--display);text-transform:uppercase;margin-top:5px;letter-spacing:-.02em}
+.ro-heading h1 span{color:var(--ro)}
+.ro-level{text-align:right;display:grid;gap:3px}
+.ro-level span,.ro-hud small{font-size:.78rem;letter-spacing:.09em;font-weight:800;text-transform:uppercase}
+.ro-level span{color:var(--gold)}
+.ro-level strong{font:italic 900 clamp(1.25rem,2vw,1.75rem)/1 var(--display)}
+.ro-cabinet{background:#192239;border:1px solid #475571;border-radius:14px;overflow:hidden;box-shadow:0 14px 38px #05091250}
+.ro-hud{gap:clamp(12px,2vw,26px);background:linear-gradient(110deg,#1c2841,#151e32);padding:13px clamp(14px,2.15vw,28px);border-bottom:3px solid #334864}
+.ro-hud small{color:#c4d0e4}
+.ro-job{gap:14px;min-width:0;margin-right:auto}
+.ro-job img{width:54px;height:54px;object-fit:cover;object-position:40% 10%;border:2px solid var(--ro);border-radius:10px;background:#344a64;box-shadow:0 2px 0 #080f20;flex:none}
+.ro-job div{display:grid;gap:3px;min-width:0}
+.ro-job strong{font:italic 900 clamp(1.3rem,2.6vw,2rem)/1.02 var(--display);color:#fff4c2}
+.ro-meter{min-width:134px}
+.ro-meter>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ro-meter span{font-size:.9rem;color:var(--gold);font-weight:800}
+.ro-slots{display:flex;gap:5px;margin-top:7px}
+.ro-slots i{display:block;width:24px;height:11px;background:#0d1424;border:1px solid #4d5872;border-radius:2px;transform:skewX(-10deg)}
+.ro-slots i.crown{background:#ffcf49;border-color:#fff1a0;box-shadow:inset 0 -3px 0 #c99127}
+.ro-slots i.done{background:#8095bb;border-color:#c3d0e8;box-shadow:inset 0 -3px 0 #55688c}
+.ro-slots i.now{border-color:var(--gold);box-shadow:0 0 6px #ffd04480}
+.ro-tools{gap:8px}
+.ro-tool,.ro-secondary,.ro-step{min-height:44px;border-radius:8px;border:1px solid #57637b;background:#273249;color:#eaf0fc;font-weight:750;display:inline-flex;justify-content:center;align-items:center;gap:6px}
+.ro-tool{min-width:44px;padding:0 8px}
+.ro-speed span{font-size:.8rem;letter-spacing:.04em;text-transform:uppercase}
+.ro-speed[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.ro-tool:hover:not(:disabled),.ro-secondary:hover,.ro-step:hover:not(:disabled){background:#34445e}
+.ro-secondary{padding:8px 13px}
+.ro button:disabled{cursor:default;opacity:.45}
+
+/* The board and the desk sit side by side; on a narrow screen the desk goes underneath. */
+.ro-play{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(330px,1fr);min-height:clamp(430px,calc(100svh - 330px),620px)}
+.ro-stage{position:relative;background:#120d1c;isolation:isolate;overflow:hidden;outline:none;min-height:300px}
+.ro-stage:focus-visible{box-shadow:inset 0 0 0 3px #fff}
+.ro-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.ro-halls{position:absolute;top:8px;left:8px;display:flex;gap:5px;z-index:1}
+.ro-halls[hidden]{display:none}
+.ro-halls button{min-height:32px;padding:3px 10px;border-radius:7px;border:1px solid #6a5f86;background:#221b33e6;color:#e5def7;font-weight:800;font-size:.8rem}
+.ro-halls button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#3a3020e6}
+.ro-halls button.ro-passed{color:#9be36b}
+.ro-desk{display:flex;flex-direction:column;gap:10px;padding:12px;background:#151d31;border-left:1px solid #3c4a66;overflow:auto;min-width:0}
+
+/* Order cards, in the palette and in the program. */
+.ro-card{--c:#4aa3ff;position:relative;display:inline-grid;place-items:center;align-content:center;gap:1px;width:52px;height:52px;padding:2px;border-radius:10px;border:2px solid #1c1630;background:var(--c);color:#1c1630;box-shadow:0 3px 0 #0b1020;font-weight:850;font-size:.68rem;line-height:1;letter-spacing:.01em;touch-action:manipulation;transition:transform .12s,box-shadow .12s}
+.ro-card svg{width:23px;height:23px}
+.ro-card span{max-width:100%;overflow:hidden;white-space:nowrap}
+.ro-c-step{--c:#59b0ff}.ro-c-left,.ro-c-right{--c:#3fd0bd}.ro-c-jump{--c:#b08cff}.ro-c-swing{--c:#ff7a7a}.ro-c-open{--c:#e0a465}
+.ro-c-repeat{--c:#ffa94d}.ro-c-cast{--c:#ff8be0}.ro-c-if{--c:#8fe07c}.ro-c-crown{--c:#c81e3c;color:#ffd044}
+.ro-palette .ro-card:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 5px 0 #0b1020}
+.ro-palette .ro-card:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #0b1020}
+.ro-palette{display:flex;flex-wrap:wrap;gap:7px;padding:10px;border-radius:10px;background:#1d2740;border:1px solid #3a4966}
+.ro-palette .ro-card{width:58px;height:58px;font-size:.72rem}
+.ro-palette .ro-card svg{width:25px;height:25px}
+
+.ro-program{display:grid;gap:9px}
+.ro-row{border-radius:10px;border:1px solid #3a4966;background:#0f172a;padding:8px;transition:border-color .2s,box-shadow .2s}
+.ro-row-on{border-color:#7c6a2f}
+.ro-spell{background:#1c1229;border-color:#5b3d6b}
+.ro-spell.ro-row-on{border-color:#c46ab0}
+.ro-spell.ro-casting{box-shadow:0 0 0 2px #ff8be0,0 0 18px #ff8be066}
+.ro-row-head{display:flex;align-items:center;gap:9px;margin-bottom:7px;min-height:30px}
+.ro-row-name{display:inline-flex;align-items:center;gap:5px;padding:3px 8px 3px 5px;border-radius:7px;border:1px solid transparent;background:none;color:#eaf0fc;font:italic 900 1.15rem/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.ro-row-name svg{width:16px;height:16px;color:var(--ro)}
+.ro-spell .ro-row-name svg{color:#ff8be0}
+.ro-row-name:hover{border-color:#4b5b7c}
+.ro-used{display:inline-flex;align-items:center;gap:7px;margin-left:auto;color:#c4d0e4;font-size:.8rem}
+.ro-used b{font-variant-numeric:tabular-nums;color:#eaf0fc;font-weight:800}
+.ro-pips{display:flex;gap:2px;flex-wrap:wrap;max-width:120px}
+.ro-pips i{width:7px;height:11px;border-radius:2px;background:#26324c;border:1px solid #3e4c69}
+.ro-pips i.on{background:var(--ro);border-color:#d6ffb8}
+.ro-spell .ro-pips i.on{background:#ff8be0;border-color:#ffd0f2}
+.ro-par{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:6px;background:#3a1622;color:#ffd044;font-weight:900}
+.ro-par svg{width:15px;height:15px}
+.ro-list{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;min-height:52px}
+.ro-slot{width:30px;height:52px;border-radius:10px;border:2px dashed #46557a;background:none;color:#6f7ea2;font:900 1.2rem/1 var(--display);touch-action:manipulation}
+.ro-slot.ro-empty{width:52px}
+.ro-slot:hover{border-color:#7d8db3;color:#c4d0e4}
+.ro-slot.ro-here{border:2px solid var(--gold);color:var(--gold);box-shadow:0 0 10px #ffd04466;animation:ro-glow 1.2s ease-in-out infinite}
+.ro-caret{width:5px;height:52px;border-radius:3px;background:var(--gold);box-shadow:0 0 8px #ffd044;animation:ro-glow 1.2s ease-in-out infinite;margin:0 -1px}
+@keyframes ro-glow{50%{opacity:.45}}
+.ro-card.ro-sel{outline:3px solid #fff;outline-offset:2px}
+.ro-block{display:inline-flex;flex-direction:column;gap:5px;padding:5px 6px 6px;border-radius:11px;border:2px solid #4a3a26;border-left:7px solid var(--c);background:#ffffff0d;--c:#ffa94d;max-width:100%}
+.ro-b-if{--c:#8fe07c;border-color:#2f4a2a}
+.ro-block.ro-sel{outline:3px solid #fff;outline-offset:2px}
+.ro-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ro-head .ro-card{width:auto;min-width:52px;grid-auto-flow:column;gap:5px;padding:0 9px;height:40px;font-size:.78rem}
+.ro-head .ro-card svg{width:20px;height:20px}
+.ro-chip{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 11px;border-radius:999px;border:2px solid #1c1630;background:var(--gold);color:#1c1630;font:italic 900 1.15rem/1 var(--display);box-shadow:0 3px 0 #0b1020;white-space:nowrap}
+.ro-chip svg{width:18px;height:18px}
+.ro-chip[aria-expanded=true]{background:#fff4c2}
+.ro-pop{display:flex;flex-wrap:wrap;gap:5px;padding:6px;border-radius:9px;background:#0b1222;border:1px solid #6a5a2a}
+.ro-pop button{display:inline-flex;align-items:center;gap:5px;min-width:40px;min-height:40px;padding:0 9px;border-radius:8px;border:1px solid #57637b;background:#273249;color:#eaf0fc;font:italic 900 1.15rem/1 var(--display)}
+.ro-pop button svg{width:18px;height:18px}
+.ro-pop button[aria-pressed=true]{background:var(--gold);color:#1c1630;border-color:#1c1630}
+.ro-part{display:flex;align-items:flex-start;gap:6px;min-width:0}
+.ro-part small{writing-mode:vertical-rl;transform:rotate(180deg);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;font-weight:900;color:#a9d79f;padding:4px 0;align-self:stretch;text-align:center}
+.ro-part .ro-list{min-height:52px}
+
+/* While a run plays, the card being played glows and the blocks it sits in light up. */
+.ro-running .ro-card{opacity:.82}
+.ro-running .ro-sel{outline:none}
+.ro-card.ro-on{opacity:1;transform:translateY(-3px) scale(1.07);box-shadow:0 0 0 3px var(--gold),0 0 16px #ffd044aa;z-index:1}
+.ro-block.ro-in{box-shadow:0 0 0 2px #ffd04499}
+.ro-card.ro-in{opacity:1;box-shadow:0 0 0 3px #ff8be0,0 0 14px #ff8be088}
+.ro-running .ro-block.ro-in>.ro-head .ro-card{opacity:1}
+.ro-block.ro-yes>.ro-head .ro-chip{background:#8fe07c;box-shadow:0 0 12px #8fe07c}
+.ro-block.ro-no>.ro-head .ro-chip{background:#c9c3b2}
+.ro-card.ro-bad{background:#ff5d6c;outline:3px solid #ff9aa4;outline-offset:2px;animation:ro-shake .4s 2}
+@keyframes ro-shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+
+.ro-bar{flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:auto}
+.ro-edit,.ro-go{gap:6px;flex-wrap:wrap}
+.ro-step{min-width:44px;padding:0 9px;touch-action:manipulation}
+.ro-step span{font-size:.85rem}
+.ro-step.ro-armed{border-color:#ff9aa4;color:#ffb3ba}
+.ro-run{min-height:44px;display:inline-flex;align-items:center;gap:7px;padding-left:18px;padding-right:20px}
+.ro-run svg{width:17px;height:17px}
+
+.ro-overlay{position:absolute;inset:0;display:grid;place-items:center;background:#08122bc4;line-height:1.35;text-align:center;z-index:3;padding:10px;overflow:auto}
+.ro-overlay[hidden]{display:none}
+.ro-panel{width:min(560px,100%);border-radius:12px;border:1px solid #6b8a5e;background:#17223a;padding:clamp(14px,2.6vw,28px);box-shadow:0 6px 30px #090e2190}
+.ro-panel-icon{display:inline-flex;color:var(--ro)}
+.ro-panel-icon svg{width:30px;height:30px}
+.ro-panel h2{font:italic 900 clamp(1.9rem,4vw,3rem)/1.1 var(--display);margin:3px 0 0;text-transform:uppercase}
+.ro-panel p{color:#d3dced;margin:10px 0 17px}
+.ro-panel-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.ro-panel-actions .button svg{width:17px;height:17px}
+.ro-panel-actions .button{display:inline-flex;align-items:center;gap:7px}
+.ro-rules{list-style:none;margin:12px 0 14px;padding:0;display:grid;gap:8px;text-align:left}
+.ro-rules li{display:flex;align-items:center;gap:10px;color:#dfe6f4;font-size:.92rem;line-height:1.3}
+.ro-rules li>span:last-child{flex:1}
+.ro-rule-cards{display:flex;gap:3px;flex:none;min-width:98px}
+.ro-mini{--c:#59b0ff;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:7px;border:2px solid #1c1630;background:var(--c);color:#1c1630}
+.ro-mini svg{width:17px;height:17px}
+.ro-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 18px}
+.ro-picker button{display:grid;gap:3px;padding:10px 6px;border-radius:8px;border:1px solid #445271;background:#1f2a42;color:#dfe6f4;text-align:center;align-content:start}
+.ro-picker button:hover{background:#2a3754}
+.ro-picker small{font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;color:#9fb0cc;font-weight:800}
+.ro-picker b{font:italic 900 1.15rem/1 var(--display);text-transform:uppercase}
+.ro-picker span{font-size:.72rem;line-height:1.25;color:#aab6cc}
+.ro-picker em{font-style:normal;font-size:.72rem;font-weight:800;color:var(--gold)}
+.ro-picker button[aria-pressed=true]{border-color:var(--ro);background:#243a22;box-shadow:inset 0 0 0 1px var(--ro)}
+.ro-picker button[aria-pressed=true] small{color:var(--ro)}
+.ro-final{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:8px 0 0}
+.ro-final small{font-size:.78rem;letter-spacing:.09em;font-weight:800;text-transform:uppercase;color:#c4d0e4}
+.ro-final b{font:italic 900 clamp(2.6rem,6vw,3.4rem)/1 var(--display);color:var(--gold);font-variant-numeric:tabular-nums}
+.ro-final em{font-style:normal;font-weight:850;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:#201c11;background:var(--gold);padding:3px 9px;border-radius:4px;transform:skewX(-8deg)}
+.ro-final span{color:#c4d0e4;font-weight:700;font-size:.9rem}
+.ro-comms{padding:11px clamp(14px,2.15vw,28px);gap:10px;background:#19243a;color:#e0e9f7;border-top:1px solid #405168;min-height:44px;transition:background .2s}
+.ro-comms p{margin:0;font-size:.96rem;line-height:1.45;flex:1}
+.ro-comms-mark{display:flex;color:var(--ro)}
+.ro-show{flex:none}
+.ro-show[hidden]{display:none}
+.ro-correction{background:#342b2c}
+.ro-praise{background:#1f3532}
+.ro-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+.ro-key-guide{display:flex;gap:16px;align-items:center;margin:16px 0 0;color:#b3bed2;font-size:.86rem;flex-wrap:wrap}
+.ro-key-guide span{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.ro-key-guide kbd{font:inherit;font-size:.78rem;padding:2px 6px;color:#e9edf7;background:#222c40;border:1px solid #3e4c65;border-bottom-width:2px;border-radius:4px}
+@media(max-width:860px){
+ .ro-play{grid-template-columns:minmax(0,1fr);min-height:0}
+ .ro-stage{min-height:0;aspect-ratio:8/6.7;max-height:62svh}
+ .ro-desk{border-left:0;border-top:1px solid #3c4a66;overflow:visible}
+ .ro-overlay{position:absolute;align-items:start}
+}
+@media(max-width:600px){
+ .ro{margin-top:16px}.ro-heading{margin-bottom:12px}
+ .ro-hud{flex-wrap:wrap;gap:8px 12px;padding:10px}
+ .ro-job{gap:9px;flex-basis:100%;order:2}.ro-job img{width:38px;height:38px}.ro-job strong{font-size:1.2rem}
+ .ro-hud small{font-size:.66rem;letter-spacing:.055em}
+ .ro-meter{min-width:83px}.ro-meter span{font-size:.79rem}.ro-tools{margin-left:auto}
+ .ro-slots{gap:3px}.ro-slots i{width:15px;height:9px}
+ .ro-tool{min-width:38px;min-height:38px}
+ .ro-desk{padding:8px;gap:8px}
+ .ro-row{padding:6px}
+ .ro-card{width:44px;height:46px;font-size:.6rem;border-radius:9px}
+ .ro-card svg{width:20px;height:20px}
+ .ro-palette{padding:7px;gap:5px}
+ .ro-palette .ro-card{width:48px;height:50px;font-size:.62rem}
+ .ro-palette .ro-card svg{width:22px;height:22px}
+ .ro-slot{height:46px;width:26px}.ro-slot.ro-empty{width:44px}.ro-caret{height:46px}
+ .ro-list,.ro-part .ro-list{min-height:46px;gap:5px}
+ .ro-head .ro-card{height:36px;min-width:44px;padding:0 7px}
+ .ro-chip,.ro-pop button{min-height:36px;font-size:1.02rem}
+ .ro-pips{display:none}
+ .ro-bar{gap:6px}.ro-edit,.ro-go{gap:5px;width:100%;justify-content:space-between}
+ .ro-step{min-height:42px;padding:0 8px}.ro-step span{font-size:.78rem}
+ .ro-go .ro-run{flex:1;justify-content:center}
+ .ro-comms{padding:9px 10px;gap:7px}.ro-comms p{font-size:.875rem}
+ .ro-picker{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:14px}.ro-picker button{padding:8px 4px}.ro-picker b{font-size:1rem}.ro-picker span{font-size:.66rem}
+ .ro-panel{padding:12px}.ro-panel h2{font-size:1.75rem}.ro-panel-icon{display:none}.ro-panel p{font-size:.88rem;margin:6px 0 10px}
+ .ro-rules{margin:6px 0 10px;gap:5px}.ro-rules li{font-size:.8rem;gap:8px}.ro-rule-cards{min-width:0}.ro-mini{width:24px;height:24px}.ro-mini svg{width:14px;height:14px}
+ .ro-halls button{min-height:28px;padding:2px 7px;font-size:.72rem}
+}
+@media(pointer:coarse){.ro-key-guide{display:none}}
+@media(max-width:380px){.ro-edit .ro-step span{display:none}.ro-palette .ro-card{width:44px}}
+@media(max-height:520px) and (orientation:landscape){
+ body:has(.ro) .mast{display:none}
+ main.frame:has(.ro){width:calc(100% - 20px)}
+ .ro{margin:4px auto}
+ .ro-heading{margin-bottom:4px}
+ .ro-heading>div:first-child,.ro-level{display:flex;align-items:center;gap:12px}
+ .ro-heading h1{font-size:1.5rem;margin:0}
+ .ro-level strong{font-size:1.15rem}
+ .ro-hud{padding:3px 10px;flex-wrap:nowrap;gap:14px}.ro-job img{display:none}
+ .ro-job div{display:flex;align-items:center;gap:8px}.ro-job strong{font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .ro-meter{display:flex;align-items:center;gap:10px;min-width:0}.ro-slots{margin:0;gap:3px}.ro-slots i{width:15px;height:9px}
+ .ro-hud small{white-space:nowrap}
+ .ro-tool{min-height:32px;height:32px}
+ .ro-play{grid-template-columns:minmax(0,1fr) minmax(300px,1fr);min-height:calc(100svh - 110px)}
+ .ro-stage{aspect-ratio:auto;max-height:none}
+ .ro-desk{border-top:0;border-left:1px solid #3c4a66;overflow:auto;max-height:calc(100svh - 110px)}
+ .ro-comms{min-height:26px;padding:3px 10px}.ro-comms p{font-size:.85rem}
+ .ro-key-guide{display:none}.ro-panel{padding:8px 12px}.ro-panel-icon{display:none}
+ .ro-panel h2{font-size:1.65rem}.ro-panel p{margin:5px 0 7px}
+ .ro-rules{margin:6px 0;gap:4px}.ro-rules li{font-size:.8rem}
+ .ro-picker{margin-bottom:8px}.ro-picker button{padding:6px}.ro-picker span{display:none}
+}
+
+/* Library card and progress thumbnail for Royal Orders (made with the game's own drawing code). */
+.game-cover.orders-cover,.record-art.orders-cover{background-color:#1a1428;background-image:url("assets/orders/cover.webp");background-size:cover;background-position:50% 50%}

@@ -17,6 +17,7 @@ const paths = {
   hourglass: '<path d="M6 3h12M6 21h12"/><path d="M8 3v3.5L12 12l4-5.5V3M8 21v-3.5L12 12l4 5.5V21"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  code: '<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
   keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7.5 14h9"/>'
 };
 function icon(name) {
@@ -27,6 +28,7 @@ document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = icon(el.da
 const subjects = [
   {id:'math',name:'Math',icon:'math',color:'#ffd044'},
   {id:'typing',name:'Typing',icon:'keyboard',color:'#ff9bd2'},
+  {id:'coding',name:'Coding',icon:'code',color:'#9be36b'},
   {id:'grammar',name:'Grammar',icon:'quill',color:'#81e6af',mascot:'assets/leo-knight.jpg',
     blurb:'Leo is sharpening his quill. Quests about parts of speech, sentences and punctuation are coming soon.',
     soon:[['Parts of Speech','Nouns, verbs, adjectives and adverbs'],['Sentences','Subjects, predicates and sentence types'],['Punctuation','Commas, quotation marks and end marks']]},
@@ -45,6 +47,7 @@ const quests = [
   {id:'number-slasher',subject:'math',title:'Number Slasher',topic:'Speed math, all four operations',grades:'1–5',level:'Elementary',mascot:'assets/leo-champion.jpg',color:'#ff7a8a',art:0,cover:'slasher-cover',hero:'Equations flash and numbers fly. Swing Leo’s sword through the right answer before it drops!'},
   {id:'castle-climb',subject:'math',title:'Castle Climb',topic:'Compare, add, multiply & divide',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffcf65',art:1,cover:'climb-cover',hero:'Explore a big dungeon of stairs and stone platforms. Leo beats any monster with a lower number than his. Open chests, shop for upgrades and grab swords and potions to grow stronger, then beat the boss and free the lamb.'},
   {id:'royal-architect',subject:'math',title:'Royal Architect',topic:'Perimeter, area & angles',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#7fe3c4',art:1,cover:'architect-cover',hero:'Build pens, market floors and gardens that fit each villager’s order, then turn the ballista to the right angle to guard the village at night.'},
+  {id:'royal-orders',subject:'coding',title:'Royal Orders',topic:'Sequences, loops, functions & conditions',grades:'1–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#9be36b',art:1,cover:'orders-cover',hero:'Line up order cards, press Run and watch Leo follow them through the castle to free the lamb. Then learn Repeat, spells and If as the rooms get trickier.'},
   {id:'equation-forge',subject:'math',title:'Equation Forge',topic:'Two-step equations',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#ff9870',art:4,hero:'Enter the royal forge with Leo and solve two-step equations to finish your quest.'},
   {id:'treasure-trail',subject:'math',title:'Treasure Trail',topic:'Fractions',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af',art:2},
   {id:'ratio-rush',subject:'math',title:'Ratio Rush',topic:'Ratios & proportions',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#7bb7ff',art:3},
@@ -153,7 +156,8 @@ const gameModules = {
   'number-slasher':()=>import('./slasher-game.mjs'),
   'keys-of-the-kingdom':()=>import('./keys-game.mjs'),
   'castle-climb':()=>import('./climb-game.mjs'),
-  'royal-architect':()=>import('./architect-game.mjs')
+  'royal-architect':()=>import('./architect-game.mjs'),
+  'royal-orders':()=>import('./orders-game.mjs')
 };
 async function route() {
   const hash=location.hash.slice(1)||'library';
@@ -243,7 +247,15 @@ const architectHelp = [
   'Each night, Tally the owl calls out where a monster is. Drag on the field or use the arrow buttons to turn the ballista to that angle on the protractor, then press Fire. Acute angles are less than 90°, a right angle is 90° and obtuse angles are more.',
   'Leo counts every tile and fence piece as he builds, so you can check the sum. A wrong build comes down and you can try again, with a tip after two tries. Finish a day with no mistakes for 10 XP.'
 ];
-const questHelp = {'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp,'castle-climb':climbHelp,'royal-architect':architectHelp};
+const ordersHelp = [
+  'Tap order cards to line them up in the Orders row, then press Run. Leo plays the cards in order, and each card lights up as he does it.',
+  'Step moves Leo one square the way his gold arrow points. Left and Right turn him on the spot, as if you were walking in his boots. Jump hops over a pit, Swing scares off a monster and Open opens a door: Leo must be facing it.',
+  'The gold marker shows where your next card goes. Tap a card to put the marker after it, press Remove to take away the card before the marker, or use the arrow buttons to move the marker.',
+  'Repeat plays the cards inside it again and again: tap its number to change how many times. A spell is a row of cards with one name: each Cast card plays the whole spell. If checks the square in front of Leo and runs “do” or “otherwise”.',
+  'If something goes wrong, the card that caused it turns red. Press One order to play your cards one at a time and find the mistake. After three tries, Show me can fill in an answer.',
+  'Free the lamb with the crown number of cards or fewer to earn a crown and 10 XP. Each chapter has 5 rooms.'
+];
+const questHelp = {'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp,'castle-climb':climbHelp,'royal-architect':architectHelp,'royal-orders':ordersHelp};
 document.querySelectorAll('.help-icon,.help-link').forEach(button=>button.addEventListener('click',()=>{
   const lines = questHelp[activeQuest?.id];
   modal.querySelector('ol').innerHTML = lines ? lines.map(line=>'<li>'+line+'</li>').join('') : generalHelp;
