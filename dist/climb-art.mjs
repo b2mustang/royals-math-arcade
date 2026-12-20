@@ -4,6 +4,8 @@
 // Field units: the view is always H units tall; the map can be much wider and taller, and the game moves a camera over
 // it. P is one lattice step: a platform is 1.2 P wide on screen.
 import {START} from './climb-engine.mjs';
+import {drawSprite} from './climb-sprites.mjs';
+import {cover, loadPainting, painting} from './painted-art.mjs';
 export const H = 720;
 const FONT = '"Barlow Condensed", Impact, "Arial Narrow", sans-serif';
 const INK = '#1c1630';
@@ -72,13 +74,18 @@ function tinted(c, box, color, alpha, paintFn) {
   const m = c.getTransform(), k = Math.min(4, Math.hypot(m.a, m.b) || 1);
   const w = Math.ceil(box.w * k), h = Math.ceil(box.h * k);
   if (w < 1 || h < 1) return;
-  scratch.width = w; scratch.height = h;
+  if (scratch.width < w || scratch.height < h) {
+    scratch.width = Math.max(w, scratch.width); scratch.height = Math.max(h, scratch.height);
+  }
   const g = scratch.getContext('2d');
+  g.save();
+  g.clearRect(0, 0, w, h);
   g.setTransform(k, 0, 0, k, -box.x * k, -box.y * k);
   paintFn(g);
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, w, h);
-  c.save(); c.globalAlpha *= alpha; c.drawImage(scratch, box.x, box.y, box.w, box.h); c.restore();
+  g.restore();
+  c.save(); c.globalAlpha *= alpha; c.drawImage(scratch, 0, 0, w, h, box.x, box.y, box.w, box.h); c.restore();
 }
 // A limb or bone: a thick ink stroke with a thinner colored stroke on top.
 function limb(c, points, width, color, lw) {
@@ -155,9 +162,9 @@ export function edgeSpot(lay, from, toward, inset = 0) {
 export function centerSpot(lay, id) {const s = lay.spots[id]; return s.stand ? {...s.stand} : {x:s.x, y:s.y};}
 export function occupantSpot(lay, id) {
   const s = lay.spots[id];
-  return s.boss ? {x:s.x - lay.P * .2, y:s.y + lay.P * .06} : s.thing ? {...s.thing} : {x:s.x, y:s.y - lay.P * .05};
+  return s.boss ? {x:s.x - lay.P * .285, y:s.y + lay.P * .06} : s.thing ? {...s.thing} : {x:s.x, y:s.y - lay.P * .05};
 }
-export function cageSpot(lay) {const s = lay.spots[lay.boss]; return {x:s.x + lay.P * .34, y:s.y - lay.P * .06};}
+export function cageSpot(lay) {const s = lay.spots[lay.boss]; return {x:s.x + lay.P * .435, y:s.y + lay.P * .025};}
 export const leoHeight = lay => lay.P * 1.02;
 const SIZES = {slime:.56, bat:.64, goblin:.74, skeleton:.8, ogre:.86, dragon:1, mole:.72, golem:.86, crystal:.88, frog:.62, monkey:.7, vine:.84, guardian:1,
   ice:.58, wolf:.76, frost:.82, yeti:1, worm:.62, paper:.66, jelly:.8, kraken:1, mouse:.56, spider:.7, knight:.82, clock:1};
@@ -618,6 +625,15 @@ function columnFace(c, a, b, depth, color, mortar, P, seed) {
   }
   c.restore();
 }
+// Map one flat painting onto a face of the isometric masonry. This is run at bake time only.
+function texture(c, img, a, b, d, opacity) {
+  if (!img) return;
+  c.save();
+  c.globalAlpha *= opacity;
+  c.transform(b[0] - a[0], b[1] - a[1], d[0] - a[0], d[1] - a[1], a[0], a[1]);
+  c.drawImage(img, 0, 0, 1, 1);
+  c.restore();
+}
 function platform(c, t, s, P, fog = 0) {
   const k = shade(t, fog), hw = s.half * 2 * P, hh = s.half * P, depth = DEPTH * P;
   const T = [s.x, s.y - hh], R = [s.x + hw, s.y], B = [s.x, s.y + hh], L = [s.x - hw, s.y];
@@ -625,6 +641,16 @@ function platform(c, t, s, P, fog = 0) {
   if (t.books) {shelfFace(c, t, L, B, depth, k.left, fog, P, seed); shelfFace(c, t, B, R, depth, k.right, fog, P, seed + 5);}
   else if (t.gears) {ironFace(c, L, B, depth, k.left, k.mortar, P, seed); ironFace(c, B, R, depth, k.right, k.mortar, P, seed + 5);}
   else {columnFace(c, L, B, depth, k.left, k.mortar, P, seed); columnFace(c, B, R, depth, k.right, k.mortar, P, seed + 5);}
+  if (t.wall && !fog) {
+    // Faces disappear into mist near the base. Mirror every second course for continuous joints.
+    for (const [a,b] of [[L,B],[B,R]]) {
+      const h = depth / 4;
+      for (let i = 0; i < 4; i++) {
+        const start = (i % 2 ? i + 1 : i) * h, end = (i % 2 ? i : i + 1) * h;
+        texture(c, t.wall, down(a, start), down(b, start), down(a, end), .29);
+      }
+    }
+  }
   // Cap stones just under the rim.
   const lip = P * .07;
   c.fillStyle = mix(t.lip, t.abyss[1], Math.min(1, fog + .35));
@@ -646,11 +672,12 @@ function platform(c, t, s, P, fog = 0) {
     if (v > .58) {c.fillStyle = v > .82 ? '#ffffff14' : '#00000018'; poly(c, [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]); c.fill();}
   }
   c.strokeStyle = k.seam; c.lineWidth = Math.max(1, P * .014);
-  if (!t.books && !t.gears) for (let i = 1; i < n; i++) {
+  if (!fog && t.floor) texture(c, t.floor, T, R, L, t.books || t.gears ? .32 : .55);
+  else if (!t.books && !t.gears) for (let i = 1; i < n; i++) {
     c.beginPath(); c.moveTo(...at(i, 0)); c.lineTo(...at(i, n)); c.stroke();
     c.beginPath(); c.moveTo(...at(0, i)); c.lineTo(...at(n, i)); c.stroke();
   }
-  if (!t.books && !t.gears && wave(seed * 1.7) > .5) {
+  if (!t.floor && !t.books && !t.gears && wave(seed * 1.7) > .5) {
     const a = at(.6 + wave(seed) * 1.2, .5 + wave(seed * 3) * 1.5);
     c.beginPath(); c.moveTo(...a); c.lineTo(a[0] + P * .08, a[1] + P * .03); c.lineTo(a[0] + P * .12, a[1] - P * .02); c.lineTo(a[0] + P * .2, a[1] + P * .01); c.stroke();
   }
@@ -738,6 +765,7 @@ function stair(c, t, lo, hi, P, fog = 0) {
   wall.push(at(1, w, rise), at(1, w, rise - thick));
   poly(c, wall); c.fillStyle = side; c.fill();
   c.save(); c.clip();
+  texture(c, t.wall, at(0, w, rise), at(1, w, rise), at(0, w, -thick), .4);
   const fade = c.createLinearGradient(0, E[1] - rise * .2, 0, S[1] + thick);
   fade.addColorStop(0, t.abyss[1] + '00'); fade.addColorStop(1, t.abyss[1] + 'e0');
   c.fillStyle = fade; c.fillRect(Math.min(S[0], E[0]) - P, E[1] - P, Math.abs(E[0] - S[0]) + 2 * P, S[1] - E[1] + thick + 2 * P);
@@ -747,6 +775,7 @@ function stair(c, t, lo, hi, P, fog = 0) {
     const f0 = q / n, f1 = (q + 1) / n, z0 = rise * q / n, z1 = rise * (q + 1) / n;
     poly(c, [at(f0, -w, z1), at(f1, -w, z1), at(f1, w, z1), at(f0, w, z1)]);
     c.fillStyle = k.top; c.fill(); c.stroke();
+    texture(c, t.floor, at(f0, -w, z1), at(f1, -w, z1), at(f0, w, z1), .3);
     poly(c, [at(f0, -w, z0), at(f0, w, z0), at(f0, w, z1), at(f0, -w, z1)]);
     c.fillStyle = riser; c.fill(); c.stroke();
     c.strokeStyle = k.lip; c.globalAlpha = .7; c.beginPath(); c.moveTo(...at(f0, -w, z1)); c.lineTo(...at(f0, w, z1)); c.stroke();
@@ -791,19 +820,37 @@ function bossWalls(c, t, s, P) {
 // Two layers: the far dark with its huge pillars (bigger than the view, so it can drift slowly as the camera moves)
 // and the map itself. A big castle is painted at a lower resolution, keeping the picture within what phones can hold.
 const MAX_PIXELS = 9e6;
+const scenery = ['1-training-tower', '2-sunset-spires', '3-dragon-keep', '4-crystal-mines',
+  '5-mossy-temple', '6-frozen-crypt', '7-sunken-library', '8-clockwork-tower'];
 export function paintBackdrop(tower, lay, castle, scale) {
-  const t = THEMES[castle], P = lay.P;
+  const t = {...THEMES[castle]}, P = lay.P;
+  const folder = 'climb/castles/' + scenery[castle] + '/';
   const farW = lay.width + (lay.mapW - lay.width) * .25, farH = H + (lay.mapH - H) * .25;
   const far = document.createElement('canvas');
   far.width = Math.ceil(farW * scale); far.height = Math.ceil(farH * scale);
   const f = far.getContext('2d');
   f.scale(scale, scale);
   abyss(f, t, farW, farH, P, lay.seed);
+  // Each layer belongs to just this tower. An old decode must never paint over the next tower.
+  loadPainting(folder + 'backdrop.jpg').then(img => {
+    if (!img || !far.width) return;
+    f.save();
+    f.globalAlpha = .85;
+    cover(f, img, farW, farH);
+    const haze = f.createLinearGradient(0, 0, 0, farH);
+    haze.addColorStop(0, t.abyss[0] + '36');
+    haze.addColorStop(.5, t.abyss[1] + '68');
+    haze.addColorStop(1, t.abyss[2] + 'a8');
+    f.fillStyle = haze;
+    f.fillRect(0, 0, farW, farH);
+    f.restore();
+  });
   const mapScale = Math.min(scale, Math.sqrt(MAX_PIXELS / (lay.mapW * lay.mapH)));
   const map = document.createElement('canvas');
   map.width = Math.ceil(lay.mapW * mapScale); map.height = Math.ceil(lay.mapH * mapScale);
   const c = map.getContext('2d');
   c.scale(mapScale, mapScale);
+  c.imageSmoothingQuality = 'medium';
   // Paint back to front: higher levels are further away. A stair sits between the two levels it joins.
   const items = [];
   for (const d of lay.decor) items.push({level:d.level, draw:() => {
@@ -823,7 +870,21 @@ export function paintBackdrop(tower, lay, castle, scale) {
     const A = lay.spots[a], B = lay.spots[b], lo = A.level < B.level ? A : B, hi = lo === A ? B : A;
     items.push({level:lo.level + .5, draw:() => stair(c, t, lo, hi, P)});
   }
-  items.sort((p, q) => q.level - p.level).forEach(item => item.draw());
+  items.sort((p, q) => q.level - p.level);
+  const bake = () => {
+    c.clearRect(0, 0, lay.mapW + 1, lay.mapH + 1);
+    for (const item of items) item.draw();
+  };
+  const floorPath = folder + 'floor.png', wallPath = folder + 'wall.png';
+  t.floor = painting(floorPath); t.wall = painting(wallPath);
+  bake();
+  if (!t.floor || !t.wall) {
+    Promise.all([loadPainting(floorPath), loadPainting(wallPath)]).then(([floor, wall]) => {
+      if (!map.width || (t.floor === floor && t.wall === wall)) return;
+      Object.assign(t, {floor, wall});
+      bake();
+    });
+  }
   return {far, map, farW, farH, scale, mapScale};
 }
 // Frees a painted backdrop's memory straight away (phones are slow to do it on their own).
@@ -1546,6 +1607,27 @@ function gearSpider(c, x, y, s, t) {
 }
 // A wind-up tin knight that rocks from foot to foot, a toy sword raised and a big key turning in its back. The boss,
 // the Great Clock Knight, is a bigger brass knight with a ticking clock in its chest and gears on its shoulders.
+// The mechanical pieces keep moving independently of the painted armor.
+function clockwork(c, kind, size, t, front) {
+  const lw = Math.max(1.2, size * .022);
+  if (front) {
+    clockFace(c, -size * .045, -size * .54, size * .102, lw, t);
+  } else {
+    const boss = kind === 'clock';
+    windKey(c, size * .18, -size * (boss ? .76 : kind === 'mouse' ? .47 : .6), size * (boss ? .15 : .23),
+      size * (boss ? .18 : .22), Math.cos(t * (boss ? 2.4 : 4)), lw);
+  }
+}
+function clockFace(c, fx, fy, r, lw, t) {
+  ell(c, fx, fy, r * 1.15, r * 1.15); paint(c, '#c99a3e', lw * .8);
+  ell(c, fx, fy, r, r); paint(c, '#fbf3dc', lw * .6);
+  ink(c, Math.max(1, lw * .4));
+  for (let i = 0; i < 12; i++) {const a = i * Math.PI / 6; c.beginPath(); c.moveTo(fx + Math.cos(a) * r * .78, fy + Math.sin(a) * r * .78); c.lineTo(fx + Math.cos(a) * r * .92, fy + Math.sin(a) * r * .92); c.stroke();}
+  ink(c, Math.max(1.5, lw * .7));
+  c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx + Math.cos(t * .3 - 1.6) * r * .5, fy + Math.sin(t * .3 - 1.6) * r * .5); c.stroke();
+  c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx + Math.cos(t * 1.2 - 1.6) * r * .8, fy + Math.sin(t * 1.2 - 1.6) * r * .8); c.stroke();
+  c.fillStyle = '#e8424f'; ell(c, fx, fy, r * .1, r * .1); c.fill();
+}
 function windKnight(c, x, y, s, t, king, boss) {
   const lw = Math.max(2, s * .04), step = Math.sin(t * (boss ? 3 : 4)), metal = boss ? ['#f0cf86', '#9a7232'] : ['#e3e7ef', '#7f8798'];
   const trim = boss ? '#6b4a1e' : '#c99a3e', dark = boss ? '#7a5626' : '#5d6476';
@@ -1564,16 +1646,7 @@ function windKnight(c, x, y, s, t, king, boss) {
   for (let i = 0; i < 5; i++) {ell(c, x - s * .18 + i * s * .09, y - s * .64, s * .014, s * .014); c.fill();}
   if (boss) {
     // A clock face in its chest, the hands ticking round.
-    const fx = x - s * .02, fy = y - s * .5, r = s * .12;
-    ell(c, fx, fy, r * 1.15, r * 1.15); paint(c, '#c99a3e', lw * .8);
-    ell(c, fx, fy, r, r); paint(c, '#fbf3dc', lw * .6);
-    ink(c, Math.max(1, lw * .4));
-    for (let i = 0; i < 12; i++) {const a = i * Math.PI / 6; c.beginPath(); c.moveTo(fx + Math.cos(a) * r * .78, fy + Math.sin(a) * r * .78); c.lineTo(fx + Math.cos(a) * r * .92, fy + Math.sin(a) * r * .92); c.stroke();}
-    const tick = Math.floor(t * 2) / 2;
-    ink(c, Math.max(1.5, lw * .7));
-    c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx + Math.cos(tick * .3 - 1.6) * r * .5, fy + Math.sin(tick * .3 - 1.6) * r * .5); c.stroke();
-    c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx + Math.cos(tick * 1.2 - 1.6) * r * .8, fy + Math.sin(tick * 1.2 - 1.6) * r * .8); c.stroke();
-    c.fillStyle = '#e8424f'; ell(c, fx, fy, r * .1, r * .1); c.fill();
+    clockFace(c, x - s * .02, y - s * .5, s * .12, lw, t);
   } else {
     gearPath(c, x - s * .03, y - s * .5, s * .075, s * .075, 7, t * 1.5); paint(c, '#d4a64e', lw * .6);
     c.fillStyle = INK; ell(c, x - s * .03, y - s * .5, s * .022, s * .022); c.fill();
@@ -1703,9 +1776,14 @@ function iceBlock(c, x, y, s, k, t) {
   const a = s * .3, h = s * 1.12 * k, lw = Math.max(1.5, s * .025);
   const L = [x - a * 2, y], F = [x, y + a], R = [x + a * 2, y], B = [x, y - a], up = p => [p[0], p[1] - h];
   c.save(); c.globalAlpha *= Math.min(1, .3 + k * .7);
-  poly(c, [L, F, up(F), up(L)]); c.fillStyle = 'rgba(200,238,255,.4)'; c.fill();
-  poly(c, [F, R, up(R), up(F)]); c.fillStyle = 'rgba(140,204,240,.42)'; c.fill();
-  poly(c, [up(L), up(F), up(R), up(B)]); c.fillStyle = 'rgba(234,249,255,.62)'; c.fill();
+  const block = painting('climb/props/ice-block.png');
+  if (block) {
+    c.drawImage(block, x - a * 2.25, y - h - a, a * 4.5, h + a * 2);
+  } else {
+    poly(c, [L, F, up(F), up(L)]); c.fillStyle = 'rgba(200,238,255,.4)'; c.fill();
+    poly(c, [F, R, up(R), up(F)]); c.fillStyle = 'rgba(140,204,240,.42)'; c.fill();
+    poly(c, [up(L), up(F), up(R), up(B)]); c.fillStyle = 'rgba(234,249,255,.62)'; c.fill();
+  }
   c.strokeStyle = '#ffffffd8'; c.lineWidth = lw;
   c.beginPath(); c.moveTo(...up(L)); c.lineTo(...up(F)); c.lineTo(...up(R)); c.moveTo(...F); c.lineTo(...up(F)); c.stroke();
   c.strokeStyle = '#ffffff90'; c.lineCap = 'round';
@@ -1714,7 +1792,7 @@ function iceBlock(c, x, y, s, k, t) {
   // Frost round the foot of the block.
   c.fillStyle = '#f3f9ff';
   for (let i = 0; i < 5; i++) {const p = i < 3 ? lerp(L, F, (i + .5) / 3) : lerp(F, R, (i - 2.5) / 2); ell(c, p[0], p[1] - s * .015, s * .07, s * .03); c.fill();}
-  ink(c, lw); c.globalAlpha *= .6; poly(c, [L, F, R, up(R), up(B), up(L)]); c.stroke();
+  if (!block) {ink(c, lw); c.globalAlpha *= .6; poly(c, [L, F, R, up(R), up(B), up(L)]); c.stroke();}
   c.restore();
   const tw = (t * .7 + x * .013) % 1;
   if (tw < .3 && k > .5) {
@@ -1797,6 +1875,13 @@ function plate(c, x, y, s, t, pressed) {
     c.beginPath(); c.ellipse(x, cy, rx, ry, 0, 0, Math.PI); c.lineTo(x - rx, cy - lift); c.ellipse(x, cy - lift, rx, ry, 0, Math.PI, 0, true); c.closePath();
     paint(c, '#7c7a5e', lw);
   }
+  const tile = painting(pressed ? 'climb/props/plate-down.png' : 'climb/props/plate-up.png');
+  if (tile) {
+    c.drawImage(tile, x - rx * 1.07, cy - lift - ry * 1.07, rx * 2.14, ry * 2.14);
+    c.fillStyle = pressed ? '#ffde6340' : '#17132b26';
+    ell(c, x, cy - lift, rx, ry); c.fill();
+    return;
+  }
   ell(c, x, cy - lift, rx, ry); paint(c, pressed ? '#9a977a' : '#c2be9c', lw);
   c.strokeStyle = '#00000030'; c.lineWidth = lw; ell(c, x, cy - lift, rx * .82, ry * .82); c.stroke();
   sunGlyph(c, x, cy - lift, rx * .78, pressed ? 1 : .35 + Math.sin(t * 3) * .3, Math.max(1.5, s * .05));
@@ -1809,6 +1894,15 @@ export function drawVines(c, lay, id, t, k = 0) {
   c.save();
   c.globalAlpha = k > .65 ? Math.max(0, 1 - (k - .65) / .35) : 1;
   c.translate(x, y); c.scale(1 + k * .2, Math.max(.02, 1 - k)); c.translate(-x, -y);
+  const seal = painting('climb/props/vine-seal.png');
+  if (seal) {
+    c.drawImage(seal, x - P * .625, y - P * .79, P * 1.25, P);
+    c.translate(x - P * .065, y - P * .36);
+    c.scale(1, 2);
+    sunGlyph(c, 0, 0, P * .155, .66 + Math.sin(t * 2) * .23, P * .025);
+    c.restore();
+    return;
+  }
   // A leafy mound over the floor.
   for (let i = 0; i < 9; i++) {
     c.fillStyle = MOSS[i % 3];
@@ -1956,7 +2050,23 @@ function stall(c, x, y, s, t) {
   c.fillStyle = INK; c.font = 'italic 900 '+(s * .13)+'px '+FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('G', x + w * .3, sy + s * .01);
 }
 // A clockwork number gate: an iron frame with a dial on top and bars that wind up out of the way as it opens.
-function numberGate(c, x, y, s, t, open) {
+function gateBars(c, x, y, s, t, open) {
+  const shut = painting('climb/props/gate-closed.png'), frame = painting('climb/props/gate-open.png');
+  if (shut && frame) {
+    const w = s * 1.1, h = w * 1.25, left = x - w / 2, top = y - h * .975;
+    if (open <= 0) c.drawImage(shut, left, top, w, h);
+    else {
+      // Raise the sliding portcullis behind the fixed arch. Both variants share a silhouette.
+      if (open < 1) {
+        c.save();
+        c.beginPath(); c.rect(left + w * .235, top + h * .25, w * .53, h * .71); c.clip();
+        c.drawImage(shut, left, top - open * h * .73, w, h);
+        c.restore();
+      }
+      c.drawImage(frame, left, top, w, h);
+    }
+    return;
+  }
   const lw = Math.max(2, s * .045), w = s * .8, h = s * 1.02, top = y - h;
   for (const side of [-1, 1]) {rr(c, x + side * w / 2 - s * .07, top, s * .14, h, s * .03); paint(c, '#4d5260', lw);}
   c.save();
@@ -1976,7 +2086,10 @@ function numberGate(c, x, y, s, t, open) {
     gearPath(c, x + side * w / 2, top - s * .03, s * .1, s * .1, 7, side * (t * 1.2 + open * 6)); paint(c, '#d4a64e', lw * .7);
     c.fillStyle = INK; ell(c, x + side * w / 2, top - s * .03, s * .025, s * .025); c.fill();
   }
-  const dy = top - s * .2;
+}
+function numberGate(c, x, y, s, t, open) {
+  gateBars(c, x, y, s, t, open);
+  const lw = Math.max(2, s * .045), dy = y - s * 1.22;
   ell(c, x, dy, s * .18, s * .18); paint(c, '#c99a3e', lw);
   ell(c, x, dy, s * .135, s * .135); paint(c, '#fbf3dc', lw * .6);
   ink(c, Math.max(1, lw * .4));
@@ -1996,7 +2109,7 @@ export function drawOccupant(c, lay, room, t, opts = {}) {
   if (opts.mirror) {c.translate(x, 0); c.scale(-1, 1); c.translate(-x, 0);}
   // A monster frozen in ice holds still, tinted blue inside its block.
   const ice = opts.ice || 0, still = ice > 0 ? 0 : t;
-  const art = g => room.kind === 'item' ? room.item === 'sword' ? sword(g, x, y, s, t) : room.item === 'shield' ? shield(g, x, y, s, t)
+  const fallback = g => room.kind === 'item' ? room.item === 'sword' ? sword(g, x, y, s, t) : room.item === 'shield' ? shield(g, x, y, s, t)
       : room.item === 'crystal' ? crystal(g, x, y, s, t) : room.item === 'idol' ? idol(g, x, y, s, t) : room.item === 'relic' ? relic(g, x, y, s, t)
       : room.item === 'torch' ? torch(g, x, y, s, t) : potion(g, x, y, s, t, room.value === 3)
     : room.kind === 'chest' ? chest(g, x, y, s, t, opts.open || 0, opts.empty, lay.frost)
@@ -2004,6 +2117,9 @@ export function drawOccupant(c, lay, room, t, opts = {}) {
     : room.kind === 'lock' ? numberGate(g, x, y, s, t, opts.open || 0)
     : room.kind === 'vendor' ? stall(g, x, y, s, t)
     : MONSTERS[room.monster](g, x, y, s, still, room.kind === 'boss');
+  const art = g => {
+    if (!drawSprite(g, room, x, y, s, still, opts, clockwork)) fallback(g);
+  };
   art(c);
   const box = {x:x - s * 1.1, y:y - s * 1.45, w:s * 2.2, h:s * 1.6};
   if (ice > 0) {tinted(c, box, '#bfe6ff', .42 * Math.min(1, ice * 1.5), art); iceBlock(c, x, y, s, ice, t);}
@@ -2068,6 +2184,12 @@ export function drawCage(c, lay, t, open, cheer) {
   // The bars rise out of sight as the cage opens.
   const lift = open * h * 1.4, fade = 1 - Math.max(0, open - .6) / .4;
   c.save(); c.globalAlpha = fade; c.translate(0, -lift);
+  const cage = painting('climb/props/cage.png');
+  if (cage) {
+    c.drawImage(cage, p.x - w * .74, p.y - h * 1.49, w * 1.48, h * 1.55);
+    c.restore();
+    return;
+  }
   ink(c, Math.max(2, P * .025)); c.fillStyle = '#c9a54a';
   rr(c, p.x - w / 2 - 3, p.y - h - 6, w + 6, P * .06, 3); c.fill(); c.stroke();
   for (let i = 0; i <= 4; i++) {
@@ -2078,9 +2200,10 @@ export function drawCage(c, lay, t, open, cheer) {
   rr(c, p.x - w / 2 - 3, p.y - P * .06, w + 6, P * .055, 3); c.fillStyle = '#c9a54a'; c.fill(); ink(c, Math.max(2, P * .025)); c.stroke();
   c.restore();
 }
-export function drawTorches(c, lay, t) {
+export function drawTorches(c, lay, t, inView) {
   const P = lay.P;
   lay.torches.forEach((p, i) => {
+    if (inView && !inView(p, P)) return;
     const f = 1 + Math.sin(t * 13 + i * 2.1) * .12 + Math.sin(t * 7.3 + i) * .08;
     // In the library each post holds a brass lantern, its flame flickering behind the glass.
     if (lay.books) {
@@ -2328,11 +2451,11 @@ export function drawBridge(c, lay, bridge, k, t) {
 const BADGES = {leo:['#2f7bff', '#fff'], monster:['#e3303f', '#fff'], boss:['#a8122b', '#fff'], add:['#3fcf91', INK], times:['#a77bff', '#fff'],
   shield:['#4f8cff', '#fff'], gold:['#ffcf49', INK], crystal:['#36d6c6', INK], minus:['#3b2a55', '#d4ff7a'], frozen:['#dff4ff', '#123a5e'], torch:['#ff9f2e', INK],
   lock:['#2b3d5c', '#ffe08a']};
-export function badge(c, x, y, text, size, kind, pulse = 0) {
+export function badge(c, x, y, text, size, kind, pulse = 0, width) {
   const [fill, color] = BADGES[kind];
   c.save();
   c.font = 'italic 900 '+size+'px '+FONT;
-  const w = c.measureText(text).width + size * .75, h = size * 1.12;
+  const w = width ?? c.measureText(text).width + size * .75, h = size * 1.12;
   c.translate(x, y - h / 2); c.scale(1 + pulse * .25, 1 + pulse * .25);
   // A frozen monster's badge is a slab of ice with icicles hanging from it.
   if (kind === 'frozen') for (const [f, len] of [[-.3, .34], [-.08, .22], [.22, .4]]) {

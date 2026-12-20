@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../dist/">
+<title>Art review · Royals Arcade</title>
+<style>
+@font-face{font-family:Barlow;src:url(assets/barlow-condensed-black-italic.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#0e1422;color:#f7f8ff;font:15px/1.45 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:#101729f7;border-bottom:1px solid #303e58}
+nav,main{max-width:1350px;margin:auto;padding:16px 4%}nav,section{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+strong,h1,h2{font:normal 28px/.98 Barlow,Impact,sans-serif;text-transform:uppercase;margin:0}strong{color:#ffd044;margin-right:auto}
+button,output{padding:9px 14px;border-radius:9px;font:bold 14px system-ui;color:#fff}
+button{background:#263452;cursor:pointer;border:1px solid #3a4a69}button:hover,button[aria-pressed=true]{color:#151725;background:#ffd044;border-color:#ffe783}
+output{color:#91efc6;font-variant-numeric:tabular-nums}h1{font-size:clamp(32px,5vw,63px);margin:20px 0 12px}h2{margin:34px 0 14px;color:#ffe492}
+p{color:#b8c4d9;max-width:76ch}figure{margin:0;background:radial-gradient(ellipse at 50% 65%,#384768,#1a253e 70%);border-radius:12px;overflow:hidden;border:1px solid #2a3751}
+figcaption{padding:10px 12px;background:#162137;font-weight:600;font-size:14px}a{color:#bed9ff;text-decoration:none}a:hover{text-decoration:underline}
+small{display:block;font-weight:400;color:#acbbda;margin-top:4px;font-size:11px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(155px,100%),1fr))}
+.wide{grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
+img{display:block;width:100%;aspect-ratio:1;object-fit:contain;padding:12px}.wide img{aspect-ratio:16/9;padding:0}
+label{display:inline-flex;align-items:center;gap:9px;font-weight:600;color:#ffe492;cursor:pointer}input{accent-color:#ffd044;width:20px;height:20px}
+figure a{display:block;position:relative}figure canvas{position:absolute;inset:0;width:100%;height:auto}
+body:has(input:checked) a:has(canvas) img{opacity:0}body:has(input:not(:checked)) figure canvas{display:none}
+body:has(iframe:not([hidden])){display:flex;height:100dvh;flex-direction:column}
+iframe{display:block;border:0;width:100%;min-height:0;flex:1;background:#0e1422} [hidden]{display:none!important}
+@media(max-width:650px){nav{gap:6px;padding:8px 3%}strong{font-size:21px;order:1}button,output{font-size:12px;padding:7px}button{flex:auto}output{order:2;padding:0}}
+@media(max-width:480px){strong{display:none}output{width:100%;text-align:center}}
+</style>
+<header><nav><strong>Royals Arcade</strong><button aria-pressed="true" data-game="">Art review</button><button data-game="castle-climb">Castle Climb</button><button data-game="number-slasher">Number Slasher</button><output hidden></output></nav></header>
+<main><h1>Arcade artwork</h1><p>Open any picture for the full-size still. Choose a game to play with a frame meter. Every two seconds it shows game draws per second and the CPU time that 95% of frames stayed under. At 60 fps each frame has 16.7 ms.</p>
+<label><input type="checkbox"> Show Castle Climb animations</label>
+<div id="gallery"></div></main>
+<iframe hidden title="Arcade playtest"></iframe>
+<script type="module">
+import {makeTower, CASTLES, TOWERS} from './climb-engine.mjs';
+import {drawOccupant, drawCage, drawVines, monsterSize} from './climb-art.mjs';
+import {prepareSprites, spritePath} from './climb-sprites.mjs';
+const gallery = document.querySelector('#gallery');
+const frame = document.querySelector('iframe'), meter = document.querySelector('output');
+const motion = document.querySelector('input');
+motion.checked = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const visible = new Map(), cards = new Map();
+let raf;
+function animate(ms) {
+  for (const render of visible.values()) render(ms / 1000);
+  raf = requestAnimationFrame(animate);
+}
+function resume() {
+  cancelAnimationFrame(raf);
+  if (motion.checked && frame.hidden && visible.size) raf = requestAnimationFrame(animate);
+}
+const watch = new IntersectionObserver(entries => {
+  for (const {target,isIntersecting} of entries) {
+    if (isIntersecting) visible.set(target, cards.get(target));
+    else visible.delete(target);
+  }
+  resume();
+});
+motion.onchange = resume;
+
+// Reuse real rooms and the game renderer so a preview exercises the same state transitions as play.
+const rooms = new Map();
+for (let castle = 0; castle < CASTLES.length; castle++) {
+  for (let level = 0; level < TOWERS; level++) {
+    for (const r of makeTower(castle, level, 12344).rooms) {
+      if (spritePath(r)) rooms.set('assets/' + spritePath(r), r);
+    }
+  }
+}
+function animateCard(item, link) {
+  const n = item.number;
+  if (n > 37 && ![41,43,44,46,47].includes(n)) return;
+  const room = n === 46 ? {kind:'monster', monster:'ice', id:0}
+    : n === 44 ? {kind:'lock', id:0} : n === 41 ? {kind:'plate', id:0} : rooms.get(item.file);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 320;
+  canvas.setAttribute('aria-hidden','true');
+  const ctx = canvas.getContext('2d');
+  const P = ({41:380,43:230,44:242,46:268,47:315})[n] || (room.kind === 'item' ? 195 : 252) / monsterSize({P:1},room);
+  const id = room?.id ?? 0, spot = {x:160,y:280};
+  if (room?.kind === 'item') spot.y = 265;
+  if (room?.kind === 'boss') Object.assign(spot,{boss:true,x:160+P*.285,y:269});
+  if (n === 41) spot.y = 185;
+  if (n === 43) spot.y = 230;
+  if (n === 46) spot.y = 238;
+  if (n === 47) spot.x -= P * .435;
+  const lay = {P,spots:{[id]:spot},boss:id};
+  prepareSprites({castle:n === 44 ? 7 : n === 46 ? 5 : 4, rooms:room ? [room] : []});
+  cards.set(canvas, t => {
+    const cycle = t % 5;
+    const progress = Math.min(1, Math.max(0, Math.min(cycle - 1.2, 4.6 - cycle) * 1.75));
+    const open = progress * progress * (3 - 2 * progress);
+    ctx.clearRect(0,0,320,320);
+    if (n === 43) drawVines(ctx, lay, id, t, open * .85);
+    else if (n === 47) drawCage(ctx, lay, t, open, open > .9);
+    else drawOccupant(ctx, lay, room, t, {open, pressed:open > .5, ice:n === 46 ? 1 - open : 0});
+  });
+  link.append(canvas);
+  watch.observe(canvas);
+}
+let timer;
+for (const b of document.querySelectorAll('button')) b.onclick = () => {
+  const game = b.dataset.game;
+  if (b.getAttribute('aria-pressed') === 'true') return;
+  document.querySelector('[aria-pressed=true]').setAttribute('aria-pressed','false');
+  b.setAttribute('aria-pressed','true');
+  document.querySelector('main').hidden = !!game;
+  frame.hidden = meter.hidden = !game;
+  clearInterval(timer);
+  meter.value = 'Measuring…';
+  resume();
+  frame.src = game ? 'index.html?frameStats#play/' + game : 'about:blank';
+  if (game) timer = setInterval(() => {
+    const text = frame.contentDocument?.querySelector('canvas[data-frame-stats]')?.dataset.frameStats;
+    meter.value = text || 'Measuring…';
+  }, 500);
+  window.scrollTo(0,0);
+};
+const read = async name => (await fetch(new URL(name, location.href))).json();
+const manifest = (await read('art-manifest.json')).items;
+const jobs = await read('simpligen.json');
+for (const [key, heading] of Object.entries({P1:'Monsters and bosses',P2:'Pickups and props',P3:'Castle scenery',P4:'Number Slasher',P5:'Keys of the Kingdom'})) {
+  const items = manifest.filter(item => item.priority === key && jobs.assets[item.number]);
+  if (!items.length) continue;
+  const title = document.createElement('h2');
+  title.textContent = heading + ' · ' + items.length;
+  gallery.append(title);
+  for (const wide of [false,true]) {
+    const grid = document.createElement('div');
+    grid.className = wide ? 'grid wide' : 'grid';
+    for (const item of items.filter(i => (Number(i.size.split('x')[0]) > 1000) === wide)) {
+      const job = jobs.assets[item.number], tile = document.createElement('figure');
+      const link = document.createElement('a');
+      link.href = item.file;
+      const img = new Image();
+      img.loading = 'lazy'; img.alt = item.name; img.src = link.href;
+      link.append(img);
+      animateCard(item, link);
+      const caption = document.createElement('figcaption'), info = document.createElement('small');
+      caption.textContent = item.name;
+      info.textContent = item.size.replace('x',' × ') + '  ·  ' + job.jobId.slice(0,8);
+      info.title = job.jobId;
+      caption.append(info); tile.append(link,caption); grid.append(tile);
+    }
+    if (grid.childElementCount) gallery.append(grid);
+  }
+}
+</script>
+</html>

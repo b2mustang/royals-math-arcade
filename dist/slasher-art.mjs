@@ -1,4 +1,5 @@
 import {FIELD_HEIGHT, itemTilt} from './slasher-engine.mjs';
+import {cover, loadPainting, painting} from './painted-art.mjs';
 
 const H = FIELD_HEIGHT;
 const FONT = '"Barlow Condensed", Impact, "Arial Narrow", sans-serif';
@@ -21,9 +22,9 @@ const CREST_CROWN = new Path2D('m13 20 7 4 5-10 5 10 7-4-3 12H16Zm4 15h16v3H17Z'
 const wave = n => Math.sin(n * 37.31 + 18) * .5 + .5;
 
 function disc(c, x, y, r) {c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();}
-function layer(width, scale) {
+function layer(width, scale, height = H) {
   const canvas = document.createElement('canvas');
-  canvas.width = Math.ceil(width * scale); canvas.height = Math.ceil(H * scale);
+  canvas.width = Math.ceil(width * scale); canvas.height = Math.ceil(height * scale);
   const c = canvas.getContext('2d');
   c.scale(scale, scale);
   return [canvas, c];
@@ -106,6 +107,10 @@ function rampart(c, t, w) {
   }
   c.fillStyle = 'rgba(255,208,68,.4)';
   c.fillRect(0, top + 3, w, 1);
+  banners(c, t, w);
+}
+function banners(c, t, w) {
+  const top = H - 40;
   for (let x = w * .14; x < w; x += Math.max(260, w * .32)) {
     c.fillStyle = t.bannerDark;
     c.beginPath(); c.moveTo(x - 15, top - 2); c.lineTo(x + 15, top - 2); c.lineTo(x + 15, H - 2); c.lineTo(x, H - 10); c.lineTo(x - 15, H - 2); c.fill();
@@ -118,8 +123,13 @@ function rampart(c, t, w) {
     c.lineTo(x + 3.5, top + 12); c.lineTo(x + 7, top + 8); c.lineTo(x + 7, top + 17); c.fill();
   }
 }
-// The backdrop and rampart only change on resize or a new level, so they are painted once.
+// Paint the three planes just once per level/size. Overscan lets the camera drift continuously
+// without seams. Only the bottom strip of each masonry layer ever contains visible pixels.
+const skies = ['1-training-yard', '2-castle-walls', '3-throne-room'];
+const overscan = 64;
+const rimPath = rim => 'slasher/medallion-' + rim + '.png';
 export function paintStage(level, width, scale) {
+  for (const rim of Object.keys(RIMS)) loadPainting(rimPath(rim));
   const t = THEMES[level - 1];
   const [back, b] = layer(width, scale);
   sky(b, t, width);
@@ -127,13 +137,47 @@ export function paintStage(level, width, scale) {
   halftone(b, t, width);
   streaks(b, t, width);
   watermark(b, width);
-  skyline(b, t, width);
-  const vignette = b.createLinearGradient(0, 0, 0, H);
-  vignette.addColorStop(0, 'rgba(7,12,28,.35)'); vignette.addColorStop(.25, 'rgba(7,12,28,0)');
-  b.fillStyle = vignette; b.fillRect(0, 0, width, H);
-  const [front, f] = layer(width, scale);
-  rampart(f, t, width);
-  return {back, front};
+  const folder = 'slasher/' + skies[level - 1] + '/';
+  loadPainting(folder + 'sky.jpg').then(img => {
+    if (!img || !back.width) return;
+    b.save();
+    b.globalAlpha = .84;
+    cover(b, img, width, H);
+    const vignette = b.createLinearGradient(0, 0, 0, H);
+    vignette.addColorStop(0, '#070c1ce0');
+    vignette.addColorStop(.6, '#10133342');
+    vignette.addColorStop(1, '#10133318');
+    b.fillStyle = vignette; b.fillRect(0, 0, width, H);
+    b.restore();
+  });
+  const strip = (draw, height, file) => {
+    const w = width + 2 * overscan;
+    const [canvas, ctx] = layer(w, scale, height);
+    ctx.translate(0, height - H);
+    draw(ctx, t, w);
+    loadPainting(folder + file).then(img => {
+      if (!img || !canvas.width) return;
+      // Keep the middle distance muted behind the number faces. The foreground wall
+      // occludes the start of a toss and carries the original level's crown banners.
+      const front = draw === rampart;
+      const span = Math.max(front ? 600 : 1000, w);
+      ctx.clearRect(0, H - height, w, height);
+      ctx.save();
+      ctx.drawImage(img, (w - span) / 2, H - height, span, height);
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.globalAlpha = front ? .62 : .78;
+      ctx.fillStyle = front ? t.wall : t.far;
+      ctx.fillRect(0, H - height, w, height);
+      ctx.restore();
+      if (front) banners(ctx, t, w);
+    });
+    return canvas;
+  };
+  return {back, middle:strip(skyline, 320, 'skyline.png'), front:strip(rampart, 58, 'rampart.png')};
+}
+
+export function dropStage(layers) {
+  if (layers) for (const canvas of Object.values(layers)) canvas.width = canvas.height = 0;
 }
 
 function crownNub(c, r, k) {
@@ -154,13 +198,18 @@ function medallion(c, value, r, rim) {
   const g = c.createLinearGradient(-r, -r, r, r);
   g.addColorStop(0, k.light); g.addColorStop(.45, k.base); g.addColorStop(1, k.dark);
   c.fillStyle = g; disc(c, 0, 0, r);
+  const ring = painting(rimPath(rim));
+  if (ring) {
+    const half = r * 1.017;
+    c.drawImage(ring, -half, -half, half * 2, half * 2);
+  }
   const face = c.createRadialGradient(-r * .25, -r * .3, r * .05, 0, 0, r * .78);
   face.addColorStop(0, '#34528f'); face.addColorStop(.55, '#1b2a52'); face.addColorStop(1, '#0f1830');
   c.fillStyle = face; disc(c, 0, 0, r * .76);
   c.lineWidth = Math.max(1.5, r * .045); c.strokeStyle = k.light;
   c.beginPath(); c.arc(0, 0, r * .76, 0, Math.PI * 2); c.stroke();
   c.fillStyle = k.light;
-  for (let i = 0; i < 8; i++) {const a = i * Math.PI / 4 + Math.PI / 8; disc(c, Math.cos(a) * r * .88, Math.sin(a) * r * .88, r * .045);}
+  for (let i = 0; i < 8; i++) {const a = i * Math.PI / 4 + Math.PI / 8; disc(c, Math.cos(a) * r * .88, Math.sin(a) * r * .88, r * (ring ? .025 : .045));}
   const text = String(value), size = r * (text.length > 2 ? .8 : text.length > 1 ? 1.06 : 1.18);
   c.font = 'italic 900 '+size.toFixed(1)+'px '+FONT;
   c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -265,17 +314,21 @@ function drawTrail(c, trail, now) {
     c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
   }
 }
-export function drawField(c, s, {scale, layers, trail, now, shake}) {
+export function drawField(c, s, {scale, layers, trail, now, shake, quiet}) {
   const canvas = c.canvas;
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.clearRect(0, 0, canvas.width, canvas.height);
-  if (layers) c.drawImage(layers.back, 0, 0);
+  const pan = quiet ? 0 : Math.sin(s.clock * .32) * overscan * .94;
+  if (layers) {
+    c.drawImage(layers.back, 0, 0);
+    c.drawImage(layers.middle, (pan * .38 - overscan) * scale, canvas.height - layers.middle.height);
+  }
   c.setTransform(scale, 0, 0, scale, shake.x * scale, shake.y * scale);
   drawSplats(c, s);
   drawItems(c, s);
   drawHalves(c, s);
   c.setTransform(1, 0, 0, 1, 0, 0);
-  if (layers) c.drawImage(layers.front, 0, 0);
+  if (layers) c.drawImage(layers.front, (pan - overscan) * scale, canvas.height - layers.front.height);
   c.setTransform(scale, 0, 0, scale, shake.x * scale, shake.y * scale);
   drawSparks(c, s);
   drawPopups(c, s);

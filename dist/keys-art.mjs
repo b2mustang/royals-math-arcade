@@ -168,6 +168,9 @@ export function drawBackground(ctx, name, store, labels) {
     const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
     const s = Math.max(spec.width / iw, WORLD_H / ih);
     ctx.drawImage(img, (spec.width - iw * s) / 2, (WORLD_H - ih * s) / 2, iw * s, ih * s);
+    // Keep the rescue ledge under Leo and the lamb at their scripted coordinates.
+    if (name === 'ch1-ravine-storm') ravineLedge(ctx);
+    if (name === 'ch1-farm-sunset') farmhousePorch(ctx);
     if (!own) {
       ctx.save();
       ctx.globalCompositeOperation = 'multiply';
@@ -662,6 +665,10 @@ function paintRavine(ctx, w) {
   const mist = ctx.createLinearGradient(0, 300, 0, WORLD_H);
   mist.addColorStop(0, 'rgba(150,160,190,0)'); mist.addColorStop(1, 'rgba(170,180,205,.85)');
   ctx.fillStyle = mist; ctx.fillRect(w * .45, 300, w * .55, 240);
+  ravineLedge(ctx);
+}
+
+function ravineLedge(ctx) {
   // The muddy ledge on the left.
   ctx.lineWidth = 2.6; ctx.strokeStyle = INK;
   ctx.fillStyle = '#5b4a3c'; ctx.beginPath(); ctx.moveTo(0, 478); ctx.lineTo(470, 478); ctx.lineTo(500, 520); ctx.lineTo(470, WORLD_H); ctx.lineTo(0, WORLD_H); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -690,6 +697,15 @@ function paintSunset(ctx, w) {
   ridge(ctx, w, 330, 14, 3, 1.2, '#7c8f6a');
   ridge(ctx, w, 366, 10, 4, 3.1, '#8aa86a');
   flowers(ctx, w, 372, 450, 23, ['#fff6c8', '#ffd1e3', '#ffe680']);
+  farmhousePorch(ctx);
+  ctx.fillStyle = '#6f9a58'; ctx.fillRect(0, 472, w, 70);
+  grassEdge(ctx, w, 540, '#5c8a4a', 17);
+  const rand = seeded(41);
+  ctx.fillStyle = 'rgba(255,255,230,.8)';
+  for (let i = 0; i < 40; i++) {ctx.beginPath(); ctx.arc(rand() * w, 478 + rand() * 60, 1.2, 0, Math.PI * 2); ctx.fill();}
+}
+
+function farmhousePorch(ctx) {
   // The farmhouse porch on the left.
   ctx.lineWidth = 2.4; ctx.strokeStyle = INK;
   ctx.fillStyle = '#cdbd9f'; ctx.fillRect(-10, 240, 290, 220); ctx.strokeRect(-10, 240, 290, 220);
@@ -699,9 +715,4 @@ function paintSunset(ctx, w) {
   ctx.fillStyle = '#9a6a3c'; ctx.fillRect(-10, 456, 320, 16); ctx.strokeRect(-10, 456, 320, 16);
   for (const x of [20, 290]) {ctx.fillStyle = '#9a6a3c'; ctx.fillRect(x - 6, 300, 12, 156); ctx.strokeRect(x - 6, 300, 12, 156);}
   for (let i = 0; i < 3; i++) {ctx.fillStyle = '#8a5d32'; ctx.fillRect(310 + i * 14, 462 + i * 6, 16, 8);}
-  ctx.fillStyle = '#6f9a58'; ctx.fillRect(0, 472, w, 70);
-  grassEdge(ctx, w, 540, '#5c8a4a', 17);
-  const rand = seeded(41);
-  ctx.fillStyle = 'rgba(255,255,230,.8)';
-  for (let i = 0; i < 40; i++) {ctx.beginPath(); ctx.arc(rand() * w, 478 + rand() * 60, 1.2, 0, Math.PI * 2); ctx.fill();}
 }
