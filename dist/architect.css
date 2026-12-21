@@ -1,4 +1,4 @@
-/* Royal Architect. The cabinet matches Castle Climb; the library cover art is at the end. */
+/* Royal Architect. The cabinet matches Castle Climb. */
 .ra{max-width:1130px;margin:clamp(18px,2.6vw,35px) auto 32px}
 .ra svg{width:20px;height:20px;flex:none}
 .ra-heading,.ra-hud,.ra-comms,.ra-job,.ra-tools,.ra-controls,.ra-build,.ra-aim,.ra-size{display:flex;align-items:center}
@@ -129,6 +129,3 @@
  .ra-rules{margin:6px 0;gap:4px}.ra-rules li{font-size:.8rem}.ra-chip{height:24px;min-width:38px;font-size:1rem}
  .ra-picker{margin-bottom:8px}.ra-picker button{padding:6px}.ra-picker span{display:none}
 }
-
-/* Library card and progress thumbnail for Royal Architect: the village plot by day (made with the game's own drawing code). */
-.game-cover.architect-cover,.record-art.architect-cover{background-color:#3c7232;background-image:url("assets/architect/cover.webp");background-size:cover;background-position:50% 50%}

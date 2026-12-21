@@ -69,7 +69,6 @@
 .pd-pop{animation:pd-pop .35s ease-out}
 @keyframes pd-pop{from{transform:translateY(-24px);opacity:0}}
 .pd-empty{align-self:center;color:#8a96ad;font-weight:700}
-.game-cover.parade-cover,.record-art.parade-cover{background-color:#2a1a3a;background-image:url("assets/parade/cover.webp");background-size:cover;background-position:50% 50%}
 @media(max-width:600px){
  .pd-rule{padding:8px 10px;font-size:.86rem}
  .pd-line{min-height:120px}

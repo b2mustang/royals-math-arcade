@@ -1,0 +1,96 @@
+{
+  "project": "Royals Math Arcade",
+  "preset": "local-core-pack:sdxl-refiner",
+  "backend": "local",
+  "options": {
+    "width": 1344,
+    "height": 768,
+    "aspectRatio": "16:9",
+    "steps": 28,
+    "cfg": 7
+  },
+  "style": "bold cartoon fantasy game key art, dark navy outlines, cel shaded digital painting, saturated colors, sparkling rim light, dynamic composition, full bleed",
+  "negativePrompt": "words, text, letters, numbers, typography, captions, signature, watermark, logo, interface, frame, white background, border, cropped face, scary, violence, realistic, dull, blurry, deformed, bad anatomy, extra limbs, mutated, multiple panels, collage",
+  "assets": {
+    "crown-count": {
+      "jobId": "62d113c1-7d44-4c65-a738-b574017be5ed",
+      "seed": 42667,
+      "subject": "(A single large floating royal gold crown encrusted with brilliant sapphires:1.25), heroic close-up, tilted in midair, magic starburst, sparkling gold coins spiraling around it, streaks of light, bright turquoise sky and white clouds"
+    },
+    "number-slasher": {
+      "jobId": "a0f53332-8683-44b3-b34e-301605b6861d",
+      "seed": 42752,
+      "subject": "Confident golden lion champion with a fierce grin and windblown orange mane, polished silver knight armor, swinging a glowing sword in a crescent arc, close up action, crimson and sapphire explosion of magical shards, dynamic comic splash"
+    },
+    "castle-climb": {
+      "jobId": "ad46b7db-3042-4b34-8b97-1d397010dfec",
+      "seed": 42753,
+      "subject": "Cheeky bright red baby dragon perched on top of a tall winding staircase of stone blocks in the clouds, towering purple castle spires, glinting treasure, blazing sunset sky, dramatic perspective, fantasy platformer"
+    },
+    "royal-architect": {
+      "jobId": "cd419c4a-be3c-4e53-a5a0-224e2e5052c3",
+      "seed": 43758,
+      "subject": "A whimsical medieval storybook town built atop an oversized unfurled blueprint, blue roofs, tiny stone towers and leafy trees, a brass drafting compass on parchment, sunny sky, dramatic isometric perspective, crisp colorful cartoon illustration"
+    },
+    "equation-forge": {
+      "jobId": "fb1fca22-4b75-4d0e-b244-8267540a57eb",
+      "seed": 43759,
+      "subject": "Close up of a heavy steel forging hammer on a blacksmith anvil, swirling spray of fiery sparks and molten metal, glowing orange embers, dark medieval workshop, vivid red forge behind, turquoise reflections on metal, dramatic lighting, stylized fantasy illustration"
+    },
+    "treasure-trail": {
+      "jobId": "8d6b2be6-5e8c-42d8-a8f5-a381a9738066",
+      "seed": 42660,
+      "subject": "An open wooden pirate treasure chest spilling gold coins and emerald gemstones on a jungle island beach, old treasure map in foreground, sunbeams through palm leaves, turquoise lagoon, adventurous low angle close up"
+    },
+    "ratio-rush": {
+      "jobId": "6fe11d79-0f50-4930-9820-4662e5f415d5",
+      "seed": 42665,
+      "subject": "A vibrant blue and gold medieval racing chariot pulled by a galloping white horse, charging across a stone bridge over white water rapids, flying royal blue banners, afternoon sunlight, mountains, exhilarating speed, diagonal action shot"
+    },
+    "function-summit": {
+      "jobId": "09e38ddd-22c9-4136-ab89-f2273e124ee7",
+      "seed": 42666,
+      "subject": "A luminous curved arc of shooting stars soaring over a majestic snowcapped mountain peak, zigzag path toward the summit, silhouette of a tiny red flag, purple aurora in a starry sky, vivid violet and turquoise, dramatic alpine vista"
+    },
+    "keys-of-the-kingdom": {
+      "jobId": "6a9d38db-4f77-41ac-b3cb-4791831d2004",
+      "seed": 42655,
+      "subject": "A smiling golden lion cub with a fluffy auburn forelock peering into an enormous magical open storybook, glowing golden butterflies flying from its pages, old farm at sunset, dreamy pink lilac sky, close up"
+    },
+    "royal-orders": {
+      "jobId": "821eda2e-1a99-486a-978e-1118b7e51ebc",
+      "seed": 42756,
+      "subject": "Confident grinning anthropomorphic lion knight with swept orange mane, polished silver plate armor with gold trim and royal blue cape, charging forward through a maze of torchlit castle passages, luminous golden arrows on flagstones, dynamic medium shot, violet shadows"
+    },
+    "jesters-mixup": {
+      "jobId": "a479835b-f485-40a0-8f6b-40834eb8a84c",
+      "seed": 42757,
+      "subject": "Smiling mischievous elfin court jester in a purple and fuchsia bell cap tossing brightly glowing colorful puzzle cubes into the air, close up, expressive raised eyebrow, golden sparkles in a violet and pink torchlit stone castle hall"
+    },
+    "royal-codebreaker": {
+      "jobId": "b505056b-5787-405d-a820-686f9e0e11c0",
+      "seed": 42661,
+      "subject": "A mysterious golden cipher wheel with concentric brass rings and a glowing sapphire at its center, leaning against rolled parchment scrolls, cyan crystal lanterns, enchanted medieval spy desk, moonlit midnight blues, dramatic close up"
+    },
+    "tallys-treasury": {
+      "jobId": "ef049c60-5893-4e4f-8c17-6453b17a28fd",
+      "seed": 42654,
+      "subject": "A cute clever brown owl wearing round golden spectacles perched on an overflowing wooden treasure chest of shining gold coins, centered close-up, whimsical medieval treasure vault, warm amber glow and deep plum shadows"
+    },
+    "drawbridge-logic": {
+      "jobId": "f984f5f0-6db2-41e5-9bee-b2f47b125a80",
+      "seed": 42762,
+      "subject": "Wide view across a heavy wooden plank drawbridge on iron chains leading into a stone medieval castle gatehouse, twinkling gold lanterns on towers, deep blue moat, dramatic moonlit sky and stars, teal and gold fantasy environment painting, immersive perspective"
+    },
+    "royal-parade": {
+      "jobId": "3a88a4fc-2a4e-46c6-9c55-3d65733c096e",
+      "seed": 42763,
+      "subject": "Adorable marching toy knights in a row, closed silver helmets with colorful plumes and little painted shields, beneath festive pennants in a medieval town square, falling confetti, bright sunny day, charming stylized storybook characters, medium shot"
+    },
+    "clockwork-workshop": {
+      "jobId": "879c8cd2-6b88-4b85-84c0-27b9546cf17c",
+      "seed": 42664,
+      "subject": "A cute fluffy little white lamb leaping through a magical clockwork workshop of giant interlocking brass gears and glowing light bulbs, joyful face, steampunk machinery, dynamic closeup, golden backlight, rich teal shadows"
+    }
+  }
+}

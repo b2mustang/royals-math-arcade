@@ -146,7 +146,6 @@ button.cb-tile:hover{outline:2px solid #8ea4c8;outline-offset:1px}
 .cb-legend{margin:0;display:flex;gap:6px;align-items:center;color:#aab6cc;font-size:.84rem;flex-wrap:wrap;justify-content:center}
 .cb-legend .cb-tile+.cb-tile,.cb-legend .cb-tile:not(:first-child){margin-left:8px}
 
-.game-cover.codebreaker-cover,.record-art.codebreaker-cover{background-color:#14203a;background-image:url("assets/codebreaker/cover.webp");background-size:cover;background-position:50% 50%}
 
 @media(max-width:860px){
  .cb-paint{grid-template-columns:1fr;grid-template-areas:"banner" "codes" "tools";gap:12px}

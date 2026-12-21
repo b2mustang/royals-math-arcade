@@ -43,22 +43,22 @@ const subjects = [
     soon:[['Continents & Oceans','The seven continents and five oceans'],['Countries & Capitals','Nations and their capital cities'],['Map Skills','Compass directions, scales and map keys']]}
 ];
 const quests = [
-  {id:'crown-count',subject:'math',title:'Crown Count',topic:'Addition & subtraction',grades:'K–2',level:'Elementary',mascot:'assets/leo-royal.jpg',color:'#71dbff',art:0,hero:'Jump for the number that solves each equation. Collect five crown upgrades to blast through the castle gate.'},
-  {id:'number-slasher',subject:'math',title:'Number Slasher',topic:'Speed math, all four operations',grades:'1–5',level:'Elementary',mascot:'assets/leo-champion.jpg',color:'#ff7a8a',art:0,cover:'slasher-cover',hero:'Equations flash and numbers fly. Swing Leo’s sword through the right answer before it drops!'},
-  {id:'castle-climb',subject:'math',title:'Castle Climb',topic:'Compare, add, multiply & divide',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffcf65',art:1,cover:'climb-cover',hero:'Explore a big dungeon of stairs and stone platforms. Leo beats any monster with a lower number than his. Open chests, shop for upgrades and grab swords and potions to grow stronger, then beat the boss and free the lamb.'},
-  {id:'royal-architect',subject:'math',title:'Royal Architect',topic:'Perimeter, area & angles',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#7fe3c4',art:1,cover:'architect-cover',hero:'Build pens, market floors and gardens that fit each villager’s order, then turn the ballista to the right angle to guard the village at night.'},
-  {id:'royal-orders',subject:'coding',title:'Royal Orders',topic:'Sequences, loops, functions & conditions',grades:'1–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#9be36b',art:1,cover:'orders-cover',hero:'Line up order cards, press Run and watch Leo follow them through the castle to free the lamb. Then learn Repeat, spells and If as the rooms get trickier.'},
-  {id:'jesters-mixup',subject:'coding',title:'The Jester’s Mix-up',topic:'Debugging',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff7ad9',art:1,cover:'jester-cover',hero:'The court jester has played tricks on Leo’s orders! Run them, spot where Leo goes wrong, and fix each trick with as few changes as you can.'},
-  {id:'royal-codebreaker',subject:'coding',title:'Royal Codebreaker',topic:'Codes & secret messages',grades:'1–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#71dbff',art:1,cover:'codebreaker-cover',hero:'Paint banners from picture codes, signal numbers with castle lanterns, crack Roman spy scrolls and catch the jester’s flipped tile.'},
-  {id:'tallys-treasury',subject:'coding',title:'Tally’s Treasury',topic:'Variables',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffcf49',art:1,cover:'treasury-cover',hero:'Tally the owl keeps the kingdom’s riches in labelled chests. Follow the orders to count what each chest holds, then write your own orders to fill them just right.'},
-  {id:'drawbridge-logic',subject:'coding',title:'Drawbridge Logic',topic:'AND, OR & NOT',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffd044',art:1,cover:'drawbridge-cover',hero:'Levers, gates and glowing wires decide when the drawbridge drops. Set the levers, fill the empty gate sockets and complete truth tables to keep the castle safe.'},
-  {id:'royal-parade',subject:'coding',title:'The Royal Parade',topic:'Sorting & searching',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff7ab6',art:1,cover:'parade-cover',hero:'Line up the knights for the king’s parade! Sort them in the fewest swaps, find hidden numbers by halving, and merge lines into one perfect parade.'},
-  {id:'clockwork-workshop',subject:'coding',title:'The Clockwork Workshop',topic:'Events & timing',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffa94d',art:1,cover:'workshop-cover',hero:'Plates, bells, lamps and gates! Write “when this happens, do that” rules, press Start, and watch the lamb trot safely home through your machine.'},
-  {id:'equation-forge',subject:'math',title:'Equation Forge',topic:'Two-step equations',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#ff9870',art:4,hero:'Enter the royal forge with Leo and solve two-step equations to finish your quest.'},
-  {id:'treasure-trail',subject:'math',title:'Treasure Trail',topic:'Fractions',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af',art:2},
-  {id:'ratio-rush',subject:'math',title:'Ratio Rush',topic:'Ratios & proportions',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#7bb7ff',art:3},
-  {id:'keys-of-the-kingdom',subject:'typing',title:'Keys of the Kingdom',topic:'Story typing adventure',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9bd2',art:0,cover:'keys-cover',hero:'Type to tell Leo’s story, from farm cub to Kingdom Heights knight. Every correct key moves the adventure forward.'},
-  {id:'function-summit',subject:'math',title:'Function Summit',topic:'Functions & quadratics',grades:'9–12',level:'High school',mascot:'assets/leo-champion.jpg',color:'#c8a4ff',art:5}
+  {id:'crown-count',subject:'math',title:'Crown Count',topic:'Addition & subtraction',grades:'K–2',level:'Elementary',mascot:'assets/leo-royal.jpg',color:'#71dbff',hero:'Jump for the number that solves each equation. Collect five crown upgrades to blast through the castle gate.'},
+  {id:'number-slasher',subject:'math',title:'Number Slasher',topic:'Speed math, all four operations',grades:'1–5',level:'Elementary',mascot:'assets/leo-champion.jpg',color:'#ff7a8a',hero:'Equations flash and numbers fly. Swing Leo’s sword through the right answer before it drops!'},
+  {id:'castle-climb',subject:'math',title:'Castle Climb',topic:'Compare, add, multiply & divide',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffcf65',hero:'Explore a big dungeon of stairs and stone platforms. Leo beats any monster with a lower number than his. Open chests, shop for upgrades and grab swords and potions to grow stronger, then beat the boss and free the lamb.'},
+  {id:'royal-architect',subject:'math',title:'Royal Architect',topic:'Perimeter, area & angles',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#7fe3c4',hero:'Build pens, market floors and gardens that fit each villager’s order, then turn the ballista to the right angle to guard the village at night.'},
+  {id:'royal-orders',subject:'coding',title:'Royal Orders',topic:'Sequences, loops, functions & conditions',grades:'1–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#9be36b',hero:'Line up order cards, press Run and watch Leo follow them through the castle to free the lamb. Then learn Repeat, spells and If as the rooms get trickier.'},
+  {id:'jesters-mixup',subject:'coding',title:'The Jester’s Mix-up',topic:'Debugging',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff7ad9',hero:'The court jester has played tricks on Leo’s orders! Run them, spot where Leo goes wrong, and fix each trick with as few changes as you can.'},
+  {id:'royal-codebreaker',subject:'coding',title:'Royal Codebreaker',topic:'Codes & secret messages',grades:'1–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#71dbff',hero:'Paint banners from picture codes, signal numbers with castle lanterns, crack Roman spy scrolls and catch the jester’s flipped tile.'},
+  {id:'tallys-treasury',subject:'coding',title:'Tally’s Treasury',topic:'Variables',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffcf49',hero:'Tally the owl keeps the kingdom’s riches in labelled chests. Follow the orders to count what each chest holds, then write your own orders to fill them just right.'},
+  {id:'drawbridge-logic',subject:'coding',title:'Drawbridge Logic',topic:'AND, OR & NOT',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffd044',hero:'Levers, gates and glowing wires decide when the drawbridge drops. Set the levers, fill the empty gate sockets and complete truth tables to keep the castle safe.'},
+  {id:'royal-parade',subject:'coding',title:'The Royal Parade',topic:'Sorting & searching',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff7ab6',hero:'Line up the knights for the king’s parade! Sort them in the fewest swaps, find hidden numbers by halving, and merge lines into one perfect parade.'},
+  {id:'clockwork-workshop',subject:'coding',title:'The Clockwork Workshop',topic:'Events & timing',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffa94d',hero:'Plates, bells, lamps and gates! Write “when this happens, do that” rules, press Start, and watch the lamb trot safely home through your machine.'},
+  {id:'equation-forge',subject:'math',title:'Equation Forge',topic:'Two-step equations',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#ff9870',hero:'Enter the royal forge with Leo and solve two-step equations to finish your quest.'},
+  {id:'treasure-trail',subject:'math',title:'Treasure Trail',topic:'Fractions',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af'},
+  {id:'ratio-rush',subject:'math',title:'Ratio Rush',topic:'Ratios & proportions',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#7bb7ff'},
+  {id:'keys-of-the-kingdom',subject:'typing',title:'Keys of the Kingdom',topic:'Story typing adventure',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9bd2',hero:'Type to tell Leo’s story, from farm cub to Kingdom Heights knight. Every correct key moves the adventure forward.'},
+  {id:'function-summit',subject:'math',title:'Function Summit',topic:'Functions & quadratics',grades:'9–12',level:'High school',mascot:'assets/leo-champion.jpg',color:'#c8a4ff'}
 ];
 // Featured quests rotate within the open subject tab.
 const featuredQuests = () => quests.filter(q => q.hero && q.subject === subject.id);
@@ -99,19 +99,11 @@ function saveScore(id,score) {
   try { localStorage.setItem(key,JSON.stringify(progress)); } catch {}
   updateXP();
 }
-function artStyle(q) {
-  return '--tile-x:'+(q.art%2)*100+'%;--tile-y:'+Math.floor(q.art/2)*50+'%;--color:'+q.color;
-}
-function coverClass(q) {
-  return q.cover ? ' '+q.cover : '';
-}
-function coverArt(q) {
-  if(q.cover==='keys-cover') return '<span class="kc-key" style="--x:4%;--y:54%;--r:-8deg;--c:#c8a4ff" aria-hidden="true">A</span><span class="kc-key kc-glow" style="--x:21%;--y:30%;--r:4deg" aria-hidden="true">F</span>'
-    +'<span class="kc-key" style="--x:38%;--y:58%;--r:9deg;--c:#81e6af" aria-hidden="true">K</span>';
-  if(q.cover!=='slasher-cover') return '';
-  return '<span class="sc-coin" style="--x:2%;--y:60%;--r:-10deg;--rim:#5b8cff" aria-hidden="true">7</span>'
-    +'<span class="sc-coin sc-cut-a" style="--x:28%;--y:32%" aria-hidden="true">12</span><span class="sc-coin sc-cut-b" style="--x:28%;--y:32%" aria-hidden="true">12</span>'
-    +'<span class="sc-coin" style="--x:50%;--y:56%;--r:8deg;--rim:#ff5d73" aria-hidden="true">9</span><i class="sc-slash" aria-hidden="true"></i>';
+// One painting per game, shared by the library, featured banner and progress list.
+// The adjacent title already names the game for screen readers.
+function coverArt(q, featured = false) {
+  return '<img class="cover-art" src="assets/covers/'+q.id+'.webp" alt="" '+
+    (featured ? 'fetchpriority="high"' : 'loading="lazy"')+'>';
 }
 function renderFeature() {
   const list=featuredQuests();
@@ -120,7 +112,7 @@ function renderFeature() {
   const [first,...rest]=q.title.split(' ');
   const feature=main.querySelector('.feature');
   const pager=list.length>1?'<div class="pager" role="group" aria-label="Featured quests">'+list.map((item,i)=>'<button aria-label="Feature '+item.title+'" aria-pressed="'+(featured===i)+'" data-slide="'+i+'"><span></span></button>').join('')+'</div>':'';
-  feature.innerHTML = '<div class="feature-image" style="background-image:url('+q.mascot+')"></div><div class="feature-shade"></div><div class="halftone"></div><div class="speed speed-one"></div><div class="speed speed-two"></div><div class="feature-copy"><div class="feature-label">'+icon('star')+' Featured quest</div><h1>'+first+' <span>'+rest.join(' ')+'</span></h1><p>'+q.hero+'</p><div class="feature-actions"><a class="button gold" href="#play/'+q.id+'">'+icon('play')+'Play quest</a><span class="feature-grade">'+icon('book')+'Grades '+q.grades+'</span></div></div>'+pager;
+  feature.innerHTML = '<div class="feature-image feature-art">'+coverArt(q,true)+'</div><div class="feature-shade"></div><div class="halftone"></div><div class="speed speed-one"></div><div class="speed speed-two"></div><div class="feature-copy"><div class="feature-label">'+icon('star')+' Featured quest</div><h1>'+first+' <span>'+rest.join(' ')+'</span></h1><p>'+q.hero+'</p><div class="feature-actions"><a class="button gold" href="#play/'+q.id+'">'+icon('play')+'Play quest</a><span class="feature-grade">'+icon('book')+'Grades '+q.grades+'</span></div></div>'+pager;
 }
 function renderSoonFeature() {
   const s=subject;
@@ -135,7 +127,7 @@ function drawCards() {
   if(subject.soon) {drawSoonCards();return;}
   const grid=main.querySelector('.game-grid');
   const filtered=quests.filter(q=>q.subject===subject.id&&(filter==='All games'||q.level===filter));
-  grid.innerHTML=filtered.map(q=>'<a class="game-card" href="#play/'+q.id+'" style="'+artStyle(q)+'" aria-label="Play '+q.title+', '+q.topic+', grades '+q.grades+'"><div class="game-cover'+coverClass(q)+'"><span class="grade-chip"><i></i>Grades '+q.grades+'</span>'+coverArt(q)+'</div><div class="card-info"><div><h3>'+q.title+'</h3><p>'+q.topic+'</p></div><span class="card-play">'+icon('play')+'</span></div></a>').join('');
+  grid.innerHTML=filtered.map(q=>'<a class="game-card" href="#play/'+q.id+'" style="--color:'+q.color+'" aria-label="Play '+q.title+', '+q.topic+', grades '+q.grades+'"><div class="game-cover">'+coverArt(q)+'<span class="grade-chip"><i></i>Grades '+q.grades+'</span></div><div class="card-info"><div><h3>'+q.title+'</h3><p>'+q.topic+'</p></div><span class="card-play">'+icon('play')+'</span></div></a>').join('');
   main.querySelector('.result-count').textContent=filtered.length+(filtered.length===1?' game':' games');
   main.querySelectorAll('[data-filter]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.filter===filter)));
 }
@@ -155,7 +147,7 @@ function progressView() {
   const t=totals();
   const mastered=quests.filter(q=>progress[q.id]?.best===5).length;
   const stats=[['bolt','Total XP',t.xp],['flag','Quests completed',t.rounds],['trophy','Perfect scores',mastered+' / '+quests.length]];
-  main.innerHTML='<section class="progress-view"><div class="heading-group"><i class="gold-slash"></i><h1>My progress</h1></div><p class="progress-note">Your quest scores on this device.</p><div class="stats">'+stats.map(([i,label,v])=>'<div class="stat">'+icon(i)+'<strong>'+v+'</strong><span>'+label+'</span></div>').join('')+'</div><h2>Quest records</h2><div class="records">'+quests.map(q=>{const r=progress[q.id];return '<div class="record"><div class="record-art'+coverClass(q)+'" style="'+artStyle(q)+'"></div><div class="record-name"><h3>'+q.title+'</h3><small>Grades '+q.grades+'</small></div><span class="record-score">'+(r?'Best <b>'+r.best+' / 5</b>':'Unplayed')+'</span><a class="record-play" href="#play/'+q.id+'" aria-label="Play '+q.title+'">'+icon('play')+'</a></div>';}).join('')+'</div></section>';
+  main.innerHTML='<section class="progress-view"><div class="heading-group"><i class="gold-slash"></i><h1>My progress</h1></div><p class="progress-note">Your quest scores on this device.</p><div class="stats">'+stats.map(([i,label,v])=>'<div class="stat">'+icon(i)+'<strong>'+v+'</strong><span>'+label+'</span></div>').join('')+'</div><h2>Quest records</h2><div class="records">'+quests.map(q=>{const r=progress[q.id];return '<div class="record"><div class="record-art">'+coverArt(q)+'</div><div class="record-name"><h3>'+q.title+'</h3><small>Grades '+q.grades+'</small></div><span class="record-score">'+(r?'Best <b>'+r.best+' / 5</b>':'Unplayed')+'</span><a class="record-play" href="#play/'+q.id+'" aria-label="Play '+q.title+'">'+icon('play')+'</a></div>';}).join('')+'</div></section>';
 }
 const gameModules = {
   'crown-count':()=>import('./crown-game.mjs'),

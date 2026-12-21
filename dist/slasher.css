@@ -1,4 +1,4 @@
-/* Number Slasher. The cabinet mirrors Crown Count; the library cover art is at the end. */
+/* Number Slasher. The cabinet mirrors Crown Count. */
 .ns{max-width:1130px;margin:clamp(18px,2.6vw,35px) auto 32px}
 .ns svg{width:20px;height:20px;flex:none}
 .ns-heading,.ns-hud,.ns-comms,.ns-formula,.ns-tools{display:flex;align-items:center}
@@ -138,17 +138,3 @@
  .ns-picker{margin-bottom:8px}.ns-picker button{padding:6px}
 }
 @media(prefers-reduced-motion:reduce){.ns-lives.ns-hit>div,.ns-solved strong,.ns-score.ns-bump strong{animation:none}}
-
-/* Library card and progress thumbnail for Number Slasher. */
-.game-cover.slasher-cover,.record-art.slasher-cover{
-  background-image:linear-gradient(100deg,#1b2752 6%,rgba(32,47,94,.92) 36%,rgba(38,76,130,.2) 62%,transparent 76%),url("assets/leo-champion.jpg"),linear-gradient(110deg,#1b2752,#2771ae);
-  background-size:100% 100%,60% auto,100% 100%;background-position:0 0,100% 20%,0 0;container-type:inline-size;overflow:hidden}
-.record-art.slasher-cover{background-size:100% 100%,90% auto,100% 100%;background-position:0 0,100% 18%,0 0}
-.slasher-cover::before{content:"";position:absolute;inset:0 45% 0 0;pointer-events:none;opacity:.3;background-image:radial-gradient(circle at center,#6387ce 1.1px,transparent 1.3px);background-size:6px 6px;mask-image:linear-gradient(28deg,#000 0%,transparent 70%)}
-.sc-coin{position:absolute;left:var(--x);top:var(--y);width:17%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;
-  background:radial-gradient(circle at 38% 32%,#34528f,#1b2a52 55%,#0f1830 78%);border:.6cqi solid var(--rim,#ffd044);box-shadow:0 0 0 .4cqi #0b1022,0 1cqi 2cqi #05091290;
-  color:#fff6d2;font:italic 900 8.4cqi/1 var(--display);text-shadow:.3cqi .5cqi 0 #070b18;transform:rotate(var(--r,0deg))}
-.sc-cut-a{clip-path:polygon(0 0,100% 0,0 100%);translate:-1.2cqi -1.4cqi;rotate:-7deg}
-.sc-cut-b{clip-path:polygon(100% 0,100% 100%,0 100%);translate:1.4cqi 1.2cqi;rotate:6deg}
-.sc-slash{position:absolute;left:13.5%;top:51%;width:46%;height:.9cqi;min-height:2px;border-radius:9px;transform:rotate(-45deg);
-  background:linear-gradient(90deg,transparent,#fff 35%,#fff6c4 70%,transparent);box-shadow:0 0 2cqi #ffd044}

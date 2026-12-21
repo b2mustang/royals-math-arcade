@@ -224,8 +224,6 @@
  .ro-picker{margin-bottom:8px}.ro-picker button{padding:6px}.ro-picker span{display:none}
 }
 
-/* Library card and progress thumbnail for Royal Orders (made with the game's own drawing code). */
-.game-cover.orders-cover,.record-art.orders-cover{background-color:#1a1428;background-image:url("assets/orders/cover.webp");background-size:cover;background-position:50% 50%}
 
 /* The Jester's Mix-up: Royal Orders' cabinet in the jester's colours, with a counter for the changes made. */
 .ro-jester{--ro:#ff7ad9}
@@ -243,4 +241,3 @@
 .ro-jester .ro-changes{margin-left:auto}
 .ro-jester .ro-par{order:4}
 .ro-c-run{--c:#ffd044}
-.game-cover.jester-cover,.record-art.jester-cover{background-color:#1a1428;background-image:url("assets/jester/cover.webp");background-size:cover;background-position:50% 50%}

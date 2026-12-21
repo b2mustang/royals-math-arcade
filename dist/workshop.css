@@ -88,7 +88,6 @@
 .ws-timer{display:inline-flex;align-items:center;gap:3px;padding:0 8px;border-radius:999px;background:#ffa94d;color:#1c1630;font-weight:900}
 .ws-timer[hidden]{display:none}
 .qs .ws-timer svg{width:14px;height:14px}
-.game-cover.workshop-cover,.record-art.workshop-cover{background-color:#2a1e14;background-image:url("assets/workshop/cover.webp");background-size:cover;background-position:50% 50%}
 @media(max-width:600px){
  .ws{gap:9px}
  .ws-gadgets>span{padding:3px 9px;font-size:.78rem}

@@ -74,7 +74,6 @@
 .db-cell.db-cell-off{border-color:#8ea4c8;color:#dfe6f4}
 .db-cell.db-bad{border-color:#e84a5f!important;background:#3a1f26;color:#ffb3bd}
 .qs .db-cell:disabled{opacity:1}
-.game-cover.drawbridge-cover,.record-art.drawbridge-cover{background-color:#14203a;background-image:url("assets/drawbridge/cover.webp");background-size:cover;background-position:50% 50%}
 .db-main.db-stack{grid-template-columns:1fr;justify-items:center}
 @media(max-width:900px){.db-main{grid-template-columns:1fr;justify-items:center}}
 @media(max-width:600px){

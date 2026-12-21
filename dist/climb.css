@@ -1,4 +1,4 @@
-/* Castle Climb. The cabinet matches Number Slasher; the library cover art is at the end. */
+/* Castle Climb. The cabinet matches Number Slasher. */
 .cl{max-width:1130px;margin:clamp(18px,2.6vw,35px) auto 32px}
 .cl svg{width:20px;height:20px;flex:none}
 .cl-heading,.cl-hud,.cl-comms,.cl-power,.cl-tools{display:flex;align-items:center}
@@ -208,8 +208,3 @@
  .cl-picker{margin-bottom:8px}.cl-picker button{padding:28px 6px 6px;min-height:78px}.cl-picker span{display:none}
 }
 @media(prefers-reduced-motion:reduce){.cl-power.cl-bump strong,.cl-crystal[aria-pressed=true],.cl-purse .cl-tide[data-soon],.cl-purse .cl-clock[data-soon]{animation:none}}
-
-/* Library card and progress thumbnail for Castle Climb: a scene from the stone dungeon (made with the game's own drawing code). */
-.game-cover.climb-cover,.record-art.climb-cover{background-color:#141b2f;background-image:url("assets/climb/cover.webp");background-size:cover;background-position:50% 50%}
-.record-art.climb-cover{background-position:30% 50%}
-@media(max-width:570px){.record-art.climb-cover{background-size:auto 125%;background-position:14% 75%}}
