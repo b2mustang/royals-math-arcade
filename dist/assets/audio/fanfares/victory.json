@@ -1,0 +1,30 @@
+{
+  "cue": {
+    "id": "victory",
+    "game": "Shared",
+    "title": "Royal victory",
+    "kind": "fanfares",
+    "seconds": 6,
+    "seed": 49001,
+    "prompt": "TrackType: Music, VocalType: Instrumental. A complete six-second orchestral victory fanfare. Two short horn calls climb into a long, bright major chord. Snare roll, soaring strings and a soft cymbal bloom. A clean finish as the last chord rings out."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 0.95,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 0,
+  "output_frames": 264600,
+  "mix_gain": 0.8973947167396545,
+  "fade_in_frames": 176,
+  "fade_out_frames": 2425,
+  "review": "full"
+}

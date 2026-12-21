@@ -1,0 +1,30 @@
+{
+  "cue": {
+    "id": "run",
+    "game": "Castle Climb",
+    "title": "Running on stone",
+    "kind": "effects",
+    "seconds": 2.4,
+    "seed": 48010,
+    "prompt": "TrackType: SFX. A brisk even sequence of eight light leather boot footsteps crossing stone stairs. Close and steady, alternating heels and toes, with soft cloth movement. Isolated, dry close microphone recording. Quick onset, clean decay into silence."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 1.0,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 4635,
+  "output_frames": 101205,
+  "mix_gain": 1.439851999282837,
+  "fade_in_frames": 28,
+  "fade_out_frames": 617,
+  "review": "full"
+}

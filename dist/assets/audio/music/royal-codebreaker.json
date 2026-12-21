@@ -1,0 +1,31 @@
+{
+  "cue": {
+    "id": "royal-codebreaker",
+    "game": "Royal Codebreaker",
+    "title": "The Turning Cipher",
+    "kind": "music",
+    "seconds": 48,
+    "bpm": 100,
+    "seed": 47012,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 100 BPM. A secretive puzzle rondo. A muted harpsichord picks out a repeating four-note pattern. Marimba shifts one accent on each repeat, while soft low strings keep a steady pulse. A curious oboe answers the pattern as if solving a riddle. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 0.95,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 0,
+  "output_frames": 2116800,
+  "mix_gain": 0.8727602958679199,
+  "fade_in_frames": 176,
+  "fade_out_frames": 2425,
+  "review": "excerpt"
+}

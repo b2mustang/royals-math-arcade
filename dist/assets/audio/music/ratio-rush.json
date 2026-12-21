@@ -1,0 +1,31 @@
+{
+  "cue": {
+    "id": "ratio-rush",
+    "game": "Ratio Rush",
+    "title": "Two Oars, Three Ripples",
+    "kind": "music",
+    "seconds": 48,
+    "bpm": 120,
+    "seed": 47007,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 120 BPM. Bright river adventure. Two-beat paddle-like hand drums move beneath dancing triplet patterns on a wooden xylophone. A nimble fiddle and a low flute weave over a flowing cello pulse. Clear, airy upper register. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 1.0,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 0,
+  "output_frames": 2116800,
+  "mix_gain": 0.8302626013755798,
+  "fade_in_frames": 176,
+  "fade_out_frames": 2425,
+  "review": "excerpt"
+}

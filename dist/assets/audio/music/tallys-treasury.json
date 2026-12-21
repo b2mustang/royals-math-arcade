@@ -1,0 +1,31 @@
+{
+  "cue": {
+    "id": "tallys-treasury",
+    "game": "Tally’s Treasury",
+    "title": "Owl at the Ledger",
+    "kind": "music",
+    "seconds": 48,
+    "bpm": 100,
+    "seed": 47013,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 100 BPM. Cozy night-time counting game. A mellow flute makes two soft owl-like calls above lightly swinging double bass and finger snaps. A few warm vibraphone notes sparkle between phrases. Intimate, unhurried and lightly jazzy. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 1.0,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 0,
+  "output_frames": 2116800,
+  "mix_gain": 0.941116988658905,
+  "fade_in_frames": 176,
+  "fade_out_frames": 2425,
+  "review": "excerpt"
+}

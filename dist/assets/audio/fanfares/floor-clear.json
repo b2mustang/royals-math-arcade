@@ -1,0 +1,30 @@
+{
+  "cue": {
+    "id": "floor-clear",
+    "game": "Castle Climb",
+    "title": "Next floor",
+    "kind": "fanfares",
+    "seconds": 3,
+    "seed": 49000,
+    "prompt": "TrackType: Music, VocalType: Instrumental. A short three-note ascending brass flourish doubled on celesta. Two brisk notes lead to one longer warm resolving chord with a crisp stop. Celebratory and light."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 0.95,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 0,
+  "output_frames": 132300,
+  "mix_gain": 0.9473866820335388,
+  "fade_in_frames": 176,
+  "fade_out_frames": 2425,
+  "review": "full"
+}

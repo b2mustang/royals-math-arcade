@@ -1,0 +1,30 @@
+{
+  "cue": {
+    "id": "menu-select",
+    "game": "Shared",
+    "title": "Choose a game",
+    "kind": "effects",
+    "seconds": 1,
+    "seed": 48014,
+    "prompt": "TrackType: SFX. One short wooden button press with a warm hollow pop, a subtle pitched click at the start and a clean stop. Isolated, dry close microphone recording. Quick onset, clean decay into silence."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 1.0,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 1062,
+  "output_frames": 43038,
+  "mix_gain": 0.8899256587028503,
+  "fade_in_frames": 28,
+  "fade_out_frames": 617,
+  "review": "full"
+}

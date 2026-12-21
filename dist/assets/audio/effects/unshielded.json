@@ -1,0 +1,30 @@
+{
+  "cue": {
+    "id": "unshielded",
+    "game": "Castle Climb",
+    "title": "Unshielded stumble",
+    "kind": "effects",
+    "seconds": 1.4,
+    "seed": 48007,
+    "prompt": "TrackType: SFX. A padded tunic lands on a thick cushion. A single muffled poof with a rounded low thump and a brief fabric rustle, playful and gentle. Isolated, dry close microphone recording. Quick onset, clean decay into silence."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 1.0,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 3404,
+  "output_frames": 58335,
+  "mix_gain": 0.9894977807998657,
+  "fade_in_frames": 28,
+  "fade_out_frames": 617,
+  "review": "full"
+}

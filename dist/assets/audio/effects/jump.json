@@ -1,0 +1,30 @@
+{
+  "cue": {
+    "id": "jump",
+    "game": "Castle Climb",
+    "title": "Leap",
+    "kind": "effects",
+    "seconds": 1.3,
+    "seed": 48011,
+    "prompt": "TrackType: SFX. A gentle springy leather boot push-off into a quick rising rush of air, crisp, short and bouncy. Isolated, dry close microphone recording. Quick onset, clean decay into silence."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 0.95,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 2529,
+  "output_frames": 54801,
+  "mix_gain": 0.800015389919281,
+  "fade_in_frames": 28,
+  "fade_out_frames": 617,
+  "review": "full"
+}

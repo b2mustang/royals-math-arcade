@@ -1,0 +1,30 @@
+{
+  "cue": {
+    "id": "gear-snap",
+    "game": "Clockwork Workshop",
+    "title": "Gear engages",
+    "kind": "effects",
+    "seconds": 1.5,
+    "seed": 48016,
+    "prompt": "TrackType: SFX. A tiny clockwork gear spins for three delicate ratchet ticks and snaps cleanly into place with a satisfying mechanical click. Isolated, dry close microphone recording. Quick onset, clean decay into silence."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 1.0,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 378,
+  "output_frames": 65772,
+  "mix_gain": 0.8566207885742188,
+  "fade_in_frames": 28,
+  "fade_out_frames": 617,
+  "review": "full"
+}

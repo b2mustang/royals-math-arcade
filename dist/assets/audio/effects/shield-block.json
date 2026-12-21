@@ -1,0 +1,30 @@
+{
+  "cue": {
+    "id": "shield-block",
+    "game": "Castle Climb",
+    "title": "Shield block",
+    "kind": "effects",
+    "seconds": 1.5,
+    "seed": 48001,
+    "prompt": "TrackType: SFX. A single practice sword glances off the bronze rim of a stout wooden shield. A rounded metallic clank sits on a compact wood thump, followed by a short, soft ring. Isolated, dry close microphone recording. Quick onset, clean decay into silence."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 1.0,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 3740,
+  "output_frames": 62410,
+  "mix_gain": 1.1149569749832153,
+  "fade_in_frames": 28,
+  "fade_out_frames": 617,
+  "review": "full"
+}

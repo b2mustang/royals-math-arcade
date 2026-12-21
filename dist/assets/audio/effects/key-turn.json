@@ -1,0 +1,30 @@
+{
+  "cue": {
+    "id": "key-turn",
+    "game": "Keys of the Kingdom",
+    "title": "Brass key",
+    "kind": "effects",
+    "seconds": 1.9,
+    "seed": 48015,
+    "prompt": "TrackType: SFX. A heavy brass key slides into an old lock, turns with a single firm click and a small resonant latch release. Isolated, dry close microphone recording. Quick onset, clean decay into silence."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 0.95,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 5929,
+  "output_frames": 77861,
+  "mix_gain": 0.800015389919281,
+  "fade_in_frames": 28,
+  "fade_out_frames": 617,
+  "review": "full"
+}

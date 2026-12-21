@@ -1,0 +1,31 @@
+{
+  "cue": {
+    "id": "royals-arcade",
+    "game": "Royals Arcade",
+    "title": "Through the Crown Gate",
+    "kind": "music",
+    "seconds": 48,
+    "bpm": 100,
+    "seed": 47001,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 100 BPM. A welcoming storybook overture. Two bright bell notes and a longer rising third are answered by a warm horn choir. Pizzicato bass and small hand drums carry the pulse as a recorder takes over the tune. Like entering a sunlit castle courtyard full of games. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 1.0,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 0,
+  "output_frames": 2116800,
+  "mix_gain": 1.1590627431869507,
+  "fade_in_frames": 176,
+  "fade_out_frames": 2425,
+  "review": "excerpt"
+}

@@ -1,0 +1,31 @@
+{
+  "cue": {
+    "id": "jesters-mixup",
+    "game": "The Jester’s Mix-up",
+    "title": "Bells on Backwards",
+    "kind": "music",
+    "seconds": 40,
+    "bpm": 120,
+    "seed": 47011,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 120 BPM. Mischievous chamber carnival polka with a lopsided clarinet melody, a good-natured tuba and a few tiny sleigh bells. A two-bar motif is played once forwards and answered in reverse by a bassoon. Crisp and whimsical, gentle dynamics. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 0.95,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 0,
+  "output_frames": 1764000,
+  "mix_gain": 0.9128727912902832,
+  "fade_in_frames": 176,
+  "fade_out_frames": 2425,
+  "review": "excerpt"
+}

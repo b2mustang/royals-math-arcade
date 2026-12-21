@@ -1,0 +1,31 @@
+{
+  "cue": {
+    "id": "equation-forge",
+    "game": "Equation Forge",
+    "title": "By Hammerlight",
+    "kind": "music",
+    "seconds": 48,
+    "bpm": 100,
+    "seed": 47005,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 100 BPM. Warm blacksmith workshop groove. A small tuned anvil gives a mellow offbeat answer to a deep leather drum. Dulcimer, bassoon and pizzicato cellos fall into a repeated pattern, each new part fitting exactly into the gaps left by the last. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 0.95,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 0,
+  "output_frames": 2116800,
+  "mix_gain": 0.8425790667533875,
+  "fade_in_frames": 176,
+  "fade_out_frames": 2425,
+  "review": "excerpt"
+}

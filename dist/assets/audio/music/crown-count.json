@@ -1,0 +1,31 @@
+{
+  "cue": {
+    "id": "crown-count",
+    "game": "Crown Count",
+    "title": "One More Jewel",
+    "kind": "music",
+    "seconds": 40,
+    "bpm": 96,
+    "seed": 47002,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 96 BPM. Cheerful miniature coronation march. Three clear celesta notes step upwards like jewels being placed into a crown. Staccato violas, a soft tuba bass and a brushed snare take turns carrying the beat. A small woodwind flourish marks every fourth bar. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 0.95,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 0,
+  "output_frames": 1764000,
+  "mix_gain": 0.9473562240600586,
+  "fade_in_frames": 176,
+  "fade_out_frames": 2425,
+  "review": "excerpt"
+}

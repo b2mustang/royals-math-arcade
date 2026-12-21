@@ -1,0 +1,31 @@
+{
+  "cue": {
+    "id": "drawbridge-logic",
+    "game": "Drawbridge Logic",
+    "title": "Gears at the Moat",
+    "kind": "music",
+    "seconds": 60,
+    "bpm": 96,
+    "seed": 47014,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 96 BPM. Gentle medieval puzzle music. Two interlocking ostinatos on plucked lute and low marimba come together over sustained violas. A bass clarinet leads a searching phrase which resolves every eight bars, with an occasional soft ratchet accent. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 1.0,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 0,
+  "output_frames": 2646000,
+  "mix_gain": 1.1976608037948608,
+  "fade_in_frames": 176,
+  "fade_out_frames": 2425,
+  "review": "excerpt"
+}

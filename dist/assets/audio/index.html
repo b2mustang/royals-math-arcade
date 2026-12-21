@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Royals Arcade • Listening Room</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f1530;color:#fffbef;font:16px/1.5 system-ui,sans-serif}
+main{margin:auto;max-width:1250px;padding:42px clamp(16px,4vw,54px) 64px}header{display:flex;align-items:center;gap:24px;justify-content:space-between;flex-wrap:wrap}
+small{color:#ffda82;letter-spacing:.16em;font-size:.74rem;font-weight:800;text-transform:uppercase}
+h1,h2,p{margin:0}h1,h2{font-family:Georgia,serif;line-height:1.1}h1{font-size:clamp(2.45rem,5vw,4.45rem);letter-spacing:-.04em;margin:5px 0 10px}
+h2{font-size:1.85rem;margin-bottom:18px}p,footer{color:#b8c5e5}a{color:#ffdc8a}button,input{font:inherit;cursor:pointer;accent-color:#ffda82}
+button{border:1px solid #45547b;background:#1c284f;color:inherit;text-align:left;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+button:hover{background:#2c3c6a}button.active,button:hover,button:focus-visible{border-color:#ffda82}button.active{box-shadow:0 0 0 2px #ffda82}
+#deck{position:sticky;top:8px;z-index:4;display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#29386a;border:1px solid #50619b;box-shadow:0 12px 34px #050b2080;border-radius:18px;padding:16px 20px;margin:28px 0}
+#deck b{font-family:Georgia,serif;font-size:1.4rem;display:block}#deck>div{min-width:190px;flex:1}audio{max-width:100%;flex:2;min-width:240px;height:40px}
+label{white-space:nowrap;font-size:.95rem}#layout{display:grid;grid-template-columns:1.7fr 1fr;gap:32px}
+#tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));gap:16px}#tracks button{display:block;padding:0;overflow:hidden;height:100%}
+img,.royal{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.royal{background:radial-gradient(circle,#564282,#241d53);display:grid;place-items:center;color:#ffdc8a;font-size:4.5rem}
+.caption{display:block;padding:12px 14px 16px}strong{font-size:1rem;display:block;line-height:1.3}
+em{font-size:.84rem;color:#c1cdeb;display:block;font-style:normal;margin-top:4px}
+#tracks em{font-size:.85rem}i{font-style:normal;color:#ffda82;font-size:.86rem;white-space:nowrap}
+#fx,#wins{display:grid;gap:8px}aside h2{margin:20px 0 12px}aside h2:first-child{margin-top:0}
+#fx button,#wins button{width:100%}#fx span,#wins span{flex:1}#fx strong,#wins strong{font-size:.95rem}#fx em,#wins em{font-size:.8rem}
+footer{border-top:1px solid #374167;margin-top:36px;padding:20px 0;font-size:.88rem}
+@media(max-width:740px){#layout{grid-template-columns:1fr;gap:20px}#tracks{grid-template-columns:repeat(2,minmax(0,1fr))}#deck{gap:9px;padding:12px}#deck audio{flex-basis:100%;order:3}#deck b{font-size:1.12rem}.royal{font-size:2.6rem}#deck>div{min-width:110px}.caption{padding:10px}}
+</style></head>
+<body><main>
+<header><div><small>Royals Arcade &nbsp; / &nbsp; Soundtrack</small><h1>Listening Room</h1><p>Play a theme, then try a sound effect over the music.</p></div><small id="count"></small></header>
+<div id="deck"><div><small id="now">Castle Climb</small><b id="title">The Hundredth Stair</b></div>
+<audio aria-label="Music player" controls preload="metadata"></audio><label><input type="checkbox" id="loop"> Repeat</label></div>
+<div id="layout"><section><h2>Music</h2><div id="tracks"></div></section>
+<aside><h2>Fanfares</h2><div id="wins"></div><h2>Sound effects</h2><div id="fx"></div></aside></div>
+<footer>Generated locally with Stable Audio 3 Medium • Stereo WAV, 44.1 kHz • Repeat restarts the track at its beginning. <a href="queue.json">View cue list</a></footer>
+</main>
+<script>
+const cues=[
+  {"id": "castle-climb", "title": "The Hundredth Stair", "game": "Castle Climb", "kind": "music", "seconds": 48.0, "cover": "../covers/castle-climb.webp"},
+  {"id": "sword-swing", "title": "Leo’s practice sword", "game": "Castle Climb", "kind": "effects", "seconds": 0.97},
+  {"id": "shield-block", "title": "Shield block", "game": "Castle Climb", "kind": "effects", "seconds": 1.42},
+  {"id": "royals-arcade", "title": "Through the Crown Gate", "game": "Royals Arcade", "kind": "music", "seconds": 48.0},
+  {"id": "correct", "title": "Correct answer", "game": "Shared", "kind": "effects", "seconds": 1.4},
+  {"id": "try-again", "title": "Try again", "game": "Shared", "kind": "effects", "seconds": 1.06},
+  {"id": "floor-clear", "title": "Next floor", "game": "Castle Climb", "kind": "fanfares", "seconds": 3.0},
+  {"id": "victory", "title": "Royal victory", "game": "Shared", "kind": "fanfares", "seconds": 6.0},
+  {"id": "coin", "title": "One gold coin", "game": "Shared", "kind": "effects", "seconds": 1.3},
+  {"id": "treasure", "title": "Chest opens", "game": "Shared", "kind": "effects", "seconds": 2.59},
+  {"id": "shield-break", "title": "Last shield used", "game": "Castle Climb", "kind": "effects", "seconds": 1.48},
+  {"id": "unshielded", "title": "Unshielded stumble", "game": "Castle Climb", "kind": "effects", "seconds": 1.32},
+  {"id": "leo-oof", "title": "Leo catches his breath", "game": "Castle Climb", "kind": "effects", "seconds": 1.15},
+  {"id": "leo-cheer", "title": "Leo celebrates", "game": "Castle Climb", "kind": "effects", "seconds": 1.65},
+  {"id": "run", "title": "Running on stone", "game": "Castle Climb", "kind": "effects", "seconds": 2.29},
+  {"id": "jump", "title": "Leap", "game": "Castle Climb", "kind": "effects", "seconds": 1.24},
+  {"id": "land", "title": "Landing", "game": "Castle Climb", "kind": "effects", "seconds": 1.07},
+  {"id": "armor-upgrade", "title": "New armor", "game": "Castle Climb", "kind": "effects", "seconds": 1.9},
+  {"id": "steel-swing", "title": "Leo’s upgraded sword", "game": "Castle Climb", "kind": "effects", "seconds": 1.11},
+  {"id": "menu-select", "title": "Choose a game", "game": "Shared", "kind": "effects", "seconds": 0.98},
+  {"id": "key-turn", "title": "Brass key", "game": "Keys of the Kingdom", "kind": "effects", "seconds": 1.77},
+  {"id": "gear-snap", "title": "Gear engages", "game": "Clockwork Workshop", "kind": "effects", "seconds": 1.49},
+  {"id": "owl", "title": "Tally approves", "game": "Tally’s Treasury", "kind": "effects", "seconds": 1.47},
+  {"id": "crown-count", "title": "One More Jewel", "game": "Crown Count", "kind": "music", "seconds": 40.0, "cover": "../covers/crown-count.webp"},
+  {"id": "number-slasher", "title": "Silver Streak", "game": "Number Slasher", "kind": "music", "seconds": 40.0, "cover": "../covers/number-slasher.webp"},
+  {"id": "royal-architect", "title": "Timber and Tile", "game": "Royal Architect", "kind": "music", "seconds": 60.0, "cover": "../covers/royal-architect.webp"},
+  {"id": "equation-forge", "title": "By Hammerlight", "game": "Equation Forge", "kind": "music", "seconds": 48.0, "cover": "../covers/equation-forge.webp"},
+  {"id": "treasure-trail", "title": "Map in a Bottle", "game": "Treasure Trail", "kind": "music", "seconds": 48.0, "cover": "../covers/treasure-trail.webp"},
+  {"id": "ratio-rush", "title": "Two Oars, Three Ripples", "game": "Ratio Rush", "kind": "music", "seconds": 48.0, "cover": "../covers/ratio-rush.webp"},
+  {"id": "function-summit", "title": "The Snowline", "game": "Function Summit", "kind": "music", "seconds": 60.0, "cover": "../covers/function-summit.webp"},
+  {"id": "keys-of-the-kingdom", "title": "The Door Between Pages", "game": "Keys of the Kingdom", "kind": "music", "seconds": 60.0, "cover": "../covers/keys-of-the-kingdom.webp"},
+  {"id": "royal-orders", "title": "The Courier’s Shortcut", "game": "Royal Orders", "kind": "music", "seconds": 40.0, "cover": "../covers/royal-orders.webp"},
+  {"id": "jesters-mixup", "title": "Bells on Backwards", "game": "The Jester’s Mix-up", "kind": "music", "seconds": 40.0, "cover": "../covers/jesters-mixup.webp"},
+  {"id": "royal-codebreaker", "title": "The Turning Cipher", "game": "Royal Codebreaker", "kind": "music", "seconds": 48.0, "cover": "../covers/royal-codebreaker.webp"},
+  {"id": "tallys-treasury", "title": "Owl at the Ledger", "game": "Tally’s Treasury", "kind": "music", "seconds": 48.0, "cover": "../covers/tallys-treasury.webp"},
+  {"id": "drawbridge-logic", "title": "Gears at the Moat", "game": "Drawbridge Logic", "kind": "music", "seconds": 60.0, "cover": "../covers/drawbridge-logic.webp"},
+  {"id": "royal-parade", "title": "The Tin Guard", "game": "Royal Parade", "kind": "music", "seconds": 48.0, "cover": "../covers/royal-parade.webp"},
+  {"id": "clockwork-workshop", "title": "A Minute of Magic", "game": "Clockwork Workshop", "kind": "music", "seconds": 60.0, "cover": "../covers/clockwork-workshop.webp"}
+];
+const el=id=>document.getElementById(id);
+const audio=document.querySelector('audio'),fx=new Audio();
+audio.volume=.42;fx.volume=.76;
+el('count').textContent=cues.length+' RECORDINGS';
+el('loop').onchange=()=>audio.loop=el('loop').checked;
+const span=(tag,s)=>{let x=document.createElement(tag);x.textContent=s;return x};
+const path=c=>c.kind+'/'+c.id+'.wav';
+function activate(c,b,play){
+  document.querySelectorAll('#tracks button').forEach(t=>t.classList.toggle('active',t===b));
+  el('now').textContent=c.game;el('title').textContent=c.title;
+  if(audio.getAttribute('src')!==path(c))audio.src=path(c);
+  if(play)audio.play().catch(()=>{});
+}
+function unselect(){document.querySelectorAll('aside button').forEach(b=>b.classList.remove('active'))}
+fx.onended=unselect;fx.onerror=unselect;
+for(const c of cues){
+  const b=document.createElement('button'),s=document.createElement('span'),m=c.kind==='music';
+  if(m){
+    if(c.cover){const img=new Image();img.alt='';img.src=c.cover;b.append(img)}
+    else{const badge=span('div','♛');badge.className='royal';b.append(badge)}
+    s.className='caption';s.append(span('strong',c.game),span('em',c.title),span('i',c.seconds+' s'));b.append(s);
+    el('tracks').append(b);b.onclick=()=>activate(c,b,true);if(!audio.hasAttribute('src'))activate(c,b,false)
+  }else{
+    s.append(span('strong',c.title),span('em',c.game));b.append(span('i','▶'),s,span('i',c.seconds+' s'));
+    el(c.kind==='fanfares'?'wins':'fx').append(b);
+    b.onclick=()=>{unselect();b.classList.add('active');fx.src=path(c);fx.play().catch(unselect)}
+  }
+}
+</script></body></html>

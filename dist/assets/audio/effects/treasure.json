@@ -1,0 +1,30 @@
+{
+  "cue": {
+    "id": "treasure",
+    "game": "Shared",
+    "title": "Chest opens",
+    "kind": "effects",
+    "seconds": 2.6,
+    "seed": 53010,
+    "prompt": "TrackType: SFX. An old wooden chest creaks open and releases a short cascade of bright, magical, sparkling chimes. Clean video game reward sound. Dry isolated one-shot, immediate attack, clear decay to silence."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 1.0,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 257,
+  "output_frames": 114403,
+  "mix_gain": 1.3774158954620361,
+  "fade_in_frames": 28,
+  "fade_out_frames": 617,
+  "review": "full"
+}

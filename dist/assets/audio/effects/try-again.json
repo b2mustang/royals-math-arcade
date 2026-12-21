@@ -1,0 +1,30 @@
+{
+  "cue": {
+    "id": "try-again",
+    "game": "Shared",
+    "title": "Try again",
+    "kind": "effects",
+    "seconds": 1.1,
+    "seed": 53014,
+    "prompt": "TrackType: SFX. Two gently descending notes on a soft marimba. A warm cartoon puzzlement sound with a short decay. Dry isolated one-shot, immediate attack, clear decay to silence."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 1.0,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 1783,
+  "output_frames": 46727,
+  "mix_gain": 1.2275078296661377,
+  "fade_in_frames": 28,
+  "fade_out_frames": 617,
+  "review": "full"
+}

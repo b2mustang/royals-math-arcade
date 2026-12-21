@@ -1,0 +1,361 @@
+[
+  {
+    "id": "castle-climb",
+    "game": "Castle Climb",
+    "title": "The Hundredth Stair",
+    "kind": "music",
+    "seconds": 48,
+    "bpm": 120,
+    "seed": 47000,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 120 BPM. A brave, buoyant medieval orchestral adventure. A solo horn plays a three-note rising call over bouncing low strings, then violins answer an octave higher. Frame drum and a touch of glockenspiel give Leo’s ascent a spring. Each repetition adds one small flourish, leaving room for sword sounds. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  {
+    "id": "sword-swing",
+    "game": "Castle Climb",
+    "title": "Leo’s practice sword",
+    "kind": "effects",
+    "seconds": 1,
+    "seed": 53012,
+    "prompt": "TrackType: SFX. A single fast woody whoosh. One smooth, fast swishing sound as a wooden stick sweeps through air past a microphone. Dry isolated one-shot, immediate attack, clear decay to silence."
+  },
+  {
+    "id": "shield-block",
+    "game": "Castle Climb",
+    "title": "Shield block",
+    "kind": "effects",
+    "seconds": 1.5,
+    "seed": 48001,
+    "prompt": "TrackType: SFX. A single practice sword glances off the bronze rim of a stout wooden shield. A rounded metallic clank sits on a compact wood thump, followed by a short, soft ring. Isolated, dry close microphone recording. Quick onset, clean decay into silence."
+  },
+  {
+    "id": "royals-arcade",
+    "game": "Royals Arcade",
+    "title": "Through the Crown Gate",
+    "kind": "music",
+    "seconds": 48,
+    "bpm": 100,
+    "seed": 47001,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 100 BPM. A welcoming storybook overture. Two bright bell notes and a longer rising third are answered by a warm horn choir. Pizzicato bass and small hand drums carry the pulse as a recorder takes over the tune. Like entering a sunlit castle courtyard full of games. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  {
+    "id": "correct",
+    "game": "Shared",
+    "title": "Correct answer",
+    "kind": "effects",
+    "seconds": 1.4,
+    "seed": 48002,
+    "prompt": "TrackType: SFX. Two ascending glass marimba notes in quick succession, a clear major third. A sweet rounded attack, very brief sparkle and a warm decay. Isolated, dry close microphone recording. Quick onset, clean decay into silence."
+  },
+  {
+    "id": "try-again",
+    "game": "Shared",
+    "title": "Try again",
+    "kind": "effects",
+    "seconds": 1.1,
+    "seed": 53014,
+    "prompt": "TrackType: SFX. Two gently descending notes on a soft marimba. A warm cartoon puzzlement sound with a short decay. Dry isolated one-shot, immediate attack, clear decay to silence."
+  },
+  {
+    "id": "floor-clear",
+    "game": "Castle Climb",
+    "title": "Next floor",
+    "kind": "fanfares",
+    "seconds": 3,
+    "seed": 49000,
+    "prompt": "TrackType: Music, VocalType: Instrumental. A short three-note ascending brass flourish doubled on celesta. Two brisk notes lead to one longer warm resolving chord with a crisp stop. Celebratory and light."
+  },
+  {
+    "id": "victory",
+    "game": "Shared",
+    "title": "Royal victory",
+    "kind": "fanfares",
+    "seconds": 6,
+    "seed": 49001,
+    "prompt": "TrackType: Music, VocalType: Instrumental. A complete six-second orchestral victory fanfare. Two short horn calls climb into a long, bright major chord. Snare roll, soaring strings and a soft cymbal bloom. A clean finish as the last chord rings out."
+  },
+  {
+    "id": "coin",
+    "game": "Shared",
+    "title": "One gold coin",
+    "kind": "effects",
+    "seconds": 1.3,
+    "seed": 53008,
+    "prompt": "TrackType: SFX. Video game coin pickup. A brilliant high-pitched electronic bell sweeps quickly upwards and rings with a short golden glistening tail. Dry isolated one-shot, immediate attack, clear decay to silence."
+  },
+  {
+    "id": "treasure",
+    "game": "Shared",
+    "title": "Chest opens",
+    "kind": "effects",
+    "seconds": 2.6,
+    "seed": 53010,
+    "prompt": "TrackType: SFX. An old wooden chest creaks open and releases a short cascade of bright, magical, sparkling chimes. Clean video game reward sound. Dry isolated one-shot, immediate attack, clear decay to silence."
+  },
+  {
+    "id": "shield-break",
+    "game": "Castle Climb",
+    "title": "Last shield used",
+    "kind": "effects",
+    "seconds": 1.5,
+    "seed": 53005,
+    "prompt": "TrackType: SFX. A knight's shield shatters with a resonant metallic crash and the clatter of little metal and wooden fragments falling to the floor. Dry isolated one-shot, immediate attack, clear decay to silence."
+  },
+  {
+    "id": "unshielded",
+    "game": "Castle Climb",
+    "title": "Unshielded stumble",
+    "kind": "effects",
+    "seconds": 1.4,
+    "seed": 48007,
+    "prompt": "TrackType: SFX. A padded tunic lands on a thick cushion. A single muffled poof with a rounded low thump and a brief fabric rustle, playful and gentle. Isolated, dry close microphone recording. Quick onset, clean decay into silence."
+  },
+  {
+    "id": "leo-oof",
+    "game": "Castle Climb",
+    "title": "Leo catches his breath",
+    "kind": "effects",
+    "seconds": 1.2,
+    "seed": 48008,
+    "prompt": "TrackType: SFX. One brief, soft, surprised huff from a friendly cartoon lion cub as it loses balance. Rounded, breathy, nonverbal and endearing. Isolated, dry close microphone recording. Quick onset, clean decay into silence."
+  },
+  {
+    "id": "leo-cheer",
+    "game": "Castle Climb",
+    "title": "Leo celebrates",
+    "kind": "effects",
+    "seconds": 1.7,
+    "seed": 53000,
+    "prompt": "TrackType: SFX. An excited little cartoon mascot gives a happy celebratory whoop. One cheerfully rising nonverbal woohoo sound, high pitched and goofy. Dry isolated one-shot, immediate attack, clear decay to silence."
+  },
+  {
+    "id": "run",
+    "game": "Castle Climb",
+    "title": "Running on stone",
+    "kind": "effects",
+    "seconds": 2.4,
+    "seed": 48010,
+    "prompt": "TrackType: SFX. A brisk even sequence of eight light leather boot footsteps crossing stone stairs. Close and steady, alternating heels and toes, with soft cloth movement. Isolated, dry close microphone recording. Quick onset, clean decay into silence."
+  },
+  {
+    "id": "jump",
+    "game": "Castle Climb",
+    "title": "Leap",
+    "kind": "effects",
+    "seconds": 1.3,
+    "seed": 48011,
+    "prompt": "TrackType: SFX. A gentle springy leather boot push-off into a quick rising rush of air, crisp, short and bouncy. Isolated, dry close microphone recording. Quick onset, clean decay into silence."
+  },
+  {
+    "id": "land",
+    "game": "Castle Climb",
+    "title": "Landing",
+    "kind": "effects",
+    "seconds": 1.1,
+    "seed": 53007,
+    "prompt": "TrackType: SFX. A single firm low thud as a pair of small boots hit the ground together, a little gravel rattling away. Dry isolated one-shot, immediate attack, clear decay to silence."
+  },
+  {
+    "id": "armor-upgrade",
+    "game": "Castle Climb",
+    "title": "New armor",
+    "kind": "effects",
+    "seconds": 1.9,
+    "seed": 53003,
+    "prompt": "TrackType: SFX. A video game power-up sound. Bright ascending cascade of short, ringing metallic bell tones and a gleaming magical shimmer. Dry isolated one-shot, immediate attack, clear decay to silence."
+  },
+  {
+    "id": "steel-swing",
+    "game": "Castle Climb",
+    "title": "Leo’s upgraded sword",
+    "kind": "effects",
+    "seconds": 1.2,
+    "seed": 48018,
+    "prompt": "TrackType: SFX. A single polished steel longsword cuts through air near the microphone. A swift, slightly deeper whoosh with a thin bright metallic singing edge and a short clean stop. Dry isolated recording with an immediate attack."
+  },
+  {
+    "id": "menu-select",
+    "game": "Shared",
+    "title": "Choose a game",
+    "kind": "effects",
+    "seconds": 1,
+    "seed": 48014,
+    "prompt": "TrackType: SFX. One short wooden button press with a warm hollow pop, a subtle pitched click at the start and a clean stop. Isolated, dry close microphone recording. Quick onset, clean decay into silence."
+  },
+  {
+    "id": "key-turn",
+    "game": "Keys of the Kingdom",
+    "title": "Brass key",
+    "kind": "effects",
+    "seconds": 1.9,
+    "seed": 48015,
+    "prompt": "TrackType: SFX. A heavy brass key slides into an old lock, turns with a single firm click and a small resonant latch release. Isolated, dry close microphone recording. Quick onset, clean decay into silence."
+  },
+  {
+    "id": "gear-snap",
+    "game": "Clockwork Workshop",
+    "title": "Gear engages",
+    "kind": "effects",
+    "seconds": 1.5,
+    "seed": 48016,
+    "prompt": "TrackType: SFX. A tiny clockwork gear spins for three delicate ratchet ticks and snaps cleanly into place with a satisfying mechanical click. Isolated, dry close microphone recording. Quick onset, clean decay into silence."
+  },
+  {
+    "id": "owl",
+    "game": "Tally’s Treasury",
+    "title": "Tally approves",
+    "kind": "effects",
+    "seconds": 1.5,
+    "seed": 48017,
+    "prompt": "TrackType: SFX. One friendly small owl makes a soft double hoot, the second note higher, rounded and curious. Isolated, dry close microphone recording. Quick onset, clean decay into silence."
+  },
+  {
+    "id": "crown-count",
+    "game": "Crown Count",
+    "title": "One More Jewel",
+    "kind": "music",
+    "seconds": 40,
+    "bpm": 96,
+    "seed": 47002,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 96 BPM. Cheerful miniature coronation march. Three clear celesta notes step upwards like jewels being placed into a crown. Staccato violas, a soft tuba bass and a brushed snare take turns carrying the beat. A small woodwind flourish marks every fourth bar. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  {
+    "id": "number-slasher",
+    "game": "Number Slasher",
+    "title": "Silver Streak",
+    "kind": "music",
+    "seconds": 40,
+    "bpm": 144,
+    "seed": 47003,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 144 BPM. Fast, playful fantasy duel. Nimble spiccato violins and hand drums trade syncopated two-bar phrases over a driving cello ostinato. Bright horn answers land on the offbeats. Energetic, clean and light enough to hear every action clearly. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  {
+    "id": "royal-architect",
+    "game": "Royal Architect",
+    "title": "Timber and Tile",
+    "kind": "music",
+    "seconds": 60,
+    "bpm": 80,
+    "seed": 47004,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 80 BPM. Relaxing medieval village music. Fingerpicked lute establishes a gentle, regular arpeggio, with a breathy wooden flute tracing the rooftops. Warm violas sustain the harmony. A quiet woodblock places one final tile at the end of each phrase. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  {
+    "id": "equation-forge",
+    "game": "Equation Forge",
+    "title": "By Hammerlight",
+    "kind": "music",
+    "seconds": 48,
+    "bpm": 100,
+    "seed": 47005,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 100 BPM. Warm blacksmith workshop groove. A small tuned anvil gives a mellow offbeat answer to a deep leather drum. Dulcimer, bassoon and pizzicato cellos fall into a repeated pattern, each new part fitting exactly into the gaps left by the last. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  {
+    "id": "treasure-trail",
+    "game": "Treasure Trail",
+    "title": "Map in a Bottle",
+    "kind": "music",
+    "seconds": 48,
+    "bpm": 100,
+    "seed": 47006,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 100 BPM. Sunny island treasure hunt. Plucked mandolin and a mellow marimba trade short phrases over a lilting acoustic bass line. A pennywhistle turns the melody around every four bars, with light shakers like sand underfoot. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  {
+    "id": "ratio-rush",
+    "game": "Ratio Rush",
+    "title": "Two Oars, Three Ripples",
+    "kind": "music",
+    "seconds": 48,
+    "bpm": 120,
+    "seed": 47007,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 120 BPM. Bright river adventure. Two-beat paddle-like hand drums move beneath dancing triplet patterns on a wooden xylophone. A nimble fiddle and a low flute weave over a flowing cello pulse. Clear, airy upper register. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  {
+    "id": "function-summit",
+    "game": "Function Summit",
+    "title": "The Snowline",
+    "kind": "music",
+    "seconds": 60,
+    "bpm": 96,
+    "seed": 47008,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 96 BPM. Alpine chamber adventure. A rounded horn call echoes across high strings, answered by a climbing pattern on a felted piano. A steady pizzicato bass marks each foothold as the melody rises, then gently returns to the valley. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  {
+    "id": "keys-of-the-kingdom",
+    "game": "Keys of the Kingdom",
+    "title": "The Door Between Pages",
+    "kind": "music",
+    "seconds": 60,
+    "bpm": 80,
+    "seed": 47009,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 80 BPM. Cinematic fairy tale waltz in three. A tiny music box opens with three ascending notes, then harp and clarinet carry the melody into a rich, quiet string ensemble. Suspense turns to wonder as the harmony resolves into warm major chords. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  {
+    "id": "royal-orders",
+    "game": "Royal Orders",
+    "title": "The Courier’s Shortcut",
+    "kind": "music",
+    "seconds": 40,
+    "bpm": 120,
+    "seed": 47010,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 120 BPM. Lighthearted castle courier adventure. Buoyant plucked strings follow a jaunty bassoon in a skipping two-step. A recorder echoes the tune one bar behind, while soft hand percussion keeps the delivery route moving. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  {
+    "id": "jesters-mixup",
+    "game": "The Jester’s Mix-up",
+    "title": "Bells on Backwards",
+    "kind": "music",
+    "seconds": 40,
+    "bpm": 120,
+    "seed": 47011,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 120 BPM. Mischievous chamber carnival polka with a lopsided clarinet melody, a good-natured tuba and a few tiny sleigh bells. A two-bar motif is played once forwards and answered in reverse by a bassoon. Crisp and whimsical, gentle dynamics. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  {
+    "id": "royal-codebreaker",
+    "game": "Royal Codebreaker",
+    "title": "The Turning Cipher",
+    "kind": "music",
+    "seconds": 48,
+    "bpm": 100,
+    "seed": 47012,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 100 BPM. A secretive puzzle rondo. A muted harpsichord picks out a repeating four-note pattern. Marimba shifts one accent on each repeat, while soft low strings keep a steady pulse. A curious oboe answers the pattern as if solving a riddle. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  {
+    "id": "tallys-treasury",
+    "game": "Tally’s Treasury",
+    "title": "Owl at the Ledger",
+    "kind": "music",
+    "seconds": 48,
+    "bpm": 100,
+    "seed": 47013,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 100 BPM. Cozy night-time counting game. A mellow flute makes two soft owl-like calls above lightly swinging double bass and finger snaps. A few warm vibraphone notes sparkle between phrases. Intimate, unhurried and lightly jazzy. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  {
+    "id": "drawbridge-logic",
+    "game": "Drawbridge Logic",
+    "title": "Gears at the Moat",
+    "kind": "music",
+    "seconds": 60,
+    "bpm": 96,
+    "seed": 47014,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 96 BPM. Gentle medieval puzzle music. Two interlocking ostinatos on plucked lute and low marimba come together over sustained violas. A bass clarinet leads a searching phrase which resolves every eight bars, with an occasional soft ratchet accent. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  {
+    "id": "royal-parade",
+    "game": "Royal Parade",
+    "title": "The Tin Guard",
+    "kind": "music",
+    "seconds": 48,
+    "bpm": 120,
+    "seed": 47015,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 120 BPM. Toy soldier parade march. A quiet brushed side drum and upright bass establish a crisp walking pace, then muted trumpets trade a three-note rising salute with piccolo and pizzicato strings. Bright, orderly and charming. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  {
+    "id": "clockwork-workshop",
+    "game": "Clockwork Workshop",
+    "title": "A Minute of Magic",
+    "kind": "music",
+    "seconds": 60,
+    "bpm": 96,
+    "seed": 47016,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 96 BPM. Clockwork chamber orchestra. Wooden ticks alternate between left and right against a gently plucked cello. A music box and muted strings mesh like gears, passing a three-note climbing tune to a playful flute. Even dynamics and a delicate ticking pulse. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  }
+]

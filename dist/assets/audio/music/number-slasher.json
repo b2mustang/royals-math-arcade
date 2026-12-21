@@ -1,0 +1,31 @@
+{
+  "cue": {
+    "id": "number-slasher",
+    "game": "Number Slasher",
+    "title": "Silver Streak",
+    "kind": "music",
+    "seconds": 40,
+    "bpm": 144,
+    "seed": 47003,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 144 BPM. Fast, playful fantasy duel. Nimble spiccato violins and hand drums trade syncopated two-bar phrases over a driving cello ostinato. Bright horn answers land on the offbeats. Energetic, clean and light enough to hear every action clearly. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 1.0,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 0,
+  "output_frames": 1764000,
+  "mix_gain": 0.7037651538848877,
+  "fade_in_frames": 176,
+  "fade_out_frames": 2425,
+  "review": "excerpt"
+}

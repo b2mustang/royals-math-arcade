@@ -1,0 +1,31 @@
+{
+  "cue": {
+    "id": "clockwork-workshop",
+    "game": "Clockwork Workshop",
+    "title": "A Minute of Magic",
+    "kind": "music",
+    "seconds": 60,
+    "bpm": 96,
+    "seed": 47016,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 96 BPM. Clockwork chamber orchestra. Wooden ticks alternate between left and right against a gently plucked cello. A music box and muted strings mesh like gears, passing a three-note climbing tune to a playful flute. Even dynamics and a delicate ticking pulse. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 0.9757271815446339,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 0,
+  "output_frames": 2646000,
+  "mix_gain": 0.9473866820335388,
+  "fade_in_frames": 176,
+  "fade_out_frames": 2425,
+  "review": "excerpt"
+}

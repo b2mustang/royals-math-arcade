@@ -1,0 +1,31 @@
+{
+  "cue": {
+    "id": "royal-orders",
+    "game": "Royal Orders",
+    "title": "The Courier’s Shortcut",
+    "kind": "music",
+    "seconds": 40,
+    "bpm": 120,
+    "seed": 47010,
+    "prompt": "TrackType: Music, VocalType: Instrumental. 120 BPM. Lighthearted castle courier adventure. Buoyant plucked strings follow a jaunty bassoon in a skipping two-step. A recorder echoes the tune one bar behind, while soft hand percussion keeps the delivery route moving. Steady game underscore with a repeating phrase and a natural return to the opening harmony. Clean, warm stereo mix."
+  },
+  "model": "stabilityai/stable-audio-3-medium",
+  "revision": "d4d3579395a8ac0df4ab13b5b1d7138ce7290f81",
+  "settings": {
+    "steps": 8,
+    "cfg_scale": 1.0,
+    "batch_size": 1,
+    "chunked_decode": true
+  },
+  "linear_gain": 0.9732866433216608,
+  "sample_rate": 44100,
+  "channels": 2,
+  "format": "PCM_16",
+  "auditioned": true,
+  "trim_start_frames": 0,
+  "output_frames": 1764000,
+  "mix_gain": 0.75222247838974,
+  "fade_in_frames": 176,
+  "fade_out_frames": 2425,
+  "review": "excerpt"
+}
