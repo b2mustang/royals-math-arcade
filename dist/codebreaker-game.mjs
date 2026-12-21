@@ -1,4 +1,5 @@
 import {launchShell, svg, plural} from './quest-shell.mjs';
+import {loadPainting} from './painted-art.mjs';
 import {CHAPTERS, COLORS, ABC, runs, codeText, sameCode, lanternValues, lanternsFor, lanternSum, shift, withChecks, oddRows, oddCols} from './codebreaker-engine.mjs';
 
 // Royal Codebreaker: a coding game about how information is written down and sent. Picture codes, lantern numbers,
@@ -109,6 +110,11 @@ function mountSpot(stage, level, api) {
 }
 
 // ---------- Lantern numbers ----------
+function lightLanterns(stage) {
+  // Keep the SVG for both states until the matched pair is ready.
+  Promise.all(['dark','lit'].map(state => loadPainting('codebreaker/lantern-'+state+'.png')))
+    .then(images => {if (images.every(Boolean)) stage.classList.add('cb-brass');});
+}
 function lanternsHTML(lit, locked, small = false) {
   return '<div class="cb-lanterns'+(small ? ' cb-small' : '')+'">'+lit.map((on, i) => {const v = 2 ** (lit.length - 1 - i);
     return locked ? '<span class="cb-lantern'+(on ? ' cb-lit' : '')+'"><span class="cb-glass">'+svg(LANTERN)+'</span><b>'+v+'</b></span>'
@@ -127,12 +133,22 @@ function mountLight(stage, level, api) {
       '<div class="cb-go"><button type="button" class="qs-btn" data-cb="dark">All off</button><button type="button" class="button gold" data-cb="send">'+(spell ? 'Send '+level.word[k] : 'Send')+'</button></div></div>';
   }
   draw();
+  // Keep focus and the previous glass in place through the lighting transition.
+  function updateLights() {
+    for (const lamp of stage.querySelectorAll('[data-lamp]')) {
+      const on = Boolean(lit[Number(lamp.dataset.lamp)]);
+      lamp.classList.toggle('cb-lit', on);
+      lamp.setAttribute('aria-pressed', String(on));
+    }
+    const sum = stage.querySelector('.cb-sum');
+    if (sum) sum.textContent = sumText(lit);
+  }
   stage.addEventListener('click', e => {
     if (done) return;
     const lamp = e.target.closest('[data-lamp]');
-    if (lamp) {const i = Number(lamp.dataset.lamp); lit[i] ^= 1; lit[i] ? api.sound.spark() : api.sound.click(); api.touch(); draw(); stage.querySelector('[data-lamp="'+i+'"]')?.focus(); return;}
+    if (lamp) {const i = Number(lamp.dataset.lamp); lit[i] ^= 1; lit[i] ? api.sound.spark() : api.sound.click(); api.touch(); updateLights(); return;}
     const act = e.target.closest('[data-cb]')?.dataset.cb;
-    if (act === 'dark') {lit = lit.map(() => 0); api.sound.pop(); draw();}
+    if (act === 'dark') {lit = lit.map(() => 0); api.sound.pop(); updateLights();}
     if (act === 'send') {
       const want = items[k], got = lanternSum(lit);
       if (got !== want) {api.miss((spell ? level.word[k]+' is '+want+', but your lanterns say ' : 'Your lanterns say ')+got+(spell ? '.' : ', not '+want+'.'), 'Tip: light the biggest lantern that fits, take it away from the number, and carry on with what is left.'); return;}
@@ -300,6 +316,9 @@ const GAME = {
       [mini('#59b0ff', '?'), 'Two misses bring a tip. After three, Show me can show you the answer.']
     ];
   },
-  mount(stage, level, api) {return MOUNT[level.kind](stage, level, api);}
+  mount(stage, level, api) {
+    if (['light','read','spell-send','spell-read'].includes(level.kind)) lightLanterns(stage);
+    return MOUNT[level.kind](stage, level, api);
+  }
 };
 export function launchQuest(container, quest, callbacks) {return launchShell(container, quest, callbacks, GAME);}

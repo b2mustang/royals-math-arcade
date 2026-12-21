@@ -74,6 +74,11 @@ function pose(room, t, quiet) {
     } else if (cycle < .48) {
       stretch -= .09 * Math.sin(Math.PI * (cycle < .12 ? cycle : cycle - .36) / .12);
     }
+  } else if (kind === 'yeti' && room.kind === 'monster' && !quiet) {
+    // The smaller guard inhales before a little double roar. Keep both feet down.
+    const roar = Math.max(0, Math.sin(beat * .68)) ** 4;
+    lean = -.037 * roar;
+    stretch += roar * (.06 + .023 * Math.sin(beat * 6));
   } else if (kind === 'mouse' || kind === 'spider' || kind === 'knight' || kind === 'clock') {
     lean = .034 * Math.sin(beat * 2);
     lift = .014 * (1 - Math.cos(beat * 4));
@@ -114,7 +119,8 @@ function flapBat(c, img, side, beat) {
 // The same painter is used for hit flashes and the tint inside ice blocks.
 export function drawSprite(c, room, x, y, size, t, opts, clockwork) {
   const quiet = opts.quiet || opts.ice > 0;
-  let path = roomArt.get(room);
+  // Other games can reuse the painter without building a Castle Climb tower.
+  let path = opts.spritePath ?? roomArt.get(room);
   if (room.kind === 'chest' && opts.open > .4) {
     path = opts.empty ? 'climb/props/chest-empty.png' : 'climb/props/chest-open.png';
   }

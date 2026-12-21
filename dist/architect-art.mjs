@@ -1,9 +1,54 @@
 // Royal Architect artwork, all drawn on canvas in screen pixels: the village plot seen from above with its trees,
 // pens, market floors and gardens, and the night field beyond the castle wall with the ballista and its protractor.
 // The night's monsters and Leo come from Castle Climb, so they look the same in both games.
-import {drawOccupant, drawLeo, drawEffects, preload} from './climb-art.mjs';
-import {COLS, ROWS, kindOf} from './architect-engine.mjs';
-export {drawEffects, preload};
+import {drawOccupant, drawLeo, drawEffects, preload as preloadClimb} from './climb-art.mjs';
+import {loadPainting} from './painted-art.mjs';
+import {prepareSprites} from './climb-sprites.mjs';
+import {CHAPTERS, COLS, ROWS, kindOf} from './architect-engine.mjs';
+export {drawEffects};
+
+// Keep stable room identities for Castle Climb's sprite cache throughout the night.
+const monsters = new Map(CHAPTERS.flatMap(chapter => chapter.monsters)
+  .map(monster => [monster, {id:1, kind:'monster', monster}]));
+const art = new Map();
+const dayFiles = [
+  'grass.jpg', 'meadow.jpg', 'path.jpg', 'tree.png', 'rock.png',
+  'fence.png', 'wall.png', 'wall-post.png',
+  'tile-bakery.jpg', 'tile-fish.jpg', 'tile-cloth.jpg', 'tile-fruit.jpg', 'tile-pottery.jpg',
+  'tile-sand.jpg', 'tile-flowers.jpg', 'tile-pen.jpg',
+  'sheep.png', 'goat.png', 'pig.png', 'goose.png', 'pony.png',
+  'ware-bread.png', 'ware-fish.png', 'ware-cloth.png', 'ware-apples.png', 'ware-pots.png',
+  'fountain.png'
+];
+export async function preload() {
+  prepareSprites({rooms:monsters.values()});
+  const field = !art.has('field') && loadPainting('architect/night/field.jpg').then(image => {
+    if (image) art.set('field', image);
+  });
+  await Promise.all([preloadClimb(), field, ...dayFiles.map(async file => {
+    const key = file.split('.')[0];
+    if (art.has(key)) return;
+    const image = await loadPainting('architect/day/' + file);
+    if (image) art.set(key, image);
+  })]);
+}
+function sprite(c, key, x, y, size) {
+  const image = art.get(key);
+  if (!image) return false;
+  c.drawImage(image, x - size / 2, y - size / 2, size, size);
+  return true;
+}
+
+// Work in local tile coordinates so the pattern stays aligned to the plot when it turns.
+function texture(c, image, x, y, w, h, step) {
+  c.save();
+  c.translate(x, y);
+  const scale = step / image.naturalWidth;
+  c.scale(scale, scale);
+  c.fillStyle = c.createPattern(image, 'repeat');
+  c.fillRect(0, 0, w / scale, h / scale);
+  c.restore();
+}
 
 const INK = '#1c1630';
 const FONT = '"Barlow Condensed", Impact, "Arial Narrow", sans-serif';
@@ -60,30 +105,49 @@ export const shown = (v, b) => v.turned ? {across:b.h, down:b.w} : {across:b.w, 
 export function drawGround(c, v, t) {
   const {W, H, cell, ox, oy, cols, rows} = v;
   // A meadow round the plot, a dirt path along its edge and mown stripes inside.
-  const g = c.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#4f8a3c'); g.addColorStop(1, '#3c7232');
-  c.fillStyle = g; c.fillRect(0, 0, W, H);
-  c.fillStyle = '#6aa64a';
-  for (let i = 0; i < 90; i++) {
-    const x = wave(i * 1.7) * W, y = wave(i * 2.9 + 4) * H;
-    if (x > ox - 8 && x < ox + cols * cell + 8 && y > oy - 8 && y < oy + rows * cell + 8) continue;
-    c.beginPath(); c.moveTo(x, y); c.lineTo(x - 3, y - 7); c.moveTo(x, y); c.lineTo(x + 3, y - 6);
-    c.strokeStyle = '#6aa64a'; c.lineWidth = 1.6; c.stroke();
+  if (art.has('meadow')) texture(c, art.get('meadow'), 0, 0, W, H, cell * 4.5);
+  else {
+    const g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#4f8a3c'); g.addColorStop(1, '#3c7232');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#6aa64a';
+    for (let i = 0; i < 90; i++) {
+      const x = wave(i * 1.7) * W, y = wave(i * 2.9 + 4) * H;
+      if (x > ox - 8 && x < ox + cols * cell + 8 && y > oy - 8 && y < oy + rows * cell + 8) continue;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x - 3, y - 7); c.moveTo(x, y); c.lineTo(x + 3, y - 6);
+      c.strokeStyle = '#6aa64a'; c.lineWidth = 1.6; c.stroke();
+    }
   }
   const path = cell * .26;
   rr(c, ox - path, oy - path, cols * cell + path * 2, rows * cell + path * 2, path * 1.2); paint(c, '#c9a46a', 2.5);
-  c.fillStyle = '#b48d55';
-  for (let i = 0; i < 40; i++) {
-    const k = wave(i * 3.1), side = i % 4, along = wave(i * 5.3);
-    const x = side === 0 ? ox + along * cols * cell : side === 1 ? ox + cols * cell + path * .5 : side === 2 ? ox + along * cols * cell : ox - path * .5;
-    const y = side === 0 ? oy - path * .5 : side === 1 ? oy + along * rows * cell : side === 2 ? oy + rows * cell + path * .5 : oy + along * rows * cell;
-    ell(c, x, y, 1.5 + k * 2, 1 + k * 1.5); c.fill();
+  if (art.has('path')) {
+    c.save(); c.clip();
+    c.translate(ox, oy);
+    for (const length of [cols, rows, cols, rows]) {
+      texture(c, art.get('path'), -path, -path, length * cell + path * 2, path + 1, path * 4);
+      c.translate(length * cell, 0); c.rotate(Math.PI / 2);
+    }
+    c.restore(); ink(c, 2.5); c.stroke();
+  } else {
+    c.fillStyle = '#b48d55';
+    for (let i = 0; i < 40; i++) {
+      const k = wave(i * 3.1), side = i % 4, along = wave(i * 5.3);
+      const x = side === 0 ? ox + along * cols * cell : side === 1 ? ox + cols * cell + path * .5 : side === 2 ? ox + along * cols * cell : ox - path * .5;
+      const y = side === 0 ? oy - path * .5 : side === 1 ? oy + along * rows * cell : side === 2 ? oy + rows * cell + path * .5 : oy + along * rows * cell;
+      ell(c, x, y, 1.5 + k * 2, 1 + k * 1.5); c.fill();
+    }
   }
-  for (let col = 0; col < cols; col++) {
-    c.fillStyle = col % 2 ? '#8bc65c' : '#83bf55';
-    c.fillRect(ox + col * cell, oy, cell, rows * cell);
+  if (art.has('grass')) {
+    texture(c, art.get('grass'), ox, oy, cols * cell, rows * cell, cell);
+    c.fillStyle = '#fff8ae14';
+    for (let col = 1; col < cols; col += 2) c.fillRect(ox + col * cell, oy, cell, rows * cell);
+  } else {
+    for (let col = 0; col < cols; col++) {
+      c.fillStyle = col % 2 ? '#8bc65c' : '#83bf55';
+      c.fillRect(ox + col * cell, oy, cell, rows * cell);
+    }
   }
-  c.strokeStyle = '#ffffff30'; c.lineWidth = 1;
+  c.strokeStyle = '#ffffff50'; c.lineWidth = 1;
   c.beginPath();
   for (let col = 1; col < cols; col++) {c.moveTo(ox + col * cell + .5, oy); c.lineTo(ox + col * cell + .5, oy + rows * cell);}
   for (let row = 1; row < rows; row++) {c.moveTo(ox, oy + row * cell + .5); c.lineTo(ox + cols * cell, oy + row * cell + .5);}
@@ -95,11 +159,13 @@ export function drawProp(c, v, p, t) {
   c.fillStyle = '#00000030'; ell(c, x + s * .06, y + s * .1, s * .38, s * .3); c.fill();
   if (p.kind === 'tree') {
     const sway = Math.sin(t * 1.3 + p.x * 1.7 + p.y) * s * .012;
+    if (sprite(c, 'tree', x + sway, y, s * .98)) return;
     ell(c, x + sway, y, s * .4, s * .38); paint(c, '#2f7a3a', lw);
     ell(c, x - s * .1 + sway, y - s * .08, s * .24, s * .22); c.fillStyle = '#46994a'; c.fill();
     ell(c, x + s * .1 + sway, y + s * .05, s * .16, s * .14); c.fillStyle = '#3a8a42'; c.fill();
     ell(c, x - s * .15 + sway, y - s * .14, s * .08, s * .06); c.fillStyle = '#7cc66a'; c.fill();
   } else {
+    if (sprite(c, 'rock', x, y, s * .9)) return;
     c.beginPath(); c.moveTo(x - s * .34, y + s * .12); c.quadraticCurveTo(x - s * .36, y - s * .22, x - s * .04, y - s * .28);
     c.quadraticCurveTo(x + s * .3, y - s * .3, x + s * .34, y + s * .02); c.quadraticCurveTo(x + s * .32, y + s * .26, x, y + s * .26);
     c.quadraticCurveTo(x - s * .3, y + s * .28, x - s * .34, y + s * .12); paint(c, '#9a98a6', lw);
@@ -116,7 +182,7 @@ const SHOPS = {
 export function lookOf(order) {
   switch (order.kind) {
     case 'pen': case 'penSide': return {floor:'grass', edge:'fence', decor:order.animal};
-    case 'floor': case 'floorSide': return {floor:'tiles', tile:SHOPS[order.shop].tile, edge:null, decor:SHOPS[order.shop].ware};
+    case 'floor': case 'floorSide': return {floor:'tiles', surface:order.shop.split(' ')[0], tile:SHOPS[order.shop].tile, edge:null, decor:SHOPS[order.shop].ware};
     case 'garden': return {floor:'flowers', edge:'wall', decor:'fountain'};
     case 'paddock': return {floor:'grass', edge:'fence', decor:'pony'};
     default: return {floor:'sand', tile:['#e9d29a', '#dfc486'], edge:'wall', decor:'dummy'};
@@ -185,7 +251,9 @@ function pony(c, x, y, s, t) {
   ell(c, x + s * .6, y - s * .26 + nod, s * .015, s * .015); c.fill();
 }
 const ANIMALS = {sheep, goats:goat, pigs:pig, geese:goose};
+const animalFiles = {sheep:'sheep', goats:'goat', pigs:'pig', geese:'goose'};
 function ware(c, kind, x, y, s) {
+  if (sprite(c, kind === 'fountain' || kind === 'dummy' ? kind : 'ware-' + kind, x, y, s)) return;
   const lw = Math.max(1.2, s * .05);
   if (kind === 'bread') {ell(c, x, y, s * .3, s * .17, -.3); paint(c, '#c98a3e', lw); ink(c, lw * .7); for (let i = -1; i <= 1; i++) {c.beginPath(); c.moveTo(x + i * s * .1 - s * .05, y - s * .08); c.lineTo(x + i * s * .1 + s * .05, y + s * .06); c.stroke();}}
   else if (kind === 'fish') {c.beginPath(); c.ellipse(x - s * .03, y, s * .25, s * .11, 0, 0, Math.PI * 2); paint(c, '#7fb2d4', lw);
@@ -204,7 +272,21 @@ const FLOWERS = ['#ff6f91', '#ffd044', '#b07bff', '#ffffff', '#ff9f2e'];
 function floorTile(c, look, x, y, s, i, pop) {
   const pad = s * .06, k = pop ? 1 + pop * .25 : 1, cx = x + s / 2, cy = y + s / 2, lw = Math.max(1, s * .035);
   c.save(); c.translate(cx, cy); c.scale(k, k); c.translate(-cx, -cy);
-  if (look.floor === 'flowers') {
+  const tile = art.get('tile-' + (look.surface || look.floor));
+  if (tile) {
+    // Keep a continuous ink edge around each countable square, even on pale textures.
+    const d = s - 2 * pad;
+    rr(c, x + pad, y + pad, d, d, s * .1);
+    c.save();
+    c.clip();
+    c.drawImage(tile, x + pad, y + pad, d, d);
+    if ((Math.floor(x / s) + Math.floor(y / s)) % 2) {
+      c.fillStyle = '#753d3214'; c.fillRect(x, y, s, s);
+    }
+    if (look.floor === 'sand') {c.lineWidth = s * .12; c.strokeStyle = '#b37942'; c.stroke();}
+    c.restore();
+    ink(c, lw); c.stroke();
+  } else if (look.floor === 'flowers') {
     rr(c, x + pad, y + pad, s - pad * 2, s - pad * 2, s * .14); paint(c, '#5e9a3e', lw);
     for (let j = 0; j < 4; j++) {
       const fx = x + s * (.3 + (j % 2) * .4), fy = y + s * (.3 + Math.floor(j / 2) * .4);
@@ -219,7 +301,37 @@ function floorTile(c, look, x, y, s, i, pop) {
   }
   c.restore();
 }
+function paintedEdge(c, key, e, s, pop) {
+  const image = art.get(key);
+  if (!image) return false;
+  const post = key === 'wall' && art.get('wall-post');
+  c.save();
+  c.translate((e.x1 + e.x2) / 2, (e.y1 + e.y2) / 2);
+  if (e.x1 === e.x2) c.rotate(Math.PI / 2);
+  const size = s * (1 + pop * .3);
+  if (key === 'fence') {
+    // Keep both rails legible even at phone scale, where each rail is roughly one pixel.
+    ink(c, Math.max(2, size * .088));
+    for (const side of [-1, 1]) {
+      const y = side * size * .085;
+      c.beginPath(); c.moveTo(-size / 2, y); c.lineTo(size / 2, y); c.stroke();
+    }
+  }
+  c.drawImage(image, -size / 2, -size / 8, size, size / 4);
+  // Center each cap on the grid join so adjacent pieces share a single counting boundary.
+  for (const x of [-s / 2, s / 2]) {
+    if (post) c.drawImage(post, x - size * .15, -size * .15, size * .3, size * .3);
+    else if (key === 'fence') {
+      rr(c, x - size * .12, -size * .12, size * .24, size * .24, size * .04);
+      paint(c, '#8a5a32', Math.max(1.25, size * .035));
+      c.fillStyle = '#e1a561'; c.fillRect(x - size * .075, -size * .075, size * .15, size * .04);
+    }
+  }
+  c.restore();
+  return true;
+}
 function fencePiece(c, e, s, pop) {
+  if (paintedEdge(c, 'fence', e, s, pop)) return;
   const lw = Math.max(1.4, s * .05), dx = e.x2 - e.x1, dy = e.y2 - e.y1;
   c.save();
   if (pop) {const mx = (e.x1 + e.x2) / 2, my = (e.y1 + e.y2) / 2; c.translate(mx, my); c.scale(1 + pop * .3, 1 + pop * .3); c.translate(-mx, -my);}
@@ -231,6 +343,7 @@ function fencePiece(c, e, s, pop) {
   c.restore();
 }
 function wallPiece(c, e, s, pop) {
+  if (paintedEdge(c, 'wall', e, s, pop)) return;
   const lw = Math.max(1.4, s * .05), t = s * .2, horiz = e.y1 === e.y2;
   const x = Math.min(e.x1, e.x2) - (horiz ? 0 : t / 2), y = Math.min(e.y1, e.y2) - (horiz ? t / 2 : 0);
   const w = horiz ? Math.abs(e.x2 - e.x1) : t, h = horiz ? t : Math.abs(e.y2 - e.y1);
@@ -250,7 +363,9 @@ export function drawBuilding(c, v, b, look, t, opts = {}) {
   c.save();
   c.globalAlpha = opts.alpha ?? 1;
   if (opts.shake) c.translate(Math.sin(t * 60) * s * .06 * opts.shake, 0);
-  if (look.floor === 'grass') {
+  if (look.floor === 'grass' && art.has('tile-pen')) {
+    texture(c, art.get('tile-pen'), r.x, r.y, r.w, r.h, s);
+  } else if (look.floor === 'grass') {
     rr(c, r.x + 1, r.y + 1, r.w - 2, r.h - 2, s * .08); c.fillStyle = look.decor === 'pony' ? '#9ccf62' : '#a6d46a'; c.fill();
     c.fillStyle = '#d9c26a';
     for (let i = 0; i < tiles.length; i++) if (wave(b.x * 3.1 + b.y * 7.3 + i) > .72) {const p = tiles[i]; ell(c, p.x + s * .5, p.y + s * .55, s * .16, s * .08, .3); c.fill();}
@@ -260,13 +375,26 @@ export function drawBuilding(c, v, b, look, t, opts = {}) {
   if (opts.done) {
     if (ANIMALS[look.decor]) {
       const n = Math.min(3, Math.max(1, Math.floor(tiles.length / 2)));
+      const cols = Math.round(r.w / s), rows = Math.round(r.h / s);
       for (let k = 0; k < n; k++) {
-        const p = tiles[Math.floor(wave(b.x * 5.1 + b.y * 2.3 + k * 9.7) * tiles.length)];
-        ANIMALS[look.decor](c, p.x + s * .5, p.y + s * .52, s * .9, t, k);
+        // Choose different cells even in narrow pens. Bob gently out of phase.
+        const col = Math.round((cols - 1) * (n === 1 ? .5 : k / (n - 1)));
+        const row = cols === 1 ? Math.round((rows - 1) * k / Math.max(1, n - 1))
+          : (k + b.x + b.y) % 2 ? 0 : rows - 1;
+        const p = tiles[row * cols + col];
+        const bob = Math.sin(t * 2.6 + k * 2.4 + b.x) * s * .024;
+        const x = p.x + s * .5 + Math.sign(cols - 1 - 2 * col) * s * .09;
+        const y = p.y + s * .5 + Math.sign(rows - 1 - 2 * row) * s * .09;
+        if (!sprite(c, animalFiles[look.decor], x, y + bob, s * .78)) {
+          ANIMALS[look.decor](c, p.x + s * .5, p.y + s * .52, s * .9, t, k);
+        }
       }
     } else if (look.decor === 'pony') {
       const size = Math.min(s * 2.2, r.w * .78, r.h * 1.05);
-      pony(c, r.x + r.w / 2 - size * .06, r.y + r.h / 2 + size * .09, size, t);
+      const bob = Math.sin(t * 2.1) * size * .012;
+      if (!sprite(c, 'pony', r.x + r.w / 2, r.y + r.h / 2 + bob, Math.min(size, r.h * .94))) {
+        pony(c, r.x + r.w / 2 - size * .06, r.y + r.h / 2 + size * .09, size, t);
+      }
     } else ware(c, look.decor, r.x + r.w / 2, r.y + r.h / 2, Math.min(s * 1.3, Math.min(r.w, r.h) * .8));
   }
   if (look.edge) for (let i = 0; i < Math.min(ne, edges.length); i++) (look.edge === 'wall' ? wallPiece : fencePiece)(c, edges[i], s, opts.popEdge === i ? opts.pop : 0);
@@ -341,17 +469,26 @@ const ANGLE_COLORS = {acute:'#7cf0a8', right:'#ffd044', obtuse:'#c8a4ff', straig
 export const angleWord = a => ({acute:'acute', right:'right angle', obtuse:'obtuse', straight:'straight'})[kindOf(a)];
 function nightField(c, n, t) {
   const {W, H, px, py} = n;
-  const g = c.createRadialGradient(px, py, n.R * .2, px, py, Math.max(W, H));
-  g.addColorStop(0, '#2b4a3a'); g.addColorStop(.55, '#17293a'); g.addColorStop(1, '#0a1220');
-  c.fillStyle = g; c.fillRect(0, 0, W, py);
-  // Far trees along the top, a moon and a few stars.
-  c.fillStyle = '#e9f2ff'; for (let i = 0; i < 26; i++) {const x = wave(i * 2.7) * W, y = wave(i * 4.3) * py * .28; c.globalAlpha = .35 + .5 * wave(i + Math.floor(t * 1.5 + i) * .1); c.fillRect(x, y, 1.6, 1.6);}
-  c.globalAlpha = 1;
-  const moon = c.createRadialGradient(W * .82, py * .1, 2, W * .82, py * .1, 46);
-  moon.addColorStop(0, '#fffbe8'); moon.addColorStop(.25, '#fff3c0'); moon.addColorStop(.3, '#fff3c040'); moon.addColorStop(1, '#fff3c000');
-  c.fillStyle = moon; c.fillRect(W * .82 - 46, py * .1 - 46, 92, 92);
-  c.fillStyle = '#0d1a24';
-  for (let i = 0; i < 18; i++) {const x = i / 17 * W, r = 20 + wave(i * 3.3) * 26; ell(c, x, py * .3 + wave(i) * 14, r, r * .8); c.fill();}
+  const field = art.get('field');
+  if (field) {
+    // Keep the moon at 72% of the width, including on narrow screens.
+    const scale = Math.max(W / field.naturalWidth, H / field.naturalHeight);
+    const w = field.naturalWidth * scale, h = field.naturalHeight * scale;
+    c.drawImage(field, (W - w) * .72, 0, w, h);
+    c.fillStyle = '#09133459'; c.fillRect(0, 0, W, py);
+  } else {
+    const g = c.createRadialGradient(px, py, n.R * .2, px, py, Math.max(W, H));
+    g.addColorStop(0, '#2b4a3a'); g.addColorStop(.55, '#17293a'); g.addColorStop(1, '#0a1220');
+    c.fillStyle = g; c.fillRect(0, 0, W, py);
+    // Far trees along the top, a moon and a few stars.
+    c.fillStyle = '#e9f2ff'; for (let i = 0; i < 26; i++) {const x = wave(i * 2.7) * W, y = wave(i * 4.3) * py * .28; c.globalAlpha = .35 + .5 * wave(i + Math.floor(t * 1.5 + i) * .1); c.fillRect(x, y, 1.6, 1.6);}
+    c.globalAlpha = 1;
+    const moon = c.createRadialGradient(W * .82, py * .1, 2, W * .82, py * .1, 46);
+    moon.addColorStop(0, '#fffbe8'); moon.addColorStop(.25, '#fff3c0'); moon.addColorStop(.3, '#fff3c040'); moon.addColorStop(1, '#fff3c000');
+    c.fillStyle = moon; c.fillRect(W * .82 - 46, py * .1 - 46, 92, 92);
+    c.fillStyle = '#0d1a24';
+    for (let i = 0; i < 18; i++) {const x = i / 17 * W, r = 20 + wave(i * 3.3) * 26; ell(c, x, py * .3 + wave(i) * 14, r, r * .8); c.fill();}
+  }
   // Fog drifting across the field.
   for (let i = 0; i < 9; i++) {
     const x = (wave(i * 1.9) * W + t * (8 + i * 2)) % (W + 240) - 120, y = py * (.35 + wave(i * 3.7) * .5), r = 90 + wave(i * 5.1) * 90;
@@ -381,7 +518,7 @@ function protractor(c, n) {
   const {px, py, pr} = n;
   c.save();
   c.beginPath(); c.arc(px, py, pr, Math.PI, 0); c.lineTo(px + pr, py); c.closePath();
-  c.fillStyle = '#ffe9a81c'; c.fill(); ink(c, 2); c.stroke();
+  c.fillStyle = '#11182c88'; c.fill(); ink(c, 2); c.stroke();
   c.beginPath(); c.arc(px, py, pr, Math.PI, 0); c.strokeStyle = '#ffe08a'; c.lineWidth = 2; c.stroke();
   const fine = pr > 170;
   for (let a = 0; a <= 180; a += fine ? 1 : 5) {
@@ -393,6 +530,7 @@ function protractor(c, n) {
   c.font = '800 '+size+'px '+FONT; c.textAlign = 'center'; c.textBaseline = 'middle';
   for (let a = 0; a <= 180; a += 10) {
     const rad = a * Math.PI / 180, x = px + Math.cos(rad) * pr * .8, y = py - Math.sin(rad) * pr * .8 - (a === 0 || a === 180 ? size * .55 : 0);
+    ink(c, Math.max(2, size * .18)); c.strokeText(String(a), x, y);
     c.fillStyle = a % 90 === 0 ? '#ffd044' : '#fff4c2';
     c.fillText(String(a), x, y);
   }
@@ -435,7 +573,7 @@ export function owl(c, x, y, s, t) {
 }
 function monster(c, n, m, t, opts = {}) {
   const p = toward(n, m.angle, reach(n, m.angle)), P = n.R * .3;
-  drawOccupant(c, {P, spots:{1:{x:p.x, y:p.y + P * .05}}}, {id:1, kind:'monster', monster:m.monster}, t, {mirror:m.angle > 95, ...opts});
+  drawOccupant(c, {P, spots:{1:{x:p.x, y:p.y + P * .05}}}, monsters.get(m.monster), t, {mirror:m.angle > 95, ...opts});
 }
 function eyes(c, n, angle, t) {
   const p = toward(n, angle, reach(n, angle)), s = n.R * .05, blink = ((t + angle) % 2.9) < .12;

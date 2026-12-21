@@ -1,0 +1,186 @@
+{
+  "project": "Royals Math Arcade",
+  "projectId": "4afbba41-0b40-4d14-9ac3-fb03db2250b8",
+  "preset": "local-core-pack:sdxl-refiner",
+  "backend": "local",
+  "steps": 21,
+  "notes": "Local SimpliGen sources in the Royals Math Arcade gallery. File names and sizes follow art-manifest-batch-2.json. Repeated job IDs indicate shared artwork. Matched crops, tile assembly, masking, grading and resizing are applied at export. Cards 202 and 208 use the listed cloth background with a game render and live card symbols. Poses 206 and 207 are still frames of the animated knight using Leo’s existing face and SimpliGen gear. Their primary job is the breastplate in ../leo-simpligen.json. Card 209 combines the local sky, brass wheel and lanterns with the code symbols. Lanterns 239 and 240 use the same source mask with different glass and brass lighting.",
+  "assets": {
+    "192": {
+      "jobId": "ca1a602e-d998-46e7-bbe4-f50da2dcf9f9",
+      "seed": 121763,
+      "prompt": "One large (square worn sandstone block:1.4) polished warm cream-tan flagstone, faint cracks, chipped corners, painted bevels, cartoon top down dungeon floor, edge to edge, plane surface, flat orthographic, polished fantasy game illustration, vibrant cartoon cel shading, atmospheric depth"
+    },
+    "193": {
+      "jobId": "ca1a602e-d998-46e7-bbe4-f50da2dcf9f9",
+      "seed": 121763,
+      "prompt": "One large (square worn sandstone block:1.4) polished warm cream-tan flagstone, faint cracks, chipped corners, painted bevels, cartoon top down dungeon floor, edge to edge, plane surface, flat orthographic, polished fantasy game illustration, vibrant cartoon cel shading, atmospheric depth"
+    },
+    "194": {
+      "jobId": "1c09a2c0-6be2-4dd5-84d0-a3a6b290f1c2",
+      "seed": 121694,
+      "prompt": "Warm buff sandstone castle flagstones, (huge square tiles arranged in grid:1.3), fine dark grout lines, chipped bevelled edges, hairline cracks and sparse moss, smooth stone faces, honey beige, seamless repeating texture, orthographic overhead flat view, edge to edge, uniform light, painted cartoon fantasy game texture, simple shapes",
+      "moss": "d0256d17-6dd9-4733-a2f2-2311bcdb5e29"
+    },
+    "195": {
+      "jobId": "2179f6f3-f219-4156-9045-d65406104cc5",
+      "seed": 121768,
+      "prompt": "(square pit:1.4) a single bottomless completely black square hole in a simple tan stone dungeon floor, view directly from above, flat rectangular sandstone rim around black empty center, game icon, seamless repeating texture, orthographic overhead flat view, edge to edge, uniform light, painted cartoon fantasy game texture, simple shapes"
+    },
+    "196": {
+      "jobId": "29ea935f-97b4-46b5-bda3-d6d375faf345",
+      "seed": 121696,
+      "prompt": "Thick rectangular purple grey cut stone blocks in two staggered rows, blocky masonry dungeon wall texture, chunky bevels, dark thin mortar, indigo shadows, smooth large shapes, seamless repeating texture, orthographic overhead flat view, edge to edge, uniform light, painted cartoon fantasy game texture, simple shapes"
+    },
+    "197": {
+      "jobId": "29ea935f-97b4-46b5-bda3-d6d375faf345",
+      "seed": 121696,
+      "prompt": "Thick rectangular purple grey cut stone blocks in two staggered rows, blocky masonry dungeon wall texture, chunky bevels, dark thin mortar, indigo shadows, smooth large shapes, seamless repeating texture, orthographic overhead flat view, edge to edge, uniform light, painted cartoon fantasy game texture, simple shapes"
+    },
+    "198": {
+      "jobId": "29ea935f-97b4-46b5-bda3-d6d375faf345",
+      "seed": 121696,
+      "prompt": "Thick rectangular purple grey cut stone blocks in two staggered rows, blocky masonry dungeon wall texture, chunky bevels, dark thin mortar, indigo shadows, smooth large shapes, seamless repeating texture, orthographic overhead flat view, edge to edge, uniform light, painted cartoon fantasy game texture, simple shapes",
+      "moss": "d0256d17-6dd9-4733-a2f2-2311bcdb5e29"
+    },
+    "199": {
+      "jobId": "188d5d5f-1059-4777-bf5f-2fefc40e59d7",
+      "seed": 121770,
+      "prompt": "One rectangular wood door made of oak planks, two dark iron bands across, ring handle of shiny gold, timber door sprite front view, simple medieval design, flat top, vertical rectangle, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "200": {
+      "jobId": "188d5d5f-1059-4777-bf5f-2fefc40e59d7",
+      "seed": 121770,
+      "prompt": "One rectangular wood door made of oak planks, two dark iron bands across, ring handle of shiny gold, timber door sprite front view, simple medieval design, flat top, vertical rectangle, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "201": {
+      "jobId": "2c3a1ab5-f697-489b-91fc-aceec02ea7b0",
+      "seed": 121701,
+      "prompt": "One short burning wall torch, small bright gold orange flame, dark forged iron bands holding a stout wooden handle, vertical profile, medieval dungeon, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "202": {
+      "jobId": "4e6fd573-783b-4178-a5f0-f841cf1c22d4",
+      "seed": 121702,
+      "prompt": "Deep indigo velvet tapestry background, subtle woven repeating royal diamond motifs, subdued purple harlequin textile with midnight violet details, rich dark brocade, soft blue folds in fabric, detailed fairytale cartoon illustration, seamless repeating texture, orthographic overhead flat view, edge to edge, uniform light, painted cartoon fantasy game texture, simple shapes",
+      "also": [
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        201,
+        203,
+        "climb/monsters/goblin",
+        "climb/monsters/ogre",
+        "climb/props/cage",
+        "Leo",
+        "lamb"
+      ]
+    },
+    "203": {
+      "jobId": "6be52e8a-c25f-4f81-89b4-26d472933b61",
+      "seed": 121703,
+      "prompt": "very dark purple rough castle masonry, oversized midnight purple-black stone bricks closeup, faint cracks, very dim light, seamless repeating texture, orthographic overhead flat view, edge to edge, uniform light, painted cartoon fantasy game texture, simple shapes"
+    },
+    "204": {
+      "jobId": "7b91117c-4355-40b6-a8c6-3361cf05b729",
+      "seed": 121777,
+      "prompt": "(side profile facing left:1.3) cute grumpy blue faced white shaggy yeti monster roaring with raised arms, tiny curved goat horns, big blue feet, furious funny chibi snow beast, chunky sprite full body, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "205": {
+      "jobId": "21f447a5-9114-4794-93ee-10dacf4931e3",
+      "seed": 121765,
+      "prompt": "(One little lamb jumping:1.25) side view facing left, joyfully laughing eyes closed in happy arcs, fluffy cream wool, pink cheeks, peach skin, dark hooves, sticker, simple silhouette, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "206": {
+      "jobId": "00abd03d-5ff2-4a1d-aeaf-34b995892cbb",
+      "seed": 803714,
+      "prompt": "Royal knight ornate breastplate, polished silver steel plate with thick golden edging and a golden crown crest, royal blue surcoat underneath, brown belt with gold buckle, majestic chest armor, single equipment icon, straight front view, symmetrical, cartoon fantasy RPG inventory asset, bold dark indigo outlines, glossy cel shading, upper left light, centered, isolated on pure white background",
+      "steps": 22,
+      "kind": "Rig capture",
+      "move": "jump",
+      "gear": [
+        "royal.png",
+        "royal-shoulder.png",
+        "crest.png"
+      ],
+      "also": [
+        "assets/climb/items/sword.png",
+        "assets/climb/leo-knight-right.webp"
+      ]
+    },
+    "207": {
+      "jobId": "00abd03d-5ff2-4a1d-aeaf-34b995892cbb",
+      "seed": 803714,
+      "prompt": "Royal knight ornate breastplate, polished silver steel plate with thick golden edging and a golden crown crest, royal blue surcoat underneath, brown belt with gold buckle, majestic chest armor, single equipment icon, straight front view, symmetrical, cartoon fantasy RPG inventory asset, bold dark indigo outlines, glossy cel shading, upper left light, centered, isolated on pure white background",
+      "steps": 22,
+      "kind": "Rig capture",
+      "move": "attack",
+      "gear": [
+        "royal.png",
+        "royal-shoulder.png",
+        "crest.png"
+      ],
+      "also": [
+        "assets/climb/items/sword.png",
+        "assets/climb/leo-knight-right.webp"
+      ]
+    },
+    "208": {
+      "jobId": "30731bd0-c12c-4cf2-b998-a925f71785df",
+      "seed": 121708,
+      "prompt": "plum purple harlequin diamond textile, subtle alternating patchwork diamonds in dark lilac plum and deep burgundy wine, very dark mysterious velvet, crescent glints on brocade cloth, seamless repeating texture, orthographic overhead flat view, edge to edge, uniform light, painted cartoon fantasy game texture, simple shapes",
+      "also": [
+        192,
+        193,
+        194,
+        196,
+        197,
+        198,
+        201,
+        203,
+        214,
+        "climb/props/cage",
+        "Leo",
+        "lamb"
+      ]
+    },
+    "209": {
+      "jobId": "78266032-a723-41eb-a78f-2b274c6b05ca",
+      "seed": 121709,
+      "prompt": "(dark royal blue midnight sky:1.3), little sparkling stars scattered in rich dark navy blue sky above a low silhouette of violet castle battlements along bottom edge, peaceful velvet indigo night sky, simple shapes, horizontal, polished fantasy game illustration, vibrant cartoon cel shading, atmospheric depth",
+      "rim": {
+        "jobId": "e16d9f01-8879-448b-87ea-c455487e103f",
+        "seed": 121779,
+        "prompt": "(round ornate brass mechanical combination wheel:1.3) with two concentric rings, gold cogs and ruby red center, circular, straight on, steampunk decoder dial, perfectly round, simple shapes, symmetrical, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+      },
+      "also": [
+        239,
+        240,
+        "Picture code, brass key and dial markings from game UI"
+      ]
+    },
+    "214": {
+      "jobId": "1ddb9b31-e688-4712-b684-3da07610fd6b",
+      "seed": 121714,
+      "prompt": "Adorable grinning chibi court jester boy, floppy three-pointed lilac and pink hat tipped with golden bells, purple harlequin outfit, white ruff, striped tights, curled shoes, playful mischievous wink, full body, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left",
+      "also": [
+        "Blank blue order card from the game interface"
+      ]
+    },
+    "239": {
+      "jobId": "7eadfe6f-71c7-45c8-af0e-dc0a524d365f",
+      "seed": 121740,
+      "prompt": "Single golden brass camping lantern, upright, round ring handle on top, (one small orange yellow flame inside clear amber glass:1.3), sturdy bronze base, antique, ornate, simple readable shape, symmetrical front view, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left",
+      "grade": "Wick out, darkened glass"
+    },
+    "240": {
+      "jobId": "7eadfe6f-71c7-45c8-af0e-dc0a524d365f",
+      "seed": 121740,
+      "prompt": "Single golden brass camping lantern, upright, round ring handle on top, (one small orange yellow flame inside clear amber glass:1.3), sturdy bronze base, antique, ornate, simple readable shape, symmetrical front view, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left",
+      "grade": "Flame lit"
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "project": "Royals Math Arcade",
+  "projectId": "4afbba41-0b40-4d14-9ac3-fb03db2250b8",
+  "preset": "local-core-pack:sdxl-refiner",
+  "backend": "local",
+  "steps": 22,
+  "notes": "Local SimpliGen equipment, cropped and masked for use in dist/assets/climb/leo. Breastplates and shoulders share their source. The current painted Leo supplies the head. The existing shield and sword pickups are reused. The game animates the joints and effects in climb-hero.mjs.",
+  "assets": {
+    "linen.png": {
+      "jobId": "a62145c6-3da4-461c-8dd2-16cc61e5f0c9",
+      "seed": 87213,
+      "prompt": "Short rough sandy beige tunic with short sleeves, warm tan fabric folds, stitched v-neck and a thin rope belt around the waist, peasant adventure shirt, single shirt only, single equipment icon, straight front view, symmetrical, cartoon fantasy RPG inventory asset, bold dark indigo outlines, glossy cel shading, upper left light, centered, isolated on pure white background"
+    },
+    "leather.png": {
+      "jobId": "747d47a9-de2f-48fe-909d-9d8313e76666",
+      "seed": 803712,
+      "prompt": "Medieval chest armor vest of warm chestnut brown leather with dark belt and brass buckle, sleeveless, light leather jerkin, visible simple stitching, single equipment icon, straight front view, symmetrical, cartoon fantasy RPG inventory asset, bold dark indigo outlines, glossy cel shading, upper left light, centered, isolated on pure white background"
+    },
+    "steel.png": {
+      "jobId": "91f3e860-188a-424a-ac59-99dba211f693",
+      "seed": 803713,
+      "prompt": "Silver plate breastplate, shiny polished steel, midnight blue under tunic, brown waist belt, medieval knight chest armor, clean silver breastplate with broad highlights, single equipment icon, straight front view, symmetrical, cartoon fantasy RPG inventory asset, bold dark indigo outlines, glossy cel shading, upper left light, centered, isolated on pure white background"
+    },
+    "royal.png": {
+      "jobId": "00abd03d-5ff2-4a1d-aeaf-34b995892cbb",
+      "seed": 803714,
+      "prompt": "Royal knight ornate breastplate, polished silver steel plate with thick golden edging and a golden crown crest, royal blue surcoat underneath, brown belt with gold buckle, majestic chest armor, single equipment icon, straight front view, symmetrical, cartoon fantasy RPG inventory asset, bold dark indigo outlines, glossy cel shading, upper left light, centered, isolated on pure white background"
+    },
+    "practice.png": {
+      "jobId": "589a029f-fc0e-4d03-8b97-6b9b66875f3d",
+      "seed": 803715,
+      "prompt": "Upright short wooden practice sword, simple oak blade pointing straight up, brown crossguard, leather wrapped grip at bottom, blunt rounded wooden tip, single equipment icon, straight front view, symmetrical, cartoon fantasy RPG inventory asset, bold dark indigo outlines, glossy cel shading, upper left light, centered, isolated on pure white background"
+    },
+    "crest.png": {
+      "jobId": "7334886e-547a-4607-9c68-75842000281b",
+      "seed": 803716,
+      "prompt": "Blue kite shield with a large single golden crown crest in the center, gold beveled rim, pointed bottom and domed top, rich cobalt enamel, single equipment icon, straight front view, symmetrical, cartoon fantasy RPG inventory asset, bold dark indigo outlines, glossy cel shading, upper left light, centered, isolated on pure white background"
+    },
+    "dagger.png": {
+      "jobId": "7cfd588e-6898-4f38-ad67-55f80d1a912d",
+      "seed": 97425,
+      "prompt": "Blunt toy sword carved entirely from light brown wood, horizontal bar at base of blade, wooden broad blade, short dark brown handle, large visible wood grain, tilted diagonally like a fantasy RPG item, single equipment icon, straight front view, symmetrical, cartoon fantasy RPG inventory asset, bold dark indigo outlines, glossy cel shading, upper left light, centered, isolated on pure white background"
+    },
+    "blade.png": {
+      "jobId": "589a029f-fc0e-4d03-8b97-6b9b66875f3d",
+      "seed": 803715,
+      "prompt": "Upright short wooden practice sword, simple oak blade pointing straight up, brown crossguard, leather wrapped grip at bottom, blunt rounded wooden tip, single equipment icon, straight front view, symmetrical, cartoon fantasy RPG inventory asset, bold dark indigo outlines, glossy cel shading, upper left light, centered, isolated on pure white background"
+    },
+    "steel-shoulder.png": {
+      "jobId": "91f3e860-188a-424a-ac59-99dba211f693",
+      "seed": 803713,
+      "prompt": "Silver plate breastplate, shiny polished steel, midnight blue under tunic, brown waist belt, medieval knight chest armor, clean silver breastplate with broad highlights, single equipment icon, straight front view, symmetrical, cartoon fantasy RPG inventory asset, bold dark indigo outlines, glossy cel shading, upper left light, centered, isolated on pure white background"
+    },
+    "royal-shoulder.png": {
+      "jobId": "00abd03d-5ff2-4a1d-aeaf-34b995892cbb",
+      "seed": 803714,
+      "prompt": "Royal knight ornate breastplate, polished silver steel plate with thick golden edging and a golden crown crest, royal blue surcoat underneath, brown belt with gold buckle, majestic chest armor, single equipment icon, straight front view, symmetrical, cartoon fantasy RPG inventory asset, bold dark indigo outlines, glossy cel shading, upper left light, centered, isolated on pure white background"
+    }
+  }
+}

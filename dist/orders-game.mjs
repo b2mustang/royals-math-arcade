@@ -1,6 +1,9 @@
 import {CHAPTERS, COLS, ROWS, DIRS, run, count, parse, freshState, snap, walk, tokens, changes} from './orders-engine.mjs';
 import {preload, boardView, paintRoom, dropRoom, torchesOf, drawRoom, drawEffects, feet, facingAngle} from './orders-art.mjs';
 
+import {frameMeter} from './painted-art.mjs';
+import {contact} from './climb-hero.mjs';
+
 // Royal Orders: a coding game. The player lines up order cards (step, turn, jump, swing, open, then Repeat, a spell and
 // If), presses Run, and Leo follows them across the castle floor to free the lamb. Each card lights up as it runs.
 // The Jester's Mix-up plays on the same board in "debug" mode: each room starts with the jester's buggy program.
@@ -129,10 +132,66 @@ function createSound() {
 
 // How long each frame of a run takes at normal speed, in seconds.
 const DUR = {step:.42, jump:.62, left:.3, right:.3, swing:.44, open:.46, loop:.1, cast:.24, yes:.34, no:.2, fail:.62};
-const durOf = f => f.type === 'check' ? DUR[f.yes ? 'yes' : 'no'] : f.type !== 'act' ? DUR[f.type] : f.fail ? DUR.fail : DUR[f.order];
+export const durOf = f => f.type === 'check' ? DUR[f.yes ? 'yes' : 'no'] : f.type !== 'act' ? DUR[f.type] : f.fail ? DUR.fail : DUR[f.order];
 // Long runs speed up bit by bit, so kids see the start clearly but never wait too long for the end.
 const rampAt = i => 1 + Math.min(1.5, Math.max(0, i - 16) / 36);
 const ease = k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+
+// Sample a card at normalized time k. The review player uses this same function
+// to pause or scrub the animation without writing to a player's save.
+export function roomPose(lay, s, f, k, t, {leoFace = 1, gone = [], cageAt = 0, trail = [], failAt = null, quiet = false} = {}) {
+  let x = s.x, y = s.y, angle = facingAngle(s.dir), hop = 0, squash = 0, flash = 0;
+  const active = f?.type === 'act' && k < 1;
+  if (active) {
+    const b = f.before, a = f.state, e = ease(k), [dx, dy] = DIRS[b.dir];
+    if (f.fail) {
+      const reach = f.fail === 'air' || f.fail === 'nodoor' ? .14 : f.fail === 'nojump' ? .05 : .3;
+      const bump = Math.sin(Math.min(1, k * 1.6) * Math.PI) * reach;
+      x = b.x + dx * bump; y = b.y + dy * bump;
+      if (f.order === 'jump' && !quiet) hop = Math.sin(Math.min(1, k * 1.6) * Math.PI) * .25;
+      flash = k > .4 && f.fail !== 'air' ? (1 - k) * .9 : 0;
+    } else if (f.order === 'step' || f.order === 'jump') {
+      x = b.x + (a.x - b.x) * e; y = b.y + (a.y - b.y) * e;
+      if (!quiet && f.order === 'jump') {
+        const u = Math.min(1, Math.max(0, (k - .09) / .82));
+        hop = 4 * u * (1 - u) * .68;
+      }
+    } else if (f.order === 'left' || f.order === 'right') {
+      const from = facingAngle(b.dir), by = f.order === 'left' ? -Math.PI / 2 : Math.PI / 2;
+      angle = from + by * e; squash = Math.sin(k * Math.PI) * .06;
+    } else if (f.order === 'swing' || f.order === 'open') {
+      const lunge = Math.sin(k * Math.PI) * .16;
+      x = b.x + dx * lunge; y = b.y + dy * lunge;
+    }
+  }
+  const c = Math.cos(angle);
+  const face = c > .3 ? 1 : c < -.3 ? -1 : leoFace;
+  const monsters = lay.monsters.map((m, i) => {
+    const hp = s.hp[i];
+    let alpha = 1, dx = 0, dy = 0, mflash = 0, scale = 1;
+    if (hp <= 0) {
+      const since = quiet || !gone[i] ? 10 : Math.max(0, t - gone[i]);
+      alpha = Math.max(0, 1 - since / .5); dx = (m.x >= s.x ? 1 : -1) * since * .9; scale = 1 + since * .3;
+    }
+    if (active && f.hit === i && k >= contact && !quiet) {
+      const hit = (k - contact) / (1 - contact);
+      mflash = .86 * Math.max(0, 1 - 2 * hit);
+      dx = DIRS[f.before.dir][0] * Math.sin(Math.PI * hit) * .14;
+      dy = DIRS[f.before.dir][1] * Math.sin(Math.PI * hit) * .14;
+      scale -= .09 * Math.sin(Math.PI * hit);
+    }
+    return {alpha, dx, dy, flash:mflash, hp, scale};
+  });
+  const doors = {};
+  for (const key of s.open) doors[key] = 1;
+  const fid = active && f.opened?.join(',');
+  if (fid) doors[fid] = quiet ? Number(k >= .5) : ease(Math.min(1, k * 1.2));
+  const freed = cageAt ? Math.max(0,t - cageAt) : 0;
+  const pose = active ? {order:f.order, fail:f.fail, distance:ease(k), k}
+    : freed > 0 && freed < 1.1 && !quiet ? {order:'cheer', k:freed / 1.1} : {};
+  return {quiet, leo:{x, y, angle, face, hop, squash, flash, tint:'#ff5d6c', ...pose}, monsters, doors, cage:Math.min(1, freed / .5), freed,
+    trail, fail:failAt, arrow:cageAt ? 0 : 1};
+}
 
 export function launchQuest(container, quest, callbacks) {return launchOrders(container, quest, callbacks, ORDERS);}
 export function launchOrders(container, quest, {onComplete, onExit}, setup) {
@@ -143,7 +202,7 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
   // The program: the main orders, the spell, the cursor (which list and where in it the next card goes) and any open picker.
   let main = [], spell = [], uid = 0, cursor = {ref:'main', index:0}, popover = null, clearArmed = 0;
   // The board: which hall is shown, the settled state, and the run being played.
-  let hall = 0, shown = null, play = null, passed = [], trail = [], failAt = null, badId = null, gone = [], doorAt = {}, cageAt = 0, leoFace = 1;
+  let hall = 0, shown = null, play = null, passed = [], trail = [], failAt = null, badId = null, gone = [], cageAt = 0, leoFace = 1;
   let overlay = '', exitCallback = null, modeBeforeExit = '', started = false, finished = false, disposed = false, newBest = false, touched = false;
   let W = 960, H = 540, dpr = 1, lastFrame = 0, frameId = 0, layer = null, layerKey = '', torches = [], fast = false;
   try {fast = localStorage.getItem(SPEED_KEY) === 'fast';} catch {}
@@ -202,6 +261,12 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
   const root = container.querySelector('.ro');
   const el = selector => root.querySelector(selector);
   const canvas = el('canvas'), ctx = canvas.getContext('2d');
+  const measure = frameMeter(canvas);
+  if (debug) {
+    const portrait = el('.ro-job img');
+    portrait.addEventListener('error', () => {portrait.src = 'assets/leo-knight.jpg';}, {once:true, signal:events.signal});
+    portrait.src = 'assets/jester/jester.png';
+  }
   const stage = el('.ro-stage'), cover = el('.ro-overlay'), panel = el('.ro-panel'), program = el('[data-program]');
   const message = el('[data-message]'), soundButton = el('[data-action="sound"]'), speedButton = el('[data-action="speed"]');
   const slots = [...root.querySelectorAll('.ro-slots i')];
@@ -428,7 +493,7 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
   // ---------- The board ----------
   function resetBoard(h = hall) {
     hall = h; play = null; shown = freshState(lay()); trail = [[shown.x, shown.y]]; failAt = null; badId = null;
-    gone = lay().monsters.map(() => 0); doorAt = {}; cageAt = 0; leoFace = DIRS[shown.dir][0] < 0 ? -1 : 1;
+    gone = lay().monsters.map(() => 0); cageAt = 0; leoFace = DIRS[shown.dir][0] < 0 ? -1 : 1;
     markRun(null); syncHalls(); syncTools();
     if (program.querySelector('.ro-bad')) renderProgram(true);
   }
@@ -473,7 +538,6 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
   // A frame starts: sounds, sparks and the cards lighting up.
   function begin(f) {
     markRun(f);
-    const v = view(), l = lay();
     if (f.type === 'loop') sound.tick();
     else if (f.type === 'cast') sound.spell();
     else if (f.type === 'check') f.yes ? sound.yes() : sound.no();
@@ -483,11 +547,8 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
     } else if (f.order === 'step') sound.step();
     else if (f.order === 'jump') sound.jump();
     else if (f.order === 'left' || f.order === 'right') sound.turn();
-    else if (f.order === 'swing') {
-      sound.swing();
-      const m = l.monsters[f.hit], p = feet(v, m.x, m.y);
-      fx.slashes.push({x:p.x, y:p.y - v.T * .4, angle:f.before.dir * Math.PI / 2 - .6, size:v.T * 1.1, age:0, life:.3});
-    } else if (f.order === 'open') sound.door();
+    else if (f.order === 'swing') sound.swing();
+    else if (f.order === 'open') sound.door();
   }
   // A frame ends: the board takes its new state.
   function settle(f) {
@@ -502,7 +563,6 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
       if (f.left === 0) {gone[f.hit] = now; sound.poof(); burst(p.x, p.y - v.T * .4, ['#fff4c2', '#d8d2ff', '#ffffff'], 16, false);}
       else fx.texts.push({x:p.x, y:p.y - v.T * 1.15, text:plural(f.left, 'more'), color:'#ffd044', size:Math.max(14, v.T * .28), age:0, life:.9});
     }
-    if (f.opened) doorAt[f.opened.join(',')] = now;
     if (before.dir !== shown.dir && DIRS[shown.dir][0]) leoFace = DIRS[shown.dir][0];
   }
   function endHall() {
@@ -804,7 +864,7 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
   }
 
   // ---------- Animation ----------
-  const view = () => boardView(W, H);
+  const view = () => boardView(W, H, lay());
   function step(dt) {
     if (clearArmed && performance.now() - clearArmed > 2500) {clearArmed = 0; syncTools();}
     if (play) {
@@ -826,7 +886,12 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
           const speed = (fast ? 2.6 : 1) * (play.once ? 1.2 : rampAt(play.fi));
           play.t += dt * speed;
           const d = durOf(f);
+          const previous = play.k;
           play.k = Math.min(1, play.t / d);
+          if (f.type === 'act' && f.hit != null && previous < contact && play.k >= contact && !reducedMotion.matches) {
+            const v = view(), m = lay().monsters[f.hit], p = feet(v, m.x, m.y);
+            fx.slashes.push({x:p.x, y:p.y - v.T * .4, angle:f.before.dir * Math.PI / 2 - .6, size:v.T * 1.1, age:0, life:.22});
+          }
           if (play.t >= d) {
             settle(f);
             if (f.type === 'act' && f.fail) {play.fi = play.res.frames.length; endHall();}
@@ -854,47 +919,11 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
     next();
     return true;
   }
-  // What the board shows right now.
   function look(t) {
-    const f = frame(), k = play && !play.paused && f ? play.k : 1, s = shown;
-    let x = s.x, y = s.y, angle = facingAngle(s.dir), hop = 0, squash = 0, flash = 0;
-    if (f && f.type === 'act' && play && !play.paused && k < 1 && !play.over) {
-      const b = f.before, a = f.state, e = ease(k), [dx, dy] = DIRS[b.dir];
-      if (f.fail) {
-        const reach = f.fail === 'air' || f.fail === 'nodoor' ? .14 : f.fail === 'nojump' ? .05 : .3;
-        const bump = Math.sin(Math.min(1, k * 1.6) * Math.PI) * reach;
-        x = b.x + dx * bump; y = b.y + dy * bump;
-        if (f.order === 'jump' && !reducedMotion.matches) hop = Math.sin(Math.min(1, k * 1.6) * Math.PI) * .25;
-        flash = k > .4 && f.fail !== 'air' ? (1 - k) * .9 : 0;
-      } else if (f.order === 'step' || f.order === 'jump') {
-        x = b.x + (a.x - b.x) * e; y = b.y + (a.y - b.y) * e;
-        if (!reducedMotion.matches) hop = f.order === 'jump' ? Math.sin(k * Math.PI) * .7 : Math.abs(Math.sin(k * Math.PI)) * .07;
-      } else if (f.order === 'left' || f.order === 'right') {
-        const from = facingAngle(b.dir), by = f.order === 'left' ? -Math.PI / 2 : Math.PI / 2;
-        angle = from + by * e; squash = Math.sin(k * Math.PI) * .06;
-      } else if (f.order === 'swing' || f.order === 'open') {
-        const lunge = Math.sin(k * Math.PI) * .16;
-        x = b.x + dx * lunge; y = b.y + dy * lunge;
-      }
-    }
-    const c = Math.cos(angle);
-    const face = c > .3 ? 1 : c < -.3 ? -1 : leoFace;
-    const monsters = lay().monsters.map((m, i) => {
-      const hp = s.hp[i];
-      let alpha = 1, dx = 0, mflash = 0, scale = 1;
-      if (hp <= 0) {
-        const since = t - (gone[i] || t - 10);
-        alpha = Math.max(0, 1 - since / .5); dx = (m.x >= s.x ? 1 : -1) * since * .9; scale = 1 + since * .3;
-      }
-      if (f && f.type === 'act' && f.order === 'swing' && f.hit === i && play && !play.over && k < 1) mflash = Math.sin(k * Math.PI) * .9;
-      return {alpha, dx, flash:mflash, hp, scale};
+    const k = play && !play.paused && !play.over ? play.k : 1;
+    return roomPose(lay(), shown, frame(), k, t, {
+      leoFace, gone, cageAt, quiet:reducedMotion.matches, trail:play ? trail : [], failAt:play?.over ? failAt : null
     });
-    const doors = {};
-    for (const key of s.open) doors[key] = Math.min(1, (t - (doorAt[key] ?? t - 10)) / .4);
-    const fid = f?.type === 'act' && f.order === 'open' && !f.fail && play && !play.over && k < 1 ? f.opened?.join(',') : null;
-    if (fid) doors[fid] = Math.min(1, k * 1.2);
-    return {leo:{x, y, angle, face, hop, squash, flash, tint:'#ff5d6c'}, monsters, doors, cage:cageAt ? Math.min(1, (t - cageAt) / .5) : 0, cheer:Boolean(cageAt), freed:cageAt ? t - cageAt : 0,
-      trail:play ? trail : [], fail:play?.over && failAt ? failAt : null, arrow:cageAt ? 0 : 1};
   }
   function draw(now) {
     const c = ctx;
@@ -908,10 +937,12 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
   }
   function tick(ms) {
     if (disposed) return;
+    const start = measure && performance.now();
     const now = ms / 1000, dt = lastFrame ? Math.min(.1, now - lastFrame) : 0;
     lastFrame = now;
     if (!document.querySelector('dialog[open]') && overlay !== 'exit') step(dt);
     draw(now);
+    measure?.(ms, start);
     frameId = requestAnimationFrame(tick);
   }
   function fit() {
@@ -927,7 +958,7 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
   root.addEventListener('keydown', event => {if (event.key.toLowerCase() === 'n' && !overlay && started && !event.ctrlKey && !event.metaKey && onceMore()) {event.preventDefault(); event.stopImmediatePropagation();}}, {capture:true, signal:events.signal});
   const observer = new ResizeObserver(fit);
   observer.observe(stage);
-  preload().then(() => {if (!disposed) draw(performance.now() / 1000);});
+  preload().then(() => {if (!disposed) {layerKey = ''; draw(performance.now() / 1000);}});
   document.fonts?.load('italic 900 40px "Barlow Condensed"').then(() => {if (!disposed) draw(performance.now() / 1000);}).catch(() => {});
   showSound(); showSpeed();
   openRoom(0);

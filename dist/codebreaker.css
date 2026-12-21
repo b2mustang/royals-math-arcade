@@ -64,6 +64,20 @@ button.cb-lantern:hover .cb-glass{border-color:#8ea4c8}
 .cb-small{padding:8px;gap:4px}
 .cb-small .cb-glass{width:30px;height:38px;border-radius:7px}
 .cb-small b{font-size:.85rem}
+.cb-brass .cb-glass{position:relative;background:#11182a;border-color:transparent;box-shadow:none}
+.cb-brass .cb-glass svg{display:none}
+.cb-brass .cb-glass::before,.cb-brass .cb-glass::after{content:"";position:absolute;inset:0;background:center/contain no-repeat url("assets/codebreaker/lantern-dark.png");pointer-events:none}
+.cb-brass .cb-glass::after{opacity:0;background-image:url("assets/codebreaker/lantern-lit.png")}
+.cb-brass .cb-lit .cb-glass{background:radial-gradient(ellipse at 50% 45%,#ffa22bc9,#ff972a38 55%,#11182a00 75%);box-shadow:0 0 18px #ffa51d45}
+.cb-brass .cb-lit .cb-glass::after{opacity:1}
+.cb-brass .cb-lit .cb-glass::before{opacity:0}
+.cb-brass button.cb-lantern:hover .cb-glass{border-color:#8ea4c8}
+@media(prefers-reduced-motion:no-preference){
+ .cb-brass .cb-glass::after,.cb-brass .cb-glass::before{transition:opacity .17s ease-out}
+ .cb-brass .cb-lit .cb-glass::after{animation:cb-ember 1.65s ease-in-out infinite}
+ .cb-brass .cb-lantern:nth-child(2n) .cb-glass::after{animation-delay:-.7s}
+ @keyframes cb-ember{0%,47%,100%{filter:brightness(1)}28%,65%{filter:brightness(1.16)}84%{filter:brightness(1.06)}}
+}
 .cb-sum{margin:0;font-weight:800;color:#dfe6f4;min-height:1.4em;font-variant-numeric:tabular-nums}
 .cb-word{display:flex;gap:6px}
 .cb-word span{display:grid;place-items:center;width:44px;height:50px;border-radius:8px;border:2px solid #445271;background:#1f2a42;font:italic 900 1.8rem/1 var(--display)}
@@ -155,4 +169,4 @@ button.cb-tile:hover{outline:2px solid #8ea4c8;outline-offset:1px}
  .cb-letters{grid-template-columns:repeat(7,minmax(0,1fr))}
  .cb-pad{grid-template-columns:repeat(3,58px)}
 }
-@media(prefers-reduced-motion:reduce){.cb-hung,.cb-hint,.cb-tile.cb-hint{animation:none}.cb-w-inner{transition:none}}
+@media(prefers-reduced-motion:reduce){.cb-hung,.cb-hint,.cb-tile.cb-hint{animation:none}.cb-w-inner,.cb-glass{transition:none}}

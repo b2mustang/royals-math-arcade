@@ -208,6 +208,18 @@
       "jobId": "ed2ae535-54da-42d2-bf1e-8a45a70c82ed",
       "seed": 13051
     },
+    "52": {
+      "jobId": "e9f9efdd-7fb5-4a97-b660-4f5585a974c0",
+      "seed": 70052
+    },
+    "53": {
+      "jobId": "017bf37b-2962-46c5-be3f-eb015ff81b37",
+      "seed": 70053
+    },
+    "54": {
+      "jobId": "e622ce11-23a3-487e-a613-a32c28e65864",
+      "seed": 79058
+    },
     "55": {
       "jobId": "a65fe6ee-3b36-43f1-8553-a8121ab36831",
       "seed": 60055
@@ -219,6 +231,18 @@
     "57": {
       "jobId": "1ebac21d-43be-4907-b724-5a8647deead3",
       "seed": 13057
+    },
+    "58": {
+      "jobId": "df36620a-a719-429d-acd8-da81d0ec08f1",
+      "seed": 70052
+    },
+    "59": {
+      "jobId": "12004310-4829-49fe-86dc-c45f57ed76c1",
+      "seed": 70059
+    },
+    "60": {
+      "jobId": "4fa59bae-2799-4475-b314-2f990546543b",
+      "seed": 79058
     },
     "61": {
       "jobId": "2b5bb047-e400-45f0-9920-b88e40608783",
@@ -232,6 +256,18 @@
       "jobId": "fcdb7a71-1513-4a3c-a4d7-7b350bc2bcc2",
       "seed": 13063
     },
+    "64": {
+      "jobId": "5fb92fa3-9b3d-4ad6-964e-8431620b86e7",
+      "seed": 70052
+    },
+    "65": {
+      "jobId": "fcea5ffa-d1f6-434d-bb1e-9504a9837980",
+      "seed": 70065
+    },
+    "66": {
+      "jobId": "18ad1feb-0bda-4b16-be81-1ac44a85cc33",
+      "seed": 79058
+    },
     "67": {
       "jobId": "95fe8602-a682-4db9-bfd9-01e4fe2e68a8",
       "seed": 60067
@@ -243,6 +279,18 @@
     "69": {
       "jobId": "838d9ebb-8446-435c-92f0-e797f98bf8e9",
       "seed": 13069
+    },
+    "70": {
+      "jobId": "d576da86-7419-4f57-a459-0da10c1c6c4f",
+      "seed": 81678
+    },
+    "71": {
+      "jobId": "b59cd3da-ca27-4013-87e0-f5fe366ad544",
+      "seed": 70071
+    },
+    "72": {
+      "jobId": "f40b9cb9-0e27-4643-9ed5-efbce358cb95",
+      "seed": 79058
     },
     "73": {
       "jobId": "67561734-a432-4a0b-a40c-2b22687b98da",
@@ -256,6 +304,22 @@
       "jobId": "faca5922-ffea-493c-8035-461a80fd8928",
       "seed": 13075
     },
+    "76": {
+      "jobId": "9336ec01-b3c8-454f-8194-0f6a03829f40",
+      "seed": 70076
+    },
+    "77": {
+      "jobId": "8ab38e80-6e5b-4cf6-a8e6-45a3b57d734c",
+      "seed": 70077
+    },
+    "78": {
+      "jobId": "b86c4bdc-0914-46a0-87f4-68c03424c0de",
+      "seed": 79058
+    },
+    "79": {
+      "jobId": "06aaae18-b98a-4f90-b40a-4a59d2ec6006",
+      "seed": 70079
+    },
     "80": {
       "jobId": "8472410e-3ea2-42e0-8560-ce4dc02c868e",
       "seed": 60080
@@ -267,6 +331,30 @@
     "82": {
       "jobId": "a9d7c99a-2e16-408c-bc53-c797384a8711",
       "seed": 13082
+    },
+    "83": {
+      "jobId": "174bbb72-5028-4f6e-b5a9-447510c8aaef",
+      "seed": 70083
+    },
+    "84": {
+      "jobId": "57c9edef-1aaf-40d5-b06d-49f0c4a896eb",
+      "seed": 70084
+    },
+    "85": {
+      "jobId": "55803b9d-681b-4b49-b45e-d41701af19a8",
+      "seed": 79058
+    },
+    "86": {
+      "jobId": "896624d2-5ded-4352-9dac-dcf38ccddf6a",
+      "seed": 82543
+    },
+    "87": {
+      "jobId": "e4bd736d-d337-4360-a6d1-e9ef9ba3ded9",
+      "seed": 70087
+    },
+    "88": {
+      "jobId": "79b6c2fb-b72d-464c-91d2-ed2c5e231bb0",
+      "seed": 70088
     },
     "89": {
       "jobId": "a779640c-9d7e-40cb-98f7-544269cf74c4",
@@ -280,6 +368,30 @@
       "jobId": "1bd0dc5b-68f4-47bd-b99a-af048b91d417",
       "seed": 13091
     },
+    "92": {
+      "jobId": "8e828901-790e-4f26-bb54-0301a58cf204",
+      "seed": 70092
+    },
+    "93": {
+      "jobId": "034768e4-4474-4c7b-983f-194feaf6df82",
+      "seed": 70093
+    },
+    "94": {
+      "jobId": "a8ece42f-36d7-4300-8c2a-60357373f41e",
+      "seed": 79058
+    },
+    "95": {
+      "jobId": "971085b0-ac8b-47eb-8729-5b7b2299094b",
+      "seed": 70095
+    },
+    "96": {
+      "jobId": "6140edf4-8b01-4c57-8293-f4eb31341446",
+      "seed": 71297
+    },
+    "97": {
+      "jobId": "ec17dfeb-5837-479e-a201-a3deded03912",
+      "seed": 47659
+    },
     "98": {
       "jobId": "2c246985-052b-473e-a0a7-1e1599ff1679",
       "seed": 60098
@@ -291,6 +403,26 @@
     "100": {
       "jobId": "6c4ce379-b47c-43c4-b33a-3d4ea3512c9b",
       "seed": 13100
+    },
+    "101": {
+      "jobId": "f5af6c09-ed4e-4b67-baa7-4d2b5fa5b51c",
+      "seed": 70101
+    },
+    "102": {
+      "jobId": "e451c780-0d94-4f48-bdd7-79bf2826bfa4",
+      "seed": 70102
+    },
+    "103": {
+      "jobId": "bfe65e0c-68f5-498d-9aaa-fb539d1dc8e8",
+      "seed": 79058
+    },
+    "104": {
+      "jobId": "c052cde5-e6c6-47cb-aa55-5eeef4cb8bb4",
+      "seed": 70434
+    },
+    "105": {
+      "jobId": "27f357dd-6905-4f6b-8097-51cd28fc8647",
+      "seed": 72543
     },
     "106": {
       "jobId": "1f0eccbb-cac9-4a3f-9835-57909975e1b9",
@@ -359,6 +491,38 @@
     "130": {
       "jobId": "4c4c11f7-b730-4949-8cb5-a33df8c879e9",
       "seed": 8897
+    },
+    "133": {
+      "jobId": "798c51c3-882b-4187-a259-63b9f52414f5",
+      "seed": 15223
+    },
+    "134": {
+      "jobId": "ce9512d3-7f5e-4c97-a47a-8e0bcdbf9483",
+      "seed": 15224
+    },
+    "135": {
+      "jobId": "848c59ad-8626-4858-814d-1752d29ada5f",
+      "seed": 15225
+    },
+    "136": {
+      "jobId": "221c10c2-ed7d-4620-b17b-287f008b9063",
+      "seed": 15226
+    },
+    "137": {
+      "jobId": "eb355db9-940c-4ca5-9657-3a82f3f68c41",
+      "seed": 15227
+    },
+    "138": {
+      "jobId": "ae5320c1-a6e2-4007-8efe-3035d338fa3f",
+      "seed": 15228
+    },
+    "139": {
+      "jobId": "2b71e312-5766-496b-9f20-5d6817793440",
+      "seed": 15229
+    },
+    "140": {
+      "jobId": "75e823fb-ffce-47a0-b44c-f4dc605ddaa0",
+      "seed": 15230
     }
   },
   "otherTakes": [
@@ -409,6 +573,26 @@
     {
       "jobId": "36df0d15-9481-45e6-95bc-41c8c6d4e06c",
       "subject": "One (empty golden birdcage:1.3) with only five widely spaced thin vertical straight gold bars, golden top and bottom rim"
+    },
+    {
+      "jobId": "ad7ee2ff-31fd-4493-bc25-ee4219880b29",
+      "subject": "One flat royal blue medieval vertical banner, simple embroidered golden crown on plain blue cloth shield with gold trim"
+    },
+    {
+      "jobId": "c790472a-4fdd-49e3-ac94-4ea574c2c73f",
+      "subject": "Single narrow cluster of jagged tall luminous cyan quartz crystals growing from a little rock, long sparkling gemstone facets"
+    },
+    {
+      "jobId": "5041f3fc-31f6-429b-8863-b88cb8f83c97",
+      "subject": "One open old storybook with blank cream pages raised up like wings, dark red leather binding with golden corners"
+    },
+    {
+      "jobId": "5a788788-3188-4c5a-b60a-54acd22955a0",
+      "subject": "Stack of three leather books leaning slightly, red blue and green covers"
+    },
+    {
+      "jobId": "67e0c70c-9752-4e90-85c6-ef266ddcb2ae",
+      "subject": "Single dark bronze cog with nine broad teeth, solid round face with a circular central hole"
     },
     {
       "jobId": "dc7ae63c-f5d7-437c-8736-45fb9037064e",
@@ -465,6 +649,18 @@
     {
       "jobId": "244993d2-3afd-493f-bb7b-0b61b0d06b40",
       "subject": "(a single long deep crimson red brick wall:1.4), crenelated fantasy medieval castle rampart"
+    },
+    {
+      "jobId": "5c489530-7166-42a7-949e-35a1986e15d0",
+      "subject": "One brass cogwheel shaped like an industrial gear with sixteen large square chunky teeth and six stout spokes, round brass hub"
+    },
+    {
+      "jobId": "1822ad5e-a526-4e10-a8aa-83e6b7f50da4",
+      "subject": "Medieval wall mounted flaming torch, black iron stand with orange fire rising from top"
+    },
+    {
+      "jobId": "98ecf073-ae24-4c0a-b7f9-a934be1d1bc4",
+      "subject": "Single small (bronze gear cog icon:1.3) eight chunky teeth, flat copper disc with one small round hole"
     }
   ]
 }

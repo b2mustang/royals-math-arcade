@@ -1,0 +1,150 @@
+{
+  "project": "Royals Math Arcade",
+  "projectId": "4afbba41-0b40-4d14-9ac3-fb03db2250b8",
+  "preset": "local-core-pack:sdxl-refiner",
+  "backend": "local",
+  "steps": 21,
+  "notes": "Sources in the SimpliGen gallery. Game exports use selected crops, color balancing, edge matching, transparency masks and scaling. See art-manifest-batch-2.json for file names.",
+  "assets": {
+    "141": {
+      "jobId": "92f74490-22ca-4fd0-af9d-c2c321445136",
+      "seed": 91541,
+      "prompt": "Top down mown lawn, bright apple green short grass with faint lime mowing stripes, sparse tiny tufts, simple low contrast, seamless repeating texture, orthographic overhead flat view, edge to edge, uniform light, painted cartoon fantasy game texture, simple shapes"
+    },
+    "142": {
+      "jobId": "34f6b898-349a-440b-ae80-d680c42bb962",
+      "seed": 91542,
+      "prompt": "Top down forest green meadow grass scattered with clover leaves and a few tiny golden and white daisies, lush dark green, seamless repeating texture, orthographic overhead flat view, edge to edge, uniform light, painted cartoon fantasy game texture, simple shapes"
+    },
+    "143": {
+      "jobId": "25b22f6d-31a3-46a8-9130-bc15c7eed380",
+      "seed": 91543,
+      "prompt": "Top down sandy tan packed dirt road with scattered small brown pebbles and faint horizontal wheel ruts, flat sandy ochre, seamless repeating texture, orthographic overhead flat view, edge to edge, uniform light, painted cartoon fantasy game texture, simple shapes"
+    },
+    "144": {
+      "jobId": "240a11a1-6a05-4b65-925c-2ab7fd393ceb",
+      "seed": 91618,
+      "prompt": "Single round ball of green leaves, spherical lush bright green boxwood bush, dense thick clumps of green foliage, directly overhead, round canopy, isolated, simple mobile icon, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "145": {
+      "jobId": "178d15fe-46cc-4648-8869-e40a0afe7c53",
+      "seed": 91602,
+      "prompt": "A single large rounded grey stone, simple irregular shape, angular facets, small patch of moss on one side, clean simple mobile game sprite, steep view from above, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "146": {
+      "jobId": "0bbc9934-7e5c-4f29-a534-0c45bf4cde5c",
+      "seed": 91622,
+      "prompt": "A single horizontal wood fence panel, two straight warm brown parallel rails, short square timber posts on either side, flat simple side view, wide wooden barrier, outlined sprite, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "147": {
+      "jobId": "2d82ebae-7c4b-46ef-9ece-cb3c4e45a62a",
+      "seed": 91547,
+      "prompt": "One long horizontal gray stone garden wall segment made of three light grey rectangular capstones side by side, dark mortar, top down orthographic map piece, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "148": {
+      "jobId": "82caafa5-45cf-44f9-9e40-18a19b0bafcc",
+      "seed": 91548,
+      "prompt": "One square flat beveled lavender gray stone block capstone tile, rounded chipped edges, straight on flat view, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "149": {
+      "jobId": "721500a1-367e-4d0f-8bfe-808d4212ad2c",
+      "seed": 91549,
+      "prompt": "Pale cream sandstone slab with a subtle dust of white flour, warm beige softly mottled stone, seamless repeating texture, orthographic overhead flat view, edge to edge, uniform light, painted cartoon fantasy game texture, simple shapes"
+    },
+    "150": {
+      "jobId": "a102e839-fd83-43fa-9dc6-3b52200e1048",
+      "seed": 91550,
+      "prompt": "Light blue gray slate stone surface, subtle wet sheen, pale blue quartz glints, seamless repeating texture, orthographic overhead flat view, edge to edge, uniform light, painted cartoon fantasy game texture, simple shapes"
+    },
+    "151": {
+      "jobId": "8fb04ada-0577-4ce1-86d6-44c48b5d6c67",
+      "seed": 91551,
+      "prompt": "Dusty rose pink glazed ceramic surface with faint woven linen pattern, seamless repeating texture, orthographic overhead flat view, edge to edge, uniform light, painted cartoon fantasy game texture, simple shapes"
+    },
+    "152": {
+      "jobId": "f98a80a0-6e1e-41c6-a9ed-2fb3c90f2c79",
+      "seed": 91616,
+      "prompt": "A single flat pale honey yellow ochre mineral surface, smooth sandstone subtle flecks, warm softly mottled detail, hand painted, seamless repeating texture, orthographic overhead flat view, edge to edge, uniform light, painted cartoon fantasy game texture, simple shapes"
+    },
+    "153": {
+      "jobId": "3d6d1157-1909-4677-9455-2c333e1a7cd4",
+      "seed": 91617,
+      "prompt": "Flat warm light orange clay surface, smooth baked clay, faint rough brushstrokes, fine speckles, softly mottled surface, seamless repeating texture, orthographic overhead flat view, edge to edge, uniform light, painted cartoon fantasy game texture, simple shapes"
+    },
+    "154": {
+      "jobId": "df2c7a22-40db-4f44-9986-83594f8ed02b",
+      "seed": 91554,
+      "prompt": "Fine raked golden sand, subtle rake lines in pale sand, small pebbles, seamless repeating texture, orthographic overhead flat view, edge to edge, uniform light, painted cartoon fantasy game texture, simple shapes"
+    },
+    "155": {
+      "jobId": "bfc032ec-1e99-4ac6-9e5c-0e700d942db8",
+      "seed": 91555,
+      "prompt": "Bright pink yellow purple white and orange daisy flowers in four large clusters, lush dark green leaves, dense square flower garden bed, stylized bold shapes, seamless repeating texture, orthographic overhead flat view, edge to edge, uniform light, painted cartoon fantasy game texture, simple shapes"
+    },
+    "156": {
+      "jobId": "8e28478e-bb6e-4b96-87a9-0f0bfd171ead",
+      "seed": 91556,
+      "prompt": "Sunlit spring green grass with sparse short tufts of loose straw, tiny yellow hay sprigs, light apple green lawn, seamless repeating texture, orthographic overhead flat view, edge to edge, uniform light, painted cartoon fantasy game texture, simple shapes"
+    },
+    "157": {
+      "jobId": "c1fef36a-05c3-4697-b256-3c5e1b2ae285",
+      "seed": 91603,
+      "prompt": "(Side view:1.4) of one white woolly sheep walking to the right, black face in profile, little black legs, tiny ears, cute smile, from above, full body, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "158": {
+      "jobId": "08061e75-7953-4c26-9739-33b76a7526af",
+      "seed": 91604,
+      "prompt": "(Side view:1.4) of one little ivory goat walking to the right in profile, small curved horns, little beard, beige spots, smiling, full body, from above, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "159": {
+      "jobId": "5103c426-7f13-4651-8a37-bdb95eab4669",
+      "seed": 91605,
+      "prompt": "(Side view:1.4) of a single cute round pink piglet walking to the right, curly tail, in profile, one eye visible, from above, full body, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "160": {
+      "jobId": "01dc5f8e-7ede-47d5-9df5-57f8db9118e8",
+      "seed": 91619,
+      "prompt": "Cute chubby white domestic goose in profile waddling right, long neck, smiling orange beak and two orange webbed feet, small folded wings, cartoon animal full body side view, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "161": {
+      "jobId": "d8869b21-67b7-4505-8551-39731c4af5ea",
+      "seed": 91607,
+      "prompt": "(Side view:1.4) cute short stocky chestnut brown pony standing in profile facing right, dark brown mane and tail, big head, short legs, smiling, full body, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "162": {
+      "jobId": "5ad03572-c140-47d4-b0bd-25e9bc99c879",
+      "seed": 91562,
+      "prompt": "Small wicker basket full of golden crusty scored bread loaves, steep three quarter view from above, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "163": {
+      "jobId": "5142679a-5f56-41d1-98eb-ff420560e2e3",
+      "seed": 91608,
+      "prompt": "Cartoon icon of wooden fish box containing shiny blue fish on ice, single container viewed from above, bold black line art, vector sticker, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "164": {
+      "jobId": "9c91f555-619f-43cc-b3ca-1a371eb5c999",
+      "seed": 91609,
+      "prompt": "Single neat folded stack of three colorful towels, red towel on top, blue towel, green towel underneath, soft folds, isometric item icon, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "165": {
+      "jobId": "560446fb-4476-47df-b191-f9aea9ed5b95",
+      "seed": 91610,
+      "prompt": "One small box of red apples icon, complete simple brown wooden crate, four shiny red apples inside, angled view from above, cartoon sticker surrounded by white empty space, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "166": {
+      "jobId": "60fffa37-453e-48a4-9f87-7e38e33811ba",
+      "seed": 91620,
+      "prompt": "One large round orange terracotta jar next to one tiny clay jug, brown earthenware, fantasy game inventory item, pottery icon, overhead angled view, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "167": {
+      "jobId": "41ece4ca-7f52-4b0e-ad28-a0a835994e30",
+      "seed": 91612,
+      "prompt": "Birds eye view of one little round stone fountain, clear blue sparkling water in circular shallow grey stone pool with small water jet in middle, game icon, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "170": {
+      "jobId": "eb9d1719-a1c0-4666-b06a-3da20a92e5a7",
+      "seed": 91570,
+      "prompt": "Moonlit grassy meadow, wide open empty dark green field in foreground, distant dark silhouettes of pine forest on horizon, thin drifting mist, deep midnight blue starry sky with bright full moon in upper right, peaceful fairy tale landscape, panoramic, polished fantasy game illustration, vibrant cartoon cel shading, atmospheric depth"
+    }
+  }
+}

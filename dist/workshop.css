@@ -40,8 +40,25 @@
 .ws-tile.ws-stuck svg{animation:ws-shake .4s 2}
 .ws-tile.ws-stuck small{color:#ff8a98}
 @keyframes ws-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.ws-mover{position:absolute;top:4px;margin-top:calc(25% / var(--n));left:calc(var(--p,0) * 100% / var(--n));width:calc(100% / var(--n));transition:left .5s ease-in-out;pointer-events:none}
+.ws-mover{position:absolute;top:4px;margin-top:calc(25% / var(--n));left:0;width:calc(100% / var(--n));aspect-ratio:1;transform:translateX(calc(var(--p,0) * 100%));transition:transform .5s ease-in-out;pointer-events:none}
 .qs .ws-mover svg{display:block;width:100%;height:auto}
+.ws-mover img{display:block;position:absolute;bottom:17.5%;left:16%;width:68%;height:62%;object-fit:contain;object-position:center bottom;transform:scaleX(-1);transform-origin:50% 100%}
+.ws-lamb.ws-home img{width:48%;height:44%;left:26%}
+.ws-wolf img{left:-10%;height:58%;bottom:16%}
+.ws-lamb.ws-paired img{left:42%;width:56%}
+@media(prefers-reduced-motion:no-preference){
+ .ws-lamb img{transition:left .25s ease-out,width .25s ease-out,height .25s ease-out}
+ .ws-lamb.ws-hop img{animation:ws-leap .5s both}
+ .ws-wolf.ws-chase img{animation:ws-bound .2s ease-in-out 4}
+ @keyframes ws-leap{
+  0%,100%{transform:scaleX(-1)}
+  12%,88%{transform:scale(-1.04,.91)}
+  35%{transform:translateY(-19%) rotate(-7deg) scale(-.98,1.04)}
+  50%{transform:translateY(-23%) scaleX(-1)}
+  72%{transform:translateY(-12%) rotate(6deg) scaleX(-1)}
+ }
+ @keyframes ws-bound{0%,100%{transform:scaleX(-1)}50%{transform:translateY(-12%) rotate(5deg) scaleX(-1)}}
+}
 .ws-jump{transition:none}
 .ws-lamb{z-index:2}
 .ws-lamb.ws-hop svg{animation:ws-hop .45s ease-in-out}

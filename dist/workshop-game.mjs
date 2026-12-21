@@ -1,4 +1,5 @@
 import {launchShell, svg, plural} from './quest-shell.mjs';
+import {loadPainting} from './painted-art.mjs';
 import {CHAPTERS, GATES, EVENT, CHECK, PARTS, actionText, waitText, run, rulesFor, chosen} from './workshop-engine.mjs';
 
 // The Clockwork Workshop: a coding game about events. Fill in rules like "When plate 1 is pressed → open the red
@@ -88,10 +89,23 @@ function mountMachine(host, level, api) {
     '<ol class="ws-rules"></ol>'+
     '<div class="qs-go"><button type="button" class="button gold" data-ws="start">'+svg(GEAR)+' Start</button></div></div>';
   const lamb = host.querySelector('[data-lamb]'), wolfEl = host.querySelector('[data-wolf]');
+  // Show the original SVG until the painting is decoded, including on a slow connection.
+  function dress(actor, path) {
+    if (!actor) return;
+    loadPainting(path).then(image => {
+      if (!image || !actor.isConnected) return;
+      const sprite = image.cloneNode();
+      sprite.alt = '';
+      actor.replaceChildren(sprite);
+    });
+  }
+  dress(lamb, 'keys/lamb-stand.png');
+  dress(wolfEl, 'climb/monsters/wolf.png');
   const restart = (el, cls) => {el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);};
   function paint(f, jump = false) {
-    if (jump) {lamb.classList.add('ws-jump'); wolfEl?.classList.add('ws-jump');}
+    if (jump) {lamb.classList.add('ws-jump'); wolfEl?.classList.add('ws-jump'); wolfEl?.classList.remove('ws-chase');}
     lamb.style.setProperty('--p', f.p);
+    lamb.classList.toggle('ws-paired', Boolean(wolfEl) && f.p === 0);
     lamb.classList.toggle('ws-home', f.p === L - 1);
     if (jump) {wolfEl?.style.setProperty('--p', 0); void lamb.offsetWidth; lamb.classList.remove('ws-jump'); wolfEl?.classList.remove('ws-jump');}
     host.querySelector('[data-tick]').textContent = f.t;
@@ -188,6 +202,7 @@ function mountMachine(host, level, api) {
     };
     if (!wolfEl) {go(); return;}
     api.sound.whoosh();
+    restart(wolfEl, 'ws-chase');
     wolfEl.style.setProperty('--p', wolfStop(last));
     timer = setTimeout(go, api.reduced ? 150 : 900);
   }

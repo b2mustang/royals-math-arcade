@@ -6,6 +6,7 @@
 import {START} from './climb-engine.mjs';
 import {drawSprite} from './climb-sprites.mjs';
 import {cover, loadPainting, painting} from './painted-art.mjs';
+import {prepareScenery, lampGlow, drawPost, drawCog, drawFlyingBook} from './climb-scenery.mjs';
 export const H = 720;
 const FONT = '"Barlow Condensed", Impact, "Arial Narrow", sans-serif';
 const INK = '#1c1630';
@@ -308,6 +309,10 @@ function frostCap(c, t, P, fog, seed, T, R, B, L, bare) {
   const snow = mix(SNOW, t.abyss[1], fog * .85);
   if (!bare) frostTop(c, P, fog, seed, T, R, B, L, snow);
   const lip = P * .07, ice = mix('#d9f2ff', t.abyss[1], fog * .85);
+  if (t.art?.icicles) {
+    fringe(c, t.art.icicles, L, B, R, P * .052, P * .177, fog);
+    return;
+  }
   icicles(c, L, B, P, lip, seed, ice);
   icicles(c, B, R, P, lip, seed + 7, ice);
 }
@@ -330,11 +335,12 @@ function frostTop(c, P, fog, seed, T, R, B, L, snow) {
   c.restore();
 }
 // A crypt chute's ice: a glossy sheet over the whole platform top, with bright streaks and a crack.
-function iceSheet(c, P, T, R, B, L) {
+function iceSheet(c, P, T, R, B, L, ice) {
   const g = c.createLinearGradient(L[0], T[1], R[0], B[1]);
   g.addColorStop(0, '#e6f8ff'); g.addColorStop(.5, '#a9dcf6'); g.addColorStop(1, '#7cbfe6');
   poly(c, [T, R, B, L]); c.fillStyle = g; c.fill();
   c.save(); c.clip();
+  texture(c, ice, T, R, L, .74);
   c.strokeStyle = '#ffffffb0'; c.lineCap = 'round';
   for (const [f, w] of [[.3, .03], [.42, .015], [.62, .022]]) {
     const a = lerp(L, T, f), b = lerp(B, R, f);
@@ -348,6 +354,12 @@ function iceSheet(c, P, T, R, B, L) {
 }
 // A stone coffin lying on a background platform of the crypt, its lid crusted with snow.
 function coffin(c, t, x, y, P, fog) {
+  if (t.art?.coffin) {
+    c.save(); c.globalAlpha *= 1 - fog * .85;
+    c.drawImage(t.art.coffin, x - P * .4, y - P * .32, P * .8, P * .47);
+    c.restore();
+    return;
+  }
   const k = shade(t, fog), a = P * .26, b = P * .12, h = P * .16, U = [1, .5], V = [1, -.5];
   const at = (u, v, z) => [x + U[0] * u + V[0] * v, y + U[1] * u + V[1] * v - z];
   const lw = Math.max(1, P * .015);
@@ -586,6 +598,13 @@ function vineStrand(c, x, y, len, P, moss, seed) {
   c.globalAlpha = 1;
 }
 // Moss on a temple platform's floor, and vines hanging over its front edges.
+// Shear the upper border along the diamond while leaving the hanging tips vertical.
+function fringe(c, img, L, B, R, offset, height, fog) {
+  for (const [a, b] of [[L, B], [B, R]]) {
+    const top = down(a, offset);
+    texture(c, img, top, down(b, offset), down(top, height), 1 - fog * .8);
+  }
+}
 function overgrow(c, t, P, fog, seed, T, R, B, L) {
   const moss = MOSS.map(m => mix(m, t.abyss[1], fog * .9));
   c.save(); poly(c, [T, R, B, L]); c.clip();
@@ -599,7 +618,8 @@ function overgrow(c, t, P, fog, seed, T, R, B, L) {
     }
   }
   c.restore();
-  const strands = 2 + Math.floor(wave(seed * 3.7) * 3);
+  if (t.art?.vines) fringe(c, t.art.vines, L, B, R, -.012 * P, .36 * P, fog);
+  const strands = t.art?.vines ? 1 : 2 + Math.floor(wave(seed * 3.7) * 3);
   for (let i = 0; i < strands; i++) {
     const f = .12 + wave(seed + i * 9.1) * .76, top = wave(seed + i * 6.7) < .5 ? lerp(L, B, f) : lerp(B, R, f);
     vineStrand(c, top[0], top[1] + P * .03, P * (.3 + wave(seed + i * 3.3) * .8), P, moss, seed + i);
@@ -686,7 +706,7 @@ function platform(c, t, s, P, fog = 0) {
   poly(c, [T, R, B, L]); c.stroke();
   c.globalAlpha = 1;
   if (t.moss) overgrow(c, t, P, fog, seed, T, R, B, L);
-  if (s.ice) iceSheet(c, P, T, R, B, L);
+  if (s.ice) iceSheet(c, P, T, R, B, L, t.art?.ice);
   if (t.frost) frostCap(c, t, P, fog, seed, T, R, B, L, s.ice);
 }
 function pillar(c, t, x, y, h, P, fog = 0) {
@@ -791,6 +811,7 @@ function stair(c, t, lo, hi, P, fog = 0) {
     const g = c.createLinearGradient(S[0], S[1], E[0], E[1]);
     g.addColorStop(0, '#93cdeef0'); g.addColorStop(1, '#e2f6fff0');
     c.fillStyle = g; c.fill(); c.strokeStyle = '#ffffff'; c.lineWidth = lw; c.stroke();
+    texture(c, t.art?.ice, at(0, -w, z0), at(bend, -w, rise), at(0, w, z0), .63);
     c.strokeStyle = '#ffffffb8'; c.lineWidth = P * .025; c.lineCap = 'round';
     c.beginPath(); c.moveTo(...at(.12, -w * .3, rise * (.12 + 1 / n))); c.lineTo(...at(.62, -w * .3, rise * (.62 + 1 / n))); c.stroke();
     c.lineWidth = P * .012;
@@ -811,6 +832,17 @@ function bossWalls(c, t, s, P) {
       poly(c, [p0, p1, down(p1, -P * .1), down(p0, -P * .1)]); c.fillStyle = color; c.fill(); c.stroke();
     }
     // A banner in the middle of the wall.
+    if (t.art?.banner) {
+      // The stairs meet both sides halfway along. Hang the cloth on the exposed
+      // stone at the front corner, keeping its top bar parallel to the lip.
+      const side = a === L ? -1 : 1, insetX = hw * .166, x = s.x + side * insetX;
+      const y = s.y + hh - insetX / 2 + P * .06, width = P * .22;
+      c.save();
+      c.transform(1, -side * .5, 0, 1, x, y);
+      c.drawImage(t.art.banner, -width / 2, 0, width, width * 2);
+      c.restore();
+      continue;
+    }
     const m0 = lerp(a, b, .42), m1 = lerp(a, b, .58), drop = P * .42;
     poly(c, [down(m0, -height * .95), down(m1, -height * .95), down(m1, -height * .95 + drop), lerp(down(m0, -height * .95 + drop * .8), down(m1, -height * .95 + drop * .8), .5), down(m0, -height * .95 + drop)]);
     c.fillStyle = t.banner; c.fill(); ink(c, Math.max(1.5, P * .02)); c.stroke();
@@ -820,11 +852,10 @@ function bossWalls(c, t, s, P) {
 // Two layers: the far dark with its huge pillars (bigger than the view, so it can drift slowly as the camera moves)
 // and the map itself. A big castle is painted at a lower resolution, keeping the picture within what phones can hold.
 const MAX_PIXELS = 9e6;
-const scenery = ['1-training-tower', '2-sunset-spires', '3-dragon-keep', '4-crystal-mines',
-  '5-mossy-temple', '6-frozen-crypt', '7-sunken-library', '8-clockwork-tower'];
 export function paintBackdrop(tower, lay, castle, scale) {
-  const t = {...THEMES[castle]}, P = lay.P;
-  const folder = 'climb/castles/' + scenery[castle] + '/';
+  const {backdrop, art, pending} = prepareScenery(castle);
+  const t = {...THEMES[castle], art}, P = lay.P;
+  const glow = lampGlow(lay);
   const farW = lay.width + (lay.mapW - lay.width) * .25, farH = H + (lay.mapH - H) * .25;
   const far = document.createElement('canvas');
   far.width = Math.ceil(farW * scale); far.height = Math.ceil(farH * scale);
@@ -832,7 +863,7 @@ export function paintBackdrop(tower, lay, castle, scale) {
   f.scale(scale, scale);
   abyss(f, t, farW, farH, P, lay.seed);
   // Each layer belongs to just this tower. An old decode must never paint over the next tower.
-  loadPainting(folder + 'backdrop.jpg').then(img => {
+  const skyReady = loadPainting(backdrop).then(img => {
     if (!img || !far.width) return;
     f.save();
     f.globalAlpha = .85;
@@ -851,20 +882,29 @@ export function paintBackdrop(tower, lay, castle, scale) {
   const c = map.getContext('2d');
   c.scale(mapScale, mapScale);
   c.imageSmoothingQuality = 'medium';
+  const post = (x, y, h, torch, fog = 0) => {
+    if (drawPost(c, art, x, y, h, P, torch, fog)) return;
+    if (!torch && t.crystals) cluster(c, t, x, y, h * .85, P, fog);
+    else if (!torch && t.books) bookStack(c, t, x, y, h * .65, P, fog);
+    else if (!torch && t.gears) pipe(c, t, x, y, h, P, fog);
+    else pillar(c, t, x, y, h, P, fog);
+  };
   // Paint back to front: higher levels are further away. A stair sits between the two levels it joins.
   const items = [];
   for (const d of lay.decor) items.push({level:d.level, draw:() => {
     platform(c, t, d, P, d.fog);
-    if (d.pillar) (t.crystals ? cluster(c, t, d.x, d.y - d.half * P * .8, d.pillar * .85, P, d.fog)
-      : t.books ? bookStack(c, t, d.x, d.y - d.half * P * .8, d.pillar * .7, P, d.fog)
-      : t.gears ? pipe(c, t, d.x, d.y - d.half * P * .8, d.pillar, P, d.fog) : pillar(c, t, d.x, d.y - d.half * P * .8, d.pillar, P, d.fog));
+    if (d.pillar) post(d.x, d.y - d.half * P * .8, d.pillar, false, d.fog);
+    else if (t.books && art.stack) {
+      c.save(); c.globalAlpha *= 1 - d.fog * .85;
+      c.drawImage(art.stack, d.x - P * .24, d.y - P * .38, P * .48, P * .48);
+      c.restore();
+    }
     else if (t.frost && wave(d.x * .37 + d.y * .11) > .4) coffin(c, t, d.x, d.y, P, d.fog);
   }});
   for (const s of Object.values(lay.spots)) items.push({level:s.level, draw:() => {
     platform(c, t, s, P);
     if (s.boss) bossWalls(c, t, s, P);
-    for (const p of s.pillars) (t.crystals && !p.torch ? cluster(c, t, p.x, p.y, p.h * .85, P) : t.books && !p.torch ? bookStack(c, t, p.x, p.y, p.h * .62, P)
-      : t.gears && !p.torch ? pipe(c, t, p.x, p.y, p.h, P) : pillar(c, t, p.x, p.y, p.h, P));
+    for (const p of s.pillars) post(p.x, p.y, p.h, p.torch);
   }});
   for (const [a, b] of lay.links) {
     const A = lay.spots[a], B = lay.spots[b], lo = A.level < B.level ? A : B, hi = lo === A ? B : A;
@@ -872,23 +912,20 @@ export function paintBackdrop(tower, lay, castle, scale) {
   }
   items.sort((p, q) => q.level - p.level);
   const bake = () => {
+    t.floor = art.floor; t.wall = art.wall;
     c.clearRect(0, 0, lay.mapW + 1, lay.mapH + 1);
     for (const item of items) item.draw();
   };
-  const floorPath = folder + 'floor.png', wallPath = folder + 'wall.png';
-  t.floor = painting(floorPath); t.wall = painting(wallPath);
   bake();
-  if (!t.floor || !t.wall) {
-    Promise.all([loadPainting(floorPath), loadPainting(wallPath)]).then(([floor, wall]) => {
-      if (!map.width || (t.floor === floor && t.wall === wall)) return;
-      Object.assign(t, {floor, wall});
-      bake();
-    });
-  }
-  return {far, map, farW, farH, scale, mapScale};
+  const mapReady = pending?.then(entries => {
+    if (!map.width) return;
+    Object.assign(art, Object.fromEntries(entries));
+    if (entries.some(([, img]) => img)) bake();
+  });
+  return {far, map, farW, farH, scale, mapScale, art, glow, ready:Promise.all([skyReady, mapReady])};
 }
 // Frees a painted backdrop's memory straight away (phones are slow to do it on their own).
-export function dropBackdrop(layers) {for (const canvas of [layers?.far, layers?.map]) if (canvas) {canvas.width = 0; canvas.height = 0;}}
+export function dropBackdrop(layers) {for (const canvas of [layers?.far, layers?.map, layers?.glow]) if (canvas) {canvas.width = 0; canvas.height = 0;}}
 // The view's own shading: darker toward the bottom, drawn over the map every frame.
 export function drawVeil(c, lay, castle) {
   const t = THEMES[castle], fog = c.createLinearGradient(0, H * .7, 0, H);
@@ -2200,11 +2237,19 @@ export function drawCage(c, lay, t, open, cheer) {
   rr(c, p.x - w / 2 - 3, p.y - P * .06, w + 6, P * .055, 3); c.fillStyle = '#c9a54a'; c.fill(); ink(c, Math.max(2, P * .025)); c.stroke();
   c.restore();
 }
-export function drawTorches(c, lay, t, inView) {
+export function drawTorches(c, lay, t, inView, layers) {
   const P = lay.P;
   lay.torches.forEach((p, i) => {
     if (inView && !inView(p, P)) return;
     const f = 1 + Math.sin(t * 13 + i * 2.1) * .12 + Math.sin(t * 7.3 + i) * .08;
+    if (layers?.art.lamp) {
+      const r = P * (.46 + .13 * f);
+      c.save();
+      c.globalAlpha = .68 * f;
+      c.drawImage(layers.glow, p.x - r, p.y - r, 2 * r, 2 * r);
+      c.restore();
+      return;
+    }
     // In the library each post holds a brass lantern, its flame flickering behind the glass.
     if (lay.books) {
       const bottom = p.y + P * .08, glow = c.createRadialGradient(p.x, bottom - P * .1, 1, p.x, bottom - P * .1, P * .75);
@@ -2317,7 +2362,7 @@ export function drawAmbient(c, lay, castle, t) {
 // a number: in the clockwork tower, giant gears turning in pairs; in the library, books flying past, flapping their
 // covers like wings.
 const BIG_GEARS = [[.07, .3, 1.35, 16, .22], [.07, .3, .8, 10, 0, .95], [.92, .64, 1.6, 20, -.15], [.92, .64, .72, 9, 0, 3.6]];
-export function drawBehind(c, lay, castle, t) {
+export function drawBehind(c, lay, castle, t, art = {}) {
   if (THEMES[castle].gears) {
     const P = lay.P;
     c.save(); c.globalAlpha = .6;
@@ -2327,10 +2372,18 @@ export function drawBehind(c, lay, castle, t) {
       // A small gear meshes with the big one before it, turning the other way, faster.
       const g = speed ? {x:lay.width * fx, y:H * fy, r, teeth, turn:t * speed} : (() => {
         const d = last.r + r * .86;
-        return {x:last.x + Math.cos(angle) * d, y:last.y + Math.sin(angle) * d, r, teeth, turn:-last.turn * last.teeth / teeth + Math.PI / teeth};
+        const ratio = art.big && art.small ? last.r / r : last.teeth / teeth;
+        return {x:last.x + Math.cos(angle) * d, y:last.y + Math.sin(angle) * d, r, teeth, turn:-last.turn * ratio + Math.PI / teeth};
       })();
-      farGear(c, g.x, g.y, g.r, g.teeth, g.turn, '#4a3a26', '#1d1712');
-      c.strokeStyle = '#7a6038'; c.lineWidth = Math.max(1.5, P * .02); gearPath(c, g.x, g.y, g.r, g.r, g.teeth, g.turn); c.stroke();
+      const wheel = speed ? art.big : art.small;
+      if (wheel) {
+        c.globalAlpha = .39;
+        drawCog(c, wheel, g.x, g.y, g.r, g.turn);
+      } else {
+        c.globalAlpha = .6;
+        farGear(c, g.x, g.y, g.r, g.teeth, g.turn, '#4a3a26', '#1d1712');
+        c.strokeStyle = '#7a6038'; c.lineWidth = Math.max(1.5, P * .02); gearPath(c, g.x, g.y, g.r, g.r, g.teeth, g.turn); c.stroke();
+      }
       last = g;
     }
     c.restore();
@@ -2344,6 +2397,10 @@ export function drawBehind(c, lay, castle, t) {
     const y = H * (.12 + wave(i * 2.1) * .6) + Math.sin(t * .8 + i * 2) * 26, size = 22 + wave(i * 3.3) * 12, flap = Math.sin(t * 6 + i * 2.4);
     const lw = Math.max(1.2, size * .07);
     c.globalAlpha = .85;
+    if (art.open) {
+      drawFlyingBook(c, art.open, x, y, size * 1.2, flap, Math.sin(t * .86 + i) * .14);
+      continue;
+    }
     for (const side of [-1, 1]) {
       // A cover swinging on the spine, with the page block inside it.
       const tip = [x + side * size, y - size * (.1 + flap * .42)], back = [x + side * size * .96, y + size * (.5 - flap * .3)];
@@ -2357,7 +2414,7 @@ export function drawBehind(c, lay, castle, t) {
 }
 // The library's tide: teal water up to `h` levels high, drawn over the castle (but under the number badges), with a
 // rippling bright surface, light playing just below it, rising bubbles and a few books bobbing on top.
-export function drawWater(c, lay, h, t) {
+export function drawWater(c, lay, h, t, art = {}) {
   const P = lay.P, y = lay.spots[START].y - (h - .4) * LEVEL * P, x0 = -P, x1 = lay.mapW + P;
   if (y > lay.mapH + P) return;
   const surface = x => y + Math.sin(x * .035 + t * 1.6) * 3 + Math.sin(x * .013 - t) * 2;
@@ -2387,6 +2444,11 @@ export function drawWater(c, lay, h, t) {
   for (let i = 0; i < Math.ceil(lay.mapW / 240); i++) {
     const bx = (i + .3 + wave(i * 8.3 + lay.seed) * .4) * 240, by = surface(bx) + Math.sin(t * 1.3 + i) * 1.5, sz = P * .2, tilt = Math.sin(t * 1.1 + i * 2) * .08;
     c.save(); c.translate(bx, by); c.rotate(tilt);
+    if (art.closed) {
+      c.drawImage(art.closed, -sz * 1.22, -sz * 1.22, sz * 2.44, sz * 1.5);
+      c.restore();
+      continue;
+    }
     const lw = Math.max(1.5, P * .016);
     poly(c, [[-sz * 1.06, sz * .14], [sz * 1.06, sz * .14], [sz * 1.02, -sz * .12], [-sz * 1.02, -sz * .12]]); paint(c, binding(i * 5.9 + 2), lw);
     for (const side of [-1, 1]) {

@@ -4,7 +4,9 @@ import {readFileSync} from 'node:fs';
 import {makeTower, CASTLES, TOWERS} from '../../dist/climb-engine.mjs';
 import {prepareSprites, drawSprite, spritePath} from '../../dist/climb-sprites.mjs';
 import {loadPainting} from '../../dist/painted-art.mjs';
-import {drawOccupant, drawCage, drawVines, layout} from '../../dist/climb-art.mjs';
+import {drawOccupant, drawCage, drawVines, layout, paintBackdrop, drawBehind, drawTorches,
+  drawWater, dropBackdrop} from '../../dist/climb-art.mjs';
+import {sceneryFiles, castleThumbnail} from '../../dist/climb-scenery.mjs';
 import {drawBackground} from '../../dist/keys-art.mjs';
 
 const read = file => readFileSync(new URL(file, import.meta.url));
@@ -46,7 +48,7 @@ for (let castle = 0; castle < CASTLES.length; castle++) {
   }
 }
 for (const asset of manifest.filter(i => i.number <= 37)) assert.ok(seen.has(asset.file.slice(7)), asset.name);
-for (const asset of manifest.filter(i => ['P1','P2','P4'].includes(i.priority) || /\/(floor\.png|wall\.png|backdrop\.jpg)$/.test(i.file))) {
+for (const asset of manifest.filter(i => ['P1','P2','P3','P4'].includes(i.priority))) {
   assert.ok(paths.has(asset.file.slice(7)), asset.file);
 }
 for (const state of ['closed','open','empty','frosty']) assert.ok(paths.has('climb/props/chest-' + state + '.png'));
@@ -64,6 +66,7 @@ globalThis.Image = class {
     this.path = path;
     this.complete = true;
     this.naturalWidth = 200;
+    this.naturalHeight = 200;
     queueMicrotask(() => this.onload?.());
   }
 };
@@ -78,7 +81,11 @@ let depth = 0;
 const ctx = new Proxy({
   save() { depth++; },
   restore() { assert.ok(depth > 0); depth--; },
-  drawImage(img) { draws.push(img.path); },
+  drawImage(img, ...dimensions) {
+    assert.ok(dimensions.every(Number.isFinite), 'Invalid image coordinates for ' + img.path);
+    draws.push(img.path);
+  },
+  createLinearGradient() { return {addColorStop(){}}; },
   createRadialGradient() { return {addColorStop(){}}; }
 }, {get:(target, name) => target[name] ?? (() => {})});
 const chest = {kind:'chest', id:1}, ice = {kind:'monster', monster:'ice', id:1};
@@ -103,4 +110,42 @@ for (const name of ['ch1-ravine-storm','ch1-farm-sunset']) {
   drawBackground(ctx, name, new Map([[name,{path,width:1138,height:640}]]));
   assert.equal(draws.at(-1), path);
 }
-console.log(paths.size + ' assets validated, ' + CASTLES.length * TOWERS + ' tower layouts checked, motion, fallback and transition checks passed.');
+// Test every castle in both the cold and cached cases. Exercise the effects behind
+// platforms and the waterline separately because they are not baked into the map.
+globalThis.document = {createElement(name) {
+  assert.equal(name, 'canvas');
+  return {getContext:() => ctx};
+}};
+for (let castle = 0; castle < CASTLES.length; castle++) {
+  const tower = makeTower(castle, 1, 12344);
+  const level = layout(tower, 1140);
+  const entry = draws.length;
+  if (castle === 5) {
+    level.spots[tower.rooms[0].id].ice = true;
+    level.decor.push({x:2, y:300, half:.25, level:1, fog:.55});
+  }
+  for (const ratio of [1,2]) {
+    const layers = paintBackdrop(tower, level, castle, ratio);
+    await layers.ready;
+    drawTorches(ctx, level, .7, null, layers);
+    drawBehind(ctx, level, castle, .7, layers.art);
+    if (level.books) drawWater(ctx, level, 2, .7, layers.art);
+    assert.ok(layers.map.width * layers.map.height < 9.1e6, 'Map too large');
+    dropBackdrop(layers);
+    assert.equal(layers.map.width + layers.far.width + layers.glow.width, 0);
+    assert.equal(depth, 0);
+  }
+  const rendered = new Set(draws.slice(entry));
+  for (const path of Object.values(sceneryFiles(castle))) {
+    assert.ok(paths.has(path), 'Missing painting ' + path);
+    assert.ok(rendered.has('assets/' + path), 'Unused painting ' + path);
+  }
+  assert.ok(paths.has(castleThumbnail(castle)), 'Missing picker artwork for ' + CASTLES[castle].name);
+}
+const lastTower = makeTower(0, 0, 12344);
+const discarded = paintBackdrop(lastTower, layout(lastTower, 900), 0, 1);
+dropBackdrop(discarded);
+const lastDraw = draws.length;
+await discarded.ready;
+assert.equal(draws.length, lastDraw, 'Late decode on discarded map');
+console.log(paths.size + ' assets validated, ' + CASTLES.length * TOWERS + ' tower layouts checked, motion, fallback, transition and scenery checks passed.');

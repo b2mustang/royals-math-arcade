@@ -1,8 +1,28 @@
 // Royal Orders artwork, drawn on canvas in screen pixels: a castle floor seen from above at a slight tilt, with stone
 // walls, pits, wooden doors and the lamb's cage. Leo, the monsters, the cage and the sparks come from Castle Climb.
-import {drawOccupant, drawLeo, drawCage, cageSpot, drawRing, drawEffects, preload} from './climb-art.mjs';
-import {COLS, ROWS, DIRS} from './orders-engine.mjs';
-export {drawEffects, preload};
+import {drawOccupant, drawLeo, drawCage, cageSpot, drawRing, drawEffects, preload as loadCast} from './climb-art.mjs';
+import {spritePath} from './climb-sprites.mjs';
+import {loadKnight, drawHero, runCycle} from './climb-hero.mjs';
+import {loadPainting, cover} from './painted-art.mjs';
+import {COLS, ROWS, DIRS, MONSTERS} from './orders-engine.mjs';
+export {drawEffects};
+
+const art = {};
+const guards = Object.fromEntries(Object.values(MONSTERS).map(([name]) => [name,
+  name === 'yeti' ? 'orders/yeti.png' : spritePath({kind:'monster', monster:name})]));
+let loading;
+export function preload() {
+  // A room can be painted before this promise resolves. The game rebuilds its
+  // static layer once when the paintings arrive, and keeps per-piece fallbacks.
+  const stones = ['floor-1','floor-2','floor-3','pit','wall-top','wall-top-moss','wall-face','backdrop'];
+  const props = ['torch','door-closed','door-open','lamb-cheer'];
+  return loading ??= Promise.all([
+    ...[...stones,...props].map(async name => {
+      art[name] = await loadPainting('orders/' + name + (stones.includes(name) ? '.jpg' : '.png'));
+    }),
+    ...Object.values(guards).map(loadPainting), loadPainting('climb/props/cage.png'), loadCast(), loadKnight()
+  ]);
+}
 
 const INK = '#1c1630';
 const FONT = '"Barlow Condensed", Impact, "Arial Narrow", sans-serif';
@@ -22,10 +42,13 @@ export function label(c, text, x, y, size, fill = '#fff') {
 
 // ---------- Where things go ----------
 // The board is COLS × ROWS squares of size T. Walls stand `lift` tall, so their tops sit a little above their squares.
-export function boardView(W, H) {
-  const T = Math.max(16, Math.floor(Math.min((W - 14) / (COLS + .4), (H - 10) / (ROWS + .5))));
+export function boardView(W, H, lay) {
+  // Upper corridors need clearance for raised swords, health pips and jumps.
+  const first = lay?.tiles[0];
+  const extra = first?.includes('o') ? 1 : first?.some(t => t !== '#') ? .52 : 0;
+  const T = Math.max(16, Math.floor(Math.min((W - 14) / (COLS + .4), (H - 10) / (ROWS + .5 + extra))));
   const lift = Math.round(T * .27);
-  const ox = Math.round((W - T * COLS) / 2), oy = Math.round((H - T * ROWS) / 2 + T * .2);
+  const ox = Math.round((W - T * COLS) / 2), oy = Math.round((H - T * ROWS) / 2 + T * (.2 + extra / 2));
   return {W, H, T, lift, ox, oy, P:T * 1.12};
 }
 export const middle = (v, x, y) => ({x:v.ox + (x + .5) * v.T, y:v.oy + (y + .5) * v.T});
@@ -40,6 +63,11 @@ export function cellAt(v, sx, sy) {
 const STONE = ['#a39079', '#a9977f', '#9d8a74', '#ae9b82'];
 function floorTile(c, v, x, y, seed) {
   const {T} = v, px = v.ox + x * T, py = v.oy + y * T, k = wave(seed + x * 3.1 + y * 7.7);
+  const tile = art[k > .88 ? 'floor-3' : k > .5 ? 'floor-2' : 'floor-1'];
+  if (tile) {
+    c.drawImage(tile, px, py, T, T);
+    return;
+  }
   c.fillStyle = STONE[Math.floor(k * 4) % 4]; c.fillRect(px, py, T, T);
   // Four flagstones to a square, with worn edges.
   const h = T / 2;
@@ -54,6 +82,7 @@ function floorTile(c, v, x, y, seed) {
 }
 function pitTile(c, v, x, y) {
   const {T} = v, px = v.ox + x * T, py = v.oy + y * T;
+  if (art.pit) {c.drawImage(art.pit, px, py, T, T); return;}
   c.fillStyle = '#5a4e44'; c.fillRect(px, py, T, T);
   const g = c.createLinearGradient(0, py + T * .08, 0, py + T * .92);
   g.addColorStop(0, '#0b0710'); g.addColorStop(1, '#2a2030');
@@ -69,7 +98,29 @@ function pitTile(c, v, x, y) {
 const isWall = (lay, x, y) => x < 0 || y < 0 || x >= COLS || y >= ROWS || lay.tiles[y][x] === '#';
 function wallTile(c, v, lay, x, y, seed) {
   const {T, lift} = v, px = v.ox + x * T, py = v.oy + y * T - lift;
-  const below = isWall(lay, x, y + 1);
+  const below = y + 1 < ROWS && isWall(lay, x, y + 1);
+  // Mix both coordinates so the same moss patch doesn't line up in columns.
+  const moss = wave(31 * wave(seed * .43 + x * 7.67 + y * 2.41) + x * 11 + y) > .987;
+  const top = (moss && art['wall-top-moss']) || art['wall-top'];
+  if (top && (below || art['wall-face'])) {
+    if (moss && (x + y) % 2) {
+      c.save(); c.translate(px + T, py); c.scale(-1, 1);
+      c.drawImage(top, 0, 0, T, T); c.restore();
+    } else c.drawImage(top, px, py, T, T);
+    if (!below) {
+      c.drawImage(art['wall-face'], px, py + T, T, lift);
+      c.fillStyle = '#b7aadd'; c.fillRect(px, py + T - 2, T, 2);
+      c.fillStyle = '#170e27'; c.fillRect(px, py + T + lift - 2, T, 2);
+    }
+    // Highlight the walkable boundary, never the joins within a wall.
+    const rim = Math.max(1, Math.round(.035 * T));
+    c.fillStyle = '#b7aadd';
+    if (!isWall(lay, x, y - 1)) c.fillRect(px, py, T, rim);
+    if (!isWall(lay, x - 1, y)) c.fillRect(px, py, rim, T);
+    c.fillStyle = '#221832';
+    if (!isWall(lay, x + 1, y)) c.fillRect(px + T - rim, py, rim, T);
+    return;
+  }
   // The top of the wall: big cut stones, in courses.
   c.fillStyle = '#5c536f'; c.fillRect(px, py, T, T + (below ? lift : 0));
   c.strokeStyle = '#4a4259'; c.lineWidth = Math.max(1, T * .025);
@@ -116,6 +167,7 @@ export function paintRoom(v, lay, seed, scale = 1) {
   const g = c.createRadialGradient(v.W / 2, v.H / 2, 10, v.W / 2, v.H / 2, Math.max(v.W, v.H) * .7);
   g.addColorStop(0, '#2c2440'); g.addColorStop(1, '#120d1c');
   c.fillStyle = g; c.fillRect(0, 0, v.W, v.H);
+  if (art.backdrop) cover(c, art.backdrop, v.W, v.H);
   // A border of wall all round the board, so the room sits inside the castle.
   const {T, ox, oy} = v;
   c.fillStyle = '#00000055'; rr(c, ox - T * .22, oy - T * .3, COLS * T + T * .44, ROWS * T + T * .52, T * .16); c.fill();
@@ -137,8 +189,19 @@ export function paintRoom(v, lay, seed, scale = 1) {
 export function dropRoom(canvas) {if (canvas) {canvas.width = 0; canvas.height = 0;}}
 
 // ---------- Things that move ----------
-function torch(c, v, p, t) {
+function torch(c, v, p, t, quiet) {
   const {T, lift} = v, x = v.ox + (p.x + .5) * T, y = v.oy + (p.y + 1) * T - lift * .55;
+  if (art.torch) {
+    // Flicker above the iron socket, keeping the bracket bolted to the wall.
+    const img = art.torch, w = T * .25, h = T * .645, fh = h * .49, cy = y - T * .19;
+    const beat = quiet ? 0 : Math.sin(t*13+p.x*3)*.1 + Math.sin(t*7.3+p.y)*.07;
+    const halo = c.createRadialGradient(x,cy,0,x,cy,T*(.77+beat));
+    halo.addColorStop(0,'#fff5a5ea'); halo.addColorStop(.26,'#ffac4b87'); halo.addColorStop(1,'#ff852400');
+    c.fillStyle = halo; c.fillRect(x-T,cy-T,2*T,2*T);
+    c.drawImage(img,0,94,128,98,x-w/2,cy,w,h-fh);
+    c.drawImage(img,0,0,128,95,x-w/2,cy-fh*(1+beat),w,fh*(1+beat)+.5);
+    return;
+  }
   c.fillStyle = '#2a2030'; c.fillRect(x - T * .03, y - T * .02, T * .06, T * .12);
   const f = 1 + Math.sin(t * 13 + p.x * 3) * .12 + Math.sin(t * 7.3 + p.y) * .08;
   const glow = c.createRadialGradient(x, y - T * .06, 1, x, y - T * .06, T * .5);
@@ -150,6 +213,21 @@ function torch(c, v, p, t) {
 // A wooden door. `open` runs from 0 (shut) to 1 (swung back against the wall).
 function door(c, v, x, y, open, flash) {
   const {T, lift} = v, px = v.ox + x * T, py = v.oy + y * T - lift;
+  if (art['door-closed'] && art['door-open']) {
+    const angle = open * Math.PI / 2, h = T + lift;
+    const w = T * (.14 + .86 * Math.cos(angle));
+    c.save(); c.translate(px, py);
+    c.fillStyle = '#27182966'; ell(c, w * .51, h - .02*T, w * .52, .08*T); c.fill();
+    c.drawImage(art['door-open'], 0, 0, T, h);
+    if (open < 1) {
+      // The free edge swings away. Both hinge ends stay fixed during the turn.
+      c.transform(1, -Math.sin(2*angle)*.15, 0, 1, 0, 0);
+      c.globalAlpha = Math.min(1, (1 - open) * 6);
+      c.drawImage(art['door-closed'], 0, 0, w, h);
+    }
+    c.restore();
+    return;
+  }
   if (open >= 1) {
     c.fillStyle = '#6b4526'; c.fillRect(px + T * .02, py + lift, T * .1, T);
     ink(c, Math.max(1, T * .025)); c.strokeRect(px + T * .02, py + lift, T * .1, T);
@@ -198,17 +276,18 @@ function lambSide(lay, look, g) {
 }
 // The gold arrow on the square in front of Leo: where his next step will take him.
 function arrow(c, v, x, y, angle, alpha, t) {
-  const {T} = v, p = middle(v, x, y), r = T * (.86 + Math.sin(t * 5) * .04);
+  const {T} = v, p = middle(v, x, y);
+  const r = T * (.86 + Math.sin(t * 5) * .04 + Math.max(0, -Math.sin(angle)) * .33);
   c.save(); c.globalAlpha = alpha * .92;
-  c.translate(p.x + Math.cos(angle) * r, p.y + T * .1 + Math.sin(angle) * r); c.rotate(angle);
+  c.translate(p.x + Math.cos(angle) * r, p.y - T * .025 + Math.sin(angle) * r); c.rotate(angle);
   c.shadowColor = '#ffd044'; c.shadowBlur = T * .2;
   c.beginPath(); c.moveTo(T * .2, 0); c.lineTo(-T * .1, -T * .18); c.lineTo(-T * .03, 0); c.lineTo(-T * .1, T * .18); c.closePath();
   c.fillStyle = '#ffd044'; c.fill(); c.shadowBlur = 0; ink(c, Math.max(1.5, T * .035)); c.stroke();
   c.restore();
 }
 function trailDots(c, v, trail) {
-  c.fillStyle = '#ffd04466';
-  for (const [x, y] of trail) {const p = middle(v, x, y); ell(c, p.x, p.y + v.T * .12, v.T * .09, v.T * .05); c.fill();}
+  c.fillStyle = '#ffdc57'; c.strokeStyle = '#895322'; c.lineWidth = Math.max(1, v.T*.016);
+  for (const [x, y] of trail) {const p = middle(v, x, y); ell(c, p.x, p.y + v.T * .05, v.T * .085, v.T * .059); c.fill(); c.stroke();}
 }
 // A red ring on the square that stopped Leo.
 function failMark(c, v, at, t) {
@@ -217,14 +296,40 @@ function failMark(c, v, at, t) {
   c.setLineDash([v.T * .1, v.T * .07]); ell(c, p.x, p.y + v.T * .08, r, r * .8); c.stroke(); c.restore();
 }
 
+// Use the same normalized action clock at every speed and in single-card mode.
+export function heroPose(leo, t, quiet = false) {
+  const {order, k = 0, face, angle, fail} = leo;
+  const pose = {rank:3, shield:true, time:t, k, face, quiet, airborne:leo.hop > 0};
+  if (order === 'swing') {
+    pose.move = 'attack';
+    pose.target = Math.sin(angle) * 1.05;
+  } else if (fail) pose.move = 'hurt';
+  else if (order === 'step') Object.assign(pose, runCycle(leo.distance ?? k, 1, 1));
+  else if (order === 'jump' || order === 'open' || order === 'cheer') pose.move = order;
+  return pose;
+}
+
+function freedLamb(c, x, y, T, arc, t, quiet, face) {
+  const hop = quiet ? 0 : arc + Math.abs(Math.sin(t * 8)) * T * .09;
+  const size = T * .78;
+  c.save(); c.translate(x,y); c.scale(face,1);
+  c.fillStyle = '#180e3044'; ell(c,0,0,T*.25-hop*.16,T*.06); c.fill();
+  c.translate(0,-hop);
+  if (!quiet) c.rotate(.09 * Math.cos(t*8));
+  c.drawImage(art['lamb-cheer'], -size/2, -size*.977, size, size);
+  c.restore();
+}
+
 // Draws the whole room. `look` is what the game shows right now: Leo's place (squares, may be between them), facing
 // angle and pose, the monsters' health and poses, open doors, the cage, the run's trail and any failure mark.
 export function drawRoom(c, v, lay, look, layer, torches, t) {
   if (layer) c.drawImage(layer, 0, 0, v.W, v.H);
-  for (const p of torches) torch(c, v, p, t);
+  if (look.quiet) t = 0;
+  for (const p of torches) torch(c, v, p, t, look.quiet);
   if (look.trail?.length) trailDots(c, v, look.trail);
   // The arrow lies on the floor, under anything standing there, except when Leo faces up: then his head would hide it.
   const L = look.leo, up = Math.sin(L.angle) < -.5;
+  if (look.fail && up) failMark(c, v, look.fail, t);
   if (look.arrow !== 0 && !up) arrow(c, v, L.x, L.y, L.angle, look.arrow ?? 1, t);
   // Things are drawn back to front, row by row, so nearer ones overlap farther ones.
   const items = [];
@@ -233,9 +338,13 @@ export function drawRoom(c, v, lay, look, layer, torches, t) {
     if (s.alpha <= 0) return;
     items.push({y:m.y + (s.dy || 0), draw:() => {
       const f = feet(v, m.x, m.y), P = v.P;
-      drawOccupant(c, {P, spots:{1:{x:f.x + (s.dx || 0) * v.T, y:f.y + (s.dy || 0) * v.T + P * .05}}}, {id:1, kind:'monster', monster:m.kind}, t,
-        {mirror:look.leo.x > m.x + .2, alpha:s.alpha, flash:s.flash || 0, scale:s.scale || 1});
-      if (s.hp > 1 || (m.hp > 1 && s.hp > 0)) hearts(c, f.x + (s.dx || 0) * v.T, f.y - v.T * .98, s.hp, Math.max(6, v.T * .13));
+      const id = i + 1;
+      drawOccupant(c, {P, spots:{[id]:{x:f.x + (s.dx || 0) * v.T, y:f.y + (s.dy || 0) * v.T + P * .05}}}, {id, kind:'monster', monster:m.kind}, t,
+        {spritePath:guards[m.kind], quiet:look.quiet, mirror:look.leo.x > m.x + .2, alpha:s.alpha, flash:s.flash || 0, scale:s.scale || 1});
+      if (s.hp > 1 || (m.hp > 1 && s.hp > 0)) {
+        const above = m.kind === 'yeti' ? 1.24 : 1.05;
+        hearts(c, f.x + (s.dx || 0) * v.T, f.y - v.T * above, s.hp, Math.max(6, v.T * .14));
+      }
     }});
   });
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (lay.tiles[y][x] === 'D') {
@@ -252,18 +361,29 @@ export function drawRoom(c, v, lay, look, layer, torches, t) {
     if (out <= 0) items.push({y:g.y, draw:() => cageAt(f.x, f.y, look.cage || 0, false)});
     else {
       const side = lambSide(lay, look, g), e = out * out * (3 - 2 * out), arc = Math.sin(out * Math.PI) * T * .42;
-      items.push({y:g.y + side.dy * e + .1, draw:() => cageAt(f.x + side.dx * T * e, f.y + side.dy * T * e - arc, 1, out >= 1)});
+      const x = f.x + side.dx * T * e, y = f.y + side.dy * T * e;
+      items.push({y:g.y + side.dy * e + .1, draw:() => art['lamb-cheer']
+        ? freedLamb(c, x, y, T, arc, look.freed, look.quiet, Math.sign(side.dx))
+        : cageAt(x, y - arc, 1, out >= 1)});
     }
   }
   items.push({y:L.y + .02, draw:() => {
     const f = feet(v, L.x, L.y);
     if (!look.hideRing) drawRing(c, {P:v.P * .78}, f.x, f.y, t, .7);
-    drawLeo(c, {P:v.P}, f.x, f.y - (L.hop || 0) * v.T, {face:L.face, squash:L.squash || 0, rot:L.rot || 0, flash:L.flash || 0, tint:L.tint});
+    const pose = heroPose(L, t, look.quiet);
+    const y = f.y - (L.hop || 0) * v.T;
+    c.save(); c.translate(f.x, y);
+    const squash = look.quiet ? 0 : L.squash || 0;
+    c.scale(1 - squash, 1 + squash * .35);
+    if (!drawHero(c, 0, 0, v.P * 1.07, {...pose, flash:L.flash, tint:L.tint})) {
+      drawLeo(c, {P:v.P}, 0, 0, {face:L.face, flash:L.flash || 0, tint:L.tint});
+    }
+    c.restore();
   }});
   items.sort((a, b) => a.y - b.y);
   for (const it of items) it.draw();
-  if (look.arrow !== 0 && up) arrow(c, v, L.x, L.y, L.angle, look.arrow ?? 1, t);
-  if (look.fail) failMark(c, v, look.fail, t);
+  if (look.arrow !== 0 && up && !look.fail) arrow(c, v, L.x, L.y, L.angle, look.arrow ?? 1, t);
+  if (look.fail && !up) failMark(c, v, look.fail, t);
 }
 export const facingAngle = dir => [0, Math.PI / 2, Math.PI, -Math.PI / 2][dir];
 export {DIRS};

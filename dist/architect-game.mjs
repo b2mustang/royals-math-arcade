@@ -1,6 +1,7 @@
 import {DAYS, SHOTS, COLS, ROWS, CHAPTERS, makeDay, newSeed, check, counts, area, perimeter, answerFor, free, cellsOf, roomFor, kindOf, aimResult} from './architect-engine.mjs';
 import {preload, plotView, screenRect, cellAt, spanOf, shown, drawGround, drawProp, lookOf, drawBuilding, drawSelection, drawTotal, drawArchitect,
   edgesOf, tilesOf, nightLayout, reach, toward, angleAt, drawNight, drawDusk, drawEffects, angleWord} from './architect-art.mjs';
+import {frameMeter} from './painted-art.mjs';
 
 // Royal Architect: by day Leo marks out pens, market floors and gardens on the village plot to match each villager's
 // order (perimeter and area); by night he turns the ballista to the angle Tally the owl calls out.
@@ -174,6 +175,8 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   const root = container.querySelector('.ra');
   const el = selector => root.querySelector(selector);
   const canvas = el('canvas'), ctx = canvas.getContext('2d');
+  const meter = frameMeter(canvas);
+  let ground;
   const stage = el('.ra-stage'), cover = el('.ra-overlay'), panel = el('.ra-panel');
   const message = el('[data-message]'), soundButton = el('[data-action="sound"]'), dial = el('.ra-dial');
   const slots = [...root.querySelectorAll('.ra-slots i')];
@@ -663,7 +666,15 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   }
   function drawDayScene(c, t) {
     const v = view();
-    drawGround(c, v, t);
+    // Cache the fixed grid at the game's pixel density. Trees and all moving pieces stay live.
+    if (!ground) {
+      ground = document.createElement('canvas');
+      ground.width = canvas.width; ground.height = canvas.height;
+      const g = ground.getContext('2d');
+      g.scale(dpr, dpr);
+      drawGround(g, v, t);
+    }
+    c.drawImage(ground, 0, 0, ground.width / dpr, ground.height / dpr);
     for (const p of props) drawProp(c, v, p, t);
     for (const b of built) {
       const age = t - b.at, pop = age < .35 ? 1 - age / .35 : 0;
@@ -703,10 +714,12 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   }
   function tick(ms) {
     if (disposed) return;
+    const start = meter && performance.now();
     const now = ms / 1000, dt = lastFrame ? Math.min(.1, now - lastFrame) : 0;
     lastFrame = now;
     if (!document.querySelector('dialog[open]') && overlay !== 'exit') step(dt);
     draw(now);
+    meter?.(ms, start);
     frameId = requestAnimationFrame(tick);
   }
   function fit() {
@@ -714,13 +727,13 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     if (!w || !h) return;
     dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    W = w; H = h;
+    W = w; H = h; ground = null;
     syncControls();
     draw(performance.now() / 1000);
   }
   const observer = new ResizeObserver(fit);
   observer.observe(stage);
-  preload().then(() => {if (!disposed) draw(performance.now() / 1000);});
+  preload().then(() => {if (!disposed) {ground = null; draw(performance.now() / 1000);}});
   document.fonts?.load('italic 900 40px "Barlow Condensed"').then(() => {if (!disposed) draw(performance.now() / 1000);}).catch(() => {});
   showSound();
   newDay(0);

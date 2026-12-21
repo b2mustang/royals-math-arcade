@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../../dist/">
+<title>Coding games · Animation review</title>
+<style>
+@font-face{font-family:Barlow;src:url(assets/barlow-condensed-black-italic.ttf)}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1120px;padding:clamp(14px,3vw,36px);background:#101325;color:#fff7de;font:15px/1.45 system-ui,sans-serif}
+h1,h2,h3{font:clamp(36px,5vw,56px)/1 Barlow,Impact,sans-serif;margin:4px 0}
+h2{font-size:32px;margin:32px 0 14px}h3{font-size:26px}
+a{color:#9debe0;text-underline-offset:4px}small{color:#ffda74;font-weight:800;letter-spacing:.12em}
+nav,header,.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+nav{gap:20px}header{margin-bottom:24px}
+main{display:grid;grid-template-columns:1.75fr 1fr;gap:18px;align-items:start}
+section,aside{background:#202440;border:1px solid #41496a;border-radius:16px;padding:14px;min-width:0}
+canvas,img{width:100%;display:block;border-radius:9px}canvas{background:#141122}
+button,select{color:inherit;background:#333959;border:1px solid #545d86;border-radius:8px;padding:9px 13px;cursor:pointer;font:inherit;font-weight:700}
+button:hover,select:hover{border-color:#ffda74}
+#play{background:#ffda74;color:#1b1732;min-width:80px;border:0}
+#control{margin:12px 0 4px}input{width:100%;accent-color:#ffda74;cursor:pointer;margin:10px 0}output{font-variant-numeric:tabular-nums}
+#meter,p{color:#bbc2e6;margin:6px 0 0;font-size:14px}
+aside img{margin:10px 0 16px}aside img:last-child{margin-bottom:6px}
+#files{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}
+#files a{display:block;text-decoration:none;font-size:14px}#files img{object-fit:contain;aspect-ratio:1;background:radial-gradient(#554271,#211e39);margin-bottom:5px}
+#files a:hover img{outline:2px solid #ffda74}footer{margin:24px 0}
+@media(max-width:760px){main{grid-template-columns:1fr}section{padding:9px}button,select{padding:7px 9px}.row{gap:5px}#meter{width:100%}}
+</style>
+<header><div><small>BATCH 2 &nbsp; / &nbsp; ANIMATION REVIEW</small><h1>Coding games</h1></div>
+<nav><a href="index.html?frameStats#play/royal-orders">Royal Orders</a><a href="index.html?frameStats#play/jesters-mixup">The Jester’s Mix-up</a><a href="index.html#play/royal-codebreaker">Royal Codebreaker</a><a href="index.html#play/clockwork-workshop">The Clockwork Workshop</a></nav></header>
+<main>
+<section>
+<canvas width="1248" height="960" aria-label="Animated castle room"></canvas>
+<div class="row" id="control"><button id="play">Pause</button>
+<select id="scene" aria-label="Scene"><option>The Gatehouse</option><option>Guard Duty</option><option>The Wrong Turn</option></select>
+<select id="speed" aria-label="Speed"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select></div>
+<input id="time" type="range" min="0" max="1" step=".001" value="0" aria-label="Replay position">
+<div class="row"><output id="action">Loading artwork…</output><output id="meter"></output></div>
+<p>Drag the timeline to pause on a pose. Each replay uses the game’s own order cards and room layout.</p>
+</section>
+<aside><small>LIBRARY CARDS</small>
+<a href="assets/orders/cover.webp"><img src="assets/orders/cover.webp" alt="Royal Orders"></a>
+<a href="assets/jester/cover.webp"><img src="assets/jester/cover.webp" alt="The Jester’s Mix-up"></a>
+<a href="assets/codebreaker/cover.webp"><img src="assets/codebreaker/cover.webp" alt="Royal Codebreaker"></a>
+<p>Select a cover to view it at full size.</p>
+</aside>
+</main>
+<h2>Room art, poses &amp; lanterns</h2>
+<div id="files"></div>
+<footer><a href="../docs/art-brief/batch-2/orders-simpligen.json">SimpliGen job records</a></footer>
+<script type="module">
+import {CHAPTERS, parse, run, DIRS} from './orders-engine.mjs';
+import {JESTER_CHAPTERS} from './jester-levels.mjs';
+import {preload, boardView, paintRoom, drawRoom, torchesOf, dropRoom} from './orders-art.mjs';
+import {durOf, roomPose} from './orders-game.mjs';
+import {frameMeter} from './painted-art.mjs';
+const el = id => document.getElementById(id);
+const canvas = document.querySelector('canvas'), c = canvas.getContext('2d');
+let meter;
+const base = '../docs/art-brief/batch-2/';
+const [manifest, ledger] = await Promise.all(['art-manifest-batch-2.json','orders-simpligen.json'].map(file => fetch(base+file).then(r=>r.json())));
+for (const item of manifest.items) {
+  if (!ledger.assets[item.number] || item.file.endsWith('.webp')) continue;
+  const link = document.createElement('a'), image = new Image();
+  image.src = link.href = item.file; image.alt = ''; image.loading = 'lazy';
+  link.append(image, item.number+' · '+item.name);
+  el('files').append(link);
+}
+const motion = matchMedia('(prefers-reduced-motion:reduce)');
+let playing = !motion.matches, at = 0, last = 0, scene;
+const scenes = [[CHAPTERS[0].rooms[4],0],[CHAPTERS[3].rooms[0],2],[JESTER_CHAPTERS[0].rooms[0],0]];
+function select() {
+  dropRoom(scene?.layer);
+  const [room,hall] = scenes[el('scene').selectedIndex], lay = room.lays[hall];
+  const script = room.bug?.main || room.show;
+  const {frames, end, state} = run(lay, parse(script));
+  const v = boardView(canvas.width,canvas.height,lay);
+  let duration = .4;
+  for (const f of frames) {f.start = duration; duration += durOf(f); f.end = duration;}
+  scene = {lay,frames,end,state,duration,v,layer:paintRoom(v,lay,4),torches:torchesOf(lay,4)};
+  at = last = 0;
+  el('time').max = duration + 1.65;
+}
+function draw() {
+  const {lay,frames,end,state,duration,v,layer,torches} = scene;
+  let leoFace = 1, index = 0;
+  const gone = [], trail = [[lay.start.x, lay.start.y]];
+  for (const f of frames) {
+    if (at < f.end) break;
+    index++;
+    if (f.left === 0) gone[f.hit] = f.end;
+    if (f.moved) trail.push([f.state.x,f.state.y]);
+    leoFace = DIRS[f.state.dir][0] || leoFace;
+  }
+  const f = frames[index], k = f ? Math.max(0,(at - f.start)/durOf(f)) : 1;
+  const options = {gone,trail,leoFace, cageAt:!f && end.win ? duration : 0,failAt:!f && end.at};
+  const look = roomPose(lay,f?.before || f?.state || state,f,k,at,options);
+  drawRoom(c,v,lay,look,layer,torches,at);
+  const title = f ? f.order || f.type : end.win ? 'Lamb freed' : 'Wrong turn';
+  el('action').value = title[0].toUpperCase()+title.slice(1)+' · '+at.toFixed(2)+' s';
+  el('time').value = at;
+}
+function controls() {
+  el('play').textContent = playing ? 'Pause' : 'Play';
+  meter = frameMeter(canvas);
+  delete canvas.dataset.frameStats;
+  if (!playing) el('meter').value = 'Paused';
+}
+document.addEventListener('visibilitychange', controls);
+function tick(ms) {
+  if (playing && !document.hidden) {
+    const start = performance.now();
+    at = (at + (last ? Math.min(.1,(ms - last)/1000) : 0) * Number(el('speed').value)) % Number(el('time').max);
+    draw();
+    meter?.(ms,start);
+    el('meter').value = canvas.dataset.frameStats || '';
+  }
+  last = ms;
+  requestAnimationFrame(tick);
+}
+await preload();
+el('play').onclick = () => {playing = !playing; controls();};
+el('scene').onchange = () => {select(); draw();};
+el('time').oninput = e => {playing = false; at = Number(e.target.value); controls(); draw();};
+motion.onchange = () => {if (motion.matches) {playing = false; controls();}};
+select(); controls(); draw(); requestAnimationFrame(tick);
+</script>
+</html>

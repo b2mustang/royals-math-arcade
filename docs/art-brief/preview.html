@@ -26,15 +26,31 @@ body:has(iframe:not([hidden])){display:flex;height:100dvh;flex-direction:column}
 iframe{display:block;border:0;width:100%;min-height:0;flex:1;background:#0e1422} [hidden]{display:none!important}
 @media(max-width:650px){nav{gap:6px;padding:8px 3%}strong{font-size:21px;order:1}button,output{font-size:12px;padding:7px}button{flex:auto}output{order:2;padding:0}}
 @media(max-width:480px){strong{display:none}output{width:100%;text-align:center}}
+.scene{margin:18px 0 30px;border:1px solid #354562;border-radius:16px;overflow:hidden;background:#162137}
+.scene-controls{display:flex;align-items:center;padding:12px 16px;gap:10px;flex-wrap:wrap}
+.scene-controls label{margin-left:auto;font-size:14px}
+select{background:#101729;color:#f7f8ff;padding:9px;border-radius:9px;border:1px solid #405077;font:600 15px system-ui;max-width:72%}
+#castle-view{display:block;width:100%;height:clamp(220px,32vw,408px);object-fit:cover}
+@media(max-width:650px){.scene-controls{padding:9px;gap:6px}.scene-controls label{margin:0 auto}.scene-controls button{font-size:16px}}
 </style>
 <header><nav><strong>Royals Arcade</strong><button aria-pressed="true" data-game="">Art review</button><button data-game="castle-climb">Castle Climb</button><button data-game="number-slasher">Number Slasher</button><output hidden></output></nav></header>
 <main><h1>Arcade artwork</h1><p>Open any picture for the full-size still. Choose a game to play with a frame meter. Every two seconds it shows game draws per second and the CPU time that 95% of frames stayed under. At 60 fps each frame has 16.7 ms.</p>
-<label><input type="checkbox"> Show Castle Climb animations</label>
+<div class="scene">
+  <div class="scene-controls">
+    <button id="prev" aria-label="Previous castle">‹</button>
+    <select aria-label="Castle scenery"></select>
+    <button id="next" aria-label="Next castle">›</button>
+    <label><input type="checkbox"> Show Castle Climb animations</label>
+  </div>
+  <canvas id="castle-view" width="1728" height="648" aria-label="Castle Climb scenery preview"></canvas>
+</div>
 <div id="gallery"></div></main>
 <iframe hidden title="Arcade playtest"></iframe>
 <script type="module">
-import {makeTower, CASTLES, TOWERS} from './climb-engine.mjs';
-import {drawOccupant, drawCage, drawVines, monsterSize} from './climb-art.mjs';
+import {makeTower, CASTLES, TOWERS, START} from './climb-engine.mjs';
+import {drawOccupant, drawCage, drawVines, monsterSize, paintBackdrop, dropBackdrop,
+  drawTorches, drawBehind, drawAmbient, layout, H, preload} from './climb-art.mjs';
+import {loadPainting} from './painted-art.mjs';
 import {prepareSprites, spritePath} from './climb-sprites.mjs';
 const gallery = document.querySelector('#gallery');
 const frame = document.querySelector('iframe'), meter = document.querySelector('output');
@@ -57,7 +73,69 @@ const watch = new IntersectionObserver(entries => {
   }
   resume();
 });
-motion.onchange = resume;
+// A compact three-platform scene uses the same map, lighting, animation and art as play.
+// Keep the framing constant so the eight material palettes are easy to compare.
+const view = document.querySelector('#castle-view'), select = document.querySelector('select');
+const c = view.getContext('2d');
+let layers;
+function previewCastle() {
+  const castle = select.selectedIndex;
+  const scene = {
+    castle, seed:43, index:0, levels:2, links:[[0,2],[1,2]],
+    rooms:[
+      {id:0, level:1, spot:-1, kind:'empty', ice:castle === 5},
+      {id:1, level:1, spot:1, kind:'empty'},
+      {id:2, level:2, spot:0, kind:'boss', monster:CASTLES[castle].boss}
+    ]
+  };
+  const W = 1440, P = 213, k = view.width / W;
+  const lay = layout(scene, W);
+  Object.assign(lay, {P, mapW:W, mapH:H, decor:[], torches:[]});
+  for (const room of scene.rooms) {
+    const spot = lay.spots[room.id];
+    const x = W / 2 + room.spot * P, y = 385 + (2 - room.level) * P * .86;
+    Object.assign(spot, {x,y,pillars:[]});
+    if (spot.boss) {
+      for (const side of [-1,1]) {
+        const post = {x:x + side * P * .635, y, h:P * .95, torch:true};
+        spot.pillars.push(post);
+        lay.torches.push({x:post.x,y:y - post.h - P * .09});
+      }
+    } else spot.pillars.push({x:x + room.spot * P * .2, y:y - P * .12, h:P * .94});
+  }
+  delete lay.spots[START];
+  const boss = scene.rooms[2];
+  prepareSprites(scene);
+  dropBackdrop(layers);
+  const current = layers = paintBackdrop(scene, lay, castle, k);
+  const render = t => {
+    c.setTransform(k,0,0,k,0,-90*k);
+    c.drawImage(current.far,0,0,W,H);
+    drawBehind(c,lay,castle,t,current.art);
+    c.drawImage(current.map,0,0,W,H);
+    drawTorches(c,lay,t,null,current);
+    drawOccupant(c,lay,boss,t,{quiet:!motion.checked});
+    drawCage(c,lay,t,0,false);
+    drawAmbient(c,lay,castle,t);
+  };
+  view.setAttribute('aria-label', CASTLES[castle].name + ' boss platform');
+  cards.set(view, render);
+  if (visible.has(view)) visible.set(view, render);
+  render(0);
+  Promise.all([current.ready,preload(),loadPainting(spritePath(boss)),loadPainting('climb/props/cage.png')])
+    .then(() => { if (layers === current) render(motion.checked ? performance.now()/1000 : 0); });
+}
+CASTLES.forEach((castle,i) => select.add(new Option((i + 1) + ' · ' + castle.name, i)));
+select.onchange = previewCastle;
+for (const [id, dir] of [['prev',-1],['next',1]]) {
+  document.querySelector('#' + id).onclick = () => {
+    select.selectedIndex = (select.selectedIndex + dir + CASTLES.length) % CASTLES.length;
+    previewCastle();
+  };
+}
+previewCastle();
+watch.observe(view);
+motion.onchange = () => { if (!motion.checked) cards.get(view)(0); resume(); };
 
 // Reuse real rooms and the game renderer so a preview exercises the same state transitions as play.
 const rooms = new Map();
@@ -100,7 +178,7 @@ function animateCard(item, link) {
   watch.observe(canvas);
 }
 let timer;
-for (const b of document.querySelectorAll('button')) b.onclick = () => {
+for (const b of document.querySelectorAll('nav button')) b.onclick = () => {
   const game = b.dataset.game;
   if (b.getAttribute('aria-pressed') === 'true') return;
   document.querySelector('[aria-pressed=true]').setAttribute('aria-pressed','false');
@@ -120,7 +198,7 @@ for (const b of document.querySelectorAll('button')) b.onclick = () => {
 const read = async name => (await fetch(new URL(name, location.href))).json();
 const manifest = (await read('art-manifest.json')).items;
 const jobs = await read('simpligen.json');
-for (const [key, heading] of Object.entries({P1:'Monsters and bosses',P2:'Pickups and props',P3:'Castle scenery',P4:'Number Slasher',P5:'Keys of the Kingdom'})) {
+for (const [key, heading] of Object.entries({P1:'Monsters and bosses',P2:'Pickups and props',P3:'Castle scenery',Optional:'Castle picker',P4:'Number Slasher',P5:'Keys of the Kingdom'})) {
   const items = manifest.filter(item => item.priority === key && jobs.assets[item.number]);
   if (!items.length) continue;
   const title = document.createElement('h2');
@@ -129,7 +207,10 @@ for (const [key, heading] of Object.entries({P1:'Monsters and bosses',P2:'Pickup
   for (const wide of [false,true]) {
     const grid = document.createElement('div');
     grid.className = wide ? 'grid wide' : 'grid';
-    for (const item of items.filter(i => (Number(i.size.split('x')[0]) > 1000) === wide)) {
+    for (const item of items.filter(i => {
+      const [w,h] = i.size.split('x').map(Number);
+      return (w > 1000 && w > h) === wide;
+    })) {
       const job = jobs.assets[item.number], tile = document.createElement('figure');
       const link = document.createElement('a');
       link.href = item.file;

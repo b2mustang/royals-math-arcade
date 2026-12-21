@@ -6,7 +6,10 @@ from urllib.parse import unquote, urlsplit
 HERE = Path(__file__).resolve().parent
 DIST = HERE.parents[1] / "dist"
 REVIEW = "/docs/art-brief/preview.html"
-FILES = {HERE / name for name in ("preview.html", "simpligen.json", "art-manifest.json")}
+FILES = {HERE / name for name in ("preview.html", "simpligen.json", "art-manifest.json", "leo.html", "leo-simpligen.json")}
+FILES.update(HERE / "batch-2" / name for name in (
+    "preview.html", "simpligen.json", "art-manifest-batch-2.json", "orders.html", "orders-simpligen.json"
+))
 
 
 class Review(SimpleHTTPRequestHandler):

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../dist/">
+<title>Leo’s armory · Castle Climb</title>
+<style>
+@font-face{font-family:Barlow;src:url(assets/barlow-condensed-black-italic.ttf)}
+*{box-sizing:border-box}
+body{color:#fff5da;background:#0f1526;font:15px/1.5 system-ui,sans-serif;margin:auto;max-width:1200px;padding:clamp(15px,3vw,40px)}
+header,nav,footer,.player{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header,footer{justify-content:space-between}
+small{font-weight:800;letter-spacing:.15em;color:#ffcb4e}
+h1,h2{font:clamp(36px,5vw,60px)/1 Barlow,Impact,sans-serif;margin:4px 0}
+h2{font-size:clamp(20px,2.5vw,30px);padding:6px 0 14px}
+nav{margin:26px 0 18px}
+a{color:#9cebdc;text-underline-offset:5px}
+button{font:inherit;font-weight:700;color:white;background:#202f4d;border:1px solid #455777;border-radius:8px;padding:9px 16px;cursor:pointer}
+button:hover{border-color:#f2d46e}
+button[aria-pressed=true]{color:#201932;background:#ffcc48;border-color:#ffe6a0}
+main{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+article{text-align:center;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#355074,#192541 76%);border:1px solid #40587b}
+article small{display:block;padding-top:14px}
+canvas{width:100%;display:block}
+.player{margin:18px 0;color:#d2e0f7}
+input{accent-color:#ffd34c;vertical-align:middle}
+input[type=range]{flex:1;min-width:150px}
+footer{margin-top:24px;border-top:1px solid #354361;padding-top:18px;color:#c1cfe3}
+@media(max-width:760px){main{grid-template-columns:repeat(2,minmax(0,1fr))}nav{gap:6px}button{padding:7px 11px}}
+</style>
+<header><div><small>CASTLE CLIMB</small><h1>Leo’s armory</h1></div>
+<a href="index.html?frameStats#play/castle-climb">Play Castle Climb ↗</a></header>
+<nav aria-label="Action">
+<button data-move="idle" aria-pressed="true">Ready</button><button data-move="run">Run</button>
+<button data-move="attack">Attack</button><button data-move="guard">Shield block</button><button data-move="fall">No shield</button>
+</nav>
+<main></main>
+<div class="player">
+<button id="pause">Pause</button><input id="timeline" aria-label="Animation progress" type="range" min="0" max="1000" value="0">
+<label><input type="checkbox" id="mirror"> Face left</label>
+<label><input type="checkbox" id="equip"> Carry shield</label>
+<label><input type="checkbox" id="slow"> Slow motion</label>
+</div>
+<footer><span id="note">Swords, potions and relics improve Leo’s outfit. Shields are separate.</span>
+<a href="../docs/art-brief/leo-simpligen.json">SimpliGen jobs</a></footer>
+<script type="module">
+import {drawHero, loadHero, outfits} from './climb-hero.mjs';
+const $ = s=>document.querySelector(s);
+const stages = outfits.map((title,i)=>{
+  const card = document.createElement('article');
+  card.innerHTML = '<small>' + ['START','1 UPGRADE','2 UPGRADES','3+ UPGRADES'][i]+'</small><canvas width="680" height="680" aria-label="'+title+'"></canvas><h2>'+title+'</h2>';
+  $('main').append(card);
+  return card.querySelector('canvas').getContext('2d');
+});
+let move='idle', current=0, last=0, paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pause=$('#pause'), range=$('#timeline'), carry=$('#equip');
+const tips = {
+  idle:$('#note').textContent,
+  run:'Leo’s stride follows the distance he travels.',
+  attack:'The sword reaches its target just before the middle of the swing.',
+  guard:'One shield breaks on impact. Leo stays in the tower.',
+  fall:'Without a shield, Leo lands dazed and can retry the tower.'
+};
+function play(on){paused=!on; pause.textContent=paused?'Play':'Pause';}
+play(!paused);
+pause.onclick=()=>play(paused);
+range.oninput=()=>{current=range.value/1000; play(false);};
+const buttons=[...document.querySelectorAll('[data-move]')];
+buttons.forEach(b=>b.onclick=()=>{
+  move=b.dataset.move;
+  for(const other of buttons)other.setAttribute('aria-pressed',String(other===b));
+  current=0;
+  carry.disabled=move==='guard'||move==='fall';
+  $('#note').textContent=tips[move];
+  play(true);
+});
+await loadHero();
+function frame(ms){
+  const duration={idle:2.2,run:.64,attack:1.1,guard:1.65,fall:2.05}[move];
+  if(!paused&&last)current=(current+Math.min(ms-last,100)/1000/duration*($('#slow').checked?.3:1))%1;
+  last=ms;
+  const t=current*duration;
+  const pose={time:t,face:$('#mirror').checked?-1:1,shield:carry.checked,move,k:current};
+  if(move==='run'){pose.run=1;pose.phase=current*4*Math.PI;}
+  if(move==='attack')pose.k=Math.min(1,t/.55);
+  if(move==='guard'){pose.shield=t<.5;pose.k=t<.5?t/.5:Math.min(1,(t-.5)/.55);if(t>=.5)pose.move='recover';}
+  if(move==='fall'){
+    pose.shield=false;
+    pose.move=t<.5?'hurt':'fall';
+    pose.k=t<.5?t/.5:Math.min(1,(t-.5)/1.05);
+  }
+  stages.forEach((c,rank)=>{
+    c.setTransform(2,0,0,2,0,0); c.clearRect(0,0,340,340);
+    const flight=pose.move==='fall' ? Math.min(1,pose.k/.73) : 0;
+    const y=300-4*flight*(1-flight)*50;
+    const size=move==='attack'||move==='fall'?198:move==='run'?215:228;
+    drawHero(c,170,y,size,{...pose,rank});
+  });
+  if(!paused)range.value=Math.round(current*1000);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</html>

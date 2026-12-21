@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../../dist/">
+<title>Royal Architect · Art review</title>
+<style>
+@font-face{font-family:Barlow;src:url(assets/barlow-condensed-black-italic.ttf)}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1100px;padding:clamp(14px,3vw,36px);background:#101627;color:#fff4d1;font:15px/1.45 system-ui,sans-serif}
+header,nav,.stats{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1,h2{font:clamp(32px,5vw,52px)/1 Barlow,Impact,sans-serif;margin:.15em 0}
+h2{font-size:32px;margin-top:28px}small{color:#94efce;letter-spacing:.12em;font-weight:700}
+a{color:#94efce;text-underline-offset:4px}
+nav{justify-content:start;margin:20px 0 10px}
+button{padding:9px 18px;border-radius:8px;background:#24304a;border:1px solid #425476;color:white;font:inherit;font-weight:bold;cursor:pointer}
+button[aria-pressed=true]{background:#ffcd4e;color:#191430;border-color:#fff1b9}
+canvas{display:block;width:100%;border-radius:12px;border:2px solid #516283}
+.stats{margin-top:8px;color:#c2cce0;font-size:14px}
+section{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(146px,42%),1fr));margin-top:16px}
+figure{margin:0;background:#1c283f;border-radius:10px;overflow:hidden}
+img{width:100%;height:132px;object-fit:contain;display:block;background:#344665;padding:8px}
+figcaption{padding:10px;color:#fff;font-weight:bold}span{color:#ffcd4e}
+figure a{display:block;font-size:13px;font-weight:400}
+</style>
+<header><div><small>ROYALS ARCADE &nbsp; / &nbsp; BATCH 2</small><h1>Royal Architect</h1></div>
+<a href="index.html?frameStats#play/royal-architect">Play Royal Architect ↗</a></header>
+<nav aria-label="Scene"><button aria-pressed="true">Farm Fields</button><button>Market Square</button><button>Castle Courtyard</button><button>Night watch</button></nav>
+<canvas width="1080" height="640" aria-label="Royal Architect game renderer"></canvas>
+<div class="stats"><div id="progress"></div><output id="speed">Loading artwork…</output></div>
+<h2>Game files</h2>
+<a href="../docs/art-brief/batch-2/simpligen.json">SimpliGen job IDs and seeds</a>
+<section></section>
+<script type="module">
+import {preload, drawGround, plotView, drawBuilding, drawSelection, drawProp, lookOf, nightLayout, drawNight} from './architect-art.mjs';
+const canvas = document.querySelector('canvas'), c = canvas.getContext('2d');
+const {width:W, height:H} = canvas, v = plotView(W,H), night = nightLayout(W,H);
+const buttons = [...document.querySelectorAll('button')];
+let scene = 0, since = 0, frames = 0;
+buttons.forEach((button, i) => button.onclick = () => {
+  scene = i;
+  since = 0;
+  buttons.forEach((b,j) => b.setAttribute('aria-pressed', String(i === j)));
+});
+const root = '../docs/art-brief/batch-2/';
+const [{items},{assets}] = await Promise.all(['art-manifest-batch-2.json','simpligen.json'].map(f => fetch(root+f).then(r => r.json())));
+for (const {number,name,file,size} of items) {
+  if (!assets[number]) continue;
+  const fig = document.createElement('figure');
+  fig.innerHTML = '<img loading="lazy" src="'+file+'" alt=""><figcaption><span>'+number+'</span> '+name+'<a href="'+file+'">'+size+' · Open file</a></figcaption>';
+  document.querySelector('section').append(fig);
+}
+document.querySelector('#progress').textContent = Object.keys(assets).length + ' paintings · Live game renderer';
+await preload();
+const ground = document.createElement('canvas');
+ground.width = W; ground.height = H;
+drawGround(ground.getContext('2d'),v,0);
+const herd = [{monster:'bat',angle:145},{monster:'goblin',angle:95},{monster:'slime',angle:36}];
+function render(ms) {
+  const t = ms / 1000;
+  if (scene === 3) {
+    drawNight(c,night,{aim:Math.round(80+52*Math.sin(t*.56)),readout:true,herd},t);
+  } else {
+    c.drawImage(ground,0,0);
+    const build = (x,y,w,h,kind,subject) => drawBuilding(c,v,{x,y,w,h},lookOf({kind,animal:subject,shop:subject}),t,{done:true});
+    if (scene === 0) {
+      build(0,0,4,2,'pen','sheep'); build(0,3,3,2,'pen','goats');
+      build(5,0,3,3,'garden'); build(9,1,3,2,'floor','bakery');
+      build(0,6,4,2,'pen','geese'); build(9,5,3,3,'pen','pigs');
+      drawSelection(c,v,{x:5,y:4,w:3,h:3},true,t);
+    } else if (scene === 1) {
+      build(0,0,4,3,'floor','bakery'); build(5,0,3,3,'floor','fish stall');
+      build(9,1,3,2,'floor','fruit stall'); build(1,5,4,2,'floor','cloth stall');
+      build(7,4,4,4,'floor','pottery stall');
+    } else {
+      build(0,0,4,4,'garden'); build(5,0,3,3,'both'); build(1,5,4,3,'paddock');
+      build(7,4,4,4,'garden'); drawSelection(c,v,{x:9,y:1,w:3,h:2},true,t);
+    }
+    for (const [x,y,kind] of [[8,3,'tree'],[4,3,'rock'],[10,0,'tree'],[11,4,'rock'],[6,7,'tree']]) drawProp(c,v,{x,y,kind},t);
+  }
+  if (!since || document.hidden) {since=ms; frames=0;}
+  else frames++;
+  if (ms-since>=2000) {
+    document.querySelector('#speed').value = (1000*frames/(ms-since)).toFixed(1)+' fps';
+    since=ms; frames=0;
+  }
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+</script>
+</html>
