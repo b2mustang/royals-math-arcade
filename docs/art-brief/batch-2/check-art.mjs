@@ -1,6 +1,8 @@
 // Run from the repository with node docs/art-brief/batch-2/check-art.mjs
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {CHAPTERS, DAYS, makeDay} from '../../../dist/architect-engine.mjs';
+import {showOrderPortrait} from '../../../dist/architect-game.mjs';
 import {preload, plotView, screenRect, cellAt, drawGround, drawProp, drawBuilding, lookOf,
   edgesOf, tilesOf, nightLayout, drawNight} from '../../../dist/architect-art.mjs';
 
@@ -90,5 +92,32 @@ globalThis.Image = class {
 };
 await preload();
 scenes(true);
+// Check the same image element across successive orders, night watch and failed loads.
+const portraits = manifest.filter(item => item.group === 'Villagers');
+assert.equal(portraits.length, 12);
+const img = {dataset:{}};
+const speakers = new Set();
+for (let chapter = 0; chapter < CHAPTERS.length; chapter++) {
+  for (let day = 0; day < DAYS; day++) {
+    for (const {who} of makeDay(chapter, day, 1234).orders) {
+      showOrderPortrait(img, who);
+      assert.equal(img.src, portraits.find(item => item.name === who)?.file, who);
+      speakers.add(who);
+      seen.add(img.src);
+    }
+    showOrderPortrait(img);
+    assert.equal(img.src, 'assets/leo-knight.jpg');
+  }
+}
+assert.equal(speakers.size, portraits.length);
+for (const {file} of portraits) assert.ok(files.has(file), file);
+showOrderPortrait(img, 'Farmer Bramble');
+img.onerror();
+assert.equal(img.src, 'assets/leo-knight.jpg');
+assert.equal(img.onerror, null);
+showOrderPortrait(img, 'Farmer Bramble');
+assert.equal(img.src, 'assets/leo-knight.jpg');
+showOrderPortrait(img, 'Captain Rook');
+assert.equal(img.src, 'assets/architect/villagers/captain-rook.png');
 for (const path of files) assert.ok(seen.has(path),path + ' was never drawn');
 console.log(files.size + ' Royal Architect assets verified with landscape, portrait and fallback rendering.');

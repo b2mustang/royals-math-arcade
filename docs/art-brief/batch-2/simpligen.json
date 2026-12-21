@@ -4,7 +4,7 @@
   "preset": "local-core-pack:sdxl-refiner",
   "backend": "local",
   "steps": 21,
-  "notes": "Sources in the SimpliGen gallery. Game exports use selected crops, color balancing, edge matching, transparency masks and scaling. See art-manifest-batch-2.json for file names.",
+  "notes": "Sources in the SimpliGen gallery. Game exports use selected crops, color balancing, edge matching, transparency masks and scaling. See art-manifest-batch-2.json for file names. Villagers 179–190 use 26 steps, with the seed and prompts recorded per portrait. The local SDXL preset took text only. Portrait exports are cropped, masked and scaled from the selected renders.",
   "assets": {
     "141": {
       "jobId": "92f74490-22ca-4fd0-af9d-c2c321445136",
@@ -145,6 +145,102 @@
       "jobId": "eb9d1719-a1c0-4666-b06a-3da20a92e5a7",
       "seed": 91570,
       "prompt": "Moonlit grassy meadow, wide open empty dark green field in foreground, distant dark silhouettes of pine forest on horizon, thin drifting mist, deep midnight blue starry sky with bright full moon in upper right, peaceful fairy tale landscape, panoramic, polished fantasy game illustration, vibrant cartoon cel shading, atmospheric depth"
+    },
+    "179": {
+      "jobId": "d5b11a5d-810e-4e6f-834a-ecf044b304fb",
+      "seed": 614079,
+      "steps": 26,
+      "cfg": 7.5,
+      "prompt": "Cute anthropomorphic kind elderly badger farmer, black and white striped face, broad woven straw hat, green overalls, holding wooden shepherd crook, smiling at viewer, big expressive eyes, centered bust portrait, isolated on pure white background, original fantasy village mascot, colorful 2D cartoon game icon, bold dark plum outlines, cel shading, warm rim light, polished storybook illustration",
+      "negativePrompt": "text, letters, words, logo, watermark, signature, numbers, emblem border, frame, background scenery, ground, feet, long shot, full body, duplicate characters, clipped ears, cropped head, photo, realistic, sketch, grayscale, mean, angry, extra hands, deformed"
+    },
+    "180": {
+      "jobId": "4b1a7e59-0726-48db-828e-c2d2c5893d17",
+      "seed": 831180,
+      "steps": 26,
+      "cfg": 7.5,
+      "prompt": "Cute anthropomorphic smiling brown bunny wearing a red bandana tied on her head, little gold bell pendant, both big rabbit ears visible, waist up sticker on white, white space above ears, smiling at viewer, big expressive eyes, centered bust portrait, isolated on pure white background, original fantasy village mascot, colorful 2D cartoon game icon, bold dark plum outlines, cel shading, warm rim light, polished storybook illustration",
+      "negativePrompt": "text, letters, words, logo, watermark, signature, numbers, emblem border, frame, background scenery, ground, feet, long shot, full body, duplicate characters, clipped ears, cropped head, photo, realistic, sketch, grayscale, mean, angry, extra hands, deformed, cropped ears, cut off, red background, close up"
+    },
+    "181": {
+      "jobId": "2a3809f9-c4a0-4e72-bcb3-58d0128f5350",
+      "seed": 831181,
+      "steps": 26,
+      "cfg": 7.5,
+      "prompt": "Cute anthropomorphic round elderly tortoise grandfather, smiling green land turtle with big brown tortoiseshell visible and wrinkly green skin, tweed flat cap and waistcoat, three quarter view, smiling at viewer, big expressive eyes, centered bust portrait, isolated on pure white background, original fantasy village mascot, colorful 2D cartoon game icon, bold dark plum outlines, cel shading, warm rim light, polished storybook illustration",
+      "negativePrompt": "text, letters, words, logo, watermark, signature, numbers, emblem border, frame, background scenery, ground, feet, long shot, full body, duplicate characters, clipped ears, cropped head, photo, realistic, sketch, grayscale, mean, angry, extra hands, deformed, tophat, toad, amphibian, frog, tails, tuxedo"
+    },
+    "182": {
+      "jobId": "e4b6db6f-6d57-46ea-ad4f-7dac4d0decbb",
+      "seed": 938182,
+      "steps": 26,
+      "cfg": 7.5,
+      "prompt": "Cute anthropomorphic little smiling grey mouse, wearing blue collared shirt and holding white quill feather, young tiny mouse with pink round ears, schoolboy, waist up sticker isolated on plain white background, smiling at viewer, big expressive eyes, centered bust portrait, isolated on pure white background, original fantasy village mascot, colorful 2D cartoon game icon, bold dark plum outlines, cel shading, warm rim light, polished storybook illustration",
+      "negativePrompt": "text, letters, words, logo, watermark, signature, numbers, emblem border, frame, background scenery, ground, feet, long shot, full body, duplicate characters, clipped ears, cropped head, photo, realistic, sketch, grayscale, mean, angry, extra hands, deformed, hats, hat, red clothes, purple clothes, plants, pink shirt"
+    },
+    "183": {
+      "jobId": "e681b540-060b-421f-9c9f-bf46f60a4e9e",
+      "seed": 864183,
+      "steps": 26,
+      "cfg": 7.5,
+      "prompt": "Cute anthropomorphic happy cozy brown bear baker in white chef hat and white apron with a dusting of white flour on her nose, round face and pink blush cheeks, large centered head and shoulders on plain white, sticker, smiling at viewer, big expressive eyes, centered bust portrait, isolated on pure white background, original fantasy village mascot, colorful 2D cartoon game icon, bold dark plum outlines, cel shading, warm rim light, polished storybook illustration",
+      "negativePrompt": "text, letters, words, logo, watermark, signature, numbers, emblem border, frame, background scenery, ground, feet, long shot, full body, duplicate characters, clipped ears, cropped head, photo, realistic, sketch, grayscale, mean, angry, extra hands, deformed, bakery background, shelves, interior, duplicate head, two bears, extra arms"
+    },
+    "184": {
+      "jobId": "e5f52cf5-453e-4c6f-8111-cda8fc892938",
+      "seed": 864184,
+      "steps": 26,
+      "cfg": 7.5,
+      "prompt": "Cute anthropomorphic cheerful river otter wearing a bright yellow fisherman's rain hat and blue and white striped nautical sailor sweater, shown waist up, clean white background, smiling at viewer, big expressive eyes, centered bust portrait, isolated on pure white background, original fantasy village mascot, colorful 2D cartoon game icon, bold dark plum outlines, cel shading, warm rim light, polished storybook illustration",
+      "negativePrompt": "text, letters, words, logo, watermark, signature, numbers, emblem border, frame, background scenery, ground, feet, long shot, full body, duplicate characters, clipped ears, cropped head, photo, realistic, sketch, grayscale, mean, angry, extra hands, deformed, scene, sea, boat, captain, rain, props"
+    },
+    "185": {
+      "jobId": "88782859-f70a-423d-9395-213c600f4bd2",
+      "seed": 614085,
+      "steps": 26,
+      "cfg": 7.5,
+      "prompt": "Cute anthropomorphic elegant lady red fox tailor with yellow measuring tape draped around neck, violet blouse, tiny red pincushion, smiling at viewer, big expressive eyes, centered bust portrait, isolated on pure white background, original fantasy village mascot, colorful 2D cartoon game icon, bold dark plum outlines, cel shading, warm rim light, polished storybook illustration",
+      "negativePrompt": "text, letters, words, logo, watermark, signature, numbers, emblem border, frame, background scenery, ground, feet, long shot, full body, duplicate characters, clipped ears, cropped head, photo, realistic, sketch, grayscale, mean, angry, extra hands, deformed"
+    },
+    "186": {
+      "jobId": "0ca8f074-3e8b-4e7b-941a-967ef02fe0a4",
+      "seed": 844186,
+      "steps": 26,
+      "cfg": 7.5,
+      "prompt": "Cute anthropomorphic round brown hedgehog with dark brown spines, in green shopkeeper apron, red apple with a leaf tucked behind one ear, holding red apple with paws, on a plain white backdrop, smiling at viewer, big expressive eyes, centered bust portrait, isolated on pure white background, original fantasy village mascot, colorful 2D cartoon game icon, bold dark plum outlines, cel shading, warm rim light, polished storybook illustration",
+      "negativePrompt": "text, letters, words, logo, watermark, signature, numbers, emblem border, frame, background scenery, ground, feet, long shot, full body, duplicate characters, clipped ears, cropped head, photo, realistic, sketch, grayscale, mean, angry, extra hands, deformed, scenery, furniture, shelf, table, stall, shelves"
+    },
+    "187": {
+      "jobId": "fcfe1723-194f-4c44-8dd8-4602dc3bf9bd",
+      "seed": 614087,
+      "steps": 26,
+      "cfg": 7.5,
+      "prompt": "Cute anthropomorphic smiling brown beaver potter with two buckteeth, turquoise clay-stained smock, holding a red clay vase, smiling at viewer, big expressive eyes, centered bust portrait, isolated on pure white background, original fantasy village mascot, colorful 2D cartoon game icon, bold dark plum outlines, cel shading, warm rim light, polished storybook illustration",
+      "negativePrompt": "text, letters, words, logo, watermark, signature, numbers, emblem border, frame, background scenery, ground, feet, long shot, full body, duplicate characters, clipped ears, cropped head, photo, realistic, sketch, grayscale, mean, angry, extra hands, deformed"
+    },
+    "188": {
+      "jobId": "dde9813a-4eb3-428b-9a3f-1fed40594d3e",
+      "seed": 614088,
+      "steps": 26,
+      "cfg": 7.5,
+      "prompt": "Cute anthropomorphic cute white rabbit gardener, pink ears and a colorful flower crown, green dress, holding a hand trowel, smiling at viewer, big expressive eyes, centered bust portrait, isolated on pure white background, original fantasy village mascot, colorful 2D cartoon game icon, bold dark plum outlines, cel shading, warm rim light, polished storybook illustration",
+      "negativePrompt": "text, letters, words, logo, watermark, signature, numbers, emblem border, frame, background scenery, ground, feet, long shot, full body, duplicate characters, clipped ears, cropped head, photo, realistic, sketch, grayscale, mean, angry, extra hands, deformed"
+    },
+    "189": {
+      "jobId": "0b76f470-b6e6-47ee-8b73-369b15b7ae5c",
+      "seed": 844189,
+      "steps": 26,
+      "cfg": 7.5,
+      "prompt": "Cute anthropomorphic brown porcupine horse trainer, long spiky quills, wearing a red equestrian riding jacket, holding large U-shaped steel horseshoe proudly with paws, white backdrop, smiling at viewer, big expressive eyes, centered bust portrait, isolated on pure white background, original fantasy village mascot, colorful 2D cartoon game icon, bold dark plum outlines, cel shading, warm rim light, polished storybook illustration",
+      "negativePrompt": "text, letters, words, logo, watermark, signature, numbers, emblem border, frame, background scenery, ground, feet, long shot, full body, duplicate characters, clipped ears, cropped head, photo, realistic, sketch, grayscale, mean, angry, extra hands, deformed, coins, sword, hat, horse, photo"
+    },
+    "190": {
+      "jobId": "ab70534f-9457-4e5a-9434-378528f296d5",
+      "seed": 938190,
+      "steps": 26,
+      "cfg": 7.5,
+      "prompt": "Cute anthropomorphic black crow bird knight in shining steel plate armor, silver medieval great helm with raised visor, dark beak, blue tabard and golden crown brooch, bust on plain white, smiling at viewer, big expressive eyes, centered bust portrait, isolated on pure white background, original fantasy village mascot, colorful 2D cartoon game icon, bold dark plum outlines, cel shading, warm rim light, polished storybook illustration",
+      "negativePrompt": "text, letters, words, logo, watermark, signature, numbers, emblem border, frame, background scenery, ground, feet, long shot, full body, duplicate characters, clipped ears, cropped head, photo, realistic, sketch, grayscale, mean, angry, extra hands, deformed, hat, captain's cap, military hat, wearing crown, king, sailor"
     }
   }
 }

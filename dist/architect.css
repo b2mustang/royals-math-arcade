@@ -16,6 +16,7 @@
 .ra-hud small{color:#c4d0e4}
 .ra-job{gap:14px;min-width:0;margin-right:auto}
 .ra-job img{width:54px;height:54px;object-fit:cover;object-position:40% 10%;border:2px solid #7fe3c4;border-radius:10px;background:#344a64;box-shadow:0 2px 0 #080f20;flex:none}
+.ra-job img[src*="/villagers/"]{object-position:center bottom;background:radial-gradient(circle at 50% 36%,#fff6cb,#ffc865 88%);border-color:#ffe6a2}
 .ra-job div{display:grid;gap:3px;min-width:0}
 .ra-job strong{font:italic 900 clamp(1.3rem,2.6vw,2rem)/1.02 var(--display);color:#fff4c2}
 .ra-meter{min-width:134px}

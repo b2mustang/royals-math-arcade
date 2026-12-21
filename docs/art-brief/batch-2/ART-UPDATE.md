@@ -1,6 +1,6 @@
 # Royal Architect artwork
 
-This pass covers 28 of the 50 required Royal Architect images in Batch 2. It works with the game at bf0d630. The order generator, hit tests, protractor geometry, angle calculations and count sequence are unchanged.
+Royal Architect now uses 40 of the 50 required images in Batch 2. The order generator, hit tests, protractor geometry, angle calculations and count sequence are unchanged.
 
 | Manifest entries | Delivered |
 | --- | --- |
@@ -10,12 +10,19 @@ This pass covers 28 of the 50 required Royal Architect images in Batch 2. It wor
 | 157–161 | Sheep, goat, pig, goose and pony |
 | 162–167 | Bread, fish, cloth, apples, pots and fountain |
 | 170 | Moonlit field |
+| 179–190 | All 12 villager portraits for the order panel |
+
+## Villager portraits
+
+The order panel shows the speaker at 54 pixels on wide screens and 38 pixels on narrow screens. The compact landscape layout still hides the picture to leave room for the task. Leo returns when the day's orders end, during night watch or if the portrait fails to load. The speaker's name remains visible in the text.
+
+Each portrait is a 512 × 512 transparent PNG. The local SDXL preset used text prompts, with the existing artwork as a visual reference. A few costume and prop details differ from the brief. Bramble carries a sheaf on a pole, Pip wears a blue jacket without a feather, Mabel has a medallion in place of her tape measure, and Rook wears purple and silver armor. The gallery lists the selected portraits and their SimpliGen job IDs.
 
 ## Review
 
 Run `python docs/art-brief/serve.py` from the repository, then open [the four live scenes](http://127.0.0.1:8174/docs/art-brief/batch-2/preview.html). The preview uses the game renderer and links each export. The **Play Royal Architect** link starts the game with a frame counter available on the canvas in `data-frame-stats`. It measures completed draws and the CPU time spent updating and submitting each frame. Display refresh and GPU presentation can vary.
 
-Run `node docs/art-brief/batch-2/check-art.mjs` to check the file headers, alpha, loads, fallback drawing, portrait and landscape scenes, and partial construction counts. Run `node docs/art-brief/check-art.mjs` for the earlier gallery.
+Run `node docs/art-brief/batch-2/check-art.mjs` to check the file headers, alpha, loads, fallback drawing, portrait and landscape scenes, and partial construction counts. It also checks the speaker for each order across all chapters and the return to Leo after a failed load. Run `node docs/art-brief/check-art.mjs` for the earlier gallery.
 
 ## Art and integration
 
@@ -29,5 +36,4 @@ Some views are approximate. The animals read more in profile than from overhead.
 
 - 168–169 cover the training dummy and the split day/night library card.
 - 171–178 cover the wall, battlements, tower, ballista, bolt and Tally poses.
-- 179–190 are the villager portraits.
 - 191 is the optional Leo pose.

@@ -85,6 +85,18 @@ function createSound() {
   };
 }
 
+// The order giver's name is already visible beside the decorative portrait.
+const leoPortrait = 'assets/leo-knight.jpg';
+export function showOrderPortrait(img, who = '') {
+  if (img.dataset.villager === who) return;
+  img.dataset.villager = who;
+  img.onerror = who ? () => {
+    img.onerror = null;
+    img.src = leoPortrait;
+  } : null;
+  img.src = who ? 'assets/architect/villagers/' + who.toLowerCase().replaceAll(' ', '-') + '.png' : leoPortrait;
+}
+
 // What each villager says about their order.
 function jobText(o) {
   switch (o.kind) {
@@ -136,7 +148,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       </div>
       <div class="ra-cabinet">
         <div class="ra-hud">
-          <div class="ra-job"><img src="assets/leo-knight.jpg" alt="" width="54" height="54">
+          <div class="ra-job"><img src="${leoPortrait}" alt="" width="54" height="54" data-villager="">
             <div><small data-who>Today’s job</small><strong data-job></strong></div></div>
           <div class="ra-meter"><div><small>Days</small><span data-count></span></div><div class="ra-slots" aria-hidden="true">${'<i></i>'.repeat(DAYS)}</div></div>
           <div class="ra-tools">
@@ -180,6 +192,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   const stage = el('.ra-stage'), cover = el('.ra-overlay'), panel = el('.ra-panel');
   const message = el('[data-message]'), soundButton = el('[data-action="sound"]'), dial = el('.ra-dial');
   const slots = [...root.querySelectorAll('.ra-slots i')];
+  const portrait = el('[data-villager]');
   const chapterCfg = () => CHAPTERS[chapter];
   const order = () => day.orders[orderIndex];
 
@@ -430,6 +443,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     el('[data-count]').textContent = done+' / '+DAYS;
     slots.forEach((s, i) => {s.className = results[i] === 'perfect' ? 'perfect' : results[i] ? 'done' : i === dayIndex && !finished ? 'now' : '';});
     if (!day) return;
+    showOrderPortrait(portrait, phase === 'day' ? day.orders[orderIndex]?.who : undefined);
     if (phase === 'night' && night) {
       el('[data-who]').textContent = 'Night watch · shot '+Math.min(SHOTS, shotIndex + 1)+' of '+SHOTS;
       const s = night.shot;
