@@ -1,8 +1,8 @@
 # Royals Arcade — art list, Batch 2
 
-Batch 2 starts where Batch 1 stopped. Batch 1 is items 1–140, in the folder above this one. These numbers go on from there, so the two batches never clash. This batch starts with **Royal Architect**, the geometry game, taken from its code on 19 December 2026, then adds **Royal Orders**, the coding game, taken from its code on 20 December 2026. Both games draw their own art with code as stand-ins; this list is what should be painted to replace it.
+Batch 2 starts where Batch 1 stopped. Batch 1 is items 1–140, in the folder above this one. These numbers go on from there, so the two batches never clash. This batch starts with **Royal Architect**, the geometry game, taken from its code on 19 December 2026, then adds **Royal Orders**, the coding game, taken from its code on 20 December 2026, and the arcade’s six newer coding games (**The Jester’s Mix-up**, **Royal Codebreaker**, **Tally’s Treasury**, **Drawbridge Logic**, **The Royal Parade** and **The Clockwork Workshop**), taken from their code the same day. All of these games draw their own art with code as stand-ins; this list is what should be painted to replace it.
 
-**64 images needed, plus 3 optional (numbers 141–207).**
+**100 images needed, plus 3 optional (numbers 141–243).**
 
 | Priority | What | Images |
 |---|---|---|
@@ -13,13 +13,20 @@ Batch 2 starts where Batch 1 stopped. Batch 1 is items 1–140, in the folder ab
 | P1 | Royal Orders: the castle rooms | 11 |
 | P2 | Royal Orders: backdrop and characters | 3 |
 | Optional | Royal Orders: optional extras | 2 |
+| P1 | Coding games: library cards | 6 |
+| P2 | The Jester’s Mix-up: the jester | 1 |
+| P2 | The Clockwork Workshop: the track | 15 |
+| P3 | Drawbridge Logic: the drawbridge, lamp and alarm | 5 |
+| P3 | Tally’s Treasury: the chests | 4 |
+| P3 | Royal Codebreaker: the lanterns | 2 |
+| P3 | The Royal Parade: chests and backdrop | 3 |
 
 Batch 2's priorities (P1–P3) are its own; they don't rank against Batch 1's.
 
 Files in this folder:
 
 - **ART-BRIEF-BATCH-2.md**: this list.
-- **art-manifest-batch-2.json** / **art-manifest-batch-2.csv**: the same 67 images, one per row, each with a complete prompt. They have the same columns as Batch 1's manifests.
+- **art-manifest-batch-2.json** / **art-manifest-batch-2.csv**: the same 103 images, one per row, each with a complete prompt. They have the same columns as Batch 1's manifests.
 - **reference/**: pictures to send along with the prompts (listed below).
 
 ### Reference pictures
@@ -31,11 +38,14 @@ Files in this folder:
 | `reference/current-architect-day.png` | A day in progress: how the plot, buildings and the marked-out rectangle sit together. |
 | `reference/current-architect-night.jpg` | The night watch as drawn now, labelled (P2). |
 | `reference/current-architect-cover.png` | The current Royal Architect menu card, drawn with code (#169 replaces it). |
-| Tally the owl (Batch 1, #131), once painted | Attach to every Tally request (#176–178) so the owl matches. |
+| Tally the owl (Batch 1, #131), once painted | Attach to every Tally request (#176–178) and to the Tally’s Treasury menu card (#210) so the owl matches. |
 | `reference/current-orders-pieces.png` | Every Royal Orders piece as the game draws it now, labelled with its Batch 2 number. Keep each design, just paint it properly. |
 | `reference/current-orders-room.jpg` | A room in play (The Gatehouse): how the floor, walls, pit, open door, torches, Leo, a monster and the cage sit together. |
 | `reference/current-orders-cover.png` | The current Royal Orders menu card, drawn with code (#202 replaces it). |
-| `../reference/painted-lamb-stand.png` (Batch 1's folder) | Attach to the cheering lamb request (#205) so the lamb matches. |
+| `../reference/painted-lamb-stand.png` (Batch 1's folder) | Attach to the cheering lamb request (#205) and the Clockwork Workshop menu card (#213) so the lamb matches. |
+| `reference/current-coding-covers.png` | The six current coding-game menu cards, drawn with code and labelled #208–213. Keep each card’s idea, but paint it with pictures only: no words or numbers. |
+| `reference/current-coding-pieces.png` | Every piece in #215–242 as the games draw it now, labelled with its Batch 2 number. Keep each design, just paint it properly. |
+| `reference/current-workshop-track.jpg` | A Clockwork Workshop machine in play: how the ground, plates, gates, bridge, tunnel, barn, the lamb and the wolf sit together on the track. |
 
 ## House style
 
@@ -60,6 +70,16 @@ Bold, bright cartoon fantasy game art in the style of the attached Leo knight pi
 - **Monsters face LEFT**, as in Castle Climb; the game flips them. Leo's poses face RIGHT.
 - One still picture per item. The game adds the walking, hops, sword slashes, the door swinging open, the torch flicker and the lamb's hop out of its cage.
 - **No numbers, words or letters anywhere**, including on the order cards in the menu card: in the game, the cards and their words are drawn with code.
+
+### Coding games view rules
+
+- **The menu cards (#208–213)** are wide scenes, like the other menu cards. Leave the top-left corner clear for the grade badge the game draws. **No words, letters or numbers**: the stand-in cards have some (lever names, chest numbers, cipher letters); the painted cards show the same ideas with pictures only.
+- **The Clockwork Workshop’s track is seen from the side**, like a picture book. The lamb walks left to right along a row of squares, one square per tick. The ground and water strips (#215–216) join seamlessly into one long track; every other track piece stands on the bottom edge of its picture so the game can set it on the ground.
+- **Gates come apart.** The frame (#219–220) stays still and the bars (#221–224) slide up inside it to open. The bars must be clearly red, blue, green and gold, because the rules name each gate by its colour.
+- **Pairs of states must line up exactly**: plate up and pressed, tunnel dark and lit, lamp dark and lit, lantern dark and lit, chest closed and open. Same size and same position, so the game can swap one for the other without a jump.
+- **The pieces for Drawbridge Logic, Tally’s Treasury, Royal Codebreaker and The Royal Parade sit on cards and buttons** at about 40–100 px, so they need bold, simple shapes, seen from the front.
+- One still picture per item. The games add the sliding bars, the tipping bridges, the bell’s swing, the glows and the lamb’s hops.
+- **No numbers, words or letters anywhere.** The games write plate numbers, chest numbers and names, lantern values and every label themselves.
 
 ### Sprite rules (for every transparent picture)
 
@@ -226,6 +246,111 @@ Single character or object, centred, transparent background (PNG with alpha), no
 | 206 | **Leo jumping**<br>`assets/orders/leo-jump.png` | In the air as Leo jumps a pit | 1024x1024, transparent | right | Adult Leo the lion knight, exactly as in the reference, in his armour with sword and shield, mid-leap to the right with his knees tucked up and his mane flying, grinning with determination. |
 | 207 | **Leo swinging his sword**<br>`assets/orders/leo-swing.png` | When Leo swings at a monster | 1024x1024, transparent | right | Adult Leo the lion knight, exactly as in the reference, swinging his sword in a big sweeping arc to the right with his shield held close, brave and friendly. No hit effects: the game adds the slash. |
 
+## P1 — Coding games: library cards (6)
+
+### Menu cards
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 208 | **New Jester’s Mix-up library card**<br>`assets/jester/cover.webp` | Arcade menu | 2240x1068 | n/a | The Jester’s Mix-up menu card, split by a diagonal gold line. Left: a dark purple panel holding two rows of big glossy order cards, each a rounded square with one bold dark arrow and no words: blue cards with up arrows, a teal card with a turn-left arrow, and one red turn-left card that is wrong, ringed in pink. A curved gold arrow carries a glowing teal turn-right card down into its place, with a few sparkles. Peeking in at the bottom left is the jester (as #214), grinning and hiding another card behind his back. Right: a castle room seen from above with a slight tilt, like Royal Orders’ rooms: sandstone floor squares in an L-shaped corridor, purple-grey walls with small torches; adult Leo the lion knight (as in the reference) stands at the corner with a dashed red ring round him where the jester’s orders went wrong, and the lamb waits in a small golden cage at the far end. Leave the top-left corner clear for the grade badge the game draws. |
+| 209 | **New Royal Codebreaker library card**<br>`assets/codebreaker/cover.webp` | Arcade menu | 2240x1068 | n/a | The Royal Codebreaker menu card, at night above the castle. Left: a cream cloth banner hanging from a gold rod, painted as a neat grid of coloured squares (blue, yellow and two red) that makes a simple smiling face, a picture code. Centre: a round brass code wheel with two rings that turn against each other, a red centre with a gold key on it, the rings marked with small, evenly spaced notches and dots instead of letters. Right: a row of four brass hand lanterns on a dark panel, the first and third lit with warm orange flames and glowing, the second and fourth dark. Deep blue starry sky, a dark row of battlements along the bottom and a few twinkles. No letters or numbers: the game draws its codes and ciphers itself. Leave the top-left corner clear for the grade badge the game draws. |
+| 210 | **New Tally’s Treasury library card**<br>`assets/treasury/cover.webp` | Arcade menu | 2240x1068 | n/a | The Tally’s Treasury menu card, in a dim stone treasure room. Left: Tally the owl (as in Batch 1’s Tally portrait, #131: a round brown owl with big round eyes and a green headband) holding up a cream scroll covered in three lines of neat squiggles that are not real writing, the middle line ringed in gold. Right: three treasure chests in a row on the floor, biggest to smallest, matching #235–237: a gold-trimmed chest, a purple-trimmed chest and a sky-blue-trimmed chest, each with its lid lifted a little and treasure peeking out (gold coins, purple gems, little brass keys). Gold coins are scattered across the floor, with a few sparkles in the air. No numbers or words: the game writes what each chest holds. Leave the top-left corner clear for the grade badge the game draws. |
+| 211 | **New Drawbridge Logic library card**<br>`assets/drawbridge/cover.webp` | Arcade menu | 2240x1068 | n/a | The Drawbridge Logic menu card, at night. Left: two lever boxes, dark rounded panels each with a gold toggle switched on and no words, joined by glowing gold wires into one D-shaped logic gate (the AND gate symbol, with no letters on it). One glowing wire runs on from the gate to the right, to a stone castle gatehouse (as #230) with battlements and an arched gateway; its wooden drawbridge (as #231) is lowered on chains across a moat of blue water. Deep blue night sky with stars and a crescent moon, dark green grass, a few gold sparkles along the wires. No words or letters. Leave the top-left corner clear for the grade badge the game draws. |
+| 212 | **New Royal Parade library card**<br>`assets/parade/cover.webp` | Arcade menu | 2240x1068 | n/a | The Royal Parade menu card: seven small, friendly armoured knights standing in a row on a wooden parade-ground stage, lined up from shortest on the left to tallest on the right. Each has round silver armour, a visored helmet, a tabard in its own colour (purple, teal, red, blue, pink, orange, green) with a pale diamond badge, and a matching plume, and stands above a blank cream name plate. Strings of colourful triangle bunting hang across a purple evening sky above a castle wall. A glowing gold double arrow, a swap sign, curves over the two tallest knights as if they have just changed places. No numbers on the plates: the game writes them. Leave the top-left corner clear for the grade badge the game draws. |
+| 213 | **New Clockwork Workshop library card**<br>`assets/workshop/cover.webp` | Arcade menu | 2240x1068 | n/a | The Clockwork Workshop menu card: a warm brown workshop wall with big brass gears in the top corners. In the middle, a cream rule card with two blank dark slots joined by an orange arrow (no words), a brass bell swinging as it rings, and a round lamp glowing yellow. Below, along a grassy track seen from the side, the lamb (as in the reference picture, painted-lamb-stand.png, but facing right) trots under a red portcullis gate whose bars are raised, past a gold pressure plate, towards a small red barn on the right, with a few motion lines behind it. Leave the top-left corner clear for the grade badge the game draws. |
+
+## P2 — The Jester’s Mix-up: the jester (1)
+
+### Characters
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 214 | **The jester**<br>`assets/jester/jester.png` | Top bar of The Jester’s Mix-up, in place of Leo’s picture, and on its menu card (#208) | 512x512, transparent | front | The jester whose muddled orders Leo has to fix: a cheerful, mischievous young court jester with a floppy three-pointed hat in pink and lilac (#ff7ad9, #b08cff), each point tipped with a little gold bell (#ffd044), a matching diamond-patterned tunic, a ruffled white collar, striped leggings and curly-toed shoes. He grins and holds a finger to his lips, with a blank blue order card (a rounded square, no picture) tucked behind his back. Playful and friendly, never sinister. |
+
+## P2 — The Clockwork Workshop: the track (15)
+
+### Ground
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 215 | **Track ground**<br>`assets/workshop/ground.jpg` | Every square of the track the lamb walks along | 256x64 | n/a | One square of the track’s ground: a strip of green grass (#5a7a3a, lighter #6e8e48) along the top over a band of brown earth, with the top edge flat and a little trodden where the lamb walks. Seamless at its left and right ends so the squares join into one long track. |
+| 216 | **Moat water**<br>`assets/workshop/water.jpg` | Under the bridge, in place of the ground | 256x64 | n/a | The same strip as #215, but moat water: deep blue (#2f6fb0) with small white ripples, its top edge level with the grass of #215. Seamless at both ends. |
+
+### Plates and gates
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 217 | **Pressure plate**<br>`assets/workshop/plate-up.png` | Squares the lamb steps on to set off rules | 256x96, transparent | n/a | A pressure plate set into the ground: a flat, rounded grey-steel slab (#8a96ad) with a riveted rim, standing a little proud of the grass. The game puts the plate’s number on a small sign above it, so no sign and no number. |
+| 218 | **Pressure plate, pressed**<br>`assets/workshop/plate-down.png` | While the lamb stands on a plate | 256x96, transparent | n/a | The same plate as #217, pressed down level with the ground and glowing gold (#ffd044). Same size and position as #217, so one can swap for the other. |
+| 219 | **Gate frame**<br>`assets/workshop/gate-frame.png` | Round the red and blue gates | 256x256, transparent | front | A gate frame: two sturdy dark wooden posts (#3a2a1a) with iron caps and a crossbeam across the top, standing on the bottom edge. The space between the posts is empty and transparent: the coloured bars (#221–224) slide up and down in it, and the lamb walks through. |
+| 220 | **Spring gate frame**<br>`assets/workshop/spring-frame.png` | Round the green and gold spring gates | 256x256, transparent | front | The same gate frame as #219, with a big coiled brass spring (#d9963a) sitting on top of the crossbeam, so it reads as a spring gate that snaps shut by itself. The space between the posts is empty and transparent, as in #219. |
+| 221 | **Gate bars, red**<br>`assets/workshop/bars-red.png` | Inside the red gate’s frame | 192x192, transparent | front | Portcullis bars for the red gate: a flat grid of four upright bars and two crossbars with rivets where they cross, painted red (#e84a5f, shading #b8324a), sized to fill the opening of the frame (#219). The game slides the bars up to open the gate and down to shut it, and the rules call it “the red gate”, so the colour must be unmistakable. |
+| 222 | **Gate bars, blue**<br>`assets/workshop/bars-blue.png` | Inside the blue gate’s frame | 192x192, transparent | front | Portcullis bars for the blue gate: a flat grid of four upright bars and two crossbars with rivets where they cross, painted blue (#59b0ff, shading #2f7fd0), sized to fill the opening of the frame (#219). The game slides the bars up to open the gate and down to shut it, and the rules call it “the blue gate”, so the colour must be unmistakable. |
+| 223 | **Gate bars, green**<br>`assets/workshop/bars-green.png` | Inside the green spring gate’s frame | 192x192, transparent | front | Portcullis bars for the green spring gate: a flat grid of four upright bars and two crossbars with rivets where they cross, painted green (#5ccf6a, shading #2f9d4e), sized to fill the opening of the frame (#220). The game slides the bars up to open the gate and down to shut it, and the rules call it “the green spring gate”, so the colour must be unmistakable. |
+| 224 | **Gate bars, gold**<br>`assets/workshop/bars-gold.png` | Inside the gold spring gate’s frame | 192x192, transparent | front | Portcullis bars for the gold spring gate: a flat grid of four upright bars and two crossbars with rivets where they cross, painted gold (#ffd044, shading #d9963a), sized to fill the opening of the frame (#220). The game slides the bars up to open the gate and down to shut it, and the rules call it “the gold spring gate”, so the colour must be unmistakable. |
+
+### Bridge, tunnel, barn and pen
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 225 | **Bridge plank**<br>`assets/workshop/bridge.png` | Across the moat; the rules lower and raise it | 256x48, transparent | n/a | A wooden plank bridge (#a8701c) with two iron straps, lying flat and long enough to span one square of moat. The game tips it up to raise the bridge, so draw it flat with nothing attached. |
+| 226 | **Tunnel, dark**<br>`assets/workshop/tunnel-dark.png` | A tunnel square while the lamp is out | 256x256, transparent | front | A stone archway tunnel: rounded grey stones (#6b7385) forming a thick arch over the track, the opening inside pitch dark (#0b0a14). The lamb won’t walk into the dark, so the opening should look properly black. |
+| 227 | **Tunnel, lit**<br>`assets/workshop/tunnel-lit.png` | A tunnel square once the lamp lights up | 256x256, transparent | front | The same tunnel as #226, lit from inside by a small hanging lamp: the opening glows warm pale yellow (#ffe9a0). Same size and position as #226. |
+| 228 | **Barn**<br>`assets/workshop/barn.png` | The last square of every track: the lamb’s home | 256x256, transparent | front | A small, cosy red barn (#c8323c) with a pointed roof and a white-trimmed, cross-braced door, standing on the bottom edge: the lamb’s home at the end of every track. |
+| 229 | **Starting pen**<br>`assets/workshop/pen.png` | The first square of every track, where the lamb starts | 256x128, transparent | n/a | The lamb’s starting pen: a short stretch of low wooden fence (#a8701c) with two posts and two rails, its little gate swung open toward the track on the right. |
+
+## P3 — Drawbridge Logic: the drawbridge, lamp and alarm (5)
+
+### The drawbridge
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 230 | **Castle gatehouse**<br>`assets/drawbridge/gatehouse.png` | On the drawbridge’s sign card, beside every circuit | 384x256, transparent | n/a | A small stone castle gatehouse: a purple-grey stone tower (#4a5672) with battlements and an arched gateway at its foot on the left, and a strip of blue moat water (#2a6fb0) along the bottom to its right, where the bridge lands. No bridge: the game draws the plank (#231) going up and down. |
+| 231 | **Drawbridge**<br>`assets/drawbridge/plank.png` | Swinging between the gatehouse and the far bank of the moat | 384x64, transparent | n/a | A wooden drawbridge (#c8862a) with iron straps and a ring at the far end for its chain, drawn lying flat. The game swings it up and down from its left end and draws the chain. |
+
+### Lamp and alarm
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 232 | **Lamp, dark**<br>`assets/drawbridge/lamp-dark.png` | On a lamp’s sign card while no power reaches it | 192x192, transparent | front | A round glass lamp globe on a short iron stand (#57637b), dark and cold (grey-blue glass, #1a2236 to #4d5872), as when no power reaches it. |
+| 233 | **Lamp, lit**<br>`assets/drawbridge/lamp-lit.png` | On a lamp’s sign card once power reaches it | 192x192, transparent | front | The same lamp as #232, lit: the globe glowing warm yellow (#ffd044, a pale #fff1a0 centre). Same size and position as #232; the game adds the outer glow. |
+| 234 | **Alarm bell**<br>`assets/drawbridge/alarm.png` | On the alarm’s sign card | 192x192, transparent | front | A castle alarm bell: a brass bell (#ffd044, shading #c98a2c) hanging from a small dark wooden frame, with a round clapper below it. The game swings it when the alarm rings. |
+
+## P3 — Tally’s Treasury: the chests (4)
+
+### Chests
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 235 | **Gold chest**<br>`assets/treasury/chest-gold.png` | The Gold chest, wherever an order changes it | 256x224, transparent | front | A small treasure chest with a domed lid: warm brown wooden sides (#8a5a2a), the lid and a band across the front painted gold (#ffd044), and a gold lock plate in the middle showing a little gold coin, closed. The game writes the chest’s number above it and its name below, so keep those spaces clear. |
+| 236 | **Gems chest**<br>`assets/treasury/chest-gems.png` | The Gems chest, wherever an order changes it | 256x224, transparent | front | A small treasure chest with a domed lid: warm brown wooden sides (#8a5a2a), the lid and a band across the front painted purple (#b08cff), and a gold lock plate in the middle showing a little purple gem, closed. The game writes the chest’s number above it and its name below, so keep those spaces clear. The same shape and size as the Gold chest (#235). |
+| 237 | **Keys chest**<br>`assets/treasury/chest-keys.png` | The Keys chest, wherever an order changes it | 256x224, transparent | front | A small treasure chest with a domed lid: warm brown wooden sides (#8a5a2a), the lid and a band across the front painted sky blue (#71dbff), and a gold lock plate in the middle showing a little brass key, closed. The game writes the chest’s number above it and its name below, so keep those spaces clear. The same shape and size as the Gold chest (#235). |
+| 238 | **Spare chest**<br>`assets/treasury/chest-spare.png` | The Spare chest, wherever an order changes it | 256x224, transparent | front | A small treasure chest with a domed lid: warm brown wooden sides (#8a5a2a), the lid and a band across the front painted copper (#c98a4a), and a gold lock plate in the middle showing a plain round boss, closed. The game writes the chest’s number above it and its name below, so keep those spaces clear. The same shape and size as the Gold chest (#235). |
+
+## P3 — Royal Codebreaker: the lanterns (2)
+
+### Lanterns
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 239 | **Lantern, dark**<br>`assets/codebreaker/lantern-dark.png` | Lantern numbers: a lantern that is not lit | 192x256, transparent | front | A brass hand lantern: a tall rounded glass body in a brass frame (#c98a2c) with a ring handle on top and a sturdy base, its glass dark and empty (cool #1a2236 to #4d5872) and its wick out. The game writes each lantern’s value below it. |
+| 240 | **Lantern, lit**<br>`assets/codebreaker/lantern-lit.png` | Lantern numbers: a lit lantern | 192x256, transparent | front | The same lantern as #239, lit: a warm orange flame (#ff8a2a, bright yellow core #ffe38a) inside and the glass glowing amber (#ffd044). Same size and position as #239; the game adds the outer glow. |
+
+## P3 — The Royal Parade: chests and backdrop (3)
+
+### Chests
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 241 | **Chest, closed**<br>`assets/parade/chest-closed.png` | Find the Crown: a row of 7 to 20 chests | 256x224, transparent | front | A plain wooden treasure chest: brown boards (#8a5a2a), an amber domed lid (#a8701c) with dark iron edges, and a round gold lock (#ffd044), closed. Plainer than Tally’s chests (#235–238), because a whole row of them sits side by side. |
+| 242 | **Chest, open**<br>`assets/parade/chest-open.png` | Find the Crown: a chest once it is opened | 256x224, transparent | front | The same chest as #241 with its lid thrown open and the inside empty and shadowy: the game writes the chest’s number inside. Same size as #241, with the bottom edges lined up. |
+
+### Backdrop
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 243 | **Parade ground**<br>`assets/parade/backdrop.jpg` | Behind the knights in Line Up and Hidden Heights | 2048x1024 | n/a | A castle courtyard on parade day, seen from the side: a long pale stone wall with battlements across the top third, strings of colourful triangle bunting hanging across it, and a plain wooden stage floor along the bottom fifth where the knights stand. Keep it soft and low in contrast: the knights, their number plates and the swap buttons are drawn over it. |
+
 ## Not in this list
 
 ### Royal Architect
@@ -239,8 +364,15 @@ Single character or object, centred, transparent background (PNG with alpha), no
 - **Leo, the monsters, the cage and the lamb.** Royal Orders uses Castle Climb's: the painted Leo knight, Batch 1's goblin (#3), ogre (#5), skeleton (#4), bat (#2), slime (#1) and snow wolf (#13), the cage (#47) and the painted lamb. Only the yeti is new (#204), because Batch 1's only yeti is the Yeti King boss (#26). The new Leo poses (#206–207) are optional.
 - **Drawn in code, on purpose:** the order cards and their pictures, the gold facing arrow, the gold trail, the red mistake ring, the monsters' hearts, sword slashes, sparkles and the hall tabs. They must stay sharp and exact at every size, so they stay code.
 
+### Coding games
+
+- **Characters with art already, so nothing new:** Leo (the painted Leo knight), the lamb (Keys of the Kingdom’s painted lamb, `assets/keys/lamb-stand.png`, flipped to face right), the wolf that follows the lamb (Batch 1’s snow wolf, #13, flipped) and Tally the owl in Tally’s Treasury’s top bar (Batch 1’s Tally portrait, #131). The Jester’s Mix-up plays in Royal Orders’ rooms, so it uses #192–203.
+- **Drawn in code, on purpose:** the circuits, wires, AND, OR and NOT gate symbols, the levers and their small icons, and the truth tables (Drawbridge Logic); the picture-code banners, the code wheel, the spy’s grid and the letter keys (Royal Codebreaker); the order lines, number pads and floating changes (Tally’s Treasury); the knights and banners in Line Up and Hidden Heights, whose heights are the puzzle’s numbers and must stay exact (The Royal Parade); the rule cards, tick clock, bell and lamp icons and wait countdowns (The Clockwork Workshop); and every number and word. They must stay exact and sharp at every size, so they stay code.
+
 ## After the art comes back
 
 Royal Architect draws all its art in code, so its pictures need a small code change to load them. The game keeps its drawn version as a fallback, so the art can arrive a few pieces at a time.
 
 Royal Orders is the same: its rooms are drawn in code and stay as the fallback. It also does not load Batch 1's painted monsters and cage yet, so it still shows the drawn ones; the same small code change can switch those on, with no new art needed.
+
+The six newer coding games are the same. Their menu cards (#208–213) drop straight in: each replaces the `cover.webp` already at that path, with no code change. Every other piece needs a small code change to load it, and the drawn version stays as the fallback. The same change can show Batch 1’s Tally portrait (#131) in Tally’s Treasury’s top bar once it is painted, and switch The Clockwork Workshop to the painted lamb and wolf, with no new art needed.
