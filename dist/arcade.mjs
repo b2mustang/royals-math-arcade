@@ -1,3 +1,4 @@
+import {setTheme, setGameSound, musicEnabled, setMusic} from './sound.mjs';
 const paths = {
   gamepad: '<path d="M7.5 6h9c2.4 0 3.7 1.4 4.4 4.1l1 5.3c.7 3.8-2.5 4.6-4.5 2.5l-1.8-2h-7l-1.9 2c-2.1 2.1-5.2 1.3-4.5-2.5l1-5.3C3.9 7.4 5.1 6 7.5 6Z"/><path d="M6 10.8h4m-2-2v4"/><circle cx="16.5" cy="10" r=".7"/><circle cx="18.6" cy="12" r=".7"/>',
   bars: '<path d="M4 20V13h3v7zm6.5 0V8h3v12zm6.5 0V3h3v17z"/>',
@@ -18,7 +19,9 @@ const paths = {
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   code: '<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
-  keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7.5 14h9"/>'
+  keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7.5 14h9"/>',
+  music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  musicOff: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M3 3l18 18"/>'
 };
 function icon(name) {
   return '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+paths[name]+'</svg>';
@@ -175,6 +178,9 @@ async function route() {
   if(tab) subject=tab;
   else if(page==='library'&&hash!=='library') subject=subjects[0];
   player?.destroy?.();
+  // Each game has its own theme; the library and progress pages share the arcade's.
+  setGameSound(true);
+  setTheme(q?null:'royals-arcade');
   activeQuest=q;
   player=null;
   visit=hash;
@@ -192,11 +198,23 @@ async function route() {
       onExit:()=>{location.hash='library/'+q.subject;},
       onComplete:score=>saveScore(q.id,score)
     });
+    // After launch, so a game whose own sound is off never starts its theme.
+    setTheme(q.id);
   }
   else if(page==='library') library();
   else progressView();
   window.scrollTo(0,0);
 }
+// The music button in the top bar turns every theme on or off, and stays as it was set on this device.
+const musicButton=document.querySelector('[data-music]');
+function showMusic() {
+  const on=musicEnabled();
+  musicButton.innerHTML=icon(on?'music':'musicOff');
+  musicButton.setAttribute('aria-pressed',String(on));
+  musicButton.title=on?'Music on':'Music off';
+}
+musicButton.addEventListener('click',()=>{setMusic(!musicEnabled());showMusic();});
+showMusic();
 document.querySelector('.skip').addEventListener('click',event=>{
   event.preventDefault();
   main.focus();

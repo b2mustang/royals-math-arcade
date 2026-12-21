@@ -2,6 +2,7 @@ import {DAYS, SHOTS, COLS, ROWS, CHAPTERS, makeDay, newSeed, check, counts, area
 import {preload, plotView, screenRect, cellAt, spanOf, shown, drawGround, drawProp, lookOf, drawBuilding, drawSelection, drawTotal, drawArchitect,
   edgesOf, tilesOf, nightLayout, reach, toward, angleAt, drawNight, drawDusk, drawEffects, angleWord} from './architect-art.mjs';
 import {frameMeter} from './painted-art.mjs';
+import {cue, setGameSound} from './sound.mjs';
 
 // Royal Architect: by day Leo marks out pens, market floors and gardens on the village plot to match each villager's
 // order (perimeter and area); by night he turns the ballista to the angle Tally the owl calls out.
@@ -44,9 +45,12 @@ function rememberBest(chapter, score) {
 }
 
 // Small synthesized sounds: a tick for each piece counted, a build chime, a ballista twang and a few fanfares.
+// Drawn sounds, with the arcade's recordings for right and wrong builds, Tally's hoot and the end of each day.
 function createSound() {
   let on = true, audio = null;
   try {on = localStorage.getItem(SOUND_KEY) !== 'off';} catch {}
+  setGameSound(on);
+  const rec = name => on && cue(name);
   function context() {
     if (!on) return null;
     try {
@@ -67,20 +71,20 @@ function createSound() {
   const play = draw => {const a = context(); if (a) draw(a, a.currentTime);};
   return {
     get on() {return on;},
-    toggle() {on = !on; try {localStorage.setItem(SOUND_KEY, on ? 'on' : 'off');} catch {} if (on) context(); return on;},
+    toggle() {on = !on; try {localStorage.setItem(SOUND_KEY, on ? 'on' : 'off');} catch {} if (on) context(); setGameSound(on); return on;},
     unlock() {context();},
     tick(k) {play((a, t) => tone(a, 520 + k * 38, t, .07, 'square', .035, 700 + k * 38));},
     knock() {play((a, t) => {tone(a, 180, t, .08, 'triangle', .1, 120); tone(a, 900, t, .04, 'square', .02, 600);});},
-    build() {play((a, t) => [523, 659, 784, 1047].forEach((f, i) => tone(a, f, t + i * .07, .22, 'triangle', .1)));},
-    nope() {play((a, t) => {tone(a, 260, t, .1, 'sine', .07, 230); tone(a, 200, t + .1, .14, 'sine', .07, 170);});},
+    build() {if (!rec('correct')) play((a, t) => [523, 659, 784, 1047].forEach((f, i) => tone(a, f, t + i * .07, .22, 'triangle', .1)));},
+    nope() {if (!rec('try-again')) play((a, t) => {tone(a, 260, t, .1, 'sine', .07, 230); tone(a, 200, t + .1, .14, 'sine', .07, 170);});},
     crumble() {play((a, t) => {tone(a, 150, t, .35, 'sawtooth', .04, 70); tone(a, 95, t + .08, .4, 'square', .03, 55);});},
     click() {play((a, t) => tone(a, 1800, t, .03, 'square', .02, 1500));},
     twang() {play((a, t) => {tone(a, 180, t, .25, 'sawtooth', .06, 90); tone(a, 1100, t, .12, 'triangle', .05, 400);});},
     thunk() {play((a, t) => {tone(a, 140, t, .18, 'square', .08, 70); [784, 1047, 1319].forEach((f, i) => tone(a, f, t + .08 + i * .06, .2, 'triangle', .08));});},
     whoosh() {play((a, t) => {tone(a, 900, t, .4, 'sawtooth', .02, 260); tone(a, 1400, t + .03, .35, 'sine', .04, 500);});},
-    hoot() {play((a, t) => {tone(a, 420, t, .22, 'sine', .09, 380); tone(a, 400, t + .3, .3, 'sine', .09, 340);});},
+    hoot() {if (!rec('owl')) play((a, t) => {tone(a, 420, t, .22, 'sine', .09, 380); tone(a, 400, t + .3, .3, 'sine', .09, 340);});},
     dusk() {play((a, t) => [784, 659, 523, 392].forEach((f, i) => tone(a, f, t + i * .14, .35, 'sine', .06)));},
-    fanfare() {play((a, t) => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(a, f, t + i * .12, i > 3 ? .45 : .2, 'triangle', .11)));},
+    fanfare(last = false) {if (!rec(last ? 'victory' : 'floor-clear')) play((a, t) => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(a, f, t + i * .12, i > 3 ? .45 : .2, 'triangle', .11)));},
     close() {audio?.close?.().catch?.(() => {});}
   };
 }
@@ -413,7 +417,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   function endDay() {
     const perfect = mistakes === 0 && !retried;
     results.push(perfect ? 'perfect' : 'done');
-    sound.fanfare();
+    sound.fanfare(dayIndex === DAYS - 1);
     if (dayIndex === DAYS - 1) {
       finished = true;
       const score = results.filter(r => r === 'perfect').length;

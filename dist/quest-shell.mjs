@@ -4,7 +4,9 @@
 //
 // game = {id, title, accent, hudImage, levelWord, intro:{title, symbol}, winTitle, chapters:[{name, skill, grades, blurb,
 //   make(rng) -> five levels}], rules(chapter) -> [[iconHTML, text]], mount(stage, level, api) -> {destroy, show?, key?}}
-// api = {say, sound, miss(text, tip), win({stat, label, note, crown}), tries(), showed(), reduced}
+// api = {say, sound, miss(text, tip), win({stat, label, note, crown, fanfare}), tries(), showed(), reduced}
+// (win's fanfare:false is for a game that has just played its own finishing sound)
+import {cue, setGameSound} from './sound.mjs';
 export const LEVELS = 5;
 const ICONS = {
   crown:'<path d="m3 7 5 4 4-7 4 7 5-4-3 11H6zm4 14h10"/>',
@@ -28,10 +30,12 @@ export function rng(seed = Date.now()) {
   return next;
 }
 
-// Synthesized sounds, shared by every shell game.
+// Synthesized sounds, shared by every shell game. Right and wrong answers, finished levels and finished chapters
+// use the arcade's recordings when they are ready; play(name) plays any other recording, if the sound is on.
 export function createSound(key) {
   let on = true, audio = null;
   try {on = localStorage.getItem(key) !== 'off';} catch {}
+  setGameSound(on);
   function context() {
     if (!on) return null;
     try {audio ??= new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume();} catch {return null;}
@@ -47,22 +51,27 @@ export function createSound(key) {
     osc.start(start); osc.stop(start + length + .02);
   }
   const play = draw => {const a = context(); if (a) draw(a, a.currentTime);};
+  // A level often ends on a right answer: the fanfare then waits a beat so the two don't land together.
+  let rightAt = -1e9;
+  const recorded = (name, options) => on && cue(name, options);
   return {
     get on() {return on;},
-    toggle() {on = !on; try {localStorage.setItem(key, on ? 'on' : 'off');} catch {} if (on) context(); return on;},
+    toggle() {on = !on; try {localStorage.setItem(key, on ? 'on' : 'off');} catch {} if (on) context(); setGameSound(on); return on;},
     unlock() {context();},
+    play(name, options) {return on && cue(name, options);},
     tone(freq, length = .12, type = 'triangle', volume = .06, slide = freq) {play((a, t) => tone(a, freq, t, length, type, volume, slide));},
     click() {play((a, t) => tone(a, 1800, t, .03, 'square', .02, 1500));},
     place() {play((a, t) => {tone(a, 660, t, .06, 'square', .03, 880); tone(a, 990, t + .04, .07, 'triangle', .05);});},
     pop() {play((a, t) => tone(a, 520, t, .09, 'triangle', .06, 300));},
     tick() {play((a, t) => tone(a, 1320, t, .05, 'sine', .035, 1250));},
-    yes() {play((a, t) => {tone(a, 880, t, .07, 'triangle', .05); tone(a, 1175, t + .06, .09, 'triangle', .05);});},
-    nope() {play((a, t) => {tone(a, 260, t, .1, 'sine', .07, 230); tone(a, 200, t + .1, .14, 'sine', .07, 170);});},
+    yes() {if (recorded('correct')) rightAt = performance.now(); else play((a, t) => {tone(a, 880, t, .07, 'triangle', .05); tone(a, 1175, t + .06, .09, 'triangle', .05);});},
+    nope() {if (!recorded('try-again')) play((a, t) => {tone(a, 260, t, .1, 'sine', .07, 230); tone(a, 200, t + .1, .14, 'sine', .07, 170);});},
     spark() {play((a, t) => [1047, 1319, 1568].forEach((f, i) => tone(a, f, t + i * .04, .14, 'sine', .04)));},
     whoosh() {play((a, t) => tone(a, 300, t, .25, 'sawtooth', .025, 900));},
     clunk() {play((a, t) => {tone(a, 160, t, .14, 'square', .08, 80); tone(a, 95, t + .06, .2, 'sine', .07, 60);});},
     win() {play((a, t) => [523, 659, 784, 1047].forEach((f, i) => tone(a, f, t + i * .08, .25, 'triangle', .1)));},
-    fanfare() {play((a, t) => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(a, f, t + i * .12, i > 3 ? .45 : .2, 'triangle', .11)));},
+    fanfare() {if (!recorded('floor-clear', {delay:performance.now() - rightAt < 400 ? .35 : 0})) play((a, t) => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(a, f, t + i * .12, i > 3 ? .45 : .2, 'triangle', .11)));},
+    victory() {if (!recorded('victory')) this.fanfare();},
     close() {audio?.close?.().catch?.(() => {});}
   };
 }
@@ -154,7 +163,7 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
       const crown = (result.crown ?? misses === 0) && !showed;
       results[index] = crown || results[index] === 'crown' ? 'crown' : 'done';
       last = {...result, crown};
-      sound.fanfare();
+      if (result.fanfare !== false) sound.fanfare();
       say(result.praise || 'Well done!', 'right');
       setTimeout(() => {if (!finished && overlay === '' && started) changeOverlay('level');}, result.delay ?? 700);
     }
@@ -236,6 +245,7 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
     finished = true;
     newBest = keep.rememberBest(chapter, score);
     onComplete(score);
+    sound.victory();
     changeOverlay('chapter');
   }
   function requestExit(callback = onExit) {

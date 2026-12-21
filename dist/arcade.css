@@ -31,9 +31,10 @@ nav a .icon {width:19px;height:19px}
 nav a[aria-current] {color:var(--gold)}
 nav a[aria-current]::after {content:"";position:absolute;bottom:-1px;left:0;right:0;height:3px;background:var(--gold);border-radius:3px 3px 0 0}
 .utilities {margin-left:auto;display:flex;align-items:center;gap:18px}
-.help-icon,.dialog-x {display:grid;place-items:center;background:transparent;color:#b5c0d3;width:36px;height:38px;border-radius:8px}
-.help-icon .icon {width:22px;height:22px}
-.help-icon:hover,.dialog-x:hover {background:#293047;color:white}
+.help-icon,.music-icon,.dialog-x {display:grid;place-items:center;background:transparent;color:#b5c0d3;width:36px;height:38px;border-radius:8px}
+.help-icon .icon,.music-icon .icon {width:22px;height:22px}
+.music-icon[aria-pressed="false"] {color:#6f7a90}
+.help-icon:hover,.music-icon:hover,.dialog-x:hover {background:#293047;color:white}
 .xp {display:flex;align-items:center;justify-content:center;gap:6px;min-height:35px;padding:0 14px;border:1px solid #605026;background:#302a1d;border-radius:7px;color:var(--gold);font-size:.875rem;font-weight:800}
 .xp .icon {width:17px;height:17px}
 main {outline:none}
@@ -166,7 +167,7 @@ dialog li::marker {color:var(--gold);font-weight:bold}
   nav {gap:18px}
   nav a {font-size:.83rem;gap:5px}
   .utilities {gap:6px}
-  .help-icon {width:30px}
+  .help-icon,.music-icon {width:30px}
   .brand img {width:34px;height:39px}
   .brand strong {font-size:1.45rem}
   .brand small {font-size:.57rem}

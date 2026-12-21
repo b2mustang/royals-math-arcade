@@ -3,6 +3,7 @@ import {preload, boardView, paintRoom, dropRoom, torchesOf, drawRoom, drawEffect
 
 import {frameMeter} from './painted-art.mjs';
 import {contact} from './climb-hero.mjs';
+import {cue, setGameSound} from './sound.mjs';
 
 // Royal Orders: a coding game. The player lines up order cards (step, turn, jump, swing, open, then Repeat, a spell and
 // If), presses Run, and Leo follows them across the castle floor to free the lamb. Each card lights up as it runs.
@@ -84,9 +85,13 @@ function store({chapters, keys}) {
 }
 
 // Small synthesized sounds.
+// Drawn sounds, with the arcade's recordings for Leo's jumps, swings, doors and bumps, the lamb's rescue and the
+// end of each room and chapter once they are ready.
 function createSound() {
   let on = true, audio = null;
   try {on = localStorage.getItem(SOUND_KEY) !== 'off';} catch {}
+  setGameSound(on);
+  const rec = name => on && cue(name);
   function context() {
     if (!on) return null;
     try {
@@ -107,25 +112,26 @@ function createSound() {
   const play = draw => {const a = context(); if (a) draw(a, a.currentTime);};
   return {
     get on() {return on;},
-    toggle() {on = !on; try {localStorage.setItem(SOUND_KEY, on ? 'on' : 'off');} catch {} if (on) context(); return on;},
+    toggle() {on = !on; try {localStorage.setItem(SOUND_KEY, on ? 'on' : 'off');} catch {} if (on) context(); setGameSound(on); return on;},
     unlock() {context();},
     place() {play((a, t) => {tone(a, 660, t, .06, 'square', .03, 880); tone(a, 990, t + .04, .07, 'triangle', .05);});},
     pop() {play((a, t) => tone(a, 520, t, .09, 'triangle', .06, 300));},
     click() {play((a, t) => tone(a, 1800, t, .03, 'square', .02, 1500));},
     step() {play((a, t) => tone(a, 240, t, .07, 'triangle', .07, 180));},
     turn() {play((a, t) => tone(a, 700, t, .12, 'sine', .04, 980));},
-    jump() {play((a, t) => tone(a, 300, t, .3, 'square', .04, 900));},
-    swing() {play((a, t) => {tone(a, 1200, t, .14, 'sawtooth', .025, 380); tone(a, 160, t + .08, .12, 'square', .08, 90);});},
+    jump() {if (!rec('jump')) play((a, t) => tone(a, 300, t, .3, 'square', .04, 900));},
+    swing() {if (!rec('sword-swing')) play((a, t) => {tone(a, 1200, t, .14, 'sawtooth', .025, 380); tone(a, 160, t + .08, .12, 'square', .08, 90);});},
     poof() {play((a, t) => {tone(a, 500, t, .22, 'triangle', .07, 1300); tone(a, 1500, t + .06, .12, 'sine', .04, 2200);});},
-    door() {play((a, t) => {tone(a, 180, t, .32, 'sawtooth', .035, 260); tone(a, 330, t + .2, .1, 'triangle', .05, 220);});},
+    door() {if (!rec('key-turn')) play((a, t) => {tone(a, 180, t, .32, 'sawtooth', .035, 260); tone(a, 330, t + .2, .1, 'triangle', .05, 220);});},
     tick() {play((a, t) => tone(a, 1320, t, .05, 'sine', .035, 1250));},
     yes() {play((a, t) => {tone(a, 880, t, .07, 'triangle', .05); tone(a, 1175, t + .06, .09, 'triangle', .05);});},
     no() {play((a, t) => {tone(a, 520, t, .07, 'triangle', .05); tone(a, 440, t + .06, .09, 'triangle', .05);});},
     spell() {play((a, t) => [1047, 1319, 1568].forEach((f, i) => tone(a, f, t + i * .04, .14, 'sine', .04)));},
-    bonk() {play((a, t) => {tone(a, 160, t, .14, 'square', .1, 80); tone(a, 95, t + .06, .2, 'sine', .08, 60);});},
-    nope() {play((a, t) => {tone(a, 260, t, .1, 'sine', .07, 230); tone(a, 200, t + .1, .14, 'sine', .07, 170);});},
-    free() {play((a, t) => [523, 659, 784, 1047].forEach((f, i) => tone(a, f, t + i * .08, .25, 'triangle', .1)));},
-    fanfare() {play((a, t) => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(a, f, t + i * .12, i > 3 ? .45 : .2, 'triangle', .11)));},
+    bonk() {if (!rec('leo-oof')) play((a, t) => {tone(a, 160, t, .14, 'square', .1, 80); tone(a, 95, t + .06, .2, 'sine', .08, 60);});},
+    nope() {if (!rec('try-again')) play((a, t) => {tone(a, 260, t, .1, 'sine', .07, 230); tone(a, 200, t + .1, .14, 'sine', .07, 170);});},
+    free() {if (!rec('leo-cheer')) play((a, t) => [523, 659, 784, 1047].forEach((f, i) => tone(a, f, t + i * .08, .25, 'triangle', .1)));},
+    fanfare() {if (!rec('floor-clear')) play((a, t) => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(a, f, t + i * .12, i > 3 ? .45 : .2, 'triangle', .11)));},
+    victory() {if (!rec('victory')) this.fanfare();},
     close() {audio?.close?.().catch?.(() => {});}
   };
 }
@@ -782,6 +788,7 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
     finished = true;
     newBest = keep.rememberBest(chapter, score);
     onComplete(score);
+    sound.victory();
     changeOverlay('chapter');
   }
 

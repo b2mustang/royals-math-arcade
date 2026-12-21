@@ -614,7 +614,10 @@ function mountForge(host, level, api) {
     pose('attack', .9);
     later(fast(.4), () => {
       const p = where(s, crate);
-      strike(); clank(); sparks(p.x, p.y - CRATE.h, 20);
+      // The hammer's clank, then the lid's creak and a shower of chimes; the drawn sounds if the recordings aren't ready.
+      if (!sound.play('shield-block')) strike();
+      if (!sound.play('treasure', {delay:.06})) clank();
+      sparks(p.x, p.y - CRATE.h, 20);
       if (!reduced) for (const dir of [-1, 1]) bits.push({kind:'half', x:p.x + dir * 12, y:p.y - CRATE.h / 2, vx:dir * (120 + Math.random() * 60), vy:-220, rot:0, vr:dir * 5, life:0, max:.9, dir});
       lift(s, [crate]);
       const fresh = [];
@@ -668,24 +671,28 @@ function mountForge(host, level, api) {
     const T = reduced ? {pour:.1, strike:.2, fly:.3, done:.5} : {pour:1.15, strike:2.05, fly:3.0, done:3.6};
     later(T.pour, () => sound.tone(190, .7, 'sawtooth', .025, 140));
     later(T.strike, () => {pose('attack', .8);});
-    later(T.strike + (reduced ? 0 : .37), () => {const m = mold(); strike(); sparks(m.x, m.y - 10, 22); puff(m.x, m.y - 10, 8, '#e9eef5');});
+    later(T.strike + (reduced ? 0 : .37), () => {const m = mold(); if (!sound.play('shield-block')) strike(); sparks(m.x, m.y - 10, 22); puff(m.x, m.y - 10, 8, '#e9eef5');});
     later(T.fly, () => sound.whoosh());
     later(T.done, () => {
       forged = true;
       const spot = rackSpot(G, index);
-      stars(spot.x, spot.y, 10); sound.spark();
+      stars(spot.x, spot.y, 10);
+      // The new piece's chime is this game's finishing sound, and Leo whoops when his outfit changes.
+      const chimed = sound.play('armor-upgrade');
+      if (!chimed) sound.spark();
       const next = RANK.after[index] ?? rank, upgrade = next > rank;
+      if (upgrade) sound.play('leo-cheer', {delay:.55});
       rank = next; glint = 1; if (upgrade) flash = .7;
       pose(upgrade ? 'equip' : 'cheer', 1.5);
       later(fast(1.4), () => pose('cheer', 1.6));
-      win(upgrade);
+      win(upgrade, chimed);
     });
   }
-  function win(upgrade) {
+  function win(upgrade, chimed) {
     const crown = !api.tries() && moves <= best;
     const piece = PIECES[index].name, outfit = upgrade ? ' Leo’s new look: <b>'+OUTFIT[rank]+'</b>!' : '';
     api.win({
-      stat:moves, label:steps ? 'Steps' : 'Moves', crown, delay:reduced ? 700 : 1700,
+      stat:moves, label:steps ? 'Steps' : 'Moves', crown, delay:reduced ? 700 : 1700, fanfare:!chimed,
       praise:'<i>x</i> = '+v+'! Leo forged '+piece+'.'+outfit,
       note:steps ? 'Every step right, and checked.' : 'The fewest moves, with no mistakes.',
       again:moves > best ? 'It can be done in '+plural(best, 'move')+'. Can you match that with no mistakes?' : 'Can you solve it with no mistakes?'

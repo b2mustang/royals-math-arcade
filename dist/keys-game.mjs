@@ -3,6 +3,7 @@ import {KEY_ROWS, SPECIAL_KEYS, KEYBOARD_WIDTH, keyFor, fingerName, createLine, 
 import {CHAPTERS, typeFor} from './keys-story.mjs';
 import {createScene, beginBeat, playFilm, setProgress, keyEffects, finishBeat, showTitle, updateScene, drawScene, clipTimeLeft} from './keys-scene.mjs';
 import {createArtStore} from './keys-art.mjs';
+import {cue, setGameSound, speaking} from './sound.mjs';
 
 const RECORDS_KEY = 'kh-royals-keys-records-v1';
 const SETTINGS_KEY = 'kh-royals-keys-settings-v1';
@@ -46,9 +47,12 @@ function records() {
 }
 
 // Soft synthesized sounds for typing and story moments.
+// Drawn sounds; a finished line, a story fanfare and an earned chapter use the arcade's recordings once they are ready.
+const RECORDED = {chime:'correct', fanfare:'floor-clear', unlock:'key-turn'};
 function createSound() {
   let on = true, audio = null, hiss = null;
   try {on = localStorage.getItem(SOUND_KEY) !== 'off';} catch {}
+  setGameSound(on);
   function context() {
     if (!on) return null;
     try {
@@ -93,9 +97,9 @@ function createSound() {
   };
   return {
     get on() {return on;},
-    toggle() {on = !on; try {localStorage.setItem(SOUND_KEY, on ? 'on' : 'off');} catch {} if (on) context(); return on;},
+    toggle() {on = !on; try {localStorage.setItem(SOUND_KEY, on ? 'on' : 'off');} catch {} if (on) context(); setGameSound(on); return on;},
     unlock() {context();},
-    play(name) {if (sounds[name]) play(sounds[name]);},
+    play(name) {if (on && RECORDED[name] && cue(RECORDED[name])) return; if (sounds[name]) play(sounds[name]);},
     close() {audio?.close?.().catch?.(() => {});}
   };
 }
@@ -119,10 +123,13 @@ function createVoice() {
       const line = new SpeechSynthesisUtterance(text.replace(/[“”]/g, '"'));
       if (voice) line.voice = voice;
       line.rate = .95; line.pitch = 1.05;
+      // The music dips while the line is read.
+      line.onstart = () => speaking(true);
+      line.onend = line.onerror = () => speaking(false);
       synth.speak(line);
     },
-    stop() {synth?.cancel();},
-    close() {synth?.cancel(); synth?.removeEventListener?.('voiceschanged', pick);}
+    stop() {synth?.cancel(); speaking(false);},
+    close() {synth?.cancel(); speaking(false); synth?.removeEventListener?.('voiceschanged', pick);}
   };
 }
 
@@ -431,6 +438,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       actions:'<button class="button gold" data-action="stay">Keep playing</button><button class="kk-secondary" data-action="leave">Leave</button>'};
     panel.className = 'kk-panel kk-panel-' + name;
     panel.innerHTML = '<h2 id="kk-overlay-title">' + content.title + '</h2>' + content.body + '<div class="kk-panel-actions">' + content.actions + '</div>';
+    if (name === 'results' && lastResult.stars) sound.play('unlock');
     if (name === 'results' && !reducedMotion.matches) [1, 2, 3].slice(0, lastResult.stars).forEach(i => setTimeout(() => {if (!disposed) sound.play('star');}, 350 + i * 280));
     panel.querySelector(focusSelector || '.kk-panel-actions button').focus({preventScroll:true});
   }

@@ -107,6 +107,7 @@ function mountTrace(host, level, api) {
     host.querySelectorAll('.tt-box').forEach(b => b.classList.add('tt-good'));
     stop = animate(host, result.steps, api, () => {
       busy = false;
+      api.sound.play('owl', {delay:1.2});
       api.win({stat:api.tries(), praise:level.praise || 'Every box is right! That’s just what the chests hold.', note:'Every box right first time.'});
     });
   }
@@ -174,6 +175,7 @@ function mountBuild(host, level, api) {
       }
       done = true; draw({...level.start, ...r.state});
       const lines = prog.length;
+      api.sound.play('owl', {delay:1.2});
       api.win({stat:lines, label:'Lines', crown:lines <= level.par, praise:'The chests match Tally’s list! Hoo hoo!',
         note:lines <= level.par ? 'Done in '+plural(lines, 'line')+', the crown number.' : '',
         again:'Can you do it in '+plural(level.par, 'line')+'?'});

@@ -1,6 +1,7 @@
 import {FIELD_HEIGHT, LEVELS, ROUND_LENGTH, START_LIVES, BASE_POINTS, MAX_BONUS, createRound, update, slash, slashValue, currentQuestion, notify, timeLeft} from './slasher-engine.mjs';
 import {paintStage, dropStage, drawField, TRAIL_LIFE} from './slasher-art.mjs';
 import {frameMeter} from './painted-art.mjs';
+import {cue, setGameSound} from './sound.mjs';
 
 const CHECKPOINT = 'kh-royals-number-slasher-next-level-v1';
 const SOUND_KEY = 'kh-royals-number-slasher-sound-v1';
@@ -46,9 +47,12 @@ function rememberBest(level, score) {
 }
 
 // Small synthesized sounds: a sword swish, a bright slice, a dull clang and short fanfares.
+// Drawn sounds, with the arcade's recordings for swings, hits and wins once they are ready.
 function createSound() {
   let on = true, audio = null, hiss = null;
   try {on = localStorage.getItem(SOUND_KEY) !== 'off';} catch {}
+  setGameSound(on);
+  const rec = name => on && cue(name);
   function context() {
     if (!on) return null;
     try {
@@ -88,14 +92,15 @@ function createSound() {
       on = !on;
       try {localStorage.setItem(SOUND_KEY, on ? 'on' : 'off');} catch {}
       if (on) context();
+      setGameSound(on);
       return on;
     },
     unlock() {context();},
-    swish() {play((a, t) => noise(a, t, .16, 700, 3600, .13));},
-    slice() {play((a, t) => {noise(a, t, .12, 2600, 6000, .16); tone(a, 880, t, .16, 'triangle', .1, 1320); tone(a, 1320, t + .07, .2, 'sine', .08, 1760);});},
-    clang() {play((a, t) => {tone(a, 190, t, .26, 'square', .08, 120); tone(a, 133, t, .3, 'sawtooth', .05, 90);});},
+    swish() {if (!rec('sword-swing')) play((a, t) => noise(a, t, .16, 700, 3600, .13));},
+    slice() {if (!rec('correct')) play((a, t) => {noise(a, t, .12, 2600, 6000, .16); tone(a, 880, t, .16, 'triangle', .1, 1320); tone(a, 1320, t + .07, .2, 'sine', .08, 1760);});},
+    clang() {if (!rec('shield-block')) play((a, t) => {tone(a, 190, t, .26, 'square', .08, 120); tone(a, 133, t, .3, 'sawtooth', .05, 90);});},
     miss() {play((a, t) => tone(a, 330, t, .22, 'sine', .07, 247));},
-    win() {play((a, t) => [523, 659, 784, 1047].forEach((f, i) => tone(a, f, t + i * .11, .28, 'triangle', .11)));},
+    win() {if (!rec('victory')) play((a, t) => [523, 659, 784, 1047].forEach((f, i) => tone(a, f, t + i * .11, .28, 'triangle', .11)));},
     lose() {play((a, t) => [392, 330, 262].forEach((f, i) => tone(a, f, t + i * .16, .3, 'triangle', .09)));},
     close() {audio?.close?.().catch?.(() => {});}
   };

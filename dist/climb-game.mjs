@@ -8,6 +8,7 @@ import {castleThumbnail} from './climb-scenery.mjs';
 import {frameMeter} from './painted-art.mjs';
 import {contact, shieldContact, loadHero, drawHero, outfits, upgraded, runCycle, rig, drawFlight} from './climb-hero.mjs';
 import {action, approach, impact, travel, stanceTransitions} from './climb-motion.mjs';
+import {cue, setGameSound} from './sound.mjs';
 
 const CASTLE_KEY = 'kh-royals-castle-climb-castle-v1';
 const BEST_KEY = 'kh-royals-castle-climb-best-v1';
@@ -52,9 +53,12 @@ function rememberBest(castle, score) {
 }
 
 // Small synthesized sounds: a hop, a sword swipe, a power-up chime, a bonk and short fanfares.
+// Drawn sounds, with the arcade's recordings for Leo's big moments once they are ready.
 function createSound() {
   let on = true, audio = null;
   try {on = localStorage.getItem(SOUND_KEY) !== 'off';} catch {}
+  setGameSound(on);
+  const rec = (name, options) => on && cue(name, options);
   function context() {
     if (!on) return null;
     try {
@@ -75,17 +79,18 @@ function createSound() {
   const play = draw => {const a = context(); if (a) draw(a, a.currentTime);};
   return {
     get on() {return on;},
-    toggle() {on = !on; try {localStorage.setItem(SOUND_KEY, on ? 'on' : 'off');} catch {} if (on) context(); return on;},
+    toggle() {on = !on; try {localStorage.setItem(SOUND_KEY, on ? 'on' : 'off');} catch {} if (on) context(); setGameSound(on); return on;},
     unlock() {context();},
-    hop() {play((a, t) => tone(a, 300, t, .18, 'sine', .08, 640));},
-    swipe() {play((a, t) => {tone(a, 1400, t, .09, 'sawtooth', .04, 500); tone(a, 900, t + .05, .1, 'triangle', .06, 1500);});},
-    win() {play((a, t) => [523, 784, 1047].forEach((f, i) => tone(a, f, t + i * .07, .2, 'triangle', .1)));},
-    power() {play((a, t) => [659, 880, 1175, 1568].forEach((f, i) => tone(a, f, t + i * .06, .22, 'sine', .08)));},
-    bonk() {play((a, t) => {tone(a, 180, t, .3, 'square', .08, 90); tone(a, 120, t + .05, .35, 'sawtooth', .05, 70);});},
-    nope() {play((a, t) => {tone(a, 260, t, .1, 'sine', .07, 230); tone(a, 200, t + .1, .14, 'sine', .07, 170);});},
-    fanfare() {play((a, t) => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(a, f, t + i * .12, i > 3 ? .45 : .2, 'triangle', .11)));},
-    coins() {play((a, t) => [1319, 1568, 1976, 1568, 2093].forEach((f, i) => tone(a, f, t + i * .05, .12, 'square', .03)));},
-    clang() {play((a, t) => {tone(a, 880, t, .25, 'triangle', .09, 660); tone(a, 1320, t, .2, 'sine', .05, 990);});},
+    hop() {if (!rec('jump')) play((a, t) => tone(a, 300, t, .18, 'sine', .08, 640));},
+    swipe(steel = false) {if (!rec(steel ? 'steel-swing' : 'sword-swing')) play((a, t) => {tone(a, 1400, t, .09, 'sawtooth', .04, 500); tone(a, 900, t + .05, .1, 'triangle', .06, 1500);});},
+    win() {if (!rec('correct')) play((a, t) => [523, 784, 1047].forEach((f, i) => tone(a, f, t + i * .07, .2, 'triangle', .1)));},
+    power() {if (!rec('armor-upgrade')) play((a, t) => [659, 880, 1175, 1568].forEach((f, i) => tone(a, f, t + i * .06, .22, 'sine', .08)));},
+    bonk() {if (rec('unshielded')) rec('leo-oof', {delay:.08}); else play((a, t) => {tone(a, 180, t, .3, 'square', .08, 90); tone(a, 120, t + .05, .35, 'sawtooth', .05, 70);});},
+    nope() {if (!rec('try-again')) play((a, t) => {tone(a, 260, t, .1, 'sine', .07, 230); tone(a, 200, t + .1, .14, 'sine', .07, 170);});},
+    fanfare() {if (!rec('victory')) play((a, t) => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(a, f, t + i * .12, i > 3 ? .45 : .2, 'triangle', .11)));},
+    coins() {if (!rec('coin')) play((a, t) => [1319, 1568, 1976, 1568, 2093].forEach((f, i) => tone(a, f, t + i * .05, .12, 'square', .03)));},
+    // A shield takes the blow; the last one breaks.
+    clang(last = false) {if (!rec(last ? 'shield-break' : 'shield-block')) play((a, t) => {tone(a, 880, t, .25, 'triangle', .09, 660); tone(a, 1320, t, .2, 'sine', .05, 990);});},
     chime() {play((a, t) => [1568, 2093, 2637].forEach((f, i) => tone(a, f, t + i * .05, .3, 'sine', .06)));},
     crack() {play((a, t) => {tone(a, 2400, t, .12, 'square', .03, 900); [1760, 1319, 1047].forEach((f, i) => tone(a, f, t + .05 + i * .06, .18, 'triangle', .06));});},
     curse() {play((a, t) => {tone(a, 620, t, .55, 'sawtooth', .03, 140); tone(a, 466, t + .06, .5, 'sine', .07, 120); tone(a, 311, t + .2, .45, 'triangle', .05, 90);});},
@@ -95,7 +100,8 @@ function createSound() {
     shatter() {play((a, t) => [2637, 3520, 2093, 3136, 2794].forEach((f, i) => tone(a, f, t + i * .035, .16, 'triangle', .05, f * .8)));},
     whoosh() {play((a, t) => {tone(a, 900, t, .45, 'sawtooth', .02, 260); tone(a, 1400, t + .03, .4, 'sine', .04, 500);});},
     splash() {play((a, t) => {tone(a, 520, t, .35, 'sine', .06, 180); tone(a, 1300, t + .04, .25, 'triangle', .03, 600); tone(a, 260, t + .12, .5, 'sine', .05, 110);});},
-    ratchet() {play((a, t) => {[0, .06, .12, .18, .24].forEach((d, i) => tone(a, 1900 - i * 140, t + d, .04, 'square', .03, 900)); tone(a, 150, t + .3, .28, 'triangle', .09, 90);});},
+    ratchet() {if (!rec('gear-snap')) play((a, t) => {[0, .06, .12, .18, .24].forEach((d, i) => tone(a, 1900 - i * 140, t + d, .04, 'square', .03, 900)); tone(a, 150, t + .3, .28, 'triangle', .09, 90);});},
+    chest() {if (!rec('treasure')) this.coins();},
     close() {audio?.close?.().catch?.(() => {});}
   };
 }
@@ -739,7 +745,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   }
   function hitFx(a, blocked) {
     if (blocked) {
-      sound.clang();
+      sound.clang(shields === 0);
       const leo = landing(a);
       floatText('Blocked!', leo.x, leo.y - leoHeight(lay) - lay.P * .45, '#9fd0ff');
       burst(leo.x, leo.y - leoHeight(lay) * .5, ['#9fd0ff', '#ffffff', '#4f8cff'], 14);
@@ -821,7 +827,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   }
   // Fire sound, slash and ice particles on blade contact, once even on a slow frame.
   function strikeFx(a) {
-    sound.swipe();
+    sound.swipe(rank >= 2);
     const q = a.d ? pieceAt(a, a.i) : occupantSpot(lay, a.to);
     const s = monsterSize(lay, tower.rooms[a.to]) * (a.d ? pieceScale(a.d) : 1);
     fx.slashes.push({x:q.x, y:q.y - s * .5, size:s * (a.d ? 1.5 : 1.3), angle:-leoFace*.4, age:0, life:.3});
@@ -891,7 +897,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   function openChest(room) {
     const loot = room.loot, p = occupantSpot(lay, room.id), top = p.y - lay.P * .7, before = power;
     dress(loot.type);
-    sound.coins();
+    sound.chest();
     burst(p.x, top, ['#ffd044', '#fff3a0', '#ffb020'], 18);
     if (loot.type === 'gold') {
       gold += loot.value;
