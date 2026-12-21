@@ -13,7 +13,15 @@ header,footer{justify-content:space-between}
 small{font-weight:800;letter-spacing:.15em;color:#ffcb4e}
 h1,h2{font:clamp(36px,5vw,60px)/1 Barlow,Impact,sans-serif;margin:4px 0}
 h2{font-size:clamp(20px,2.5vw,30px);padding:6px 0 14px}
-nav{margin:26px 0 18px}
+nav{margin:15px 0 18px;display:grid;gap:7px}
+.actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.actions strong{width:88px;font-size:12px;text-transform:uppercase;color:#abc0dd;letter-spacing:.08em}
+.actions button{font-size:14px;padding:7px 12px}
+#note{margin:0 0 12px;color:#c8d3ee;min-height:1.5em}
+#pause{min-width:84px}
+#clock{font-variant-numeric:tabular-nums;color:#ffdb87}
+#meter{font-variant-numeric:tabular-nums;color:#a2d5fa}
+@media(max-width:760px){.actions strong{width:100%}.actions button{font-size:13px;padding:5px 9px}}
 a{color:#9cebdc;text-underline-offset:5px}
 button{font:inherit;font-weight:700;color:white;background:#202f4d;border:1px solid #455777;border-radius:8px;padding:9px 16px;cursor:pointer}
 button:hover{border-color:#f2d46e}
@@ -30,73 +38,153 @@ footer{margin-top:24px;border-top:1px solid #354361;padding-top:18px;color:#c1cf
 </style>
 <header><div><small>CASTLE CLIMB</small><h1>Leo’s armory</h1></div>
 <a href="index.html?frameStats#play/castle-climb">Play Castle Climb ↗</a></header>
-<nav aria-label="Action">
-<button data-move="idle" aria-pressed="true">Ready</button><button data-move="run">Run</button>
-<button data-move="attack">Attack</button><button data-move="guard">Shield block</button><button data-move="fall">No shield</button>
-</nav>
+<nav aria-label="Choose an animation"></nav>
+<p id="note"></p>
 <main></main>
 <div class="player">
-<button id="pause">Pause</button><input id="timeline" aria-label="Animation progress" type="range" min="0" max="1000" value="0">
+<button id="pause">Pause</button>
+<input id="timeline" aria-label="Animation progress" type="range" min="0" max="1000" value="0">
+<output id="clock"></output>
 <label><input type="checkbox" id="mirror"> Face left</label>
 <label><input type="checkbox" id="equip"> Carry shield</label>
 <label><input type="checkbox" id="slow"> Slow motion</label>
 </div>
-<footer><span id="note">Swords, potions and relics improve Leo’s outfit. Shields are separate.</span>
-<a href="../docs/art-brief/leo-simpligen.json">SimpliGen jobs</a></footer>
+<footer><span id="meter">Each column uses the same animation in a different outfit.</span>
+<a href="../docs/art-brief/leo-simpligen.json">SimpliGen equipment</a></footer>
 <script type="module">
-import {drawHero, loadHero, outfits} from './climb-hero.mjs';
+import {drawHero, drawFlight, loadHero, outfits, rig, runCycle} from './climb-hero.mjs';
+import {action, travel, stanceTransitions} from './climb-motion.mjs';
+import {frameMeter} from './painted-art.mjs';
 const $ = s=>document.querySelector(s);
-const stages = outfits.map((title,i)=>{
+const stages = outfits.map((name,i)=>{
   const card = document.createElement('article');
-  card.innerHTML = '<small>' + ['START','1 UPGRADE','2 UPGRADES','3+ UPGRADES'][i]+'</small><canvas width="680" height="680" aria-label="'+title+'"></canvas><h2>'+title+'</h2>';
+  card.innerHTML = '<small>' + ['START','1 UPGRADE','2 UPGRADES','3+ UPGRADES'][i]+'</small><canvas width="680" height="680" aria-label="'+name+'"></canvas><h2>'+name+'</h2>';
   $('main').append(card);
   return card.querySelector('canvas').getContext('2d');
 });
-let move='idle', current=0, last=0, paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const pause=$('#pause'), range=$('#timeline'), carry=$('#equip');
-const tips = {
-  idle:$('#note').textContent,
-  run:'Leo’s stride follows the distance he travels.',
-  attack:'The sword reaches its target just before the middle of the swing.',
-  guard:'One shield breaks on impact. Leo stays in the tower.',
-  fall:'Without a shield, Leo lands dazed and can retry the tower.'
+
+// Short sequences use actual encounter times, with a little extra time to
+// see the result of a blow. The scrubber samples the same joints as the game.
+const groups = {
+  Movement:[
+    ['Wait','Watch Leo breathe, blink, flick his tail and lift his blade.', ['wait',6.4]],
+    ['Look','Hover over a platform or focus it with the keyboard to get Leo’s attention.', ['watch',3]],
+    ['Run','Footfalls follow the distance traveled along the stairs.', ['walk',1.6]],
+    ['Ice slide','Leo crouches, leads with a boot and spreads his arms for balance.', ['walk',1.45,{slide:true}]],
+    ['Arrive','Leo bends his knees as the tower comes into view.', ['arrive',.46],['wait',.65]],
+    ['Blocked path','A shake of the head signals a platform he cannot reach.', ['no',.8],['wait',.4]]
+  ],
+  Combat:[
+    ['Attack','Watch the windup, sword contact, follow-through and recovery.', ['clash',.55],['wait',.4]],
+    ['Shield block','The shield takes the hit and splits. Leo lands on his feet.', ['hit',.5,{blocked:true}],['knock',.55,{blocked:true}],['wait',.55]],
+    ['No shield','Leo recoils, tumbles and sits dazed until you choose to continue.', ['hit',.5],['knock',1.05],['lost',.5]],
+    ['Get up','Keep climbing brings Leo back to his feet.', ['lost',.3],['rise',.58],['wait',.45]],
+    ['Win a fight','Leo lifts his blade before taking the last steps.', ['defeat',.75],['wait',.35]],
+    ['Rescue','Leo leaps as the lamb’s cage opens, then holds his victory pose.', ['free',1.7],['tower',1.4]]
+  ],
+  Gear:[
+    ['Collect','Leo dips to pick up a reward, then raises his sword.', ['collect',.7],['wait',.35]],
+    ['Equip shield','A shield is independent of Leo’s armor upgrades.', ['collect',.7,{op:'shield'}],['wait',.6]],
+    ['Chest','Leo bends down to lift the lid, then steps onto the landing.', ['open',1.1],['wait',.45]],
+    ['Trade','Leo greets Tally and reacts to a purchase.', ['shop',1.6],['collect',.75],['shop',.7]],
+    ['Curse','Leo recoils when the idol’s curse lands.', ['curse',1.3],['wait',.45]]
+  ],
+  Castle:[
+    ['Crystal','Leo aims, releases the crystal and strikes each piece.', ['aim',1,{tool:'crystal'}],['split',1.15],['shard',.5],['shard',.5],['wait',.4]],
+    ['Torch','Leo raises a torch and throws it to melt the ice.', ['aim',1,{tool:'torch'}],['melt',1.7],['wait',.35]],
+    ['Plate','Leo stamps the plate and looks up as the vines give way.', ['reveal',3]],
+    ['Gate','Leo reaches up as the numbered gate lifts, then runs through.', ['unlock',1.2],['wait',.45]],
+    ['Rising tide','Leo flinches at the splash and looks down at the rising water.', ['tide',.96],['wait',.6]],
+    ['Bridge','Leo shifts his weight as the clockwork bridges turn.', ['bridge',1.3],['wait',.6]]
+  ]
 };
-function play(on){paused=!on; pause.textContent=paused?'Play':'Pause';}
-play(!paused);
-pause.onclick=()=>play(paused);
-range.oninput=()=>{current=range.value/1000; play(false);};
-const buttons=[...document.querySelectorAll('[data-move]')];
-buttons.forEach(b=>b.onclick=()=>{
-  move=b.dataset.move;
-  for(const other of buttons)other.setAttribute('aria-pressed',String(other===b));
-  current=0;
-  carry.disabled=move==='guard'||move==='fall';
-  $('#note').textContent=tips[move];
-  play(true);
-});
-await loadHero();
-function frame(ms){
-  const duration={idle:2.2,run:.64,attack:1.1,guard:1.65,fall:2.05}[move];
-  if(!paused&&last)current=(current+Math.min(ms-last,100)/1000/duration*($('#slow').checked?.3:1))%1;
-  last=ms;
-  const t=current*duration;
-  const pose={time:t,face:$('#mirror').checked?-1:1,shield:carry.checked,move,k:current};
-  if(move==='run'){pose.run=1;pose.phase=current*4*Math.PI;}
-  if(move==='attack')pose.k=Math.min(1,t/.55);
-  if(move==='guard'){pose.shield=t<.5;pose.k=t<.5?t/.5:Math.min(1,(t-.5)/.55);if(t>=.5)pose.move='recover';}
-  if(move==='fall'){
-    pose.shield=false;
-    pose.move=t<.5?'hurt':'fall';
-    pose.k=t<.5?t/.5:Math.min(1,(t-.5)/1.05);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const pause=$('#pause'), range=$('#timeline'), carry=$('#equip'), canvas=stages[0].canvas;
+let selected, duration, current=0, last=0, paused=reduced.matches, dirty=true, meter, settle;
+function play(on) {
+  paused=!on; last=0; dirty=true;
+  pause.textContent=paused?'Play':'Pause';
+  meter=frameMeter(canvas);
+  delete canvas.dataset.frameStats;
+}
+function select(clip,button) {
+  const [,note,...parts]=clip;
+  selected=parts;
+  duration=parts.reduce((sum,[,seconds])=>sum+seconds,0);
+  current=reduced.matches ? parts[0][1]*.4 : 0;
+  settle=stanceTransitions();
+  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b===button));
+  $('#note').textContent=note;
+  carry.disabled=parts.some(([type,,d])=>type==='hit'||type==='rise'||d?.op==='shield');
+  play(!reduced.matches);
+}
+for (const [group,clips] of Object.entries(groups)) {
+  const row=document.createElement('div');
+  row.className='actions';
+  row.innerHTML='<strong>'+group+'</strong>';
+  $('nav').append(row);
+  for (const clip of clips) {
+    const b=document.createElement('button');
+    b.textContent=clip[0];
+    row.append(b);
+    b.onclick=()=>select(clip,b);
   }
+}
+select(groups.Movement[0],$('nav button'));
+pause.onclick=()=>play(paused);
+range.oninput=()=>{current=Number(range.value)/1000*duration; settle=stanceTransitions(); play(false);};
+for (const control of [carry,$('#mirror')]) control.onchange=()=>{dirty=true;};
+reduced.onchange=()=>{if (reduced.matches) play(false);};
+document.addEventListener('visibilitychange',()=>play(!paused));
+function draw(){
+  let t=current, part=selected[0];
+  for (const candidate of selected) {
+    part=candidate;
+    if(t<=part[1] || part===selected.at(-1))break;
+    t-=part[1];
+  }
+  const [type,seconds,details={}]=part, k=Math.min(1,t/seconds);
+  const face=$('#mirror').checked?-1:1;
+  const shield=carry.disabled ? (type==='hit' && details.blocked) || selected[0][2]?.op==='shield' : carry.checked;
+  const pose={...action(type,k,details),time:current,face,shield};
+  if (pose.move==='run') {
+    const length=type==='walk'?4.8:.94;
+    Object.assign(pose,runCycle(length*travel(pose.k),length,1));
+  }
+  if (type==='collect') pose.glint=1-k;
+  if (type==='curse' && k>.26 && k<.45) {pose.flash=.75*Math.sin((k-.26)/.19*Math.PI);pose.tint='#b6ff5a';}
+  const u = type==='knock' ? Math.min(1,k/(details.blocked?1:.73)) : 0;
+  const lift = type==='free' ? Math.abs(Math.sin(k*3*Math.PI))*30 : 4*u*(1-u)*(details.blocked?22:53);
+  const x=170+face*(type==='clash'||type==='shard'?13*Math.sin(k*Math.PI):0);
+  pose.airborne=lift>0;
+  const skeleton=settle(rig(pose));
   stages.forEach((c,rank)=>{
-    c.setTransform(2,0,0,2,0,0); c.clearRect(0,0,340,340);
-    const flight=pose.move==='fall' ? Math.min(1,pose.k/.73) : 0;
-    const y=300-4*flight*(1-flight)*50;
-    const size=move==='attack'||move==='fall'?198:move==='run'?215:228;
-    drawHero(c,170,y,size,{...pose,rank});
+    c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,340,340);
+    if (lift) {
+      c.fillStyle='#120e2759';c.beginPath();c.ellipse(x,288,52-lift*.35,9,0,0,2*Math.PI);c.fill();
+    }
+    const opts={...pose,rank};
+    drawHero(c,x,288-lift,196,opts,{...skeleton,rank});
+    drawFlight(c,opts,x,288-lift,196,seconds,170+face*173,182,66);
   });
-  if(!paused)range.value=Math.round(current*1000);
+  range.value=Math.round(current/duration*1000);
+  $('#clock').textContent=current.toFixed(2)+' / '+duration.toFixed(2)+' s';
+}
+await loadHero();
+function frame(ms) {
+  if (!document.hidden && (!paused || dirty)) {
+    const start=meter&&performance.now();
+    if(!paused&&last){
+      current+=Math.min(ms-last,100)/1000*($('#slow').checked ? .3 : 1);
+      if(current>=duration){current%=duration;settle=stanceTransitions();}
+    }
+    draw();dirty=false;
+    if (!paused && meter) {
+      meter(ms,start);
+      if(canvas.dataset.frameStats) $('#meter').textContent=canvas.dataset.frameStats+' · four outfits';
+    }
+  }
+  last=ms;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
