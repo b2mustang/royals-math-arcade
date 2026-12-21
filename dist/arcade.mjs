@@ -54,7 +54,7 @@ const quests = [
   {id:'drawbridge-logic',subject:'coding',title:'Drawbridge Logic',topic:'AND, OR & NOT',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffd044',hero:'Levers, gates and glowing wires decide when the drawbridge drops. Set the levers, fill the empty gate sockets and complete truth tables to keep the castle safe.'},
   {id:'royal-parade',subject:'coding',title:'The Royal Parade',topic:'Sorting & searching',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff7ab6',hero:'Line up the knights for the king’s parade! Sort them in the fewest swaps, find hidden numbers by halving, and merge lines into one perfect parade.'},
   {id:'clockwork-workshop',subject:'coding',title:'The Clockwork Workshop',topic:'Events & timing',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffa94d',hero:'Plates, bells, lamps and gates! Write “when this happens, do that” rules, press Start, and watch the lamb trot safely home through your machine.'},
-  {id:'equation-forge',subject:'math',title:'Equation Forge',topic:'Two-step equations',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#ff9870',hero:'Enter the royal forge with Leo and solve two-step equations to finish your quest.'},
+  {id:'equation-forge',subject:'math',title:'Equation Forge',topic:'Equations on a balance scale',grades:'2–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#ff9870',hero:'Leo’s forge scale is an equation. Keep it level as you open the crates, find x and forge Leo a full set of armor.'},
   {id:'treasure-trail',subject:'math',title:'Treasure Trail',topic:'Fractions',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af'},
   {id:'ratio-rush',subject:'math',title:'Ratio Rush',topic:'Ratios & proportions',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#7bb7ff'},
   {id:'keys-of-the-kingdom',subject:'typing',title:'Keys of the Kingdom',topic:'Story typing adventure',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9bd2',hero:'Type to tell Leo’s story, from farm cub to Kingdom Heights knight. Every correct key moves the adventure forward.'},
@@ -161,7 +161,8 @@ const gameModules = {
   'tallys-treasury':()=>import('./treasury-game.mjs'),
   'drawbridge-logic':()=>import('./drawbridge-game.mjs'),
   'royal-parade':()=>import('./parade-game.mjs'),
-  'clockwork-workshop':()=>import('./workshop-game.mjs')
+  'clockwork-workshop':()=>import('./workshop-game.mjs'),
+  'equation-forge':()=>import('./forge-game.mjs')
 };
 async function route() {
   const hash=location.hash.slice(1)||'library';
@@ -306,7 +307,15 @@ const workshopHelp = [
   'A rule with “if” only works when its check is true. The same bell can do different things when the lamp is dark or lit.',
   'Get the lamb home on the first Start for a crown and 10 XP. After two misses you get a tip, and after three, Show me can fill in the rules.'
 ];
-const questHelp = {'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp,'castle-climb':climbHelp,'royal-architect':architectHelp,'royal-orders':ordersHelp,'jesters-mixup':jesterHelp,'royal-codebreaker':codebreakerHelp,'tallys-treasury':treasuryHelp,'drawbridge-logic':drawbridgeHelp,'royal-parade':paradeHelp,'clockwork-workshop':workshopHelp};
+const forgeHelp = [
+  'The forge scale is an equation. Each sealed crate holds the same number of iron ingots, and that number is x.',
+  'Every tool works on both pans at once, so the scale stays level. Pick a tool, then a number.',
+  'The tongs take ingots off and the bellows blow them on (subtract and add). The hammer splits each pan into equal piles (divide), and the hook lifts crates off both pans.',
+  'Lifting charms are worth −1. An ingot that lands on a charm cancels it out.',
+  'Get one crate standing alone to crack it open and forge a piece of Leo’s armor. In Master Smith, choose each step as algebra, then check your answer.',
+  'Open the crate in the fewest moves with no mistakes for a crown and 10 XP. After two misses you get a tip, and after three, Show me can show the moves.'
+];
+const questHelp = {'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp,'castle-climb':climbHelp,'royal-architect':architectHelp,'royal-orders':ordersHelp,'jesters-mixup':jesterHelp,'royal-codebreaker':codebreakerHelp,'tallys-treasury':treasuryHelp,'drawbridge-logic':drawbridgeHelp,'royal-parade':paradeHelp,'clockwork-workshop':workshopHelp,'equation-forge':forgeHelp};
 document.querySelectorAll('.help-icon,.help-link').forEach(button=>button.addEventListener('click',()=>{
   const lines = questHelp[activeQuest?.id];
   modal.querySelector('ol').innerHTML = lines ? lines.map(line=>'<li>'+line+'</li>').join('') : generalHelp;

@@ -1,8 +1,8 @@
 # Royals Arcade — art list, Batch 2
 
-Batch 2 starts where Batch 1 stopped. Batch 1 is items 1–140, in the folder above this one. These numbers go on from there, so the two batches never clash. This batch starts with **Royal Architect**, the geometry game, taken from its code on 19 December 2026, then adds **Royal Orders**, the coding game, taken from its code on 20 December 2026, and the arcade’s six newer coding games (**The Jester’s Mix-up**, **Royal Codebreaker**, **Tally’s Treasury**, **Drawbridge Logic**, **The Royal Parade** and **The Clockwork Workshop**), taken from their code the same day. All of these games draw their own art with code as stand-ins; this list is what should be painted to replace it.
+Batch 2 starts where Batch 1 stopped. Batch 1 is items 1–140, in the folder above this one. These numbers go on from there, so the two batches never clash. This batch starts with **Royal Architect**, the geometry game, taken from its code on 19 December 2026, then adds **Royal Orders**, the coding game, taken from its code on 20 December 2026, and the arcade’s six newer coding games (**The Jester’s Mix-up**, **Royal Codebreaker**, **Tally’s Treasury**, **Drawbridge Logic**, **The Royal Parade** and **The Clockwork Workshop**), taken from their code the same day, and **Equation Forge**, the algebra game, taken from its code on 21 December 2026. All of these games draw their own art with code as stand-ins; this list is what should be painted to replace it.
 
-**100 images needed, plus 3 optional (numbers 141–243).**
+**128 images needed, plus 4 optional (numbers 141–272).**
 
 | Priority | What | Images |
 |---|---|---|
@@ -20,13 +20,17 @@ Batch 2 starts where Batch 1 stopped. Batch 1 is items 1–140, in the folder ab
 | P3 | Tally’s Treasury: the chests | 4 |
 | P3 | Royal Codebreaker: the lanterns | 2 |
 | P3 | The Royal Parade: chests and backdrop | 3 |
+| P1 | Equation Forge: the forge room | 2 |
+| P2 | Equation Forge: the scale, its load and the tools | 16 |
+| P3 | Equation Forge: forging the armour | 10 |
+| Optional | Equation Forge: optional extras | 1 |
 
 Batch 2's priorities (P1–P3) are its own; they don't rank against Batch 1's.
 
 Files in this folder:
 
 - **ART-BRIEF-BATCH-2.md**: this list.
-- **art-manifest-batch-2.json** / **art-manifest-batch-2.csv**: the same 103 images, one per row, each with a complete prompt. They have the same columns as Batch 1's manifests.
+- **art-manifest-batch-2.json** / **art-manifest-batch-2.csv**: the same 132 images, one per row, each with a complete prompt. They have the same columns as Batch 1's manifests.
 - **reference/**: pictures to send along with the prompts (listed below).
 
 ### Reference pictures
@@ -46,6 +50,7 @@ Files in this folder:
 | `reference/current-coding-covers.png` | The six current coding-game menu cards, drawn with code and labelled #208–213. Keep each card’s idea, but paint it with pictures only: no words or numbers. |
 | `reference/current-coding-pieces.png` | Every piece in #215–242 as the games draw it now, labelled with its Batch 2 number. Keep each design, just paint it properly. |
 | `reference/current-workshop-track.jpg` | A Clockwork Workshop machine in play: how the ground, plates, gates, bridge, tunnel, barn, the lamb and the wolf sit together on the track. |
+| `reference/current-forge-scene.jpg` | Equation Forge as the game draws it now, labelled with Batch 2 numbers: how the wall, furnace, scale, pans, crates, ingots, charms, anvil, mold, bellows and armour rack sit together. The tools (#257–260) and the crucible (#264–265) only appear while they work. Keep each design, just paint it properly. Attach it to the optional menu card (#244) too. |
 
 ## House style
 
@@ -80,6 +85,16 @@ Bold, bright cartoon fantasy game art in the style of the attached Leo knight pi
 - **The pieces for Drawbridge Logic, Tally’s Treasury, Royal Codebreaker and The Royal Parade sit on cards and buttons** at about 40–100 px, so they need bold, simple shapes, seen from the front.
 - One still picture per item. The games add the sliding bars, the tipping bridges, the bell’s swing, the glows and the lamb’s hops.
 - **No numbers, words or letters anywhere.** The games write plate numbers, chest numbers and names, lantern values and every label themselves.
+
+### Equation Forge view rules
+
+- **The forge is seen straight on**, like a stage. The scale stands in the middle in front of the furnace, Leo and the anvil on the left, the bellows on the floor at the right and the armour rack high on the wall.
+- **The scale comes apart.** The base, column, pivot and dial (#247–249) stay still; the beam (#250) tilts around its exact centre; each pan hangs from chains the game draws, as a back half and a front half (#251–252) with the load drawn between them. The game also stretches the column to fit, so #248 must repeat seamlessly.
+- **Pans hold lots of small pieces.** Crates (#253), ingots (#254) and charms (#256) are drawn many times over, about 20–50 px wide, so they need bold, simple shapes and must look identical each time. Ingots stack in brick rows, so keep their proportions.
+- **Pairs of states must line up exactly**: ingot cool and hot, tongs open and shut, bellows open and squeezed, crucible empty and molten. Same size and same position, so the game can swap one for the other.
+- **The armour pieces are painted cool.** The game makes them glow orange-hot in the mold and cool to steel.
+- One still picture per item. The game adds the tilting, the swaying chains, the fire, the sparks, the pouring metal and the crates cracking open.
+- **No numbers, words or letters anywhere**, not even an x on the crates. The game writes the equation, the x on every crate, the minus sign on every charm and the number on every pan.
 
 ### Sprite rules (for every transparent picture)
 
@@ -351,6 +366,78 @@ Single character or object, centred, transparent background (PNG with alpha), no
 |---|---|---|---|---|---|
 | 243 | **Parade ground**<br>`assets/parade/backdrop.jpg` | Behind the knights in Line Up and Hidden Heights | 2048x1024 | n/a | A castle courtyard on parade day, seen from the side: a long pale stone wall with battlements across the top third, strings of colourful triangle bunting hanging across it, and a plain wooden stage floor along the bottom fifth where the knights stand. Keep it soft and low in contrast: the knights, their number plates and the swap buttons are drawn over it. |
 
+## P1 — Equation Forge: the forge room (2)
+
+### The forge room
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 245 | **Forge wall and floor**<br>`assets/forge/wall.jpg` | Behind everything in the forge | 2048x1152 | n/a | The back wall and floor of a castle forge: rows of warm dark stone bricks (deep purple-brown #2f1b1c, lighter bricks #4a3034), a little darker towards the top, and a band of worn flagstone floor (#3a2823) along the bottom 6%. Keep it even all the way across, with nothing in the middle, because the game crops a narrower, taller piece from the centre for phones, and draws the furnace, the scale, Leo and the anvil on top. Soft and low in contrast; the game adds the furnace’s orange glow. |
+| 246 | **Furnace**<br>`assets/forge/furnace.png` | Behind the scale, in the middle of the forge | 768x1024, transparent | n/a | A big stone forge furnace: a rounded arch of chunky grey-purple stones (#4a393b) about two thirds as wide as the picture, standing on a low stone hearth ledge along the bottom edge, with a sooty iron hood (#3a2e34, studded with rivets) widening above the arch up to the top edge, like a chimney. The opening inside the arch is completely empty and transparent: the game draws the flickering fire and glowing coals there. |
+
+## P2 — Equation Forge: the scale, its load and the tools (16)
+
+### The balance scale
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 247 | **Scale base**<br>`assets/forge/scale-base.png` | On the floor at the foot of the scale | 512x160, transparent | n/a | The heavy foot of a giant balance scale: a wide, stepped block of dark stone with a polished brass collar (#f2c766, shading #7a5016) on top, where the scale’s column stands. Plain and symmetrical. |
+| 248 | **Scale column**<br>`assets/forge/scale-column.png` | Repeated from the base up to the pivot | 64x256, transparent | n/a | One section of the scale’s polished brass column (#f2c766, shading #7a5016), a round pole lit from the left, with one decorative ring band across the middle. Seamless at its top and bottom edges, because the game repeats it to make the column as tall as it needs. |
+| 249 | **Pivot and dial**<br>`assets/forge/scale-head.png` | At the top of the column, where the beam turns | 256x256, transparent | n/a | The top of the balance scale: a round brass hub (#f2c766) with a glowing coral-red gem (#ff9870) at its centre and a small pointed brass finial on top. Hanging below the hub, a half-round dial plate: a dark face (#24180f) with a gold rim and seven short tick marks along its curved edge, the middle one green (#7cf08a). No needle: the game draws the needle that swings to show whether the scale is level. The hub’s centre is the exact centre of the picture. |
+| 250 | **Scale beam**<br>`assets/forge/scale-beam.png` | Across the top of the scale; the game tilts it | 1024x96, transparent | n/a | The long brass beam of a giant balance scale (#ffe08a highlights, #d39a32 middle, #6e4614 shading), perfectly straight, horizontal and symmetrical, a little thicker in the middle, with a decorative ring at each end where the chains hang. The exact centre of the picture is the pivot point, because the game tilts the beam around it, so keep the middle clear for the hub (#249) drawn over it. |
+| 251 | **Pan, back half**<br>`assets/forge/pan-back.png` | Behind the crates and ingots on each pan | 512x64, transparent | n/a | The back half of a wide, shallow brass pan: its far rim and its darker inner surface (#5a3c14), seen from a little above. The game draws the pan’s load over it and the front half (#252) in front, so together they make one pan. |
+| 252 | **Pan, front half**<br>`assets/forge/pan-front.png` | In front of the load on each pan | 512x96, transparent | n/a | The front half of the same pan as #251: the curved, polished brass bowl (#f6cf6e to #8a5a18) and the near rim, with a small ring on the rim at the far left and far right where the chains fasten. It must line up exactly with #251 (same width, rim at the same height) so the two halves make one pan. |
+
+### The load
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 253 | **Crate**<br>`assets/forge/crate.png` | On the pans: each crate hides x ingots | 256x240, transparent | n/a | A small, sturdy sealed crate of warm wooden planks (#b47a40, shading #7c4d26), nailed shut, with dark iron brackets on all four corners and a plain pale panel in the middle of its front, where the game writes x. Every crate in the game is this one picture, so it must look like a mystery box holding something heavy. |
+| 254 | **Iron ingot**<br>`assets/forge/ingot.png` | On the pans, stacked like bricks, and flying between tools | 192x80, transparent | n/a | One iron ingot: a chunky bar, wider at the bottom than the top (a trapezoid from the front), cool steel blue-grey (#c9d3df top, #5f6b80 bottom) with a bright highlight along its top edge. About two and a half times as wide as it is tall, because the game stacks many of them in neat brick rows. |
+| 255 | **Iron ingot, hot**<br>`assets/forge/ingot-hot.png` | Ingots that spill from a cracked crate, and ingots melting into the crucible | 192x80, transparent | n/a | The same ingot as #254, glowing orange-hot (#ffd27a top, #ff6a1f bottom) with a soft heat shimmer. Same size and position as #254, so the game can fade one into the other as it cools. |
+| 256 | **Lifting charm**<br>`assets/forge/charm.png` | Floating above a pan on a thread: each charm is worth minus one | 192x160, transparent | n/a | A lifting charm: a glowing round purple orb (#a57bff, a pale #f1e8ff highlight, deep #4b2aa8 edge) with a pair of small white feathered wings, looking light and floaty, as if it pulls upward. Leave a plain bright band across the middle of the orb, where the game draws a minus sign. The game ties it to the pan with a thread and bobs it up and down. |
+
+### The tools
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 257 | **Tongs, open**<br>`assets/forge/tongs-open.png` | Reaching down to take ingots off both pans | 128x384, transparent | n/a | A pair of blacksmith’s tongs hanging straight down: long dark iron handles (#3a3f4b, steel highlights) at the top, a brass pivot rivet about a third of the way down, and the gripping jaws at the bottom, wide open. |
+| 258 | **Tongs, shut**<br>`assets/forge/tongs-shut.png` | Gripping the ingots as they lift away | 128x384, transparent | n/a | The same tongs as #257 with the jaws clamped shut. Same size, and the pivot in the same place, so the game can swap one for the other. |
+| 259 | **Hammer**<br>`assets/forge/hammer.png` | Splitting both pans into equal piles, and cracking the last crate open | 384x384, transparent | n/a | A big smith’s hammer: a heavy, square-faced iron head (#9aa3b4 to #3a3f4b) lying flat across the bottom middle of the picture, with a sturdy wooden handle (#a8743e) rising from it up and to the right at about 45 degrees. The game swings it around the head. |
+| 260 | **Crane hook**<br>`assets/forge/hook.png` | Lifting crates off both pans | 128x192, transparent | n/a | A heavy iron crane hook (#b9c2d2, shading #2a2e38): a thick curved hook with a blunt rounded tip opening to the left, hanging from an iron ring at the top. The game draws the chain up from the ring. |
+| 261 | **Bellows**<br>`assets/forge/bellows.png` | On the floor at the right; it blows ingots onto both pans | 384x192, transparent | n/a | A big forge bellows lying on the floor, seen from the side: two wooden boards (#7a5434) hinged together, with folds of red leather (#8a3b2a) between them, a wooden handle sticking out to the right and a brass nozzle (#a8843e) pointing LEFT, open and puffed up with air. |
+| 262 | **Bellows, squeezed**<br>`assets/forge/bellows-squeezed.png` | The moment the bellows puff | 384x192, transparent | n/a | The same bellows as #261, squeezed flat so the leather folds are pressed together, with a small puff of air at the nozzle. Same size, and the bottom board and nozzle in the same place, so the game can swap the two. |
+
+## P3 — Equation Forge: forging the armour (10)
+
+### Forging
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 263 | **Anvil**<br>`assets/forge/anvil.png` | Beside Leo, with the mold on top | 384x256, transparent | n/a | A blacksmith’s iron anvil (#727a8b to #2a2e38) with its horn pointing RIGHT, standing on a thick tree-stump block (#5a3b26). Its flat top face is clear and level, because the game sets the casting mold (#266) on it. |
+| 264 | **Crucible**<br>`assets/forge/crucible.png` | Above the anvil while the ingots melt | 192x192, transparent | n/a | A small iron crucible: a bucket-shaped pot, wider at the top, dark iron (#2a2e38) with a lighter rim (#626a7a) and a curved carrying handle over the top, empty. The game tips it to pour. |
+| 265 | **Crucible, molten**<br>`assets/forge/crucible-molten.png` | Once the ingots have melted | 192x192, transparent | n/a | The same crucible as #264, full to the brim with glowing molten metal (bright yellow-orange #ffc04a, hot white centre), lighting the rim from inside. Same size and position as #264. |
+| 266 | **Casting mold**<br>`assets/forge/mold.png` | On the anvil: the molten metal is poured into it | 320x160, transparent | n/a | A flat slab of baked clay (#6b564c, darker edges #4a3a34), a casting mold seen from above at a steep angle, with a shallow, empty, dark hollow in the middle of its top face. The game draws the glowing metal and the shape of each armour piece in the hollow. |
+| 267 | **Armour rack**<br>`assets/forge/rack.png` | High on the wall; each finished piece hangs here | 1024x160, transparent | n/a | A long wooden wall shelf-plank (#5a3b26, a lighter top edge #80583a) with five evenly spaced brass hooks (#c9a54a) hanging below it, all empty. The game hangs the five armour pieces (#268–272) from the hooks. |
+
+### Armour
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 268 | **Helm**<br>`assets/forge/helm.png` | Poured in the mold, then hung on the rack: piece 1 of 5 | 256x256, transparent | n/a | A piece of Leo’s new armour, freshly forged: a knight’s helm with a rounded top, a narrow eye slit and a little crest ridge, in polished steel (#eef3f9 highlights, #7d889b shading) with a few rivets and one bright shine. Painted cool: the game makes it glow orange-hot while it cools in the mold. |
+| 269 | **Gauntlets**<br>`assets/forge/gauntlets.png` | Poured in the mold, then hung on the rack: piece 2 of 5 | 256x256, transparent | n/a | A piece of Leo’s new armour, freshly forged: an armoured gauntlet, a plated glove with a flared cuff, fingers together and the thumb out, in polished steel (#eef3f9 highlights, #7d889b shading) with a few rivets and one bright shine. Painted cool: the game makes it glow orange-hot while it cools in the mold. |
+| 270 | **Breastplate**<br>`assets/forge/breastplate.png` | Poured in the mold, then hung on the rack: piece 3 of 5 | 256x256, transparent | n/a | A piece of Leo’s new armour, freshly forged: a breastplate with a raised ridge down the middle and rounded shoulders, in polished steel (#eef3f9 highlights, #7d889b shading) with a few rivets and one bright shine. Painted cool: the game makes it glow orange-hot while it cools in the mold. |
+| 271 | **Shield**<br>`assets/forge/shield.png` | Poured in the mold, then hung on the rack: piece 4 of 5 | 256x256, transparent | n/a | A piece of Leo’s new armour, freshly forged: a heater shield (a flat top and a pointed bottom) with a simple raised cross on it, in polished steel (#eef3f9 highlights, #7d889b shading) with a few rivets and one bright shine. Painted cool: the game makes it glow orange-hot while it cools in the mold. |
+| 272 | **Royal crest**<br>`assets/forge/crest.png` | The fifth and last piece of every set, poured in gold | 256x256, transparent | n/a | The last piece of Leo’s armour set, the royal crest: a small gold crown-shaped badge with three points (#fff0a8 highlights, #c98a1a shading), a round gem on each point, bold and simple. Painted cool, as #268–271. |
+
+## Optional — Equation Forge: optional extras (1)
+
+### Optional extras
+
+| # | Image | Where it appears | Size (px) | Facing | Description |
+|---|---|---|---|---|---|
+| 244 | **Equation Forge library card, with the scale**<br>`assets/covers/equation-forge.webp` | Arcade menu, featured banner and progress list. Optional: the painted hammer-and-anvil card already there works; this one shows the game itself | 1344x768 | n/a | The Equation Forge menu card, inside a warm stone forge lit orange by a roaring furnace. Centre-right: a giant brass balance scale (as #247–252) standing in front of the furnace arch, its beam perfectly level. On its left pan sit two sealed wooden crates (as #253) and three iron ingots (as #254); on its right pan, a neat brick-stacked pile of iron ingots, so the two sides clearly weigh the same. Left: adult Leo the lion knight (as in the reference) in steel armour, standing at an anvil (as #263) with his sword raised for a strike, bright sparks flying. A wooden armour rack (as #267) high on the right-hand wall holds a gleaming helm and shield. Glowing embers drift up from the furnace. No numbers, letters or x marks anywhere: the game writes the equation. Leave the top-left corner clear for the grade badge the game draws. |
+
 ## Not in this list
 
 ### Royal Architect
@@ -369,6 +456,12 @@ Single character or object, centred, transparent background (PNG with alpha), no
 - **Characters with art already, so nothing new:** Leo (the painted Leo knight), the lamb (Keys of the Kingdom’s painted lamb, `assets/keys/lamb-stand.png`, flipped to face right), the wolf that follows the lamb (Batch 1’s snow wolf, #13, flipped) and Tally the owl in Tally’s Treasury’s top bar (Batch 1’s Tally portrait, #131). The Jester’s Mix-up plays in Royal Orders’ rooms, so it uses #192–203.
 - **Drawn in code, on purpose:** the circuits, wires, AND, OR and NOT gate symbols, the levers and their small icons, and the truth tables (Drawbridge Logic); the picture-code banners, the code wheel, the spy’s grid and the letter keys (Royal Codebreaker); the order lines, number pads and floating changes (Tally’s Treasury); the knights and banners in Line Up and Hidden Heights, whose heights are the puzzle’s numbers and must stay exact (The Royal Parade); the rule cards, tick clock, bell and lamp icons and wait countdowns (The Clockwork Workshop); and every number and word. They must stay exact and sharp at every size, so they stay code.
 
+### Equation Forge
+
+- **Leo.** The forge uses Castle Climb’s animated Leo, with his four outfits (linen, leather, steel and royal), so nothing new is needed.
+- **The menu card.** The arcade already has a painted Equation Forge card (a hammer on an anvil). #244 is an optional replacement that shows the scale.
+- **Drawn in code, on purpose:** the written equation and its steps, the x on each crate, the minus sign on each charm, the plaques under the pans, the dial’s needle, the chains, the flames and embers, the sparks, the pouring metal, the gold x = answer, the tool buttons and the number buttons. They must stay exact, so they stay code.
+
 ## After the art comes back
 
 Royal Architect draws all its art in code, so its pictures need a small code change to load them. The game keeps its drawn version as a fallback, so the art can arrive a few pieces at a time.
@@ -376,3 +469,5 @@ Royal Architect draws all its art in code, so its pictures need a small code cha
 Royal Orders is the same: its rooms are drawn in code and stay as the fallback. It also does not load Batch 1's painted monsters and cage yet, so it still shows the drawn ones; the same small code change can switch those on, with no new art needed.
 
 The six newer coding games are the same. Their menu cards (#208–213) drop straight in: each replaces the `cover.webp` already at that path, with no code change. Every other piece needs a small code change to load it, and the drawn version stays as the fallback. The same change can show Batch 1’s Tally portrait (#131) in Tally’s Treasury’s top bar once it is painted, and switch The Clockwork Workshop to the painted lamb and wolf, with no new art needed.
+
+Equation Forge is the same. The optional menu card (#244) drops straight in, replacing `assets/covers/equation-forge.webp`, with no code change. Every other piece needs a small code change to load it, and the drawn version stays as the fallback, so the art can arrive a few pieces at a time.
