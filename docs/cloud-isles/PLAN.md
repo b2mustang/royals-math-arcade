@@ -6,7 +6,7 @@ Leo flies the royal airship to four floating islands. Each island is its own arc
 
 ## Where it stands (25 December 2026)
 
-All five stages are built. Everything is drawn in code, so nothing is waiting on painted art. The [art list](ART.md) says what could be painted later.
+All five stages are built. Everything is drawn in code, so nothing is waiting on painted art. What could be painted later is in [Batch 2 of the art brief](../art-brief/batch-2/ART-BRIEF-BATCH-2.md), numbers 273–331, with a short guide in [ART.md](ART.md).
 
 | Isle | Math | Rules and problems | Game | Check |
 |---|---|---|---|---|
