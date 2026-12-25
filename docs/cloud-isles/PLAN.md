@@ -4,6 +4,26 @@ A math adventure for grades 4–7, in the spirit of *Math Blaster: Ages 9–12* 
 
 Leo flies the royal airship to four floating islands. Each island is its own arcade game about one kind of math, and together they lead to a storm dragon at the end.
 
+## Where it stands (25 December 2026)
+
+All five stages are built. Everything is drawn in code, so nothing is waiting on painted art. The [art list](ART.md) says what could be painted later.
+
+| Isle | Math | Rules and problems | Game | Check |
+|---|---|---|---|---|
+| Windrider Pass | Negative numbers | `wind-engine.mjs` | `wind-game.mjs` | `check-wind.mjs` |
+| The Potion Locks | Fractions, decimals and percents | `potion-engine.mjs` | `potion-game.mjs` | `check-potion.mjs` |
+| Serpent Bay | Estimating | `serpent-engine.mjs` | `serpent-game.mjs` | `check-serpent.mjs` |
+| The Rune Vault | Order of operations | `rune-engine.mjs` | `rune-game.mjs` | `check-rune.mjs` |
+| The Storm Dragon | All four | `dragon-engine.mjs` | `dragon-game.mjs` | `check-dragon.mjs` |
+
+The map is `isles-map.mjs`, the story scenes are `isles-story.mjs`, and `isles-kit.mjs` holds what the four newer isles share. Run any check from the repository, for example `node docs/cloud-isles/check-rune.mjs`. A number after it sets how many times it goes through every level.
+
+Three things were left for people to judge:
+
+- Nobody in the target grades has played it yet. This was meant to happen before stage 2.
+- The sound has not been checked by ear in the new isles.
+- It has been checked at phone size in a browser, not on a real phone.
+
 ## What the 1997 game was
 
 Davidson & Associates released it for Windows and Macintosh in October 1997, and sold it again in 1999 as *Math Blaster for 4th Grade*. A space crew crash-lands on a planet of monkeys. The player wins pieces of a broken medallion in five games, then takes it to the Monkey King to get home.

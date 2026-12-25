@@ -4,7 +4,7 @@
 import {loadPainting, painting} from './painted-art.mjs';
 import {loadKnight, drawHero} from './climb-hero.mjs';
 
-const TAU = Math.PI * 2, INK = '#1b1733';
+export const TAU = Math.PI * 2, INK = '#1b1733';
 export const clamp = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n));
 export const lerp = (a, b, t) => a + (b - a) * t;
 const LAMB = {stand:'keys/lamb-stand.png', cheer:'orders/lamb-cheer.png', scared:'keys/lamb-scared.png'};
@@ -19,23 +19,23 @@ export const SKIES = {
   storm:{air:['#161d40', '#3d4c84', '#93a5cf'], cloud:['#dbe4f8', '#8c9ac6', '#424b7a'], under:['#2b3564', '#080c1e'], sun:'#dfe9ff', glow:'#8fa8e8', mist:'#4c5c94'}
 };
 
-function surface(w, h) {
+export function surface(w, h) {
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(w)); canvas.height = Math.max(1, Math.round(h));
   return canvas;
 }
-function seeded(a) {
+export function seeded(a) {
   return () => {a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296;};
 }
-function ell(c, x, y, rx, ry, angle = 0) {c.beginPath(); c.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), angle, 0, TAU);}
-function paint(c, fill, line = 0, edge = INK) {
+export function ell(c, x, y, rx, ry, angle = 0) {c.beginPath(); c.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), angle, 0, TAU);}
+export function paint(c, fill, line = 0, edge = INK) {
   if (fill) {c.fillStyle = fill; c.fill();}
   if (line) {c.lineWidth = line; c.strokeStyle = edge; c.stroke();}
 }
-function poly(c, points) {c.beginPath(); points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath();}
-function line(c, x, y, u, v, w, color) {c.beginPath(); c.moveTo(x, y); c.lineTo(u, v); c.lineWidth = w; c.strokeStyle = color; c.stroke();}
-function vertical(c, y0, y1, stops) {const g = c.createLinearGradient(0, y0, 0, y1); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); return g;}
-function rr(c, x, y, w, h, r) {
+export function poly(c, points) {c.beginPath(); points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath();}
+export function line(c, x, y, u, v, w, color) {c.beginPath(); c.moveTo(x, y); c.lineTo(u, v); c.lineWidth = w; c.strokeStyle = color; c.stroke();}
+export function vertical(c, y0, y1, stops) {const g = c.createLinearGradient(0, y0, 0, y1); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); return g;}
+export function rr(c, x, y, w, h, r) {
   c.beginPath(); c.moveTo(x + r, y);
   c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
 }
@@ -47,7 +47,7 @@ export function star(c, x, y, size, angle, color = '#ffe27a') {
 
 // ---------- Clouds ----------
 // Each group of balls gets one coat of shade, then soft coats of colour and light, so they read as one billow.
-function balls(g, list, [light, mid, shade], groups = 1) {
+export function balls(g, list, [light, mid, shade], groups = 1) {
   const size = Math.ceil(list.length / groups);
   const coat = (part, color, dx, dy, grow, hard) => {
     for (const [x, y, q] of part) {
@@ -87,7 +87,38 @@ function puff(size, seed, colors, dpr) {
 }
 
 // ---------- Floating islands ----------
-function island(kind, seed, mist, dpr) {
+// What stands on each isle besides the mill and the keep: a stair of canal locks, a serpent's bay, and a rune temple.
+const LANDMARKS = {
+  locks(g, x, top, tree) {
+    tree(40, .9); tree(222, .8);
+    [[-62, 0], [-22, 22], [18, 44]].forEach(([dx, up], i) => {
+      const y = top - 14 - up;
+      rr(g, x + dx, y - 26, 44, 40 + up, 3); paint(g, vertical(g, y - 26, y + 30, ['#e9dcc6', '#a58f86']), 2.4);
+      g.fillStyle = vertical(g, y - 20, y + 6, ['#c9ffe2', '#46d987', '#128a58']); g.fillRect(x + dx + 5, y - 19, 34, 24);
+      if (i < 2) {g.fillStyle = '#d6fff0'; g.fillRect(x + dx + 40, y - 38, 6, 26);}
+      g.fillStyle = '#8a552c'; g.fillRect(x + dx - 1, y - 32, 5, 38);
+    });
+    line(g, x + 44, top - 84, x + 44, top - 112, 2, INK); poly(g, [[x + 44, top - 112], [x + 63, top - 106], [x + 44, top - 99]]); paint(g, '#ffd044', 1.5);
+  },
+  bay(g, x, top, tree) {
+    ell(g, x + 6, top - 8, 88, 17); paint(g, '#ffe3a8', 2.2, '#b98a50'); ell(g, x + 12, top - 9, 70, 12); paint(g, vertical(g, top - 21, top + 4, ['#bff1ff', '#3fa8e6', '#1f6fc0']), 1.6, '#ffffffb0');
+    // The serpent's neck and two humps.
+    g.lineCap = 'round';
+    for (const [w, color] of [[19, INK], [14, '#38c7a4']]) {g.lineWidth = w; g.strokeStyle = color; g.beginPath(); g.moveTo(x - 8, top - 10); g.bezierCurveTo(x - 34, top - 60, x + 6, top - 96, x + 20, top - 66); g.stroke(); g.beginPath(); g.arc(x + 30, top - 8, 14, Math.PI, 0); g.stroke(); g.beginPath(); g.arc(x + 62, top - 8, 8, Math.PI, 0); g.stroke();}
+    ell(g, x + 24, top - 68, 17, 12, .35); paint(g, '#38c7a4', 2.4); ell(g, x + 21, top - 74, 4, 5); paint(g, '#fff', 1.4); ell(g, x + 22.5, top - 74, 1.7, 2.6); g.fillStyle = INK; g.fill();
+    g.strokeStyle = INK; g.lineWidth = 1.8; g.beginPath(); g.arc(x + 29, top - 68, 7, .3, 1.7); g.stroke();
+    tree(36, 1); tree(226, .8);
+  },
+  vault(g, x, top, tree) {
+    tree(34, .9); tree(230, .95);
+    for (let i = 0; i < 3; i++) {rr(g, x - 66 + i * 9, top - 18 - i * 9, 132 - i * 18, 14, 2); paint(g, vertical(g, top - 40, top, ['#cfd3e6', '#8d92b4']), 2.2);}
+    for (const dx of [-42, -21, 10, 31]) {rr(g, x + dx, top - 84, 11, 50, 2); paint(g, vertical(g, top - 84, top - 34, ['#e8ebf7', '#9ca2c4']), 2);}
+    rr(g, x - 9, top - 72, 18, 38, 8); paint(g, vertical(g, top - 72, top - 34, ['#f8e6ff', '#a765ff', '#4a1f96']), 2);
+    poly(g, [[x - 56, top - 84], [x, top - 118], [x + 56, top - 84]]); paint(g, vertical(g, top - 118, top - 84, ['#b7bddb', '#6f76a0']), 2.6);
+    ell(g, x, top - 96, 7, 7); paint(g, '#c07bff', 2);
+  }
+};
+export function island(kind, seed, mist, dpr) {
   const w = 260, h = 270, canvas = surface(w * dpr, h * dpr), g = canvas.getContext('2d'), r = seeded(seed), dark = kind === 'spire';
   g.scale(dpr, dpr); g.lineJoin = 'round';
   const top = 128, rock = [[14, top]];
@@ -115,7 +146,7 @@ function island(kind, seed, mist, dpr) {
     g.fillStyle = '#39335f'; ell(g, w / 2, top + 4, w * .46, 11); g.fill();
   } else {
     // A waterfall over the edge.
-    const fx = kind === 'mill' ? w * .8 : w * .22;
+    const fx = kind === 'keep' || kind === 'bay' ? w * .22 : w * .8;
     g.fillStyle = vertical(g, top, h - 14, ['#f4fdff', '#bfe9ffcc', '#bfe9ff00']); g.fillRect(fx - 8, top, 16, h - top - 14);
     g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(fx - 5, top, 3, 92); g.fillRect(fx + 3, top + 8, 2, 76);
     // Grass, with a ragged fringe over the rock.
@@ -127,6 +158,8 @@ function island(kind, seed, mist, dpr) {
       balls(g, [[x, top - 46 * s, 14 * s], [x - 11 * s, top - 34 * s, 12 * s], [x + 11 * s, top - 34 * s, 12 * s]], ['#c4f3a0', '#5db26c', '#2b6b52']);
     };
     tree(52, 1); tree(76, .72); tree(w - 66, .9); if (kind === 'keep') tree(w - 40, .66);
+    if (LANDMARKS[kind]) LANDMARKS[kind](g, w / 2, top, tree);
+    else {
     const x = w / 2, body = kind === 'mill' ? ['#fff3dd', '#d9b894'] : ['#e8edf8', '#9fabc8'];
     poly(g, [[x - 21, top - 14], [x - 15, top - 78], [x + 15, top - 78], [x + 21, top - 14]]); paint(g, body[0], 2.5);
     poly(g, [[x + 3, top - 14], [x + 3, top - 78], [x + 15, top - 78], [x + 21, top - 14]]); g.fillStyle = body[1]; g.fill();
@@ -135,12 +168,13 @@ function island(kind, seed, mist, dpr) {
     g.fillStyle = '#4b3550'; rr(g, x - 6, top - 32, 12, 19, 5); g.fill();
     g.fillStyle = '#ffd98a'; rr(g, x - 5, top - 62, 9, 12, 4); g.fill();
     if (kind === 'keep') {line(g, x, top - 116, x, top - 132, 2, INK); poly(g, [[x, top - 132], [x + 17, top - 127], [x, top - 121]]); paint(g, '#ffd044', 1.5);}
+    }
   }
   // Distance: a wash of the sky's own colour.
-  g.globalCompositeOperation = 'source-atop'; g.globalAlpha = dark ? .22 : .3; g.fillStyle = mist; g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'source-atop'; g.globalAlpha = LANDMARKS[kind] ? .1 : dark ? .22 : .3; g.fillStyle = mist; g.fillRect(0, 0, w, h);
   return canvas;
 }
-function blades(c, x, y, s, t) {
+export function blades(c, x, y, s, t) {
   c.save(); c.translate(x, y); c.rotate(t * .9);
   for (let i = 0; i < 4; i++) {
     c.rotate(TAU / 4);
@@ -191,7 +225,7 @@ function shipBody(dpr) {
   line(g, 100, 40, 126, 12, 5.5, INK); line(g, 100, 40, 126, 12, 3, '#ffcf5a');
   return canvas;
 }
-function tally(c, x, y, s, t, alarm) {
+export function tally(c, x, y, s, t, alarm) {
   const bob = Math.sin(t * 2.4) * s * .02, blink = !alarm && t % 3.7 < .14, flap = alarm ? Math.sin(t * 22) * .5 : 0, w = Math.max(1.2, s * .05);
   c.save(); c.translate(x, y + bob);
   for (const side of [-1, 1]) {
@@ -208,22 +242,24 @@ function tally(c, x, y, s, t, alarm) {
   rr(c, -s * .18, -s * .86, s * .36, s * .13, s * .05); paint(c, '#3fa66b', w * .8);
   c.restore();
 }
-function lamb(c, name, x, y, h) {
+export function lamb(c, name, x, y, h) {
   const img = painting(LAMB[name]) || painting(LAMB.stand);
   if (!img) return;
   const w = h * img.naturalWidth / img.naturalHeight;
   c.drawImage(img, x - w / 2, y - h, w, h);
 }
+// Each isle's flame: the outside, the middle, the heart and the glow.
+export const FLAMES = {gold:['#ff7a1e', '#ffb52e', '#fff3b0', '#ffb03a'], green:['#12a86b', '#4fe39a', '#e6ffd6', '#3fe08c'], blue:['#1f6fe0', '#56b8ff', '#e2f7ff', '#4aa8ff'], violet:['#7a2fd6', '#c07bff', '#f8e6ff', '#a765ff']};
 // The lantern grows brighter with every flight, and holds the isle's flame at the end.
 function lantern(c, glow, t, flame) {
-  const {x, y} = SHIP.lantern, sway = Math.sin(t * 2.1) * .12;
+  const hue = FLAMES[flame] || FLAMES.gold, {x, y} = SHIP.lantern, sway = Math.sin(t * 2.1) * .12;
   c.save(); c.translate(x, y - 14); c.rotate(sway);
   if (glow > 0) {
     const q = 26 + 34 * glow + Math.sin(t * 7) * 2, g = c.createRadialGradient(0, 17, 2, 0, 17, q);
-    g.addColorStop(0, flame ? '#fff3b0e6' : '#ffe08aa0'); g.addColorStop(1, '#ffb03000'); c.fillStyle = g; c.fillRect(-q, 17 - q, q * 2, q * 2);
+    g.addColorStop(0, flame ? hue[2]+'e6' : '#ffe08aa0'); g.addColorStop(1, flame ? hue[3]+'00' : '#ffb03000'); c.fillStyle = g; c.fillRect(-q, 17 - q, q * 2, q * 2);
   }
   line(c, 0, 0, 0, 6, 2, INK); rr(c, -9, 6, 18, 23, 4); paint(c, glow ? '#ffe7a3' : '#53607f', 2.4);
-  if (glow) {const f = (.45 + glow * .55) * (flame ? 1.25 : 1); c.beginPath(); c.moveTo(0, 27); c.bezierCurveTo(-8 * f, 25, -5 * f, 17, Math.sin(t * 9) * 1.5, 27 - 19 * f); c.bezierCurveTo(6 * f, 17, 8 * f, 25, 0, 27); c.fillStyle = flame ? '#ff8a1e' : '#ff9f3a'; c.fill();}
+  if (glow) {const f = (.45 + glow * .55) * (flame ? 1.25 : 1); c.beginPath(); c.moveTo(0, 27); c.bezierCurveTo(-8 * f, 25, -5 * f, 17, Math.sin(t * 9) * 1.5, 27 - 19 * f); c.bezierCurveTo(6 * f, 17, 8 * f, 25, 0, 27); c.fillStyle = flame ? (hue === FLAMES.gold ? '#ff8a1e' : hue[0]) : '#ff9f3a'; c.fill();}
   rr(c, -11, 3, 22, 5, 2); paint(c, '#ffcf5a', 1.8); rr(c, -11, 27, 22, 5, 2); paint(c, '#ffcf5a', 1.8);
   c.restore();
 }
@@ -246,7 +282,7 @@ export function makeArt(name, k, dpr) {
 
 // ---------- The world ----------
 // v = {W, H, y0 (the cloud tops on screen), scroll, t, k, quiet, flash}
-const wrap = (x, span) => ((x % span) + span) % span;
+export const wrap = (x, span) => ((x % span) + span) % span;
 export function drawSky(c, art, v) {
   const {W, H, y0, k, t} = v, {sky} = art, tops = Math.min(H, y0);
   if (tops > 0) {
@@ -374,13 +410,17 @@ export function drawShip(c, art, x, y, s, o) {
   c.lineTo(-34, -115); c.closePath(); paint(c, '#ff5a63', 1.8);
   c.drawImage(art.body, -150, -126, 300, 240);
   // The crew stand behind the gold rail.
-  c.save(); c.beginPath(); c.rect(-140, -130, 300, 130 + SHIP.deck + 1); c.clip();
+  if (o.crew !== false) {c.save(); c.beginPath(); c.rect(-140, -130, 300, 130 + SHIP.deck + 1); c.clip();
   const hop = o.cheer > 0 && !o.quiet ? Math.abs(Math.sin(o.cheer * Math.PI * 2)) * 9 : 0;
   tally(c, -58, SHIP.deck + 3 - hop * .5, 38, t, o.alarm);
-  lamb(c, o.scared ? 'scared' : o.cheer > 0 ? 'cheer' : 'stand', 50, SHIP.deck + 4 - hop, 40);
+  const shiver = o.wet > 0 && !o.quiet ? Math.sin(t * 46) * 1.3 * Math.min(1, o.wet * 2) : 0;
+  lamb(c, o.scared || o.wet > .3 ? 'scared' : o.cheer > 0 ? 'cheer' : 'stand', 50 + shiver, SHIP.deck + 4 - hop, 40);
+  if (o.wet > 0) for (let i = 0; i < 7; i++) {
+    const u = (t * 1.5 + i * .37) % 1; c.globalAlpha = Math.min(1, o.wet * 1.6) * (1 - u); ell(c, 34 + (i * 5.3) % 34, SHIP.deck - 32 + u * 32, 1.9, 3.1); paint(c, '#bff0ff', 1, '#3a8fd0'); c.globalAlpha = 1;
+  }
   const pose = {face:1, rank:3, airborne:true, time:t, quiet:o.quiet, still:true, move:o.move || 'idle', k:o.moveK || 0, flash:0};
   if (!drawHero(c, -10, SHIP.deck + 7, 82, pose)) {ell(c, -10, SHIP.deck - 32, 17, 17); paint(c, '#e9a24a', 2.4); rr(c, -23, SHIP.deck - 18, 26, 26, 7); paint(c, '#b52a45', 2.4);}
-  c.restore();
+  c.restore();}
   // The ship's wheel.
   c.save(); c.translate(18, 30); c.rotate(o.quiet ? 0 : (o.tilt || 0) * 5); ell(c, 0, 0, 11, 11); c.lineWidth = 6; c.strokeStyle = INK; c.stroke(); c.lineWidth = 3.4; c.strokeStyle = '#d99a52'; c.stroke();
   for (let i = 0; i < 6; i++) {const a = i * TAU / 6; line(c, 0, 0, Math.cos(a) * 15, Math.sin(a) * 15, 2.4, '#8a5530');}
@@ -454,10 +494,11 @@ export function drawBolt(c, x, y, u, v, k, alpha, seed) {
   for (let i = 1; i < 7; i++) c.lineTo(lerp(x, u, i / 7) + (r() - .5) * 44 * k, lerp(y, v, i / 7));
   c.lineTo(u, v); c.lineWidth = 9 * k; c.strokeStyle = '#8fb4ff80'; c.stroke(); c.lineWidth = 3.4 * k; c.strokeStyle = '#fffbe6'; c.stroke(); c.restore();
 }
-export function drawFlame(c, x, y, q, t) {
+export function drawFlame(c, x, y, q, t, name = 'gold') {
+  const hue = FLAMES[name];
   c.save(); c.translate(x, y);
-  const g = c.createRadialGradient(0, 0, q * .2, 0, 0, q * 3); g.addColorStop(0, '#fff2a8d0'); g.addColorStop(.4, '#ffb03a66'); g.addColorStop(1, '#ff8a1e00'); c.fillStyle = g; c.fillRect(-q * 3, -q * 3, q * 6, q * 6);
-  for (const [f, color] of [[1, '#ff7a1e'], [.7, '#ffb52e'], [.4, '#fff3b0']]) {
+  const g = c.createRadialGradient(0, 0, q * .2, 0, 0, q * 3); g.addColorStop(0, hue[2]+'d0'); g.addColorStop(.4, hue[3]+'66'); g.addColorStop(1, hue[0]+'00'); c.fillStyle = g; c.fillRect(-q * 3, -q * 3, q * 6, q * 6);
+  for (const [f, color] of [[1, hue[0]], [.7, hue[1]], [.4, hue[2]]]) {
     const w = Math.sin(t * 9 + f * 5) * q * .14; c.beginPath(); c.moveTo(0, q * .9); c.bezierCurveTo(-q * f, q * .7, -q * .8 * f, -q * .1, w, q * .8 - q * 2.1 * f); c.bezierCurveTo(q * .8 * f, -q * .1, q * f, q * .7, 0, q * .9); c.fillStyle = color; c.fill();
   }
   c.restore();

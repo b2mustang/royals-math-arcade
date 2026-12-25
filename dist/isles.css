@@ -33,6 +33,110 @@
 .wp-sum.done{text-shadow:0 0 18px #ffd04488}
 .wp-slot{display:inline-block;width:1.35em;height:.92em;margin:0 .06em;border:2.5px dashed #8fa6d4;border-radius:.2em;vertical-align:-.06em}
 .wp-back[hidden]{display:none}
+/* The Potion Locks: labels on the flasks, with fractions standing on their bottom numbers. */
+.wp-pick.wp-flask{min-width:62px;width:66px;height:84px;border-radius:26px;font-size:1.72rem;transition:opacity .15s}
+.pf-n{display:inline-flex;align-items:center;gap:.08em;white-space:nowrap}
+.pf{display:inline-grid;font-size:.74em;line-height:.95;text-align:center}
+.pf i{font-style:inherit;padding:0 .14em}
+.pf i:first-child{border-bottom:.1em solid currentColor;padding-bottom:.05em;margin-bottom:.06em}
+.wp-sum .pf{font-size:.68em;vertical-align:middle}
+.wp-sum .pf-n{vertical-align:middle}
+.wp-flask.long{font-size:1.42rem}
+.wp-sum small{display:block;margin:0 0 5px;font:800 .74rem/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#9bd6ff;vertical-align:middle}
+.wp-back{flex:none}
+/* Serpent Bay: the aim is a slider that can be dragged from anywhere in the scene. */
+.sb-scene{touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.sb-aim{position:absolute;left:0;top:0;width:58px;height:58px;border-radius:50%;pointer-events:auto;cursor:grab}
+.sb-aim:focus{outline:none}.sb-aim:focus-visible{outline:3px solid #fff;outline-offset:-4px}
+.sb-aim[aria-disabled=true]{pointer-events:none;opacity:0}
+.sb-go{min-width:104px;min-height:44px;flex:none}
+.qs .sb-go:disabled{opacity:.45}
+.wp-lamps i.miss{background:#5b6a92;border-color:#9fb0cc;box-shadow:none}
+/* The Rune Vault: hero buttons over the scene, and the door's frame with a tray of stones under it. */
+.rv-hero,.rv-steps,.rv-again{position:absolute;margin:0;pointer-events:auto}
+.rv-hero{display:flex;align-items:flex-end;justify-content:center;padding:0 0 4px;border:2px solid #7d8cb5;border-radius:12px;background:#0d15303d;color:#fff;font:italic 900 1.08rem/1 var(--display);text-shadow:0 2px 3px #0b1230;cursor:pointer}
+.rv-hero.on{border-color:#ffd044;background:#ffd04433;box-shadow:0 0 12px #ffd04480}
+.qs .rv-hero:disabled{opacity:1;cursor:default}
+.rv-hero:focus-visible,.rv-again:focus-visible,.rv-slot:focus-visible,.rv-stone:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.rv-steps{display:flex;align-items:center;justify-content:center;gap:.3em;border-radius:10px;background:#0d1530d0;border:1px solid #ffffff2e;color:#cfe6ff;font:italic 900 1.12rem/1 var(--display)}
+.rv-steps b{color:#fff;font-size:1.35em}.rv-steps.over b{color:#ffb39f}
+.rv-again{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;border:1px solid #8fa6d4;border-radius:10px;background:#0d1530d0;color:#eef4ff;font:700 .84rem/1 Inter,system-ui,sans-serif;cursor:pointer}
+.rv-again i{font-style:normal;font-size:1.25rem;line-height:1}.qs .rv-again:disabled{opacity:.5;cursor:default}
+.rv-log{display:grid;gap:8px;justify-items:center}
+.rv-frame{display:flex;align-items:center;justify-content:center;gap:20px;min-height:58px;width:100%}
+.rv-eq{font-size:clamp(1.7rem,4vw,2.3rem)}
+.rv-row{display:inline-flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:.26em;white-space:nowrap}
+.rv-row .open{margin-right:-.16em}.rv-row .close{margin-left:-.16em}
+.rv-row .hot{display:inline-flex;gap:.26em;padding:.08em .24em .1em;border-radius:.22em;background:#ffd044;color:#231a35;box-shadow:0 0 18px #ffd04488}
+.rv-row .yes{color:#8ff0b2}.rv-row .no{color:#ff9d92}
+.rv-slot{display:inline-grid;place-items:center;min-width:52px;height:52px;padding:0 6px;border:2.5px dashed #8fa6d4;border-radius:11px;background:#0d153066;color:#fff;font:inherit;font-size:.92em;line-height:1;cursor:pointer}
+.rv-slot.sign{border-color:#b48cff;border-radius:50%}
+.rv-slot.full{border-style:solid;border-color:#7a5a1e;background:linear-gradient(#fffbe6,#f0cf86);color:#1b1733}
+.rv-slot.full.cold{border-color:#2a6a95;background:linear-gradient(#e2f7ff,#7fcaf4)}.rv-slot.full.sign{border-color:#4a2596;background:linear-gradient(#c79bff,#7a43d6);color:#fff}
+.qs .rv-slot:disabled,.qs .rv-stone:disabled{opacity:1;cursor:default}
+.rv-try{min-height:46px;flex:none}.qs .rv-try:disabled{opacity:.45}
+.rv-tray{position:relative;display:grid;place-items:center;min-height:52px;width:100%}
+.rv-stones{display:flex;gap:9px;justify-content:center}.rv-stones.off{visibility:hidden}
+.rv-stone,.rv-gap{position:relative;display:grid;place-items:center;width:52px;height:50px;border-radius:12px;border:2px solid #7a5a1e;background:linear-gradient(#fffbe6,#f0cf86);color:#1b1733;font:italic 900 1.6rem/1 var(--display);cursor:pointer}
+.rv-stone.sign{border-color:#4a2596;background:linear-gradient(#c79bff,#7a43d6);color:#fff;border-radius:50%}
+.rv-stone.cold{border-color:#2a6a95;background:linear-gradient(#e2f7ff,#7fcaf4)}
+.rv-stone.used,.rv-gap{border:2px dashed #55689a;background:none;color:transparent}
+.rv-stone:hover:not(:disabled){filter:brightness(1.08)}
+.rv-why{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#ffe27a;font:italic 900 1.5rem/1 var(--display);letter-spacing:.02em;opacity:0;pointer-events:none}.rv-why.on{opacity:1}
+.wp-keys .rv-stone:not(.used)::after,.wp-keys .rv-hero::after{content:attr(data-key);position:absolute;right:-6px;bottom:-7px;min-width:19px;padding:2px 4px 3px;border-radius:5px;border:1px solid #8fa6d4;border-bottom-width:3px;background:#f4f7ff;color:#1b2748;font:700 .74rem/1 Inter,system-ui,sans-serif;text-align:center;text-shadow:none}
+.wp-keys .rv-hero::after{right:4px;bottom:auto;top:4px}
+/* The Storm Dragon: gusts, flasks and stones in one tray. */
+.sd-go[hidden],.sd-tray[hidden]{display:none}
+.sd-go{min-height:46px;flex:none}.qs .sd-go:disabled{opacity:.45}
+.sd-sum .rv-slot{cursor:default}
+.sd-tray{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;min-height:66px;align-items:center}
+.sd-chip{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:74px;height:60px;padding:0 12px;border:2.5px solid #1b1733;border-radius:16px;background:linear-gradient(var(--c),var(--d));color:#fff;font:italic 900 1.8rem/1 var(--display);text-shadow:0 2px 0 #1b1733cc,0 0 5px #1b1733a0;cursor:pointer;box-shadow:inset 0 3px 0 #ffffff55,0 4px 10px #050a1a80}
+.sd-chip svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+.sd-chip.up{--c:#ffb83a;--d:#d9731a}.sd-chip.down{--c:#5fb4ff;--d:#2f5fd6}
+.sd-chip.flask{border-radius:14px 14px 26px 26px;min-width:70px;height:64px}
+.sd-chip.rock{min-width:58px;padding:0 6px;--c:#fffbe6;--d:#f0cf86;color:#1b1733;text-shadow:none;border-color:#7a5a1e}
+.sd-chip.rock.sign{--c:#c79bff;--d:#7a43d6;color:#fff;border-color:#4a2596;border-radius:50%}
+.sd-chip.rock.cold{--c:#e2f7ff;--d:#7fcaf4;border-color:#2a6a95}
+.sd-chip.used{background:#0d1530;border:2.5px dashed #8fa6d4;color:#9fb0cc;box-shadow:none;text-shadow:none}
+.sd-chip.tried{text-decoration:line-through;filter:grayscale(.75) brightness(.72)}
+.qs .sd-chip:disabled{opacity:1;cursor:default}
+.sd-chip:hover:not(:disabled){filter:brightness(1.1)}
+.sd-chip:focus-visible,.sd-go:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.wp-keys .sd-chip:not(:disabled)::after{content:attr(data-key);position:absolute;right:-6px;bottom:-7px;min-width:19px;padding:2px 4px 3px;border-radius:5px;border:1px solid #8fa6d4;border-bottom-width:3px;background:#f4f7ff;color:#1b2748;font:700 .74rem/1 Inter,system-ui,sans-serif;text-align:center;text-shadow:none}
+/* The story, on the map's panel and at the end of the dragon's last wall. */
+.is-story{display:grid;gap:10px;width:min(980px,100%);margin:0 auto;scroll-margin:18px}
+.is-screen{position:relative;border-radius:12px;overflow:hidden;border:2px solid #4a6799;background:#1a2547}
+.is-screen canvas{display:block;width:100%}
+.is-dots{position:absolute;left:0;right:0;top:10px;display:flex;justify-content:center;gap:7px}
+.is-dots i{width:9px;height:9px;border-radius:50%;background:#0d153099;border:1.5px solid #ffffffb0}.is-dots i.on{background:#ffd044}
+.qs .is-words{margin:0 auto;max-width:44em;min-height:3em;color:#eef4ff;font-size:1.12rem;font-weight:600;line-height:1.45;text-align:center;text-wrap:balance}
+.is-buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
+.is-buttons [hidden]{display:none}
+/* The map of the isles. */
+.qs-mapped{padding:8px}
+.qs-mapped .qs-panel{width:min(980px,100%);padding:12px 14px 14px}
+.qs-mapped h2{font-size:clamp(1.6rem,3vw,2.4rem);margin:0}
+.qs-mapped .wm-lead{margin:2px 0 8px}
+.wm-map{position:relative;border-radius:12px;overflow:hidden;border:2px solid #4a6799;background:#4b4a86}
+.wm-map canvas{display:block;width:100%}
+.wm-isle{position:absolute;display:grid;justify-items:center;align-content:end;gap:3px;width:178px;height:176px;padding:0 0 4px;border:0;border-radius:18px;background:none;color:#fff;transform:translate(-50%,-50%);cursor:pointer}
+.wm-isle b{padding:4px 10px 5px;border-radius:7px;background:#ffd044;color:#231a35;font:italic 900 1.2rem/1 var(--display);text-transform:uppercase;white-space:nowrap;box-shadow:0 3px 9px #0a102666}
+.wm-isle span{padding:3px 8px;max-width:100%;border-radius:6px;background:#0d1530d9;font-size:.74rem;font-weight:700;line-height:1.2;text-wrap:balance}
+.wm-isle em{position:absolute;right:20px;top:8px;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:#c81e3c;color:#ffe9a8;font:800 .78rem/1.1 Inter,system-ui,sans-serif}
+.wm-isle em svg{width:14px;height:14px}
+.wm-isle:hover:not(:disabled) b,.wm-isle:focus-visible b{background:#fff}
+.wm-isle:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.qs .wm-isle:disabled{opacity:1}.wm-isle:disabled b{background:#aab4cf}
+.wm-actions{margin-top:10px}
+.wm-storm{height:150px}.wm-storm em{right:-8px;top:60px}
+@media(max-width:600px){
+  .qs-mapped .qs-panel{padding:8px 6px 10px}.qs-mapped h2{font-size:1.5rem}
+  .wm-isle{width:150px;height:122px}.wm-isle b{font-size:1.02rem;padding:4px 7px}.wm-isle span{font-size:.66rem;padding:2px 6px}.wm-isle em{right:10px;top:2px}
+  .wm-storm{height:80px}.wm-actions{margin-top:8px}.wm-actions .qs-secondary{min-height:40px;padding:6px 12px}
+  .wp-pick.wp-flask{min-width:54px;width:58px;height:78px;padding:0 1px;font-size:1.42rem}
+  .wp-flask.long{font-size:1.14rem}
+  .sb-log .wp-sum{font-size:1.42rem}.sb-log{min-height:60px}
+}
 @media(max-width:600px){
   .wp{gap:7px}
   .wp-top{inset:6px 6px auto 6px}
@@ -42,5 +146,18 @@
   .wp-pick.wp-stone,.wp-pick.wp-balloon{min-width:48px;height:48px;font-size:1.4rem}
   .wp-banner{top:44px;font-size:1.05rem;padding:7px 11px;max-width:calc(100% - 24px)}
   .wp-log{min-height:54px;padding:6px 10px;gap:10px}
+}
+@media(max-width:600px){
+  .rv-hero span,.rv-again span{display:none}
+  .rv-steps{flex-direction:column;gap:1px;font-size:.78rem;text-align:center}.rv-steps span:first-child{font-size:.7rem}.rv-steps b{font-size:1.35rem}
+  .rv-log{gap:6px}.rv-frame{gap:6px 10px;min-height:50px;flex-wrap:wrap}.rv-eq{font-size:1.5rem}.rv-eq small{margin:0 0 3px;font-size:.64rem}
+  .rv-row{gap:.2em}.rv-slot{min-width:42px;height:44px;padding:0 3px;border-radius:10px}.rv-try{padding:0 12px;min-height:44px;font-size:.92rem}
+  .rv-stones{gap:6px}.rv-stone,.rv-gap{width:46px;height:44px;font-size:1.4rem}.rv-tray{min-height:46px}.rv-why{font-size:1.25rem}
+}
+@media(max-width:600px){
+  .sd-log{gap:6px;padding:6px 5px}.sd-sum{font-size:1.5rem}.sd-tray{gap:7px;min-height:58px}
+  .sd-chip{min-width:58px;height:52px;padding:0 5px;font-size:1.36rem;border-radius:14px;gap:2px}.sd-chip svg{width:15px;height:15px}
+  .sd-chip.flask{min-width:54px;height:58px;padding:0 3px}.sd-chip.rock{min-width:46px;height:46px;padding:0 4px;font-size:1.45rem}
+  .is-story{gap:8px}.qs .is-words{font-size:1rem;min-height:5.6em}.is-buttons{gap:8px}
 }
 @media(prefers-reduced-motion:reduce){.wp-banner{transition:none}}

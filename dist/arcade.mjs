@@ -58,16 +58,15 @@ const quests = [
   {id:'royal-parade',subject:'coding',title:'The Royal Parade',topic:'Sorting & searching',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff7ab6',hero:'Line up the knights for the king’s parade! Sort them in the fewest swaps, find hidden numbers by halving, and merge lines into one perfect parade.'},
   {id:'clockwork-workshop',subject:'coding',title:'The Clockwork Workshop',topic:'Events & timing',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffa94d',hero:'Plates, bells, lamps and gates! Write “when this happens, do that” rules, press Start, and watch the lamb trot safely home through your machine.'},
   {id:'equation-forge',subject:'math',title:'Equation Forge',topic:'Equations on a balance scale',grades:'2–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#ff9870',hero:'Leo’s forge scale is an equation. Keep it level as you open the crates, find x and forge Leo a full set of armor.'},
-  // Not on the shelf until more isles are open. It plays from its own link, #play/cloud-isles, with the arcade's theme.
-  {id:'cloud-isles',early:true,theme:'royals-arcade',subject:'math',title:'The Cloud Isles',topic:'Negative numbers',grades:'4–7',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#8fd8ff'},
+  // It has no song of its own yet, so it plays the arcade's theme.
+  {id:'cloud-isles',theme:'royals-arcade',subject:'math',title:'The Cloud Isles',topic:'Negatives, fractions, estimating & order',grades:'4–7',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#8fd8ff',hero:'A great storm blew out the Beacon of Kingdom Heights. Fly the royal airship to four floating isles, win back the colored flames, then face the storm itself.'},
   {id:'treasure-trail',subject:'math',title:'Treasure Trail',topic:'Fractions',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af'},
   {id:'ratio-rush',subject:'math',title:'Ratio Rush',topic:'Ratios & proportions',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#7bb7ff'},
   {id:'keys-of-the-kingdom',subject:'typing',title:'Keys of the Kingdom',topic:'Story typing adventure',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9bd2',hero:'Type to tell Leo’s story, from farm cub to Kingdom Heights knight. Every correct key moves the adventure forward.'},
   {id:'function-summit',subject:'math',title:'Function Summit',topic:'Functions & quadratics',grades:'9–12',level:'High school',mascot:'assets/leo-champion.jpg',color:'#c8a4ff'}
 ];
 // Featured quests rotate within the open subject tab.
-const shelf = quests.filter(q => !q.early);
-const featuredQuests = () => shelf.filter(q => q.hero && q.subject === subject.id);
+const featuredQuests = () => quests.filter(q => q.hero && q.subject === subject.id);
 const groups = ['All games','Elementary','Middle school','High school'];
 const main = document.querySelector('main');
 const modal = document.querySelector('#help');
@@ -132,7 +131,7 @@ function drawSoonCards() {
 function drawCards() {
   if(subject.soon) {drawSoonCards();return;}
   const grid=main.querySelector('.game-grid');
-  const filtered=shelf.filter(q=>q.subject===subject.id&&(filter==='All games'||q.level===filter));
+  const filtered=quests.filter(q=>q.subject===subject.id&&(filter==='All games'||q.level===filter));
   grid.innerHTML=filtered.map(q=>'<a class="game-card" href="#play/'+q.id+'" style="--color:'+q.color+'" aria-label="Play '+q.title+', '+q.topic+', grades '+q.grades+'"><div class="game-cover">'+coverArt(q)+'<span class="grade-chip"><i></i>Grades '+q.grades+'</span></div><div class="card-info"><div><h3>'+q.title+'</h3><p>'+q.topic+'</p></div><span class="card-play">'+icon('play')+'</span></div></a>').join('');
   main.querySelector('.result-count').textContent=filtered.length+(filtered.length===1?' game':' games');
   main.querySelectorAll('[data-filter]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.filter===filter)));
@@ -142,7 +141,7 @@ function subjectTabs() {
 }
 function library() {
   // Grade filters only help when a subject has games for more than one school level.
-  const levels=new Set(shelf.filter(q=>q.subject===subject.id).map(q=>q.level));
+  const levels=new Set(quests.filter(q=>q.subject===subject.id).map(q=>q.level));
   if(levels.size<2) filter='All games';
   const filters=subject.soon||levels.size<2?'':'<div class="filters" role="group" aria-label="School level">'+groups.map((g,i)=>'<button data-filter="'+g+'">'+(i===0?icon('grid'):'')+g+'</button>').join('')+'</div>';
   main.innerHTML=subjectTabs()+'<div class="subject-page" style="--accent:'+subject.color+'"><section class="feature" aria-label="'+(subject.soon?subject.name+' coming soon':'Featured quest')+'"></section><section class="library" aria-labelledby="library-title"><div class="library-heading"><div class="heading-group"><i class="gold-slash"></i><h2 id="library-title">'+subject.name+' games</h2><span class="result-count" aria-live="polite"></span></div>'+filters+'</div><div class="game-grid"></div></section></div>';
@@ -151,9 +150,9 @@ function library() {
 }
 function progressView() {
   const t=totals();
-  const mastered=shelf.filter(q=>progress[q.id]?.best===5).length;
-  const stats=[['bolt','Total XP',t.xp],['flag','Quests completed',t.rounds],['trophy','Perfect scores',mastered+' / '+shelf.length]];
-  main.innerHTML='<section class="progress-view"><div class="heading-group"><i class="gold-slash"></i><h1>My progress</h1></div><p class="progress-note">Your quest scores on this device.</p><div class="stats">'+stats.map(([i,label,v])=>'<div class="stat">'+icon(i)+'<strong>'+v+'</strong><span>'+label+'</span></div>').join('')+'</div><h2>Quest records</h2><div class="records">'+shelf.map(q=>{const r=progress[q.id];return '<div class="record"><div class="record-art">'+coverArt(q)+'</div><div class="record-name"><h3>'+q.title+'</h3><small>Grades '+q.grades+'</small></div><span class="record-score">'+(r?'Best <b>'+r.best+' / 5</b>':'Unplayed')+'</span><a class="record-play" href="#play/'+q.id+'" aria-label="Play '+q.title+'">'+icon('play')+'</a></div>';}).join('')+'</div></section>';
+  const mastered=quests.filter(q=>progress[q.id]?.best===5).length;
+  const stats=[['bolt','Total XP',t.xp],['flag','Quests completed',t.rounds],['trophy','Perfect scores',mastered+' / '+quests.length]];
+  main.innerHTML='<section class="progress-view"><div class="heading-group"><i class="gold-slash"></i><h1>My progress</h1></div><p class="progress-note">Your quest scores on this device.</p><div class="stats">'+stats.map(([i,label,v])=>'<div class="stat">'+icon(i)+'<strong>'+v+'</strong><span>'+label+'</span></div>').join('')+'</div><h2>Quest records</h2><div class="records">'+quests.map(q=>{const r=progress[q.id];return '<div class="record"><div class="record-art">'+coverArt(q)+'</div><div class="record-name"><h3>'+q.title+'</h3><small>Grades '+q.grades+'</small></div><span class="record-score">'+(r?'Best <b>'+r.best+' / 5</b>':'Unplayed')+'</span><a class="record-play" href="#play/'+q.id+'" aria-label="Play '+q.title+'">'+icon('play')+'</a></div>';}).join('')+'</div></section>';
 }
 const gameModules = {
   'crown-count':()=>import('./crown-game.mjs'),
@@ -338,13 +337,15 @@ const forgeHelp = [
   'Open the crate in the fewest moves with no mistakes for a crown and 10 XP. After two misses you get a tip, and after three, Show me can show the moves.'
 ];
 const islesHelp = [
-  'The airship’s height is a number. The cloud tops are 0: above them heights are positive, and below them they are negative.',
-  'The gold sign shows the height of the ring ahead. Pick the gust that carries the ship there: +6 lifts it 6, and −8 drops it 8.',
-  'The scale on the left is a number line. The white arrow is the ship and the gold tag is the ring. To cross zero, count to 0 first, then keep going.',
-  'In Twin Gusts you need two gusts, one after the other. Turn back undoes the first one.',
-  'Storm stones pull the ship down, so cutting a −4 stone loose lifts it 4: that is why 3 − (−4) = 7. Balloons hold it up, so cutting one lowers the ship.',
-  'Calm waits for you. In Brisk and Storm, a storm front follows the ship, so pick before it catches up.',
-  'Fly three rings in a row with no bounces and the wind gets stronger, with bigger numbers. A flight with no bounces earns a crown and 10 XP. After three bounces at one ring, Show me can fly it for you.'
+  'Pick any isle on the map. Finish its five parts to win its flame, and light all four flames to open the storm.',
+  'Windrider Pass: the ship’s height is a number, with the cloud tops at 0. Pick the gust that carries it to the gold sign. To cross zero, count to 0 first, then keep going. Cutting a −4 stone loose lifts the ship 4: that is why 3 − (−4) = 7.',
+  'Potion Locks: pour flasks until the water meets the gold line exactly. To add fractions, make the bottoms match first: 1/2 + 1/4 = 2/4 + 1/4 = 3/4. Tap a flask you have poured to take it back.',
+  'Serpent Bay: the shore is a number line. Round the numbers, work out about how much, then throw to that spot. Close counts!',
+  'Rune Vault: set the stones so the sum makes the door’s number. Work out ( ) first, then × and ÷, then + and −, from left to right.',
+  'The storm has five walls, with a round from each isle. The last one is from the isle that gave you the most trouble.',
+  'Calm waits for you. In Brisk and Storm, a storm front follows you, so answer before it catches up.',
+  'Three clean answers in a row make the numbers harder, and two misses make them easier. Each isle remembers its own step.',
+  'Finish a part with no misses for a crown and 10 XP. After two misses you get a tip, and after three, Show me can do it for you.'
 ];
 const questHelp = {'cloud-isles':islesHelp,'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp,'castle-climb':climbHelp,'royal-architect':architectHelp,'royal-orders':ordersHelp,'jesters-mixup':jesterHelp,'royal-codebreaker':codebreakerHelp,'tallys-treasury':treasuryHelp,'drawbridge-logic':drawbridgeHelp,'royal-parade':paradeHelp,'clockwork-workshop':workshopHelp,'equation-forge':forgeHelp};
 document.querySelectorAll('.help-icon,.help-link').forEach(button=>button.addEventListener('click',()=>{
