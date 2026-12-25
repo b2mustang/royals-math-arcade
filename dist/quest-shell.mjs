@@ -6,6 +6,9 @@
 //   make(rng) -> five levels}], rules(chapter) -> [[iconHTML, text]], mount(stage, level, api) -> {destroy, show?, key?}}
 // api = {say, sound, miss(text, tip), win({stat, label, note, crown, fanfare}), tries(), showed(), reduced}
 // (win's fanfare:false is for a game that has just played its own finishing sound)
+// Optional: placeWord, what a chapter is called; option = {key, label, start, values:[{id, name, note}]}, a choice on
+// the opening screen that a level reads with api.option(); and api.fresh(), for a level with several parts: the tip
+// and Show me start again for the next part.
 import {cue, setGameSound} from './sound.mjs';
 export const LEVELS = 5;
 const ICONS = {
@@ -104,7 +107,10 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
   const events = new AbortController(), listen = {signal:events.signal};
   let chapter = keep.savedChapter(), levels = [], index = 0, results = [], misses = 0, showed = false, finished = false, started = false;
   let overlay = '', before = '', exitCallback = null, touched = false, controller = null, last = null, newBest = false, won = false;
-  const word = game.levelWord || 'Puzzle';
+  const word = game.levelWord || 'Puzzle', place = game.placeWord || 'Chapter', choice = game.option;
+  // Misses and Show me for the part of the level being played now (the whole level, unless the game calls fresh).
+  let stuck = 0, shownPart = false, option = choice?.start;
+  if (choice) try {const saved = localStorage.getItem(choice.key); if (choice.values.some(v => v.id === saved)) option = saved;} catch {}
   container.innerHTML = `
     <section class="qs qs-${game.id}" style="--qs:${game.accent}" aria-labelledby="qs-title">
       <div class="qs-heading">
@@ -150,12 +156,14 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
     showed:() => showed,
     busy:() => Boolean(overlay) || !started,
     touch() {touched = true;},
+    option:() => option,
+    fresh() {stuck = 0; shownPart = false; el('[data-action="show"]').hidden = true;},
     // A wrong answer: say why; after two, add the tip; after three, offer Show me.
     miss(text, tip = '') {
       if (won) return;
-      misses++; touched = true; sound.nope();
-      say(text+(misses >= 2 && tip && !showed ? ' '+tip : ''), 'wrong');
-      el('[data-action="show"]').hidden = misses < 3 || showed || !controller?.show;
+      misses++; stuck++; touched = true; sound.nope();
+      say(text+(stuck >= 2 && tip && !shownPart ? ' '+tip : ''), 'wrong');
+      el('[data-action="show"]').hidden = stuck < 3 || shownPart || !controller?.show;
     },
     win(result = {}) {
       if (won) return;
@@ -170,7 +178,7 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
   };
   function openLevel(i) {
     controller?.destroy?.();
-    index = i; misses = 0; showed = false; last = null; won = false;
+    index = i; misses = 0; showed = false; stuck = 0; shownPart = false; last = null; won = false;
     el('[data-action="show"]').hidden = true;
     // Each level gets a fresh box, so its listeners go away with it when the next level opens.
     const host = document.createElement('div');
@@ -187,7 +195,7 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
     openLevel(0);
   }
   function syncHud() {
-    el('[data-level]').textContent = 'Chapter '+(chapter + 1)+' · '+chapterCfg().skill;
+    el('[data-level]').textContent = place+' '+(chapter + 1)+' · '+chapterCfg().skill;
     el('[data-place]').textContent = chapterCfg().name;
     el('[data-who]').textContent = word+' '+(index + 1)+' of '+LEVELS;
     el('[data-job]').textContent = levels[index]?.name || '';
@@ -196,10 +204,16 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
   }
   // ---------- Overlay screens ----------
   function picker() {
+    if (game.chapters.length === 1) return '';
     const best = keep.bestScores();
-    return '<div class="qs-picker" role="group" aria-label="Choose a chapter">'+game.chapters.map((c, i) =>
-      '<button type="button" data-pick="'+i+'" aria-pressed="'+(chapter === i)+'"><small>Chapter '+(i + 1)+'</small><b>'+c.name+'</b><span>'+c.skill+' · grade'+(/[–-]/.test(c.grades) ? 's ' : ' ')+c.grades+'</span>'+
+    return '<div class="qs-picker" role="group" aria-label="Choose a '+place.toLowerCase()+'">'+game.chapters.map((c, i) =>
+      '<button type="button" data-pick="'+i+'" aria-pressed="'+(chapter === i)+'"><small>'+place+' '+(i + 1)+'</small><b>'+c.name+'</b><span>'+c.skill+' · grade'+(/[–-]/.test(c.grades) ? 's ' : ' ')+c.grades+'</span>'+
       (best[i] !== null ? '<em>Best '+best[i]+' / '+LEVELS+'</em>' : '')+'</button>').join('')+'</div>';
+  }
+  function options() {
+    if (!choice) return '';
+    return '<div class="qs-option" role="group" aria-label="'+choice.label+'"><small>'+choice.label+'</small>'+choice.values.map(v =>
+      '<button type="button" data-option="'+v.id+'" aria-pressed="'+(v.id === option)+'"><b>'+v.name+'</b><span>'+v.note+'</span></button>').join('')+'</div>';
   }
   function rules() {
     return '<ul class="qs-rules">'+game.rules(chapter).map(([mark, text]) => '<li><span class="qs-rule-mark">'+mark+'</span><span>'+text+'</span></li>').join('')+
@@ -214,20 +228,20 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
     const crowns = results.filter(r => r === 'crown').length;
     if (mode === 'intro') {
       title = game.intro.title;
-      body = '<p>'+chapterCfg().blurb+'</p>'+rules()+picker();
+      body = '<p>'+chapterCfg().blurb+'</p>'+rules()+picker()+options();
       actions = '<button class="button gold" data-action="start">'+icon('play')+' Start</button>';
     } else if (mode === 'level') {
       const l = levels[index], lastOne = index === LEVELS - 1, s = last;
       title = s.title || game.winTitle || 'Solved!';
       body = '<div class="qs-final">'+(s.stat !== undefined ? '<small>'+(s.label || 'Mistakes')+'</small><b>'+s.stat+'</b>' : '')+(s.crown ? '<em>Crown!</em>' : '')+'</div>'+
         '<p>'+(s.crown ? (s.note || 'Not a single mistake.')+' +10 XP' : showed ? 'That was the Show me answer, so no crown this time.' : (s.again || 'Can you solve it with no mistakes?'))+'</p>';
-      actions = '<button class="button gold" data-action="next">'+(lastOne ? icon('crown')+' Finish the chapter' : icon('play')+' Next '+word.toLowerCase())+'</button>'+
+      actions = '<button class="button gold" data-action="next">'+(lastOne ? icon('crown')+' Finish the '+place.toLowerCase() : icon('play')+' Next '+word.toLowerCase())+'</button>'+
         (s.crown || showed ? '' : '<button class="qs-secondary" data-action="again">Try for the crown</button>');
     } else if (mode === 'chapter') {
       title = chapterCfg().name+' done!';
       const best = keep.bestScores()[chapter];
       body = '<div class="qs-final"><small>Crowns</small><b>'+crowns+' / '+LEVELS+'</b>'+(newBest ? '<em>New best!</em>' : best !== null ? '<span>Best '+best+' / '+LEVELS+'</span>' : '')+'</div>'+
-        '<p>'+(game.chapterDone || 'Chapter complete.')+' '+crowns * 10+' XP</p>';
+        '<p>'+(game.chapterDone || place+' complete.')+' '+crowns * 10+' XP</p>';
       const nextName = chapter === game.chapters.length - 1 ? 'Play again' : 'Go to '+game.chapters[chapter + 1].name;
       actions = '<button class="button gold" data-action="advance">'+nextName+'</button><button class="qs-secondary" data-action="exit">Game library</button>';
     } else if (mode === 'exit') {
@@ -271,10 +285,17 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
       changeOverlay('intro', '[data-pick="'+n+'"]');
       return;
     }
+    const optionButton = t.closest('[data-option]');
+    if (optionButton) {
+      option = optionButton.dataset.option;
+      try {localStorage.setItem(choice.key, option);} catch {}
+      panel.querySelectorAll('[data-option]').forEach(b => b.setAttribute('aria-pressed', String(b === optionButton)));
+      return;
+    }
     switch (t.closest('[data-action]')?.dataset.action) {
       case 'exit': requestExit(); break;
       case 'start': started = true; sound.unlock(); changeOverlay(''); beginLevel(); fitPlay(); break;
-      case 'show': if (!overlay && !won && controller?.show) {showed = true; el('[data-action="show"]').hidden = true; controller.show(); say(controller.shown || 'Here is the answer. Look at how it works, then carry on. (No crown for this one.)');} break;
+      case 'show': if (!overlay && !won && controller?.show) {showed = shownPart = true; el('[data-action="show"]').hidden = true; controller.show(); say(controller.shown || 'Here is the answer. Look at how it works, then carry on. (No crown for this one.)');} break;
       case 'next': nextLevel(); break;
       case 'again': changeOverlay(''); levels[index] = chapterCfg().make(rng(Date.now() + 17))[index]; openLevel(index); say('Here’s a fresh one. '+(levels[index].intro || '')); break;
       case 'advance': {const n = chapter === game.chapters.length - 1 ? chapter : chapter + 1; keep.rememberChapter(n); newRun(n); changeOverlay('intro'); break;}

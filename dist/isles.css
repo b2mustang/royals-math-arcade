@@ -1,0 +1,46 @@
+/* The Cloud Isles, played inside the quest shell. */
+.qs-cloud-isles .qs-stage{background:radial-gradient(circle at 50% 20%,#2a4270,#121a30 78%)}
+.wp-host{align-content:start}
+.wp{display:grid;gap:10px;width:min(980px,100%)}
+.wp-scene{position:relative;border-radius:12px;overflow:hidden;border:2px solid #4a6799;background:#1a2547;box-shadow:0 10px 26px #050a1a80;touch-action:manipulation}
+.wp-scene canvas{display:block;width:100%}
+.wp-top{position:absolute;inset:8px 10px auto 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none}
+.wp-lamps,.wp-wind{display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;background:#0d1530c9;border:1px solid #ffffff2e}
+.wp-lamps i{width:13px;height:17px;border-radius:4px 4px 5px 5px;background:#3b4870;border:1.5px solid #7d8cb5}
+.wp-lamps i.now{border-color:#ffd044;box-shadow:0 0 7px #ffd04499}
+.wp-lamps i.lit{background:radial-gradient(circle at 50% 65%,#fff6c4,#ffb02e 75%);border-color:#ffe9a8;box-shadow:0 0 9px #ffb02eb0}
+.wp-wind span{font:italic 900 .92rem/1 var(--display);letter-spacing:.05em;text-transform:uppercase;color:#cfe6ff;margin-right:2px}
+.wp-wind i{width:6px;height:8px;border-radius:2px;background:#3b4870}
+.wp-wind i:nth-of-type(2){height:10px}.wp-wind i:nth-of-type(3){height:12px}.wp-wind i:nth-of-type(4){height:14px}.wp-wind i:nth-of-type(5){height:16px}.wp-wind i:nth-of-type(6){height:18px}
+.wp-wind i.on{background:#8fd8ff;box-shadow:0 0 5px #8fd8ff80}
+.wp-picks{position:absolute;inset:0;pointer-events:none}
+.wp-pick{position:absolute;left:0;top:0;display:grid;place-items:center;min-width:62px;height:62px;padding:0 7px;border:0;border-radius:50%;background:none;color:#fff;font:italic 900 1.95rem/1 var(--display);letter-spacing:.01em;text-shadow:0 2px 0 #0b1230,0 0 9px #0b1230,0 0 3px #0b1230;cursor:pointer;pointer-events:auto;will-change:transform}
+.wp-pick.wp-stone,.wp-pick.wp-balloon{min-width:52px;height:52px;font-size:1.6rem}
+.wp-pick:focus-visible{outline:3px solid #fff;outline-offset:1px}
+.wp-keys .wp-pick::after{content:attr(data-key);position:absolute;right:-7px;bottom:-5px;min-width:19px;padding:2px 4px 3px;border-radius:5px;border:1px solid #8fa6d4;border-bottom-width:3px;background:#f4f7ff;color:#1b2748;font:700 .74rem/1 Inter,system-ui,sans-serif;text-shadow:none}
+.wp-pick:hover:not([disabled]){color:#ffe9a8}
+.wp-pick[disabled]{cursor:default}
+.wp-pick.tried{color:#9fb0cc;text-decoration:line-through}
+.wp-pick.used{pointer-events:none}
+.qs .wp-pick:disabled{opacity:1}
+.wp-banner{position:absolute;left:50%;top:52px;margin:0;padding:8px 16px;width:max-content;max-width:calc(100% - 90px);border-radius:9px;background:#ffd044;color:#231a35;font:italic 900 1.25rem/1.15 var(--display);text-align:center;box-shadow:0 5px 18px #0a102666;transform:translate(-50%,-14px);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+.wp-banner.on{opacity:1;transform:translate(-50%,0)}
+.wp-log{display:flex;justify-content:center;align-items:center;gap:16px;min-height:64px;padding:8px 14px;border-radius:12px;border:1px solid #4a6799;background:linear-gradient(#1e2c50,#16203c)}
+.wp-sum{margin:0;font:italic 900 clamp(1.7rem,4.6vw,2.5rem)/1.1 var(--display);letter-spacing:.03em;color:#eef4ff;white-space:pre-wrap;text-align:center}
+.wp-sum b{color:#ffd044}
+.wp-sum b.live{color:#eef4ff}.wp-sum b.off{color:#ff9d92}
+.wp-sum .up{color:#ffd77a}.wp-sum .down{color:#9bd6ff}
+.wp-sum.done{text-shadow:0 0 18px #ffd04488}
+.wp-slot{display:inline-block;width:1.35em;height:.92em;margin:0 .06em;border:2.5px dashed #8fa6d4;border-radius:.2em;vertical-align:-.06em}
+.wp-back[hidden]{display:none}
+@media(max-width:600px){
+  .wp{gap:7px}
+  .wp-top{inset:6px 6px auto 6px}
+  .wp-lamps,.wp-wind{padding:4px 7px;gap:4px}
+  .wp-lamps i{width:10px;height:14px}
+  .wp-pick{min-width:56px;height:56px;padding:0 4px;font-size:1.6rem}
+  .wp-pick.wp-stone,.wp-pick.wp-balloon{min-width:48px;height:48px;font-size:1.4rem}
+  .wp-banner{top:44px;font-size:1.05rem;padding:7px 11px;max-width:calc(100% - 24px)}
+  .wp-log{min-height:54px;padding:6px 10px;gap:10px}
+}
+@media(prefers-reduced-motion:reduce){.wp-banner{transition:none}}
