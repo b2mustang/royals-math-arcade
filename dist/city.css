@@ -1,0 +1,69 @@
+/* The Sleeping City, played inside the quest shell. It shares the scene, chips, map and story with the Cloud Isles. */
+.qs-sleeping-city .qs-stage{background:radial-gradient(circle at 50% 20%,#4a3a68,#1d1838 78%)}
+.qs-sleeping-city :is(.wp-scene,.wp-log,.wm-map,.is-screen){border-color:#7a6694}
+.qs-sleeping-city .wp-log{background:linear-gradient(#33284f,#231b3c)}
+.qs-sleeping-city .wp-wind i.on{background:#ffcf6a;box-shadow:0 0 5px #ffcf6a80}
+.qs-sleeping-city .wp-wind span{color:#ffe9c2}
+.qs-sleeping-city .wp-sum small{color:#ffd9a0}
+.qs-sleeping-city .wp{grid-template-columns:minmax(0,1fr)}
+.wm-map.sc-map{background:#3a2f5c}
+.sc-map .wm-isle b{background:#ffd98a}
+.sc-map .wm-isle:disabled b{background:#c3b8d4}
+/* The Scarab Falls */
+.sf-bug{width:74px;height:78px;border-radius:38px;font-size:1.72rem;text-shadow:0 0 3px #1b1733,0 0 5px #1b1733,0 2px 0 #1b1733,0 -1px 0 #1b1733,1px 0 0 #1b1733,-1px 0 0 #1b1733}
+.sf-bug.long{font-size:1.36rem}
+.wp-sum .sf-clue{margin:5px 0 0}
+/* Lantern Lanes: a button fills each lamp's square, with its number at the foot of the post. */
+.sl-scene{cursor:pointer}
+.sl-lamp{min-width:0;padding:0 0 3%;border-radius:12px;align-items:end;text-shadow:none}
+.sl-lamp span{max-width:98%;padding:.1em .3em .14em;border-radius:.34em;background:#1b1733e8;border:1.5px solid #ffffff66;color:#fff;font-size:1.3rem;line-height:1;white-space:nowrap}
+.sl-lamp.lit span{background:#ffd044;border-color:#fff3c4;color:#231a35}
+.wp-pick.sl-lamp.tried{text-decoration:none}
+.sl-lamp.tried span{background:#4d4a5e;border-color:#8c879f;color:#c9c4d8;text-decoration:line-through}
+.sl-lamp:hover:not(:disabled) span{border-color:#ffd044;color:#ffe9a8}
+.sl-lamp:focus-visible{outline-offset:-4px}
+.sl-rule{font-size:clamp(1.5rem,4vw,2.1rem)}.sl-rule.long{font-size:clamp(1.25rem,3.4vw,1.8rem)}
+/* The Gear Tower */
+.sg-cog{position:relative;display:inline-grid;place-items:center;width:62px;height:58px;--c:#e5a63a}
+.sg-cog.lift{--c:#ee4f63}.sg-cog.middle{--c:#9aa3cc}.sg-cog.axle{--c:#38c9bb}
+.sg-cog svg{position:absolute;inset:-3px 0;width:62px;height:64px;color:var(--c);stroke:#1b1733;stroke-width:1.2}
+.wp-sum .sg-cog b{position:relative;color:#fff;font-size:.72em;text-shadow:0 0 3px #1b1733,0 0 4px #1b1733,0 1px 0 #1b1733}
+.sg-cog.none{width:54px;height:52px;border:3px dashed var(--c);border-radius:50%}
+.wp-sum .sg-cog.none b{color:#ffe9a8}
+.sg-axle{display:inline-flex;gap:0}.sg-axle .sg-cog+.sg-cog{margin-left:-8px}
+.sg-to{font-style:normal;color:#b9a9d6}
+.wp-sum .sg-turns.none{padding:.06em .3em .1em;border:2.5px dashed #ffe9a8;border-radius:.3em;color:#ffe9a8}
+.wp-sum .sg-floor{color:#7ff5e6}.wp-sum .sg-floor.off{color:#ff9d92}
+.sg-chip{--c:#c9a6ff;--d:#6a48c0}
+.sg-chip svg{width:24px;height:24px;stroke:none}
+.sg-chip.turns{--c:#ffd27a;--d:#c97a24}
+.sd-chip.picked{outline:3px solid #ffd044;outline-offset:2px;box-shadow:inset 0 3px 0 #ffffff55,0 0 16px #ffd044a0}
+.sd-chip.picked:focus-visible{outline-color:#fff}
+.sg-chip[data-role]:not([data-role=""])::before{content:attr(data-role);position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:2px 7px 3px;border-radius:6px;background:#ffd044;color:#231a35;font:800 .68rem/1 Inter,system-ui,sans-serif;text-shadow:none}
+/* Toymaker's Row */
+.st-rows{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 34px}
+.st-row{display:flex;align-items:center;justify-content:center;gap:10px}
+.st-row small{min-width:46px;color:#ffd9a0;font:800 .74rem/1 Inter,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;text-align:right}
+.st-chip{--c:#5d4d86;--d:#3b2f60;min-width:62px;height:62px;padding:0 5px;flex-direction:column;gap:0}
+.st-chip.n{--c:#fffbe6;--d:#f0cf86;border-color:#7a5a1e;color:#1b1733;text-shadow:none;font-size:1.6rem;height:54px;min-width:58px;padding:0 9px}
+.st-icon{width:38px;height:38px;margin:-2px 0 -3px}
+.st-chip span{font:800 .72rem/1 Inter,system-ui,sans-serif;text-shadow:none}
+.st-toy{color:#ffd9a0}
+.st-log .wp-slot{width:2.2em}
+/* The Great Heart */
+.sh-chip{--c:#ffb05c;--d:#d9483f}
+.sh-chip.falls{--c:#5fdccf;--d:#1b7f80}.sh-chip.lanes{--c:#ffd66b;--d:#cf8424}.sh-chip.gears{--c:#ff8f9b;--d:#b32f4b}.sh-chip.toys{--c:#b995ff;--d:#6137b8}
+.sh-chip.long{font-size:1.4rem}
+.sh-chip.used{color:#fff;border-style:solid;background:linear-gradient(var(--c),var(--d));outline:3px solid #ffd044;outline-offset:2px}
+.sh-long{font-size:clamp(1.25rem,3.2vw,1.95rem)}
+@media(max-width:600px){
+  .sf-bug{min-width:0;width:62px;height:70px;padding:0;font-size:1.36rem}.sf-bug.long{font-size:1.06rem}
+  .sl-lamp{min-width:0;padding:0 0 2%}.sl-lamp span{padding:.08em .2em .12em;border-width:1px}
+  .sg-cog{width:46px;height:44px}.sg-cog svg{width:46px;height:50px}.sg-cog.none{width:40px;height:40px}
+  .qs-sleeping-city .sd-sum .rv-row{flex-wrap:wrap;row-gap:0}.sg-to{font-size:.8em}
+  .qs-sleeping-city .sd-sum{font-size:1.28rem}.qs-sleeping-city .rv-frame{min-height:48px;flex-wrap:wrap;gap:6px 12px}
+  .st-rows{gap:7px}.st-row{gap:6px}.st-row small{min-width:0;width:44px;font-size:.62rem}
+  .st-chip{min-width:56px;height:54px}.st-icon{width:32px;height:32px}.st-chip.n{min-width:54px;height:46px;font-size:1.34rem;padding:0 5px}
+  .sh-chip.long{font-size:1.1rem}.qs-sleeping-city .sh-long{font-size:1.14rem}
+  .wm-isle.sc-heart{height:84px}
+}

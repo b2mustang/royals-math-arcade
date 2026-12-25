@@ -58,8 +58,9 @@ const quests = [
   {id:'royal-parade',subject:'coding',title:'The Royal Parade',topic:'Sorting & searching',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff7ab6',hero:'Line up the knights for the king’s parade! Sort them in the fewest swaps, find hidden numbers by halving, and merge lines into one perfect parade.'},
   {id:'clockwork-workshop',subject:'coding',title:'The Clockwork Workshop',topic:'Events & timing',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffa94d',hero:'Plates, bells, lamps and gates! Write “when this happens, do that” rules, press Start, and watch the lamb trot safely home through your machine.'},
   {id:'equation-forge',subject:'math',title:'Equation Forge',topic:'Equations on a balance scale',grades:'2–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#ff9870',hero:'Leo’s forge scale is an equation. Keep it level as you open the crates, find x and forge Leo a full set of armor.'},
-  // It has no song of its own yet, so it plays the arcade's theme.
+  // These two have no songs of their own yet, so they play the arcade's theme.
   {id:'cloud-isles',theme:'royals-arcade',subject:'math',title:'The Cloud Isles',topic:'Negatives, fractions, estimating & order',grades:'4–7',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#8fd8ff',hero:'A great storm blew out the Beacon of Kingdom Heights. Fly the royal airship to four floating isles, win back the colored flames, then face the storm itself.'},
+  {id:'sleeping-city',theme:'royals-arcade',subject:'math',title:'The Sleeping City',topic:'Missing numbers, factors, ratios & patterns',grades:'4–7',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#f2c879',hero:'A golden city vanished one night and left four enormous holes behind. Cross the desert, wake its four sleeping machines, and find out where it has been all along.'},
   {id:'treasure-trail',subject:'math',title:'Treasure Trail',topic:'Fractions',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af'},
   {id:'ratio-rush',subject:'math',title:'Ratio Rush',topic:'Ratios & proportions',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#7bb7ff'},
   {id:'keys-of-the-kingdom',subject:'typing',title:'Keys of the Kingdom',topic:'Story typing adventure',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9bd2',hero:'Type to tell Leo’s story, from farm cub to Kingdom Heights knight. Every correct key moves the adventure forward.'},
@@ -168,7 +169,8 @@ const gameModules = {
   'royal-parade':()=>import('./parade-game.mjs'),
   'clockwork-workshop':()=>import('./workshop-game.mjs'),
   'equation-forge':()=>import('./forge-game.mjs'),
-  'cloud-isles':()=>import('./isles-game.mjs')
+  'cloud-isles':()=>import('./isles-game.mjs'),
+  'sleeping-city':()=>import('./city-game.mjs')
 };
 async function route() {
   const hash=location.hash.slice(1)||'library';
@@ -347,7 +349,19 @@ const islesHelp = [
   'Three clean answers in a row make the numbers harder, and two misses make them easier. Each isle remembers its own step.',
   'Finish a part with no misses for a crown and 10 XP. After two misses you get a tip, and after three, Show me can do it for you.'
 ];
-const questHelp = {'cloud-isles':islesHelp,'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp,'castle-climb':climbHelp,'royal-architect':architectHelp,'royal-orders':ordersHelp,'jesters-mixup':jesterHelp,'royal-codebreaker':codebreakerHelp,'tallys-treasury':treasuryHelp,'drawbridge-logic':drawbridgeHelp,'royal-parade':paradeHelp,'clockwork-workshop':workshopHelp,'equation-forge':forgeHelp};
+const cityHelp = [
+  'Pick any district on the map. Finish its five parts to win its winding key. All four keys open the Great Heart.',
+  'Scarab Falls: work out the missing number, then spray every scarab that doesn’t have it. For ▢ × 7 = 56, ask what 56 ÷ 7 is. Leave the right one alone and it marches in.',
+  'Lantern Lanes: a multiple of 6 is a number you say when you count by 6. A factor of 24 divides it evenly. A prime has exactly two factors, 1 and itself. Tap a lamp that fits and Leo walks over to light it.',
+  'Bumping into a sleepwalking sentry sends Leo back to the gate, but it never costs you the crown.',
+  'Gear Tower: gears pass on their teeth. 24 teeth × 3 turns = 72 teeth, so an 8-tooth gear turns 72 ÷ 8 = 9 times, and the lift climbs 9 floors.',
+  'Toymaker’s Row: find what changes from one toy to the next, then build the missing one. To jump far ahead, count the steps: toy 10 is 9 steps after toy 1.',
+  'The Great Heart takes a round from each district. The last one is from the district that gave you the most trouble.',
+  'In Calm, everything waits for you. In Brisk and Sandstorm the scarabs and sentries keep moving, and sand pours in while you think.',
+  'Three clean answers in a row make the numbers harder, and two misses make them easier. Each district remembers its own step.',
+  'Finish a part with no misses for a crown and 10 XP. After two misses you get a tip, and after three, Show me can do it for you.'
+];
+const questHelp = {'sleeping-city':cityHelp,'cloud-isles':islesHelp,'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp,'castle-climb':climbHelp,'royal-architect':architectHelp,'royal-orders':ordersHelp,'jesters-mixup':jesterHelp,'royal-codebreaker':codebreakerHelp,'tallys-treasury':treasuryHelp,'drawbridge-logic':drawbridgeHelp,'royal-parade':paradeHelp,'clockwork-workshop':workshopHelp,'equation-forge':forgeHelp};
 document.querySelectorAll('.help-icon,.help-link').forEach(button=>button.addEventListener('click',()=>{
   const lines = questHelp[activeQuest?.id];
   modal.querySelector('ol').innerHTML = lines ? lines.map(line=>'<li>'+line+'</li>').join('') : generalHelp;

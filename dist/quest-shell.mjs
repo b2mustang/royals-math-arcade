@@ -8,7 +8,7 @@
 // (win's fanfare:false is for a game that has just played its own finishing sound)
 // Optional: placeWord, what a chapter is called; option = {key, label, start, values:[{id, name, note}]}, a choice on
 // the opening screen that a level reads with api.option(); and api.fresh(), for a level with several parts: the tip
-// and Show me start again for the next part. A chapter can have its own levelWord, winTitle, chapterDone and crownRule.
+// and Show me start again for the next part. A chapter can have its own levelWord (levelWords if adding an s is wrong), winTitle, chapterDone and crownRule.
 // map = {mount(panel, {chapter, best, chapters, reduced, sound, arrived}) -> {fly(n, done), destroy}} is a screen to choose
 // chapters from, shown at the start and after each chapter in place of the chapter picker. Its buttons use data-pick.
 // `arrived` is the chapter just finished for the first time, if there is one.
@@ -112,7 +112,7 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
   let overlay = '', before = '', exitCallback = null, touched = false, controller = null, last = null, newBest = false, won = false;
   const place = game.placeWord || 'Chapter', choice = game.option;
   // What a chapter says about itself, or else what the game says.
-  const own = key => game.chapters[chapter][key] ?? game[key], word = () => own('levelWord') || 'Puzzle';
+  const own = key => game.chapters[chapter][key] ?? game[key], word = () => own('levelWord') || 'Puzzle', words = () => own('levelWords') || word()+'s';
   let mapView = null, arrived = null;
   // Misses and Show me for the part of the level being played now (the whole level, unless the game calls fresh).
   let stuck = 0, shownPart = false, option = choice?.start;
@@ -203,7 +203,7 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
   function syncHud() {
     el('[data-level]').textContent = place+' '+(chapter + 1)+' · '+chapterCfg().skill;
     el('[data-place]').textContent = chapterCfg().name;
-    el('[data-word]').textContent = word()+'s';
+    el('[data-word]').textContent = words();
     el('[data-who]').textContent = word()+' '+(index + 1)+' of '+LEVELS;
     el('[data-job]').textContent = levels[index]?.name || '';
     el('[data-done]').textContent = results.filter(Boolean).length+' / '+LEVELS;
@@ -261,7 +261,7 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
       actions = '<button class="button gold" data-action="advance">'+nextName+'</button><button class="qs-secondary" data-action="exit">Game library</button>';
     } else if (mode === 'exit') {
       title = 'Leave the quest?';
-      body = '<p>Leaving now won’t save XP for the '+word().toLowerCase()+'s you have finished. Finish all '+LEVELS+' to save it.</p>';
+      body = '<p>Leaving now won’t save XP for the '+words().toLowerCase()+' you have finished. Finish all '+LEVELS+' to save it.</p>';
       actions = '<button class="button gold" data-action="stay">Keep playing</button><button class="qs-secondary" data-action="leave">Leave</button>';
     }
     panel.innerHTML = '<span class="qs-panel-icon">'+(mode === 'intro' && game.markIcon ? game.markIcon : icon('crown'))+'</span><h2 id="qs-overlay-title">'+title+'</h2>'+body+'<div class="qs-panel-actions">'+actions+'</div>';

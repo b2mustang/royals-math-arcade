@@ -1,0 +1,54 @@
+// Toymaker's Row's drawings: wind-up toys with four kinds of heads and four colors, and the shop they live in. Every
+// color has its own shape on the toy's collar too, so the pattern never depends on color alone.
+import {TAU, INK, lerp, surface, seeded, ell, paint, line, vertical, rr, poly, star, drawNight, house, gear, text} from './city-art.mjs';
+
+export const PAINT = {ruby:['#ff8a8f', '#e0394f', '#8f1f3b'], amber:['#ffe08a', '#f5a623', '#a35f12'], jade:['#8ff0bf', '#25b07a', '#136149'], sapphire:['#9fc6ff', '#3f7ae6', '#24439c']};
+export function gem(c, color, x, y, q, edge = 1.4) {
+  if (color === 'ruby') star(c, x, y, q * 1.15, 0, '#fff'); else {if (color === 'amber') ell(c, x, y, q * .82, q * .82); else if (color === 'jade') poly(c, [[x, y - q], [x + q, y], [x, y + q], [x - q, y]]); else rr(c, x - q * .75, y - q * .75, q * 1.5, q * 1.5, q * .15); paint(c, '#fff', edge);}
+}
+// A toy's head with its middle at (x, y).
+export function drawHead(c, head, x, y, q, {awake = 1, edge} = {}) {
+  const w = edge ?? Math.max(1.4, q * .09), eye = (dx, dy, r = .13) => {if (awake) {ell(c, x + dx * q, y + dy * q, r * q, r * 1.25 * q); c.fillStyle = INK; c.fill(); ell(c, x + dx * q - r * .3 * q, y + dy * q - r * .5 * q, r * .4 * q, r * .4 * q); c.fillStyle = '#fff'; c.fill();} else {c.beginPath(); c.arc(x + dx * q, y + dy * q, r * q, .1, Math.PI - .1); c.lineWidth = w; c.strokeStyle = INK; c.stroke();}};
+  if (head === 'lion') {for (let i = 0; i < 11; i++) {const a = i / 11 * TAU; ell(c, x + Math.cos(a) * q * .78, y + Math.sin(a) * q * .76, q * .33, q * .33); paint(c, '#b8521f', w);} ell(c, x, y, q * .8, q * .76); paint(c, '#f5bd4e', w); eye(-.3, -.12); eye(.3, -.12); poly(c, [[x - q * .13, y + q * .12], [x + q * .13, y + q * .12], [x, y + q * .27]]); c.fillStyle = '#8f2f3d'; c.fill(); for (const s of [-1, 1]) {c.beginPath(); c.arc(x + s * q * .14, y + q * .3, q * .15, 0, Math.PI); c.lineWidth = w; c.strokeStyle = INK; c.stroke();}}
+  else if (head === 'owl') {for (const s of [-1, 1]) {poly(c, [[x + s * q * .3, y - q * .6], [x + s * q * .86, y - q * 1.12], [x + s * q * .82, y - q * .25]]); paint(c, '#7a5230', w);} ell(c, x, y, q * .92, q * .84); paint(c, '#96683d', w); for (const s of [-1, 1]) {ell(c, x + s * q * .37, y - q * .1, q * .36, q * .38); paint(c, '#fff4da', w);} eye(-.34, -.1, .16); eye(.34, -.1, .16); poly(c, [[x - q * .12, y + q * .1], [x + q * .12, y + q * .1], [x, y + q * .4]]); paint(c, '#ffb02e', w * .8);}
+  else if (head === 'lamb') {for (const s of [-1, 1]) {ell(c, x + s * q * .86, y + q * .02, q * .32, q * .17, s * .5); paint(c, '#f2c6c2', w);} for (let i = 0; i < 8; i++) {const a = Math.PI + i / 7 * Math.PI; ell(c, x + Math.cos(a) * q * .58, y - q * .12 + Math.sin(a) * q * .56, q * .3, q * .3); paint(c, '#fffaf2', w);} ell(c, x, y + q * .08, q * .62, q * .7); paint(c, '#ffe9dc', w); c.fillStyle = '#fffaf2'; ell(c, x, y - q * .46, q * .5, q * .26); c.fill(); eye(-.24, 0); eye(.24, 0); ell(c, x, y + q * .38, q * .1, q * .07); c.fillStyle = '#d9737a'; c.fill();}
+  else {for (const s of [-1, 1]) {ell(c, x + s * q * .66, y - q * .56, q * .46, q * .46); paint(c, '#a7a9c4', w); ell(c, x + s * q * .66, y - q * .54, q * .27, q * .27); c.fillStyle = '#f3b8c0'; c.fill();} ell(c, x, y + q * .08, q * .72, q * .68); paint(c, '#c3c5dc', w); eye(-.26, -.04); eye(.26, -.04); ell(c, x, y + q * .3, q * .13, q * .1); c.fillStyle = '#e0566a'; c.fill(); for (const s of [-1, 1]) for (const v of [.24, .4]) line(c, x + s * q * .24, y + q * .34, x + s * q * .8, y + q * v, w * .7, INK);}
+}
+// A wind-up toy standing at (x, y), about h tall. o = {head, color, n (the words on its front), t, awake, hop, pop (0 to 1:
+// how far it has sprung apart), ghost (an outline, with any chosen part filled in), spin (its key)}
+export function drawToy(c, x, y, h, o) {
+  const {head, color, n = null, t = 0, awake = 1, hop = 0, pop = 0, ghost = false, spin = 0, quiet = false} = o, w = Math.max(1.6, h * .02), q = h * .2, up = y - hop, fall = Math.sin(Math.min(1, pop) * Math.PI) * h * .5; ell(c, x, y, h * .24, h * .045); c.fillStyle = 'rgba(16,14,40,.28)'; c.fill();
+  const hy = up - h * .72 - fall * 1.5 - pop * h * .05, by = up - h * .1;
+  if (ghost) {c.save(); c.setLineDash([h * .05, h * .04]); c.lineWidth = w * 1.3; c.strokeStyle = '#ffe9a8'; c.globalAlpha = quiet ? .9 : .7 + Math.sin(t * 4) * .25; if (!color) {rr(c, x - h * .23, up - h * .5, h * .46, h * .4, h * .09); c.fillStyle = '#ffffff14'; c.fill(); c.stroke();} if (!head) {ell(c, x, up - h * .7, q * .95, q * .95); c.fillStyle = '#ffffff14'; c.fill(); c.stroke(); } c.restore(); if (!head) text(c, '?', x, up - h * .69, h * .24, '#ffe9a8');}
+  if (pop > .02) {c.beginPath(); for (let i = 0; i <= 16; i++) c.lineTo(x + (i % 2 ? 1 : -1) * h * .06, lerp(up - h * .5, hy + q * .6, i / 16)); c.lineWidth = w * 1.4; c.strokeStyle = '#cfd4ee'; c.stroke();}
+  if (color) {
+    const p = PAINT[color], turn = Math.cos(t * 3 + spin); for (const side of [-1, 1]) {ell(c, x + h * .29, up - h * .3 + side * h * .06 * turn, h * .045, Math.max(1, Math.abs(h * .06 * turn))); paint(c, '#ffd97a', w * .8);} line(c, x + h * .2, up - h * .3, x + h * .29, up - h * .3, w * 2, INK);
+    for (const side of [-1, 1]) {ell(c, x + side * h * (.13 + pop * .12), up - h * .055, h * .075, h * .06); paint(c, p[2], w);} for (const side of [-1, 1]) line(c, x + side * h * .22, by - h * .27, x + side * h * (.31 + (hop ? .02 : 0)), by - h * (hop ? .4 : .14), h * .06, INK), line(c, x + side * h * .22, by - h * .27, x + side * h * (.31 + (hop ? .02 : 0)), by - h * (hop ? .4 : .14), h * .035, p[1]);
+    rr(c, x - h * .23, by - h * .4, h * .46, h * .41, h * .09); paint(c, vertical(c, by - h * .4, by, p), w); c.fillStyle = '#ffffff50'; rr(c, x - h * .19, by - h * .38, h * .38, h * .05, h * .025); c.fill(); gem(c, color, x, by - h * (n === null ? .19 : .34), h * (n === null ? .08 : .045), w * .7);
+  }
+  if (n !== null) {const size = Math.min(h * .25, h * .72 / Math.max(2.4, String(n).length)); rr(c, x - h * .2, by - h * .28, h * .4, h * .23, h * .05); paint(c, ghost && !color ? '#fffbe6cc' : '#fffbe6', w); text(c, String(n), x, by - h * .16, size, INK, null);}
+  if (head) drawHead(c, head, x, hy, q, {awake, edge:w});
+}
+// Where the shelves and toys go. `n` is the number of places.
+export function plan(st, n, gap) {
+  const {W, H, k, wide} = st, rows = wide || n <= 4 ? 1 : 2, per = Math.ceil(n / rows), side = wide ? W * .05 : 6, extra = wide && gap ? .7 : 0, cell = (W - side * 2) / (per + extra), h = Math.min(wide ? 176 * k : 118 * k, cell * (wide ? 1.35 : 1.5)), top = wide ? H * .6 : H * .345, drop = wide ? 0 : H * .315, floor = H - 14 * k;
+  return {W, H, k, wide, rows, per, cell, h, floor, shelf:r => top + r * drop, at(i) {const r = Math.floor(i / per), inRow = r === rows - 1 ? n - per * (rows - 1) : per, pad = (per - inRow) * cell / 2; return {x:side + pad + ((i % per) + .5 + (gap && i >= gap ? extra : 0)) * cell, y:top + r * drop, r};}, gapAt:wide && gap ? side + (gap + extra / 2) * cell : null};
+}
+export function bakeShop(P, art, dpr, lit) {
+  const canvas = surface(P.W * dpr, P.H * dpr), c = canvas.getContext('2d'), {W, H, k, wide} = P, r = seeded(44), wall = P.shelf(P.rows - 1) + 26 * k; c.scale(dpr, dpr); c.fillStyle = vertical(c, 0, wall, ['#4b3566', '#5b3d66', '#6d4a63']); c.fillRect(0, 0, W, wall + 2);
+  for (let x = 0, i = 0; x < W; x += 34 * k, i++) {c.fillStyle = i % 2 ? '#ffffff0a' : '#0000000d'; c.fillRect(x, 0, 34 * k, wall);} for (let i = 0; i < 26; i++) {const x = r() * W, y = r() * wall; star(c, x, y, (2 + r() * 2.6) * k, 0, '#ffffff1c');}
+  // A window to the street, showing the hour.
+  if (wide) {const x = W * .5, y = 34 * k, w = 150 * k, h = 104 * k; c.save(); rr(c, x - w / 2, y, w, h, 12 * k); c.clip(); c.translate(x - w / 2, y); drawNight(c, art, {W:w, H:h, k:k * .5, t:0, quiet:true, ground:h * .8}); for (let i = 0; i < 4; i++) house(c, w * (i + .5) / 4, h, w * .22, h * (.3 + r() * .25), {stone:art.sky.stone, roof:i, lit, seed:i + 2, edge:1.2}); c.restore(); rr(c, x - w / 2, y, w, h, 12 * k); c.lineWidth = 7 * k; c.strokeStyle = INK; c.stroke(); c.lineWidth = 4 * k; c.strokeStyle = '#c98b4c'; c.stroke(); line(c, x, y, x, y + h, 4 * k, '#c98b4c');}
+  for (let n = 0; n < P.rows; n++) {const y = P.shelf(n); c.fillStyle = '#00000038'; c.fillRect(0, y + 13 * k, W, 12 * k); rr(c, -9, y - 2 * k, W + 18, 15 * k, 3); paint(c, vertical(c, y - 2 * k, y + 13 * k, ['#e0a765', '#a8693a', '#7a4527']), 2.2);}
+  c.fillStyle = vertical(c, wall, H, ['#a8693a', '#7a4527', '#55301f']); c.fillRect(0, wall, W, H - wall); c.strokeStyle = '#4a291b'; c.lineWidth = 1.6; for (let i = 1; i < 4; i++) {const y = lerp(wall, H, (i / 4) ** 1.3); c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke();} for (let i = -4; i < 14; i++) {c.beginPath(); c.moveTo(W / 2 + (i - 5) * 72 * k, wall); c.lineTo(W / 2 + (i - 5) * 128 * k, H); c.stroke();}
+  if (wide) for (const [x, q, a] of [[.045, 26, 0], [.085, 15, .3], [.955, 24, .5], [.915, 14, .1]]) gear(c, W * x, 74 * k + (q < 20 ? 30 * k : 0), q * k, q > 20 ? 14 : 9, a, ['#8f7a9c', '#66527a', '#473560'], {plain:true, mark:false}); return canvas;
+}
+// The place a toy stands in, written on the edge of the shelf.
+export function drawPlace(c, P, i, place, hot) {const {x, y} = P.at(i), size = P.wide ? 20 * P.k : 18 * P.k, w = String(place).length * size * .5 + 15 * P.k; rr(c, x - w / 2, y - 1 * P.k, w, size * 1.02, 5 * P.k); paint(c, hot ? '#ffd044' : '#fff4da', 1.8 * P.k); text(c, String(place), x, y + size * .52, size, INK, null);}
+// A hop from one toy to the next with what changed. `u` draws it in.
+export function drawChange(c, a, b, top, k, words, u) {
+  if (u <= 0) return; const x0 = a.x + 9 * k, x1 = b.x - 9 * k, mid = (x0 + x1) / 2, high = top - 26 * k; c.lineCap = 'round'; for (const [w, color] of [[6 * k, INK], [3 * k, '#ffe27a']]) {c.beginPath(); for (let i = 0; i <= 12 * u; i++) {const v = i / 12; c.lineTo((1 - v) ** 2 * x0 + 2 * v * (1 - v) * mid + v * v * x1, (1 - v) ** 2 * top + 2 * v * (1 - v) * high + v * v * top);} c.lineWidth = w; c.strokeStyle = color; c.stroke();}
+  if (u > .9) {poly(c, [[x1 - 6 * k, top - 8 * k], [x1 + 6 * k, top - 7 * k], [x1 + 1 * k, top + 4 * k]]); paint(c, '#ffe27a', 1.6 * k); text(c, words, mid, high + 1 * k, Math.min(21 * k, (x1 - x0) * 1.9 / Math.max(3, words.length)), '#fff', INK, .3);}
+}
+// A bracket over each time a pattern goes round.
+export function drawRound(c, x0, x1, y, k, words, u, color) {if (u <= 0) return; const x = lerp(x0, x1, u); c.lineCap = c.lineJoin = 'round'; for (const [w, hue] of [[7 * k, INK], [3.6 * k, color]]) {c.beginPath(); c.moveTo(x0, y + 9 * k); c.lineTo(x0, y); c.lineTo(x, y); if (u === 1) c.lineTo(x, y + 9 * k); c.lineWidth = w; c.strokeStyle = hue; c.stroke();} if (words && u > .8) text(c, words, (x0 + x1) / 2, y - 10 * k, 18 * k, '#fff', INK, .3);}

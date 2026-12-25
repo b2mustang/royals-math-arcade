@@ -17,7 +17,7 @@ const streaks = new Map();
 // game = {key (where its math step is kept), parts (lamps), meter (the strength meter's word), part (what a lamp stands
 //   for), stronger (a line for each step up), eased (a line for a step down), picks (label for the buttons), log (extra
 //   HTML beside the sum), size(W) -> {H, k, s}, art(st), step(dt), draw(c), over(c), storm(), hoot(), idle() (true while
-//   the storm may move), resized(), carry (keep counting clean answers from one level to the next),
+//   the storm may move), front(c, u) (draws something else in place of the storm, u from 0 to 1), resized(), carry (keep counting clean answers from one level to the next),
 //   eyes (false hides the eyes in the storm that follows the ship)}
 export function createScene(host, api, game) {
   const memory = store(game.key), sound = api.sound, reduced = api.reduced, events = new AbortController();
@@ -113,7 +113,8 @@ export function createScene(host, api, game) {
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (st.shake > 0) c.translate(Math.sin(now * 71) * 5 * st.shake * k, Math.cos(now * 63) * 4 * st.shake * k);
     game.draw(c);
-    if (st.limit) drawStorm(c, st.art, lerp(-130 * k, game.stormAt?.() ?? st.W * .3, st.front / st.limit), {H:st.H, k, t:now, quiet:reduced}, game.eyes === false ? 0 : st.front / st.limit);
+    if (st.limit && game.front) game.front(c, clamp(st.front / st.limit));
+    else if (st.limit) drawStorm(c, st.art, lerp(-130 * k, game.stormAt?.() ?? st.W * .3, st.front / st.limit), {H:st.H, k, t:now, quiet:reduced}, game.eyes === false ? 0 : st.front / st.limit);
     if (bolt && now - bolt.t0 < .45) drawBolt(c, bolt.x - 150 * st.s, -10, bolt.x, bolt.y, k, 1 - (now - bolt.t0) / .45, bolt.seed + Math.floor((now - bolt.t0) * 14));
     for (const b of bits) {
       const u = b.life / b.max; c.globalAlpha = 1 - u * u;
