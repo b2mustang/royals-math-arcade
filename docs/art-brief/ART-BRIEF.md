@@ -4,7 +4,7 @@ Every picture the arcade still needs, taken from the game code on 19 December 20
 
 **130 images needed, plus 10 optional.**
 
-**This is Batch 1 (numbers 1–140).** Batch 2 carries on from number 141, with Royal Architect, Royal Orders, the six newer coding games, Equation Forge and The Cloud Isles: see `batch-2/ART-BRIEF-BATCH-2.md`.
+**This is Batch 1 (numbers 1–140).** Batch 2 carries on from number 141, with Royal Architect, Royal Orders, the six newer coding games, Equation Forge, The Cloud Isles and The Sleeping City: see `batch-2/ART-BRIEF-BATCH-2.md`.
 
 | Priority | What | Images |
 |---|---|---|

@@ -140,7 +140,7 @@ What the play-through changed:
 
 The Cloud Isles shares `isles-kit.mjs`, `isles-log.mjs`, `story-player.mjs` and the shell, so check it too after changing those.
 
-All the art is drawn in code. No new sounds or music were added; it uses the arcade's own.
+All the art is drawn in code, so nothing is waiting on painted art. What could be painted later is in [Batch 2 of the art brief](../art-brief/batch-2/ART-BRIEF-BATCH-2.md), numbers 332–416, with a short guide in [ART.md](ART.md). No new sounds or music were added; it uses the arcade's own.
 
 ## Sources
 
