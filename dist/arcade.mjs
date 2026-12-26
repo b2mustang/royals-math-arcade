@@ -58,7 +58,8 @@ const quests = [
   {id:'royal-parade',subject:'coding',title:'The Royal Parade',topic:'Sorting & searching',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff7ab6',hero:'Line up the knights for the king’s parade! Sort them in the fewest swaps, find hidden numbers by halving, and merge lines into one perfect parade.'},
   {id:'clockwork-workshop',subject:'coding',title:'The Clockwork Workshop',topic:'Events & timing',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffa94d',hero:'Plates, bells, lamps and gates! Write “when this happens, do that” rules, press Start, and watch the lamb trot safely home through your machine.'},
   {id:'equation-forge',subject:'math',title:'Equation Forge',topic:'Equations on a balance scale',grades:'2–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#ff9870',hero:'Leo’s forge scale is an equation. Keep it level as you open the crates, find x and forge Leo a full set of armor.'},
-  // These two, and Leo's Letter Run, have no songs of their own yet, so they play the arcade's theme.
+  // The Great Goose Chase, the next two, and Leo's Letter Run have no songs of their own yet, so they play the arcade's theme.
+  {id:'goose-chase',theme:'royals-arcade',subject:'math',title:'The Great Goose Chase',topic:'Place value, equations, comparing & time',grades:'1–4',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffb84a',hero:'Marigold the golden goose is missing on the morning before the Harvest Fair! Pop balloons, mill flour, climb the beanstalk and shoot the clock bridges to find four clues. Then it’s after that fox!'},
   {id:'cloud-isles',theme:'royals-arcade',subject:'math',title:'The Cloud Isles',topic:'Negatives, fractions, estimating & order',grades:'4–7',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#8fd8ff',hero:'A great storm blew out the Beacon of Kingdom Heights. Fly the royal airship to four floating isles, win back the colored flames, then face the storm itself.'},
   {id:'sleeping-city',theme:'royals-arcade',subject:'math',title:'The Sleeping City',topic:'Missing numbers, factors, ratios & patterns',grades:'4–7',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#f2c879',hero:'A golden city vanished one night and left four enormous holes behind. Cross the desert, wake its four sleeping machines, and find out where it has been all along.'},
   {id:'treasure-trail',subject:'math',title:'Treasure Trail',topic:'Fractions',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af'},
@@ -172,7 +173,8 @@ const gameModules = {
   'equation-forge':()=>import('./forge-game.mjs'),
   'cloud-isles':()=>import('./isles-game.mjs'),
   'sleeping-city':()=>import('./city-game.mjs'),
-  'letter-run':()=>import('./letter-game.mjs')
+  'letter-run':()=>import('./letter-game.mjs'),
+  'goose-chase':()=>import('./goose-game.mjs')
 };
 async function route() {
   const hash=location.hash.slice(1)||'library';
@@ -351,6 +353,17 @@ const islesHelp = [
   'Three clean answers in a row make the numbers harder, and two misses make them easier. Each isle remembers its own step.',
   'Finish a part with no misses for a crown and 10 XP. After two misses you get a tip, and after three, Show me can do it for you.'
 ];
+const gooseHelp = [
+  'Pick any place on the map. Finish its five parts to find its clue. All four clues start the chase.',
+  'Balloon Fair: pop balloons to load the cart. In 47 the 4 means 4 tens and the 7 means 7 ones. Ten ones tie up into a ten by themselves. Tap a pile to take one back, then ring the bell.',
+  'Sum Mill: turn the stones until the row is true, then pull the lever. The = sign means both sides are the same amount, so 12 = 7 + 5 is fine too.',
+  'Beanstalk: leap through the gap where Leo’s number belongs. The open side of &lt; and &gt; faces the bigger number. When a number is right in the middle, round up.',
+  'Tick-Tock River: the short hand is the hour. The long hand counts minutes by fives, so on the 3 it means 15. Bumping a log only gets you wet.',
+  'After That Fox: each right answer is a leap. The last dash is from the place that gave you the most trouble.',
+  'In Stroll, everything waits for you. In Trot and Downpour a rain cloud comes while you think.',
+  'Turn on “Read to me” at the top to hear the questions and the story out loud.',
+  'Keys: number keys answer, or use the arrow keys and Enter. Each place lists its own keys under the game.'
+];
 const cityHelp = [
   'Pick any district on the map. Finish its five parts to win its winding key. All four keys open the Great Heart.',
   'Scarab Falls: work out the missing number, then spray every scarab that doesn’t have it. For ▢ × 7 = 56, ask what 56 ÷ 7 is. Leave the right one alone and it marches in.',
@@ -374,7 +387,7 @@ const letterHelp = [
   'The Post Book on the map keeps your best for every mile, and shows which keys to practice. Those keys turn up more often.',
   'No keyboard? Tap the keys on the screen.'
 ];
-const questHelp = {'letter-run':letterHelp,'sleeping-city':cityHelp,'cloud-isles':islesHelp,'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp,'castle-climb':climbHelp,'royal-architect':architectHelp,'royal-orders':ordersHelp,'jesters-mixup':jesterHelp,'royal-codebreaker':codebreakerHelp,'tallys-treasury':treasuryHelp,'drawbridge-logic':drawbridgeHelp,'royal-parade':paradeHelp,'clockwork-workshop':workshopHelp,'equation-forge':forgeHelp};
+const questHelp = {'goose-chase':gooseHelp,'letter-run':letterHelp,'sleeping-city':cityHelp,'cloud-isles':islesHelp,'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp,'castle-climb':climbHelp,'royal-architect':architectHelp,'royal-orders':ordersHelp,'jesters-mixup':jesterHelp,'royal-codebreaker':codebreakerHelp,'tallys-treasury':treasuryHelp,'drawbridge-logic':drawbridgeHelp,'royal-parade':paradeHelp,'clockwork-workshop':workshopHelp,'equation-forge':forgeHelp};
 document.querySelectorAll('.help-icon,.help-link').forEach(button=>button.addEventListener('click',()=>{
   const lines = questHelp[activeQuest?.id];
   modal.querySelector('ol').innerHTML = lines ? lines.map(line=>'<li>'+line+'</li>').join('') : generalHelp;

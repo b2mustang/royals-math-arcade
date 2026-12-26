@@ -142,10 +142,10 @@ export function drawBlot(c, x, y, s, {t = 0, quiet = false, mood = 'grin', mail 
   if (hat) {c.save(); c.translate(-s * .06, -s * 1.36); c.rotate(-.08); rr(c, -s * .46, -s * .3, s * .92, s * .32, s * .1); paint(c, vertical(c, -s * .3, 0, ['#e0445c', '#a01f3c']), e); c.beginPath(); c.moveTo(-s * .52, 0); c.quadraticCurveTo(0, s * .2, s * .52, 0); c.quadraticCurveTo(0, -s * .06, -s * .52, 0); c.closePath(); paint(c, '#1c2f6e', e); crown(c, 0, -s * .13, s * .2); c.restore();}
   c.restore();
 }
-export function feather(c, s, [light, dark] = ['#fff', '#b9c8ee']) {
+export function feather(c, s, [light, dark, barb = '#8fa0cc'] = ['#fff', '#b9c8ee']) {
   const e = Math.max(1.2, s * .028); line(c, 0, 0, 0, -s * .5, e * 2.4, INK); line(c, 0, 0, 0, -s * .5, e, '#ffe9b0');
   c.beginPath(); c.moveTo(0, -s * .22); c.bezierCurveTo(-s * .26, -s * .4, -s * .2, -s * .86, s * .06, -s * 1.08); c.bezierCurveTo(s * .3, -s * .84, s * .24, -s * .42, 0, -s * .22); c.closePath(); const g = c.createLinearGradient(-s * .2, 0, s * .22, 0); g.addColorStop(0, light); g.addColorStop(1, dark); paint(c, g, e);
-  c.beginPath(); c.moveTo(0, -s * .24); c.quadraticCurveTo(-s * .02, -s * .7, s * .06, -s); c.lineWidth = e * .8; c.strokeStyle = '#8fa0cc'; c.stroke(); for (const u of [.42, .58, .74]) {c.beginPath(); c.moveTo(s * .01, -s * u); c.lineTo(-s * .14, -s * (u + .1)); c.moveTo(s * .01, -s * u); c.lineTo(s * .18, -s * (u + .08)); c.stroke();}
+  c.beginPath(); c.moveTo(0, -s * .24); c.quadraticCurveTo(-s * .02, -s * .7, s * .06, -s); c.lineWidth = e * .8; c.strokeStyle = barb; c.stroke(); for (const u of [.42, .58, .74]) {c.beginPath(); c.moveTo(s * .01, -s * u); c.lineTo(-s * .14, -s * (u + .1)); c.moveTo(s * .01, -s * u); c.lineTo(s * .18, -s * (u + .08)); c.stroke();}
 }
 // One of the Blot's drips, bouncing along on two little feet. pop (0 to 1) splats it.
 export function blotling(c, x, y, s, t, quiet = false, pop = 0) {
@@ -233,7 +233,7 @@ function hills(c, W, y, scroll, k, rise, span, [a, b]) {
 }
 // A leafy tree, 104 × 112 with its foot at the bottom. Its leaves are the arcade's painted bush, clump upon clump.
 const CLUMPS = [[[74, 60, 22], [30, 60, 22], [52, 66, 23], [38, 38, 24], [70, 40, 23], [53, 28, 24]], [[34, 66, 20], [72, 62, 23], [50, 60, 24], [34, 46, 21], [66, 38, 24], [46, 26, 22]], [[52, 70, 22], [28, 56, 20], [77, 54, 21], [44, 46, 25], [66, 34, 21], [48, 24, 19]]];
-function tree(g, land, kind) {
+export function tree(g, land, kind) {
   const leaf = painting('architect/day/tree.png'), wood = g.createLinearGradient(44, 0, 60, 0); wood.addColorStop(0, '#a87449'); wood.addColorStop(1, '#5c3a26');
   g.beginPath(); g.moveTo(40, 110); g.quadraticCurveTo(47, 104, 47, 88); g.lineTo(48, 66); g.lineTo(57, 66); g.quadraticCurveTo(57, 98, 65, 110); g.quadraticCurveTo(52, 106, 40, 110); g.closePath(); paint(g, wood, 2.2);
   line(g, 51, 92, 41, 76, 5.4, INK); line(g, 51, 92, 41, 76, 2.8, '#8a5c3a'); line(g, 53, 86, 64, 72, 5, INK); line(g, 53, 86, 64, 72, 2.4, '#6f4930');

@@ -1,0 +1,67 @@
+/* The Great Goose Chase, played inside the quest shell. It shares the scene, chips, map and story with the Cloud Isles. */
+.qs-goose-chase .qs-stage{background:radial-gradient(circle at 50% 16%,#7a4a3c,#3a2230 78%)}
+.qs-goose-chase :is(.wp-scene,.wp-log,.wm-map,.is-screen){border-color:#b9825a}
+.qs-goose-chase .wp-log{background:linear-gradient(#5a3438,#3c2230)}
+.qs-goose-chase .wp-wind i.on{background:#ffb84a;box-shadow:0 0 5px #ffb84a80}
+.qs-goose-chase .wp-wind span{color:#ffe9c2}
+.qs-goose-chase .wp-sum small{color:#ffd9a0}
+.qs-goose-chase .wp{grid-template-columns:minmax(0,1fr)}
+.gc-voice[aria-pressed=true]{background:#ffd044;color:#231a35;border-color:#ffe9a8}
+.gc-voice span{margin-left:6px}
+.gc-log{gap:22px}
+.wp-sum.gc-long{font-size:clamp(1.2rem,3.4vw,1.75rem)}
+.gc-go{flex:none;white-space:nowrap}
+/* The Balloon Fair */
+.gf-balloon{z-index:1;border-radius:44%;padding:0}
+.gf-part{position:absolute;padding:0;border:0;border-radius:10px;background:none;cursor:pointer;pointer-events:auto}
+.gf-part:disabled{cursor:default}
+.gf-part:hover:not(:disabled){box-shadow:inset 0 0 0 2px #ffe9a8a0}
+.gf-part:focus-visible,.gf-balloon:focus-visible{outline:3px solid #fff;outline-offset:-2px}
+.gf-treat{min-width:62px;height:78px;border-radius:44%}
+/* The Sum Mill */
+.gm-stone{position:absolute;display:grid;pointer-events:none}
+.gm-stone>*{pointer-events:auto}
+.gm-stone button{display:grid;place-items:center;min-width:44px;padding:0;border:0;background:none;color:#ffd97a;cursor:pointer;touch-action:manipulation}
+.gm-stone button svg{width:34px;height:34px;fill:currentColor;stroke:#2a1626;stroke-width:1.6;stroke-linejoin:round;transition:transform .12s}
+.gm-down svg{rotate:180deg}
+.gm-stone button:hover:not(:disabled){color:#fff}.gm-stone button:active:not(:disabled) svg{transform:scale(.86)}
+.qs .gm-stone button:disabled{opacity:.28;cursor:default}
+.gm-stone.one button{visibility:hidden}
+.gm-face{border-radius:16px;cursor:pointer;touch-action:none}
+.gm-face:focus{outline:none}.gm-face:focus-visible{outline:3px solid #ffd044;outline-offset:2px}
+/* The Beanstalk */
+.gs-gate{min-width:0;padding:0;border-radius:22px}
+.gs-gate span{padding:.2em .42em .24em;border-radius:.32em;background:#fff4da;border:2px solid #2a1626;color:#3a2530;font-size:1.42rem;line-height:1;white-space:nowrap;text-shadow:none;box-shadow:0 3px 0 #2a162640}
+.gs-gate.signs span{font-size:1.72rem}.gs-gate.round span{font-size:1.72rem}
+.gs-gate .wp-slot{width:.9em;height:.8em;border-color:#c81e3c}
+.gs-gate.choose span{background:none;border:0;box-shadow:none;padding:14px 0 0;color:#0f3f66;font-size:1.7rem;text-shadow:0 0 4px #fff,0 0 2px #fff}
+.gs-gate.long span{font-size:1.14rem}.gs-gate.choose.long span{font-size:1.2rem}
+.gs-gate:hover:not(:disabled) span{background:#ffe27a;color:#231a35}.gs-gate.choose:hover:not(:disabled) span{background:none}
+.wp-pick.gs-gate.tried{text-decoration:none}
+.gs-gate.tried span{background:#cfc7b0;color:#7d745f;border-color:#7d745f;text-decoration:line-through}
+.gs-gate.used span,.gs-gate.gone span{visibility:hidden}
+/* Tick-Tock River */
+.gr-arch{position:absolute;left:0;top:0;padding:0;border:0;border-radius:18px;background:none;cursor:pointer;pointer-events:auto}
+.gr-arch[hidden]{display:none}
+.gr-arch:disabled{cursor:default}
+.gr-arch:focus-visible{outline:4px solid #ffd044;outline-offset:-3px}
+.wp-keys .gr-arch:not(:disabled)::after{content:attr(data-key);position:absolute;right:4px;bottom:26%;min-width:19px;padding:2px 4px 3px;border-radius:5px;border:1px solid #8fa6d4;border-bottom-width:3px;background:#f4f7ff;color:#1b2748;font:700 .74rem/1 Inter,system-ui,sans-serif}
+/* After That Fox! */
+.gx-chip{--c:#ffb84a;--d:#d9731a}
+.gx-chip.mill{--c:#ff8a7a;--d:#c8344c}.gx-chip.stalk{--c:#8fd05a;--d:#3f8a3a}.gx-chip.river{--c:#6fc4f2;--d:#2f6fc6}
+.gx-chip.long{font-size:1.32rem}
+.gx-chip .wp-slot{width:.8em;height:.74em}
+.gx-chip.sent{outline:3px solid #fff3c0;outline-offset:1px}
+/* The map */
+.gc-map .wm-isle{height:172px}.gc-map .gc-barn{height:158px}
+.qs-goose-chase .sr-only{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:600px){
+  .gc-voice span{display:none}
+  .gc-log{gap:10px}
+  .qs-goose-chase .wp-sum{font-size:1.42rem}
+  .qs-goose-chase .wp-sum.gc-long{font-size:1.08rem}
+  .gc-go{padding-inline:12px}
+  .gs-gate span{font-size:1.16rem;padding-inline:.3em;border-width:1.5px}.gs-gate.signs span,.gs-gate.round span,.gs-gate.choose span{font-size:1.4rem}.gs-gate.long span{font-size:.94rem}.gs-gate.choose.long span{font-size:1.1rem}
+  .gx-chip.long{font-size:1.04rem}
+  .gc-map .wm-isle{height:118px}.gc-map .gc-barn{height:92px}
+}
