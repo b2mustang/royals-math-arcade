@@ -119,6 +119,13 @@ Four villagers keep their pictures and get a new job title:
 - **Royal Codebreaker:** the code word LAMB is now PAGE, and "SAVE THE LAMB" is now "DOT HAS A PLAN".
 - **Library covers:** The Clockwork Workshop, The Cloud Isles, The Sleeping City and The Great Goose Chase show Dot.
 
+**Done:** The Great Goose Chase. Fennel, Marigold and the goslings walk on two legs, wear clothes and show how they feel. The pictures live in `dist/assets/folk/` and the joints in `dist/goose-folk.mjs` ([how they're built](../art-brief/LEO.md#his-friends)).
+
+- **The story:** Marigold runs the Harvest Fair. She's missing from her cottage, not a pen, and nobody took her: her eggs began to wobble while she was fetching the fair flags. Fennel is a shy neighbor who brought her everything she needed.
+- **The river:** a Cukeskater glides across where a fish used to jump. It's the first cropling in a game.
+- **The garden:** the scarecrow looked human, so it's now the fair's straw lion. The straw Fennel borrows is its mane.
+- **The library cover** shows Fennel hurrying away with his lantern.
+
 "Lamb" is still a fine word for what Dot *is*, the way Leo is a lion. The wind-up toy lambs in Toymaker's Row are toys, so they stay.
 
 **Still to do:**
@@ -126,7 +133,6 @@ Four villagers keep their pictures and get a new job title:
 | Game | What changes | Size |
 |---|---|---|
 | **Royal Architect** | The pens hold croplings, the pony paddock holds a Gourdhorn, and the fish stall sells pond cucumbers. The math doesn't change. | Medium |
-| **The Great Goose Chase** | Fennel and Marigold as folk. Her pen becomes her cottage, and the fish in the river becomes a Cukeskater. | Medium |
 | **Keys of the Kingdom, Chapter 1** | 19 of its 28 films need making again (see below). The story, words and drawn scenes are done. | Large |
 | **Leo's Letter Run** | A few sentences and signs: riding a purple tiger, owls that hunt, "before the goats eat it", "my ponies", "Fish $3", "Nell's Goats". | Small |
 | **Royal Codebreaker** | One code word and one secret message: HORSE and "FEED THE OWL". | Small |
@@ -146,11 +152,10 @@ The files are still in `dist/assets/keys/clips/`. When a new one is ready, give 
 
 These pictures in [Batch 2](../art-brief/batch-2/ART-BRIEF-BATCH-2.md) show the old versions and haven't been painted. **Hold them until they're rewritten:**
 
-- **#455–466:** the Goose Chase cover, Fennel, Marigold and the goslings
-- **#513:** the jumping fish
-- **#519:** Marigold's little goose house
 - **#228–229:** the lamb's barn and starting pen in The Clockwork Workshop (now Dot's house and a signpost)
 - **#205, #213, #273 and #332:** the cheering lamb and the library covers that show it
+
+The Great Goose Chase's entries (#455–531) are rewritten and ready to paint.
 
 Painted pictures that will need a new version: the sheep, goat, pig, goose, pony and fish tray (#157–161 and #163).
 

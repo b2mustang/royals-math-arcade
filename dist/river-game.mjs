@@ -1,7 +1,7 @@
 // Tick-Tock River: a raft ride. Every bridge has three arches with a clock over each, and only the one that shows the
 // time on the sign is open. On the way there are logs to dodge and feathers to catch, just for fun.
 import {BRIDGES, BENDS, makeBridge, makeRows, digital, label, spoken, ask, sign, wrong, tip, solved, patience} from './river-engine.mjs';
-import {HOURS, TAU, INK, clamp, lerp, wrap, ell, paint, line, vertical, rr, poly, text, glow, makeFarm, drawFarm, autumnTree, driftLeaves, bunting, clock, feather, folk, loadFolk, drawLeo, tally, drawDot} from './goose-art.mjs';
+import {HOURS, TAU, INK, clamp, lerp, wrap, ell, paint, line, vertical, rr, poly, text, glow, makeFarm, drawFarm, autumnTree, driftLeaves, bunting, clock, feather, cukeskater, folk, loadFolk, drawLeo, tally, drawDot} from './goose-art.mjs';
 import {sceneSize, rain, prizeClue, soak} from './goose-kit.mjs';
 import {createScene, pickKeys, ease, out, PRAISE} from './isles-kit.mjs';
 
@@ -10,7 +10,7 @@ const PACE = {calm:.6, brisk:.74, storm:.9}, HOLD = .017, size = z => 1 / (1 + 6
 
 export function mountRiver(host, level, api) {
   const {bend, rng:r} = level, sound = api.sound, last = bend === BENDS.at(-1);
-  let q = null, all = [], index = 0, phase = 'drift', slips = 0, buttons = [], P = null, lane = 0, x = 0, cam = 0, dist = 0, rows = [], z = 1, shut = [0, 0, 0], tried = new Set(), caught = 0, bump = 0, spin = 0, kick = 0, fish = {t0:2, x:.3};
+  let q = null, all = [], index = 0, phase = 'drift', slips = 0, buttons = [], P = null, lane = 0, x = 0, cam = 0, dist = 0, rows = [], z = 1, shut = [0, 0, 0], tried = new Set(), caught = 0, bump = 0, spin = 0, kick = 0, skater = {t0:1.2, z:.24, way:1};
   const st = createScene(host, api, {
     key:'kh-royals-goose-chase-river-v1', parts:BRIDGES, part:'bridges', meter:'Skill', stronger:STRONGER, eased:'Easier times for a bit. Nice and slow.', picks:'Arches',
     log:'<p class="wp-sum gc-sum" aria-live="polite"></p>', size:sceneSize([.58, 430, 560], [.56, 416, 500]), art:() => makeFarm(HOURS[level.index], st.k, st.dpr), step, draw,
@@ -66,7 +66,7 @@ export function mountRiver(host, level, api) {
       for (const o of rows) {const was = o.z; o.z -= dt * go * .5; if (!o.done && was > 0 && o.z <= 0) {o.done = true; const here = Math.round(clamp(x, -1, 1)), what = o.row[here + 1]; if (what === 'feather') {caught++; o.row[here + 1] = ''; sound.spark(); const p = at(here, 0); st.sparkle(p.x, p.y - P.h * .5, 14, {speed:140, colors:['#ffe27a', '#fff']});} else if (what) {bump = 1; sound.play('land', {volume:.4}); sound.whoosh(); st.shake = .5; st.pose('hurt', .6); st.drops(at(here, 0).x, P.raft, 26, '#d8f3ff', {wide:100, up:260});}}}
       z -= dt * go * .5; if (z <= HOLD) arrive();
     } else for (const o of rows) o.z -= dt * go * .5;
-    if (st.now > fish.t0 + 1.2) fish = {t0:st.now + 2 + (Math.sin(st.now * 7) + 1) * 2, x:Math.sin(st.now * 13)}; if (host.classList.contains('wp-keys') && phase === 'choose') {const i = buttons.indexOf(document.activeElement); if (i >= 0) lane = i - 1;} place();
+    if (st.now > skater.t0 + 4.2) skater = {t0:st.now + 1.5 + (Math.sin(st.now * 7) + 1) * 2, z:.24 + Math.sin(st.now * 13) * .06, way:-skater.way}; if (host.classList.contains('wp-keys') && phase === 'choose') {const i = buttons.indexOf(document.activeElement); if (i >= 0) lane = i - 1;} place();
   }
   function water(c, t) {
     const {W, H, k} = st, s1 = (H + 10 - P.sky) / (P.raft - P.sky), cx = s => W / 2 - cam * P.step * s; for (let i = 0; i < 14; i++) {const a = wrap(i / 14 * 1.6 - dist * .5 % 1.6, 1.6), b = a - .057, sa = size(a), sb = size(Math.max(b, -.09)), ya = P.sky + (P.raft - P.sky) * sa, yb = P.sky + (P.raft - P.sky) * sb; c.fillStyle = 'rgba(30,50,20,.1)'; c.fillRect(0, ya, W, yb - ya);}
@@ -103,10 +103,14 @@ export function mountRiver(host, level, api) {
     line(c, -w * .72, -8 * k, -w * .72, -h * 1.24, 5 * k, INK); line(c, -w * .72, -8 * k, -w * .72, -h * 1.24, 3 * k, '#a8703a'); const f = still ? 0 : Math.sin(t * 4) * 4 * k; c.beginPath(); c.moveTo(-w * .7, -h * 1.24); c.quadraticCurveTo(-w * .4, -h * 1.27 + f, -w * .12, -h * 1.15 + f); c.quadraticCurveTo(-w * .4, -h * 1.03 - f * .4, -w * .7, -h * .98); c.closePath(); paint(c, '#c81e3c', 2.2 * k);
     drawDot(c, bump > .2 || phase === 'wet' || kick > .1 ? 'scared' : st.cheer > 0 ? 'cheer' : 'stand', w * .62, 2 * k, h * .6, {t, quiet:still, face:-1}); drawLeo(c, -w * .12, 4 * k, h, {t, quiet:still, cheer:st.cheer, move:pose.move, moveK:pose.moveK}); tally(c, w * .7, -h * .92 + (still ? 0 : Math.sin(t * 2.2) * 4 * k), h * .42, t, false, {quiet:still, fly:true, happy:st.cheer > 0, face:-1}); c.restore();
   }
+  // One of Finn's Cukeskaters crosses the river far ahead, one long push at a time.
+  function glide(c, s) {
+    const {k} = st, u = clamp(s / 4.2), n = 5, i = Math.floor(u * n), v = u * n - i, far = (i + 1 - (1 - v) ** 2) / n, side = skater.way * lerp(-1.35, 1.35, far), {x, y, s:q} = at(side, skater.z), m = q * 2.1 * k; c.save(); c.globalAlpha = clamp(Math.min(u, 1 - u) * 12);
+    if (v < .8) for (let r = 1; r < 3; r++) {ell(c, x - skater.way * (v * 46 + r * 9) * m, y + 2 * m, (6 + v * 13 + r * 4) * m, (2 + v * 3) * m); c.lineWidth = 1.3 * k; c.strokeStyle = 'rgba(255,255,255,'+(1 - v) * .7+')'; c.stroke();} cukeskater(c, x, y, 62 * m, v, skater.way); c.restore();
+  }
   function draw(c) {
     if (!P || !q) return; const {W, H, k, now:t} = st, still = st.reduced; drawFarm(c, st.art, {W, H, k, t, quiet:still, ground:P.sky, trees:0, castleAt:.14, tufts:false, scroll:cam * 14 * k}); water(c, t); trees(c, t);
-    if (!still && t > fish.t0) {const u = clamp((t - fish.t0) / 1.1), fx = W / 2 + fish.x * P.step * .7 + (u - .5) * 70 * k, fy = lerp(P.sky, P.raft, .42) - Math.sin(u * Math.PI) * 52 * k; c.save(); c.translate(fx, fy); c.rotate((u - .5) * 2.2); ell(c, 0, 0, 14 * k, 6.5 * k); paint(c, '#ffa24a', 1.8 * k); poly(c, [[-12 * k, 0], [-23 * k, -7 * k], [-23 * k, 7 * k]]); paint(c, '#f07a2f', 1.8 * k); ell(c, 7 * k, -2 * k, 1.8 * k, 1.8 * k); c.fillStyle = INK; c.fill(); c.restore();}
-    const list = rows.flatMap(o => o.row.map((what, i) => what && {z:o.z, go:() => thing(c, what, i - 1, o.z, t)}).filter(Boolean)); if (z > -.145) list.push({z, go:() => bridge(c, t)}); list.push({z:0, go:() => raft(c, t, st.ship())}); list.sort((a, b) => b.z - a.z).forEach(o => o.go());
+    const list = rows.flatMap(o => o.row.map((what, i) => what && {z:o.z, go:() => thing(c, what, i - 1, o.z, t)}).filter(Boolean)); if (z > -.145) list.push({z, go:() => bridge(c, t)}); list.push({z:0, go:() => raft(c, t, st.ship())}); if (!still && t > skater.t0) list.push({z:skater.z, go:() => glide(c, t - skater.t0)}); list.sort((a, b) => b.z - a.z).forEach(o => o.go());
     if (caught) {const fx = W - 66 * k, fy = (st.wide ? 72 : 76) * k; c.save(); c.translate(fx, fy + 6 * k); c.rotate(.3); feather(c, 30 * k, ['#fff0a0', '#f0a82c', '#c47a14']); c.restore(); text(c, '× '+caught, fx + 28 * k, fy - 6 * k, 22 * k, '#fff', '#17304f');} driftLeaves(c, {W, H:H * .8, k, t, quiet:still}, 5); prize.draw(c);
   }
 

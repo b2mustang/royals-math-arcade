@@ -1,6 +1,6 @@
 // The map of the Great Goose Chase: four places around the farm and the old barn on the hill. Each place that's
 // finished gives up a clue, and the clues go up on the case board. All four start the chase.
-import {TAU, clamp, lerp, ell, paint, line, vertical, rr, poly, star, text, glow, HOURS, makeFarm, drawFarm, autumnTree, driftLeaves, drawParty, pawprint, fox, goose, gosling, clue, CLUES, clock, basket, barn, windmill, stall, bunting, beanstalk, loadFolk} from './goose-art.mjs';
+import {TAU, clamp, lerp, ell, paint, line, vertical, rr, poly, star, text, glow, HOURS, makeFarm, drawFarm, autumnTree, driftLeaves, drawParty, pawprint, fennel, marigold, gosling, clue, CLUES, clock, basket, barn, windmill, stall, bunting, beanstalk, loadFolk} from './goose-art.mjs';
 import {loadCrew} from './isles-art.mjs';
 import {mountStory} from './goose-story.mjs';
 import {ease} from './isles-kit.mjs';
@@ -36,7 +36,7 @@ export function mountMap(panel, {chapter, best, chapters, reduced, sound, arrive
   const won = cluesFound(best), open = chaseOpen(best), count = won.filter(Boolean).length, done = has(best[CHASE]), hour = done ? 'noon' : HOURS[Math.min(count, 4)];
   const crown = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 5 4 4-7 4 7 5-4-3 11H6z" fill="currentColor"/></svg>';
   const first = CLUES[SPOTS[won.indexOf(true)]?.clue]?.name, lead = done ? 'Case closed! Go anywhere you like. The goslings will come too.' : open ? 'All four clues are up! And there goes Fennel, over the hill. After that fox!' :
-    ['Marigold is missing! Search the four places for clues, in any order.', first+'! Now, why would a fox want that?', 'Two clues now. What would a fox want with those?', 'Three clues! If you had all of those things, what would you make?'][count];
+    ['Marigold is missing! Search the four places for clues, in any order.', first+'! Now, why would Fennel want that?', 'Two clues now. What would Fennel want with those?', 'Three clues! If you had all of those things, what would you make?'][count];
   panel.innerHTML = '<h2 id="qs-overlay-title">The Great Goose Chase</h2><p class="wm-lead">'+lead+'</p><div class="wm-map gc-map"><canvas aria-hidden="true"></canvas>'+SPOTS.map((spot, i) => {
     const ch = chapters[i], ready = ch && (i !== CHASE || open), score = best[i];
     return '<button type="button" class="wm-isle'+(i === CHASE ? ' wm-storm gc-barn' : '')+'" data-pick="'+i+'"'+(ready ? '' : ' disabled')+(chapter === i ? ' aria-current="true"' : '')+'><b>'+ch.name+'</b><span>'+(i === CHASE && !open ? 'Opens with four clues' : ch.skill)+'</span>'+(has(score) ? '<em aria-label="Best '+score+' of 5 crowns">'+crown+score+' / 5</em>' : '')+'</button>';
@@ -72,18 +72,19 @@ export function mountMap(panel, {chapter, best, chapters, reduced, sound, arrive
     const order = SPOTS.map((q, i) => i).sort((a, b) => foot(a).y - foot(b).y); for (const [x, y, q, kind, hue] of wide ? [[.955, .74, 1.2, 2, 'gold'], [.43, .84, 1, 0, 'orange'], [.89, .97, 1.1, 1, 'red']] : [[.06, .7, .8, 1, 'red'], [.94, .7, .85, 0, 'orange']]) autumnTree(c, art, x * W, y * H, q * k, kind, hue, Math.sin(t * .9 + x * 9) * .015);
     order.forEach(i => {
       const f = foot(i), hot = buttons[i].matches(':hover,:focus-visible') && !buttons[i].disabled; if (hot || at === i) glow(c, f.x, f.y - 40 * s, 112 * s, '#fff3b0', hot ? .85 : .45);
-      if (i === CHASE) {const q = (wide ? 108 : 66) * k; if (open && !done) {const u = reduced ? .4 : (now * .16) % 1; fox(c, f.x + q * (1.7 - u * 1.3), f.y + 8 * k, 38 * k, {t:now, quiet:reduced, run:1, phase:now * 12, face:-1, carry:(g, w) => clue(g, 'lantern', w * .03, w * .17, w * .34)});} barn(c, f.x, f.y, q, {lit:done ? 1 : open ? .7 : count >= 2 ? .35 : 0, open:done ? 1 : 0}); if (done) {goose(c, f.x + q * (wide ? 1.12 : 1.3), f.y + 12 * k, 46 * k, {t:now, quiet:reduced, face:-1}); fox(c, f.x - q * .02, f.y + 5 * k, 42 * k, {t:now, quiet:reduced, sit:true, mood:'happy', medal:true});} return;}
+      if (i === CHASE) {const q = (wide ? 108 : 66) * k; if (open && !done) {const u = reduced ? .4 : (now * .16) % 1; fennel(c, f.x + q * (1.7 - u * 1.3), f.y + 8 * k, (wide ? 56 : 42) * k, {t:now, quiet:reduced, run:1, phase:now * 12, face:-1, mood:'worried', carry:(g, w) => clue(g, 'lantern', 0, w * .125, w * .26)});} barn(c, f.x, f.y, q, {lit:done ? 1 : open ? .7 : count >= 2 ? .35 : 0, open:done ? 1 : 0}); if (done) {marigold(c, f.x + q * (wide ? .92 : 1.15), f.y + 12 * k, (wide ? 68 : 52) * k, {t:now, quiet:reduced, face:-1, mood:'happy'}); fennel(c, f.x - q * .02, f.y + 7 * k, (wide ? 60 : 44) * k, {t:now, quiet:reduced, mood:'happy', medal:true});} return;}
       place(c, SPOTS[i].kind, f.x, f.y, s, now + i * 3, reduced, k);
       if (won[i]) {const fx = f.x - 60 * s, fy = f.y + 4 * s; line(c, fx, fy, fx, fy - 48 * s, 3 * s, '#7a4a2f'); poly(c, [[fx, fy - 48 * s], [fx + 24 * s, fy - 40 * s], [fx, fy - 31 * s]]); paint(c, '#ffd044', 1.6 * s);}
     });
-    drawBoard(); if (done) trail.forEach((p, i) => gosling(c, p.x, p.y, 21 * k * (wide ? 1.1 : .9), {t:now, quiet:reduced, face:p.face, run:crew.run ? 1 : 0, phase:now * 14 + i, happy:i % 2 === 0}));
-    drawParty(c, crew.x, crew.y, (wide ? 62 : 45) * k, {t:now, quiet:reduced, face:crew.face, run:crew.run, wide:.9}); driftLeaves(c, {W, H, k, t:now, quiet:reduced}, 7);
+    const chicks = () => done && trail.forEach((p, i) => gosling(c, p.x, p.y, 21 * k * (wide ? 1.1 : .9), {t:now, quiet:reduced, face:p.face, run:crew.run ? 1 : 0, phase:now * 14 + i, happy:i % 2 === 0, bib:i})); drawBoard(); if (wide) chicks();
+    drawParty(c, crew.x, crew.y, (wide ? 62 : 45) * k, {t:now, quiet:reduced, face:crew.face, run:crew.run, wide:.9}); driftLeaves(c, {W, H, k, t:now, quiet:reduced}, 7); if (!wide) chicks();
     if (gift && gift.x !== undefined) {glow(c, gift.x, gift.y, 46 * k, CLUES[SPOTS[gift.i].clue].color, .9); clue(c, SPOTS[gift.i].clue, gift.x, gift.y, gift.q, gift.a);}
     for (const q of bits) {const u = q.life / q.max; c.globalAlpha = 1 - u * u; star(c, q.x, q.y, q.q * (1 - u * .5), q.life * 5, q.color); c.globalAlpha = 1;}
   }
   function burst(x, y, colors) {if (!reduced) for (let i = 0; i < 18; i++) {const a = i / 18 * TAU; bits.push({x, y, vx:Math.cos(a) * 90 * k, vy:Math.sin(a) * 90 * k, life:0, max:.8, q:(5 + i % 4) * k, color:colors[i % colors.length]});}}
   // The goslings keep in line behind Leo.
-  function follow(dt) {let lead = {x:crew.x - crew.face * 40 * k, y:crew.y + 5 * k}; for (let i = 0; i < 5; i++) {const p = trail[i] ||= {x:lead.x - crew.face * 15 * k, y:lead.y, face:crew.face}, dx = lead.x - p.x, dy = lead.y - p.y, d = Math.hypot(dx, dy), gap = (i ? wide ? 15 : 10 : 8) * k; if (d > gap) {const go = reduced ? 1 : Math.min(1, dt * 9); p.x += dx / d * (d - gap) * go; p.y += dy / d * (d - gap) * go; if (Math.abs(dx) > 2) p.face = Math.sign(dx);} lead = p;}}
+  // The goslings trail behind the crew. A phone has no room there, so they line up in front.
+  function follow(dt) {let lead = wide ? {x:crew.x - crew.face * 40 * k, y:crew.y + 5 * k} : {x:crew.x + crew.face * 16 * k, y:crew.y + 19 * k}; for (let i = 0; i < 5; i++) {const p = trail[i] ||= {x:lead.x - crew.face * 15 * k, y:lead.y, face:crew.face}, dx = lead.x - p.x, dy = lead.y - p.y, d = Math.hypot(dx, dy), gap = (i ? wide ? 15 : 10 : 8) * k; if (d > gap) {const go = reduced ? 1 : Math.min(1, dt * 9); p.x += dx / d * (d - gap) * go; p.y += dy / d * (d - gap) * go; if (Math.abs(dx) > 2) p.face = Math.sign(dx);} lead = p;}}
   function tick(ms) {
     if (dead) return; const dt = last ? clamp(ms / 1000 - last, 0, .05) : 0; last = ms / 1000; now += dt;
     if (trip) {trip.u = clamp(trip.u + dt / trip.dur); const u = trip.u, {a, b} = trip; crew.x = lerp(a.x, b.x, u); crew.y = lerp(a.y, b.y, ease(u)) - Math.sin(Math.PI * u) * 12 * k; if (u === 1) {const go = trip.done; trip = null; crew.run = false; go();}}

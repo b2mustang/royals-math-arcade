@@ -69,8 +69,8 @@ export function mountStalk(host, level, api) {
   }
   function finish() {
     phase = 'over'; sync(); st.limit = 0; st.box.innerHTML = ''; buttons = []; st.finish(level.index === 0, api.tries() === 0 && !api.showed()); st.cheer = 1; st.pose('victory', 1.4); if (last) st.run(1.4, u => {bloom = u;});
-    const win = () => api.win({stat:api.tries(), label:api.tries() === 1 ? 'Slip' : 'Slips', note:'Not one leaf snapped shut.', again:'Can you climb it with no slips?', title:last ? 'A clue!' : undefined, praise:last ? 'The scarecrow’s straw is gone, and there are acorns in its hat! Somebody is making something soft…' : 'What a view! Up, up, up!', delay:last ? 2300 : 900});
-    if (!last) {win(); return;} st.later(.9, () => {api.say('You can see the whole farm! Wait, look at the scarecrow…'); prize.rise({x:st.W * .86, y:st.H - 20 * st.k}, {x:st.W * (perch > st.W * .6 ? .24 : .74), y:st.H * .4}, win);});
+    const win = () => api.win({stat:api.tries(), label:api.tries() === 1 ? 'Slip' : 'Slips', note:'Not one leaf snapped shut.', again:'Can you climb it with no slips?', title:last ? 'A clue!' : undefined, praise:last ? 'The straw lion’s mane is gone, and there are acorns on his hat! Somebody is making something soft…' : 'What a view! Up, up, up!', delay:last ? 2300 : 900});
+    if (!last) {win(); return;} st.later(.9, () => {api.say('You can see the whole farm! Wait, look at the fair’s straw lion…'); prize.rise({x:st.W * .86, y:st.H - 20 * st.k}, {x:st.W * (perch > st.W * .6 ? .24 : .74), y:st.H * .4}, win);});
   }
 
   // ---------- Every frame ----------

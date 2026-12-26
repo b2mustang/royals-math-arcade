@@ -5,7 +5,7 @@ import {LEAPS, KEYS, makeQuestion, ask, board, shows, wrong, tip, solved, patien
 import {split} from './fair-engine.mjs';
 import {signed, fmt as num, NEAREST} from './stalk-engine.mjs';
 import {short} from './river-engine.mjs';
-import {TAU, INK, clamp, lerp, wrap, ell, paint, line, vertical, rr, poly, text, glow, makeFarm, drawFarm, drawPath, driftLeaves, windmill, stall, bunting, beanstalk, barn, basket, clock, clue, acorn, fox, loadFolk, tally, drawDot} from './goose-art.mjs';
+import {TAU, INK, clamp, lerp, wrap, ell, paint, line, vertical, rr, poly, text, glow, makeFarm, drawFarm, drawPath, driftLeaves, windmill, stall, bunting, beanstalk, barn, basket, clock, clue, acorn, fennel, loadFolk, tally, drawDot} from './goose-art.mjs';
 import {leo} from './letter-art.mjs';
 import {sceneSize, rain, soak} from './goose-kit.mjs';
 import {mountStory} from './goose-story.mjs';
@@ -63,7 +63,7 @@ export function mountChase(host, level, api) {
     if (last) {const b = barnX(); barn(c, b, P.ground - 14 * k, (st.wide ? 190 : 150) * k, {lit:.35 + home * .65, open:hide > .75 ? (hide - .75) * 4 : 0}); return;}
     if (kind === 'fair') {for (let i = 0; i < 3; i++) {const x = at(i * span / 3 + 60 * k); stall(c, x, y + 8 * k, 104 * k, 112 * k, [['#e2574c', '#fff4da'], ['#3f8fe0', '#fff4da'], ['#7ab84e', '#fff4da']][i], {goods() {for (let n = 0; n < 4; n++) basket(c, n % 2 ? 10 : 1, x + (n - 1.5) * 23 * k, y - 34 * k, 25 * k, {tag:false});}});} for (let i = 0; i < 4; i++) {const x = wrap(i * 260 * k - scroll * .4, W + 520 * k) - 260 * k; bunting(c, x, y - 124 * k, x + 260 * k, y - 124 * k, k, t, still, 20);}}
     if (kind === 'mill') windmill(c, at(span * .62), y + 6 * k, 210 * k, still ? .3 : t * .5);
-    if (kind === 'stalk') {const x = at(span * .7); if (x > -90 * k && x < W + 90 * k) beanstalk(c, x, y + 8 * k, -10, 17 * k, t, still, k); scarecrow(c, at(span * .25), y + 8 * k, 104 * k, t, still);}
+    if (kind === 'stalk') {const x = at(span * .7); if (x > -90 * k && x < W + 90 * k) beanstalk(c, x, y + 8 * k, -10, 17 * k, t, still, k); strawLion(c, at(span * .25), y + 8 * k, 112 * k, t, still, true);}
     if (kind === 'river') {const b = y + 14 * k; c.fillStyle = vertical(c, y - 14 * k, b, ['#9fdcf0', '#3f97c8']); c.fillRect(-10, y - 14 * k, W + 20, b - y + 14 * k); for (let i = 0; i < 12; i++) {const x = wrap(i * 83 * k - scroll * .7, W + 80 * k) - 40 * k; line(c, x, y - 6 * k + (i % 3) * 8 * k, x + 24 * k, y - 6 * k + (i % 3) * 8 * k, 2 * k, '#ffffff80');} const x = at(span * .5); for (const o of [-1, 0, 1]) {c.beginPath(); c.moveTo(x + (o - .5) * 54 * k, b); c.arc(x + o * 54 * k, b, 27 * k, Math.PI, 0); c.lineTo(x + (o + .5) * 54 * k, y - 40 * k); c.lineTo(x + (o - .5) * 54 * k, y - 40 * k); c.closePath(); paint(c, '#d8c2a2', 2 * k);} clock(c, x, y - 58 * k, 19 * k, 615);}
   }
   function hurdle(c, o) {
@@ -94,8 +94,8 @@ export function mountChase(host, level, api) {
   }
   function draw(c) {
     if (!P || !s) return; const {W, H, k, now:t, wide} = st, still = st.reduced, run = still ? 0 : clamp(pace), y = P.ground; drawFarm(c, st.art, {W, H, k, t, quiet:still, ground:y - 40 * k, trees:last ? 2 : 4, castleAt:.1, scroll}); decor(c, t); drawPath(c, st.art, {W, k, scroll}, y - 16 * k, y + 20 * k);
-    // Fennel, with the lantern in his mouth. He hops over things too.
-    const fx = foxX(), fs = P.h * .74 * (1 - hide * .25), over2 = thing ? clamp(1 - Math.abs(thing.x - fx) / (100 * k)) : 0; if (hide < .96) {for (let i = 1; i < 4; i++) {if (still || !run) break; const u = (stride * .16 + i / 3) % 1; ell(c, fx - (.5 + u * .6) * fs, y - u * 12 * k, (4 + u * 6) * k, (3 + u * 4) * k); c.fillStyle = 'rgba(255,240,210,'+(1 - u) * .6+')'; c.fill();} c.save(); c.globalAlpha = hide > .8 ? (1 - hide) * 5 : 1; fox(c, fx, y, fs, {t, quiet:still, run, phase:stride * 1.15, face:pace === 0 && phase === 'miss' ? -1 : 1, mood:'worried', lift:Math.sin(over2 * Math.PI / 2) * 54 * k, carry:(g, q) => clue(g, 'lantern', q * .03, q * .17, q * .34)}); c.restore();}
+    // Fennel, with the lantern held out in front. He hops over things too, and keeps looking back.
+    const fx = foxX(), fs = P.h * .98 * (1 - hide * .25), over2 = thing ? clamp(1 - Math.abs(thing.x - fx) / (100 * k)) : 0; if (hide < .96) {for (let i = 1; i < 4; i++) {if (still || !run) break; const u = (stride * .16 + i / 3) % 1; ell(c, fx - (.26 + u * .46) * fs, y - u * 12 * k, (4 + u * 6) * k, (3 + u * 4) * k); c.fillStyle = 'rgba(255,240,210,'+(1 - u) * .6+')'; c.fill();} c.save(); c.globalAlpha = hide > .8 ? (1 - hide) * 5 : 1; fennel(c, fx, y, fs, {t, quiet:still, run, phase:stride * 1.15, face:pace === 0 && phase === 'miss' ? -1 : 1, mood:'worried', look:run > .5 && t % 5 > 3.7 ? -1 : 0, lift:Math.sin(over2 * Math.PI / 2) * 54 * k, carry:(g, q) => clue(g, 'lantern', 0, q * .115, q * .24)}); c.restore();}
     if (!still && !last && phase !== 'done') {const ax = P.x + P.h * 1.3 + wrap(-scroll * 1, W * .9); acorn(c, ax, y + 12 * k, 12 * k, 1.2);}
     if (thing) hurdle(c, thing);
     // The crew, in front of the sign so a leap never hides Leo.
@@ -119,9 +119,16 @@ export function mountChase(host, level, api) {
     destroy() {story?.destroy(); st.destroy();}
   };
 }
-// A friendly scarecrow with a patched hat. `bare` shows it after its straw has gone.
-export function scarecrow(c, x, y, s, t, quiet, bare = false) {
-  const w = Math.max(1.2, s * .02), a = quiet ? 0 : Math.sin(t * 1.2) * .03; c.save(); c.translate(x, y); c.rotate(a); line(c, 0, 0, 0, -s * .8, w * 3.4, '#7a4a2f'); line(c, -s * .4, -s * .56, s * .4, -s * .56, w * 3, '#7a4a2f'); if (!bare) for (const side of [-1, 1]) for (let i = 0; i < 5; i++) line(c, side * s * .36, -s * .56, side * s * (.44 + i % 2 * .03), -s * (.5 + i * .03), w * 1.3, '#f0c050');
-  poly(c, [[-s * .36, -s * .64], [s * .36, -s * .64], [s * .34, -s * .48], [s * .17, -s * .46], [s * .19, -s * .18], [-s * .19, -s * .18], [-s * .17, -s * .46], [-s * .34, -s * .48]]); paint(c, bare ? '#5f8fd0' : '#4a7fd0', w); for (const v of [-.3, -.42]) {rr(c, -s * .05 + (v < -.35 ? s * .06 : 0), s * v, s * .1, s * .09, w); paint(c, '#e2574c', w * .8);} ell(c, 0, -s * .78, s * .15, s * .16); paint(c, '#f0dcae', w); c.lineWidth = w; c.strokeStyle = INK; for (const side of [-1, 1]) {ell(c, side * s * .055, -s * .8, s * .018, s * .024); c.fillStyle = INK; c.fill();} c.beginPath(); c.arc(0, -s * .76, s * .06, .25, Math.PI - .25); c.stroke();
-  ell(c, 0, -s * .88, s * .26, s * .055); paint(c, '#c98a4a', w); poly(c, [[-s * .14, -s * .89], [-s * .06, -s * 1.1], [s * .1, -s * 1.12], [s * .15, -s * .89]]); paint(c, '#d99a52', w); line(c, -s * .13, -s * .91, s * .14, -s * .91, w * 2.4, '#c81e3c'); c.restore();
+// The Harvest Fair's straw lion, on its post beside the garden. `bare` shows it after Fennel has borrowed its mane.
+export function strawLion(c, x, y, s, t, quiet, bare = false) {
+  const w = Math.max(1.2, s * .02), a = quiet ? 0 : Math.sin(t * 1.2) * .03; c.save(); c.translate(x, y); c.rotate(a); c.lineJoin = c.lineCap = 'round'; line(c, 0, 0, 0, -s * .8, w * 3.4, '#7a4a2f'); line(c, -s * .4, -s * .56, s * .4, -s * .56, w * 3, '#7a4a2f');
+  // A rope tail, straw paws and a patched blue tunic.
+  c.beginPath(); c.moveTo(s * .14, -s * .22); c.quadraticCurveTo(s * .34, -s * .14, s * .32, -s * .34); for (const [q, h] of [[w * 3.4, INK], [w * 1.8, '#e0b060']]) {c.lineWidth = q; c.strokeStyle = h; c.stroke();} for (let i = -2; i <= 2; i++) line(c, s * .32, -s * .33, s * (.32 + i * .025), -s * .43, w * 1.4, i % 2 ? '#f0c050' : '#c88a34');
+  for (const side of [-1, 1]) for (let i = 0; i < 5; i++) line(c, side * s * .36, -s * .56, side * s * (.44 + i % 2 * .03), -s * (.5 + i * .03), w * 1.3, '#f0c050');
+  poly(c, [[-s * .36, -s * .64], [s * .36, -s * .64], [s * .34, -s * .48], [s * .17, -s * .46], [s * .19, -s * .18], [-s * .19, -s * .18], [-s * .17, -s * .46], [-s * .34, -s * .48]]); paint(c, '#4a7fd0', w); for (const v of [-.3, -.42]) {rr(c, -s * .05 + (v < -.35 ? s * .06 : 0), s * v, s * .1, s * .09, w); paint(c, '#e2574c', w * .8);}
+  // The mane is a ring of straw. Two tufts are left when it's bare.
+  for (let i = 0; i < 26; i++) {if (bare && ![1, 2, 11, 12].includes(i)) continue; const q = i / 26 * TAU, r = s * (.26 + i % 3 * .022); line(c, Math.cos(q) * s * .13, -s * .78 + Math.sin(q) * s * .13, Math.cos(q) * r, -s * .78 + Math.sin(q) * r, w * 3, INK); line(c, Math.cos(q) * s * .13, -s * .78 + Math.sin(q) * s * .13, Math.cos(q) * r, -s * .78 + Math.sin(q) * r, w * 1.8, ['#ffe08a', '#f0c050', '#d99a34'][i % 3]);}
+  for (const side of [-1, 1]) {ell(c, side * s * .125, -s * .9, s * .055, s * .055); paint(c, '#e8b45c', w); ell(c, side * s * .125, -s * .895, s * .028, s * .028); c.fillStyle = '#c97a4a'; c.fill();} ell(c, 0, -s * .78, s * .16, s * .155); paint(c, '#f0c878', w); ell(c, 0, -s * .72, s * .08, s * .058); paint(c, '#fff0cf', w * .7); poly(c, [[-s * .026, -s * .765], [s * .026, -s * .765], [0, -s * .735]]); paint(c, '#a8503a', w * .7);
+  c.lineWidth = w; c.strokeStyle = INK; for (const side of [-1, 1]) {ell(c, side * s * .068, -s * .81, s * .021, s * .021); paint(c, '#5a3a24', w * .7); c.beginPath(); c.moveTo(0, -s * .735); c.quadraticCurveTo(side * s * .01, -s * .7, side * s * .05, -s * .71); c.lineWidth = w * .9; c.strokeStyle = INK; c.stroke();}
+  ell(c, 0, -s * .905, s * .2, s * .04); paint(c, '#c98a4a', w); poly(c, [[-s * .11, -s * .91], [-s * .05, -s * 1.09], [s * .08, -s * 1.11], [s * .12, -s * .91]]); paint(c, '#d99a52', w); line(c, -s * .1, -s * .93, s * .11, -s * .93, w * 2.4, '#c81e3c'); if (bare) for (const dx of [-.15, .17]) acorn(c, dx * s, -s * .925, s * .07, dx); c.restore();
 }

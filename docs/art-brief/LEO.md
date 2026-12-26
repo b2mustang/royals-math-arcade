@@ -22,8 +22,13 @@ To cut the pieces again, install `numpy`, `opencv-python` and `pillow`, then run
 | Dot the lamb | `dist/companions.mjs` | Head, hooves and tail from `keys/lamb-stand.png`, clothes from `keys/leo-cub-idle.png` (`python3 docs/art-brief/cut/dot.py dist/assets/dot/dot.webp`). The satchel and face are drawn. |
 | Tally the owl | `dist/companions.mjs` | Her head and wing come from `covers/tallys-treasury.webp` (`python3 docs/art-brief/cut/tally.py dist/assets/tally/tally.webp`). Her body is drawn. |
 | Leo as a cub | `dist/cub.mjs` | `keys/leo-cub-idle.png`. Keys of the Kingdom shows him in its drawn scenes, and he carries Dot off the ledge. |
+| Fennel the fox | `dist/goose-folk.mjs` | Head from `architect/villagers/tailor-mabel.png`, recolored orange. Vest, shirt, trousers and paws from Leo's father in `keys/parents-wave.png`, and the neckerchief from `keys/leo-cub-idle.png`. His face and tail are drawn. |
+| Marigold the goose | `dist/goose-folk.mjs` | Head and feet from `architect/day/goose.png`, in gold. Dress and apron from Leo's mother in `keys/parents-wave.png`, hat from `architect/villagers/farmer-bramble.png` and its flower from `architect/villagers/gardener-ivy.png`. Her wings are drawn. |
+| The goslings | `dist/goose-folk.mjs` | Drawn. `BIBS` holds the five bib colors. |
 
 If you replace one of these pictures, keep its size and pose or the joints will no longer line up. `dot.py` prints where each of Dot's pieces landed. Paste that line into `SHEET_DOT` in `companions.mjs`.
+
+`python3 docs/art-brief/cut/folk.py dist/assets/folk` cuts Fennel and Marigold and prints where their pieces landed. Those numbers go into `F` and `M` in `goose-folk.mjs`. Fennel's feelings are `calm`, `shy`, `worried`, `happy` and `shh`. Marigold's are `calm`, `happy`, `cheer`, `worried` and `hug`.
 
 Dot has four poses: `stand`, `cheer`, `scared` and `held` (in Leo's arms). `run` makes Dot walk or run from any of them. Each pose has a feeling, set by numbers for the eyes, brows, mouth and ears, and one pose melts into the next. `dress: 'green'`, `'gold'` or `'plum'` recolors the tunic for Clover, Sunny and Plum. Always write "Dot", not "he" or "she".
 

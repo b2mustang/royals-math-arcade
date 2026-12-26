@@ -1,14 +1,14 @@
-// The Great Goose Chase's shared drawings: the farmland in autumn, Fennel the fox, Marigold the golden goose and her
-// goslings, the clues, apples, clocks and rain. Drawn in code; Leo, Dot, Tally, the goose and the trees use the
-// arcade's paintings once they load.
+// The Great Goose Chase's shared drawings: the farmland in autumn, the clues, apples, clocks, buildings and rain. Drawn in
+// code; the folk and the trees use the arcade's paintings once they load. Fennel, Marigold and the goslings are in goose-folk.mjs.
 import {TAU, INK, clamp, lerp, surface, seeded, ell, paint, poly, line, vertical, rr, star, tally, drawDot, wrap} from './isles-art.mjs';
 import {text, glow, drawParty, drawLeo} from './city-art.mjs';
 import {tree, createSprites, crown, feather} from './letter-art.mjs';
 import {loadPainting, painting} from './painted-art.mjs';
-export {TAU, INK, clamp, lerp, surface, seeded, ell, paint, poly, line, vertical, rr, star, tally, drawDot, wrap, text, glow, drawParty, drawLeo, crown, feather, painting, loadPainting};
+import {fennel, marigold, gosling, loadNeighbors} from './goose-folk.mjs';
+export {TAU, INK, clamp, lerp, surface, seeded, ell, paint, poly, line, vertical, rr, star, tally, drawDot, wrap, text, glow, drawParty, drawLeo, crown, feather, painting, loadPainting, fennel, marigold, gosling};
 
-const GOOSE = 'architect/day/goose.png', TREE = 'architect/day/tree.png';
-export const loadFolk = (...names) => Promise.all([GOOSE, TREE, ...names.map(n => 'architect/villagers/'+n+'.png')].map(loadPainting));
+const TREE = 'architect/day/tree.png';
+export const loadFolk = (...names) => Promise.all([loadNeighbors(), ...[TREE, ...names.map(n => 'architect/villagers/'+n+'.png')].map(loadPainting)]);
 export const folk = name => painting('architect/villagers/'+name+'.png');
 
 // ---------- The land ----------
@@ -77,68 +77,10 @@ export function drawRain(c, {W, H, k, t, quiet}, u) {
   if (u > .45) {c.strokeStyle = '#cfe4ff'; c.lineWidth = 1.7 * k; c.lineCap = 'round'; const drops = Math.round((u - .45) * 90); for (let i = 0; i < drops; i++) {const x = (i * 61.8 % 100) / 100 * W, y = low + wrap(i * 77 * k + (quiet ? 0 : t * 520 * k), H - low); c.globalAlpha = .5; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 3 * k, y + 12 * k); c.stroke();}} c.restore();
 }
 
-// ---------- Fennel ----------
-// The fox, about s tall with feet at (x, y). o = {t, quiet, run (0 to 1), phase, face, mood: 'calm' | 'worried' | 'happy' | 'asleep', sit, carry (draws what is in the mouth), look, medal}
-export function fox(c, x, y, s, {t = 0, quiet = false, run = 0, phase = 0, face = 1, mood = 'calm', sit = false, carry = null, medal = false, shadow = true, lift = 0} = {}) {
-  const w = Math.max(1.2, s * .024), still = quiet ? 0 : 1, breathe = still * Math.sin(t * 2.1) * .012, hop = run * Math.abs(Math.sin(phase)) * s * .1;
-  if (shadow) {ell(c, x, y, s * (sit ? .36 : .52), s * .06); c.fillStyle = 'rgba(22,16,40,.3)'; c.fill();}
-  c.save(); c.translate(x, y - hop - lift); c.scale(face * s, s); c.lineJoin = c.lineCap = 'round'; const L = w / s, sock = '#4a2230', coat = c.createLinearGradient(0, -.9, 0, 0); coat.addColorStop(0, '#ffab4f'); coat.addColorStop(.55, '#ef7422'); coat.addColorStop(1, '#b9461f');
-  const limb = (pts, width, color) => {for (const [q, h] of [[width + L * 2, INK], [width, color]]) {c.beginPath(); pts.forEach(([a, b], i) => i ? c.lineTo(a, b) : c.moveTo(a, b)); c.lineWidth = q; c.strokeStyle = h; c.stroke();}};
-  // A leg swings from its hip, bends at the knee and ends in a dark sock.
-  const leg = (hx, hy, off, back, far) => {
-    const a = phase + off, swing = run * Math.sin(a) * .95 + (back ? .1 : -.04) * (1 - run), up = run * Math.max(0, Math.cos(a)), kx = hx + Math.sin(swing) * .19, ky = hy + Math.cos(swing) * .19, bend = swing + (back ? -1 : 1) * (run * (.35 + up * .9)) - (back ? .1 : -.04) * (1 - run), fx = kx + Math.sin(bend) * .2, fy = Math.min(0, ky + Math.cos(bend) * .2); limb([[hx, hy], [kx, ky]], back ? .13 : .105, far ? '#b9461f' : '#ef7422'); limb([[kx, ky], [fx, fy], [fx + .045, fy]], .07, far ? '#331623' : sock);
-  };
-  const tail = (bx, by, len, up, sway) => {
-    const mid = [bx - len * .5, by - up * .1 + sway * .5], tip = [bx - len, by - up + sway]; const shape = () => {c.beginPath(); c.moveTo(bx + .04, by - .05); c.bezierCurveTo(bx - len * .25, by - .22 - up * .2, mid[0] - len * .15, mid[1] - .24, tip[0], tip[1]); c.bezierCurveTo(mid[0] - len * .18, mid[1] + .2, bx - len * .2, by + .16, bx + .04, by + .06); c.closePath();};
-    shape(); paint(c, coat, L); c.save(); shape(); c.clip(); ell(c, tip[0] + .02, tip[1] + .02, .2, .24); c.fillStyle = '#fff3e0'; c.fill(); c.restore(); shape(); c.lineWidth = L; c.strokeStyle = INK; c.stroke();
-  };
-  const wag = still * Math.sin(t * (mood === 'happy' ? 8 : 2.2)) * (mood === 'happy' ? .09 : .035);
-  let hx = .43, hy = -.67;
-  if (sit) {
-    tail(-.12, -.1, .52, .3, wag); c.beginPath(); c.moveTo(-.25, -.02); c.bezierCurveTo(-.34, -.42, -.08, -.66, .1, -.64); c.bezierCurveTo(.26, -.58, .2, -.2, .22, -.02); c.closePath(); paint(c, coat, L); c.beginPath(); c.moveTo(.1, -.6); c.bezierCurveTo(.26, -.5, .2, -.2, .15, -.06); c.bezierCurveTo(.02, -.2, .02, -.44, .1, -.6); c.closePath(); c.fillStyle = '#fff3e0'; c.fill(); limb([[.13, -.3], [.17, -.03], [.23, -.03]], .075, sock); ell(c, -.12, -.07, .17, .1); paint(c, '#ef7422', L); limb([[-.04, -.025], [.05, -.025]], .06, sock); hx = .14; hy = -.8 - breathe;
-  } else {
-    const lean = run * Math.sin(phase * 2) * .05; c.save(); c.rotate(lean); tail(-.34, -.44, .62, .1 + run * .06, wag + run * Math.sin(phase * 2 - 1) * .08); leg(-.25, -.36, 2.6, true, true); leg(.26, -.35, .7, false, true);
-    c.beginPath(); c.moveTo(-.38, -.42); c.bezierCurveTo(-.36, -.62, -.05, -.6 - breathe, .16, -.6); c.bezierCurveTo(.34, -.66, .42, -.52, .36, -.38); c.bezierCurveTo(.26, -.22, .02, -.27, -.14, -.26); c.bezierCurveTo(-.32, -.23, -.4, -.3, -.38, -.42); c.closePath(); paint(c, coat, L); c.beginPath(); c.moveTo(.34, -.56); c.bezierCurveTo(.42, -.46, .34, -.3, .2, -.28); c.bezierCurveTo(.26, -.4, .26, -.5, .34, -.56); c.closePath(); c.fillStyle = '#fff3e0'; c.fill();
-    leg(-.2, -.36, 2.6 + Math.PI * .22, true, false); leg(.22, -.34, .7 + Math.PI * .22, false, false); for (const [a, b, q] of [[-.21, -.4, .1], [.22, -.385, .085]]) {ell(c, a, b, q, q * .9); c.fillStyle = '#f07f2b'; c.fill();} c.restore(); hy += Math.sin(phase * 2) * .015 * run;
-  }
-  // The green scarf, and the head on top of it.
-  const flap = .12 + run * .16 + wag; c.beginPath(); c.moveTo(hx - .15, hy + .13); c.quadraticCurveTo(hx - .3 - run * .12, hy + .16 - flap * .2, hx - .26 - run * .2, hy + .3 - run * .16); c.quadraticCurveTo(hx - .16, hy + .28, hx - .06, hy + .17); c.closePath(); paint(c, '#2f9a72', L); limb([[hx - .14, hy + .13], [hx + .1, hy + .15]], .075, '#3fbf8c');
-  const face3 = c.createLinearGradient(0, -.3, 0, .18); face3.addColorStop(0, '#ffb35a'); face3.addColorStop(.6, '#f07c28'); face3.addColorStop(1, '#d85c1e');
-  c.save(); c.translate(hx, hy); c.rotate(mood === 'asleep' ? .25 : mood === 'worried' ? .06 : still * Math.sin(t * 1.1) * .03); for (const [ex, tilt] of [[-.02, .06], [-.13, -.16]]) {c.save(); c.translate(ex, -.12); c.rotate(tilt + (mood === 'worried' ? -.42 : 0) + still * .05 * Math.max(0, Math.sin(t * 3.1 + ex * 9) * 4 - 3)); poly(c, [[-.075, .02], [0, -.22], [.075, .03]]); paint(c, face3, L); poly(c, [[-.028, -.12], [0, -.22], [.028, -.12]]); c.fillStyle = sock; c.fill(); poly(c, [[-.035, 0], [0, -.11], [.035, .01]]); c.fillStyle = '#ffd0b0'; c.fill(); c.restore();}
-  c.beginPath(); c.moveTo(-.2, .02); c.bezierCurveTo(-.2, -.18, .02, -.2, .1, -.11); c.quadraticCurveTo(.2, -.02, .33, .04); c.quadraticCurveTo(.34, .09, .24, .1); c.bezierCurveTo(.12, .17, -.14, .2, -.2, .02); c.closePath(); paint(c, face3, L); c.beginPath(); c.moveTo(-.17, .07); c.quadraticCurveTo(-.03, .01, .1, .05); c.quadraticCurveTo(.22, .06, .31, .06); c.quadraticCurveTo(.26, .1, .2, .1); c.bezierCurveTo(.1, .15, -.12, .17, -.17, .07); c.closePath(); c.fillStyle = '#fff3e0'; c.fill();
-  ell(c, .33, .045, .032, .026); paint(c, '#2a1626', L * .6); ell(c, .318, .036, .009, .007); c.fillStyle = '#fff'; c.fill();
-  const shut = mood === 'asleep' || mood === 'happy' || (still && t % 3.9 < .12); c.strokeStyle = '#2a1626'; if (shut) {c.lineWidth = L * 1.1; c.beginPath(); if (mood === 'happy') c.arc(.06, -.015, .034, Math.PI * 1.08, Math.PI * 1.92); else c.arc(.06, -.04, .032, .2, Math.PI - .2); c.stroke();} else {ell(c, .06, -.03, .036, .044); c.fillStyle = '#fffaf0'; c.fill(); c.lineWidth = L * .7; c.stroke(); ell(c, .071, -.027, .021, .03); c.fillStyle = '#3a1a22'; c.fill(); ell(c, .078, -.04, .008, .01); c.fillStyle = '#fff'; c.fill();}
-  if (mood === 'worried' || mood === 'calm') {c.lineWidth = L; c.beginPath(); if (mood === 'worried') {c.moveTo(.02, -.085); c.lineTo(.09, -.115);} else {c.moveTo(.02, -.1); c.quadraticCurveTo(.06, -.12, .1, -.095);} c.stroke();}
-  if (!carry) {c.lineWidth = L * .9; c.beginPath(); if (mood === 'worried') {c.moveTo(.18, .092); c.quadraticCurveTo(.23, .072, .28, .085);} else {c.moveTo(.13, .075); c.quadraticCurveTo(.21, .125, .29, .078);} c.stroke();} else {c.save(); c.translate(.25, .09); c.scale(1 / s, 1 / s); carry(c, s); c.restore();}
-  c.restore();
-  if (medal) {line(c, hx - .02, hy + .18, hx + .03, hy + .3, .03, '#c81e3c'); line(c, hx + .09, hy + .18, hx + .04, hy + .3, .03, '#c81e3c'); ell(c, hx + .035, hy + .34, .06, .06); paint(c, '#ffd044', L); c.save(); c.translate(hx + .035, hy + .345); c.scale(.0016, .0016); crown(c, 0, 0, 44, '#c81e3c', 0); c.restore();}
-  c.restore();
-}
+// ---------- Clues on the ground ----------
 export function pawprint(c, x, y, q, a = 0, color = '#7a4a2f') {c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = color; ell(c, 0, q * .22, q * .42, q * .34); c.fill(); for (const [dx, dy] of [[-.42, -.18], [-.15, -.44], [.15, -.44], [.42, -.18]]) {ell(c, dx * q, dy * q, q * .14, q * .19, dx * .5); c.fill();} c.restore();}
 
-// ---------- Marigold and the goslings ----------
-let gilded = null;
-function goldGoose() {
-  const img = painting(GOOSE); if (!img) return null; if (gilded) return gilded; const canvas = surface(256, 256), g = canvas.getContext('2d'); g.drawImage(img, 0, 0, 256, 256); g.globalCompositeOperation = 'multiply'; g.fillStyle = vertical(g, 20, 250, ['#ffe777', '#ffc93a', '#f0a02c']); g.fillRect(0, 0, 256, 256); g.globalCompositeOperation = 'destination-in'; g.drawImage(img, 0, 0, 256, 256); return gilded = canvas;
-}
-// Marigold, s tall with her feet at (x, y). o = {t, quiet, face, run, phase, sit (in the nest), shine}
-export function goose(c, x, y, s, {t = 0, quiet = false, face = 1, run = 0, phase = 0, sit = false, shine = 1, shadow = true} = {}) {
-  const bob = quiet ? 0 : run ? Math.abs(Math.sin(phase)) * s * .06 * run : Math.sin(t * 2) * s * .008; if (shine) glow(c, x, y - s * .5, s * .8, '#ffe27a', .5 * shine); if (shadow && !sit) {ell(c, x, y, s * .3, s * .05); c.fillStyle = 'rgba(22,16,40,.3)'; c.fill();}
-  const img = goldGoose(); c.save(); c.translate(x, y - bob); c.scale(face, 1); c.rotate(quiet ? 0 : run * Math.sin(phase) * .09 + Math.sin(t * 1.3) * .012 * (1 - run));
-  if (img) {if (sit) {c.beginPath(); c.rect(-s, -s * 1.2, s * 2, s * 1.02); c.clip(); c.drawImage(img, -s * .5, -s * .76, s, s);} else c.drawImage(img, -s * .5, -s * .97, s, s);} else {ell(c, -s * .06, -s * .42, s * .32, s * .24); paint(c, '#ffcf49', 2); ell(c, s * .24, -s * .84, s * .1, s * .1); paint(c, '#ffcf49', 2); line(c, s * .16, -s * .5, s * .22, -s * .8, s * .1, '#ffcf49');} c.restore();
-}
-// A fluffy golden gosling, s tall. o = {t, quiet, face, run, phase, lift, look, mood}
-export function gosling(c, x, y, s, {t = 0, quiet = false, face = 1, run = 0, phase = 0, lift = 0, shell = 0, happy = false, shadow = true} = {}) {
-  const w = Math.max(1, s * .035), walk = quiet ? 0 : run, sway = walk * Math.sin(phase) * .16 + (quiet ? 0 : Math.sin(t * 2.6 + x) * .03), hop = walk * Math.abs(Math.sin(phase)) * s * .1 + lift, flap = quiet ? 0 : happy ? Math.sin(t * 19) * .6 : Math.sin(t * 2 + x) * .1;
-  if (shadow) {ell(c, x, y, s * .28, s * .06); c.fillStyle = 'rgba(22,16,40,.28)'; c.fill();} c.save(); c.translate(x, y - hop); c.scale(face, 1); c.lineCap = c.lineJoin = 'round';
-  if (!shell) for (const side of [-1, 1]) {const f = walk * Math.sin(phase + (side > 0 ? 0 : Math.PI)) * s * .1, up = walk * Math.max(0, Math.cos(phase + (side > 0 ? 0 : Math.PI))) * s * .06; line(c, side * s * .08, -s * .16, side * s * .08 + f, -up, s * .06, INK); line(c, side * s * .08, -s * .16, side * s * .08 + f, -up, s * .035, '#f08a24'); ell(c, side * s * .08 + f + s * .04, -up, s * .08, s * .03); paint(c, '#f08a24', w * .8);}
-  c.rotate(sway); const puff = c.createRadialGradient(-s * .1, -s * .4, s * .04, 0, -s * .28, s * .36); puff.addColorStop(0, '#fff6b0'); puff.addColorStop(.6, '#ffd84a'); puff.addColorStop(1, '#eba52c'); poly(c, [[-s * .2, -s * .34], [-s * .4, -s * .42], [-s * .26, -s * .22]]); paint(c, '#ffd84a', w); ell(c, 0, -s * .3, s * .28, s * .22); paint(c, puff, w);
-  c.save(); c.translate(-s * .04, -s * .34); c.rotate(-.1 + flap); ell(c, -s * .08, s * .02, s * .14, s * .085, .3); paint(c, '#ffc93a', w * .9); c.restore();
-  const hy = -s * .7, head = c.createRadialGradient(s * .1, hy - s * .08, s * .03, s * .15, hy, s * .24); head.addColorStop(0, '#fff6b0'); head.addColorStop(.6, '#ffd84a'); head.addColorStop(1, '#eba52c'); ell(c, s * .15, hy, s * .2, s * .19); paint(c, head, w); c.lineWidth = w; c.strokeStyle = '#d99322'; for (const a of [-.5, -.1, .3]) {c.beginPath(); c.moveTo(s * (.11 + a * .1), hy - s * .18); c.quadraticCurveTo(s * (.08 + a * .2), hy - s * .27, s * (.12 + a * .34), hy - s * .28); c.stroke();}
-  poly(c, [[s * .31, hy - s * .05], [s * .47, hy + s * .02], [s * .31, hy + s * .08]]); paint(c, '#ff9a2e', w * .9); if (happy) {c.lineWidth = w * 1.2; c.strokeStyle = '#2a1626'; c.beginPath(); c.arc(s * .2, hy, s * .045, Math.PI * 1.1, Math.PI * 1.9); c.stroke();} else {const blink = !quiet && (t + x * .01) % 3.3 < .12; ell(c, s * .2, hy - s * .03, s * .035, blink ? s * .006 : s * .045); c.fillStyle = '#2a1626'; c.fill(); if (!blink) {ell(c, s * .212, hy - s * .045, s * .012, s * .014); c.fillStyle = '#fff'; c.fill();}} ell(c, s * .1, hy + s * .06, s * .04, s * .025); c.fillStyle = '#ff9f8a90'; c.fill();
-  if (shell) {c.rotate(-sway); c.beginPath(); c.moveTo(-s * .34, -s * .3); for (let i = 1; i <= 8; i++) c.lineTo(-s * .34 + i * s * .085, -s * (i % 2 ? .2 : .32)); c.bezierCurveTo(s * .36, s * .02, s * .2, s * .06, 0, s * .06); c.bezierCurveTo(-s * .2, s * .06, -s * .36, s * .02, -s * .34, -s * .3); c.closePath(); paint(c, vertical(c, -s * .3, s * .06, ['#fff7da', '#eacb8c']), w);}
-  c.restore();
-}
+// ---------- Eggs ----------
 // An egg, s tall. `crack` from 0 to 1 draws the split, and `wob` rocks it.
 export function egg(c, x, y, s, crack = 0, wob = 0) {
   c.save(); c.translate(x, y); c.rotate(wob); const w = Math.max(1, s * .04); c.beginPath(); c.moveTo(0, -s); c.bezierCurveTo(s * .3, -s, s * .42, -s * .5, s * .38, -s * .28); c.bezierCurveTo(s * .34, 0, -s * .34, 0, -s * .38, -s * .28); c.bezierCurveTo(-s * .42, -s * .5, -s * .3, -s, 0, -s); c.closePath(); const g = c.createRadialGradient(-s * .12, -s * .66, s * .05, 0, -s * .4, s * .6); g.addColorStop(0, '#fffdf0'); g.addColorStop(.6, '#ffedb4'); g.addColorStop(1, '#e0b25a'); paint(c, g, w);
@@ -215,6 +157,24 @@ export function windmill(c, x, y, s, turn, {lit = 0} = {}) {
   c.beginPath(); c.moveTo(-s * .24, -s * .77); c.quadraticCurveTo(-s * .18, -s * 1.06, 0, -s * 1.1); c.quadraticCurveTo(s * .18, -s * 1.06, s * .24, -s * .77); c.closePath(); paint(c, vertical(c, -s * 1.1, -s * .77, ['#ef6f4a', '#a8343a']), w); c.beginPath(); c.moveTo(-s * .09, 0); c.lineTo(-s * .09, -s * .17); c.arc(0, -s * .17, s * .09, Math.PI, 0); c.lineTo(s * .09, 0); c.closePath(); paint(c, '#7a4a2b', w); rr(c, -s * .06, -s * .5, s * .12, s * .13, s * .02); paint(c, lit ? '#ffe08a' : '#4a5a94', w);
   c.translate(0, -s * .82); c.rotate(turn); for (let i = 0; i < 4; i++) {c.rotate(TAU / 4); line(c, 0, 0, 0, -s * .62, w * 2.6, INK); line(c, 0, 0, 0, -s * .62, w * 1.4, '#8a5a34'); rr(c, s * .01, -s * .62, s * .16, s * .46, s * .015); paint(c, '#fffaf0', w); c.strokeStyle = '#b9946c'; c.lineWidth = w * .7; for (let n = 1; n < 5; n++) {c.beginPath(); c.moveTo(s * .01, -s * (.16 + n * .092)); c.lineTo(s * .17, -s * (.16 + n * .092)); c.stroke();}} ell(c, 0, 0, s * .05, s * .05); paint(c, '#ffd044', w); c.restore();
 }
+// Marigold's cottage, s tall with its front step at (x, y). `open` swings the round door, and `lit` puts the lamps on inside.
+export function cottage(c, x, y, s, {open = 1, lit = 0, t = 0, quiet = false} = {}) {
+  const w = Math.max(1.2, s * .014), flower = (a, b, q, hue = '#ff9a2e') => {for (let i = 0; i < 6; i++) {ell(c, a + Math.cos(i * TAU / 6) * q * .55, b + Math.sin(i * TAU / 6) * q * .55, q * .42, q * .42); c.fillStyle = hue; c.fill();} ell(c, a, b, q * .36, q * .36); c.fillStyle = '#c2461f'; c.fill();}; c.save(); c.translate(x, y); c.lineJoin = c.lineCap = 'round';
+  // Smoke, chimney, walls and timbers.
+  if (lit && !quiet) for (let i = 0; i < 3; i++) {const u = (t * .22 + i / 3) % 1; c.globalAlpha = .5 * Math.sin(u * Math.PI); ell(c, s * (.31 + Math.sin(u * 5) * .03), -s * (1.02 + u * .3), s * (.03 + u * .05), s * (.03 + u * .05)); c.fillStyle = '#fff'; c.fill(); c.globalAlpha = 1;}
+  rr(c, s * .24, -s * 1, s * .14, s * .36, s * .02); paint(c, vertical(c, -s, -s * .7, ['#c98a72', '#8f5548']), w); rr(c, s * .22, -s * 1.03, s * .18, s * .06, s * .015); paint(c, '#a8685a', w);
+  rr(c, -s * .5, -s * .54, s, s * .54, s * .03); paint(c, vertical(c, -s * .54, 0, ['#bfe0ee', '#8fc0da', '#6a9cbe']), w); for (const [a, b, d, e] of [[-.5, -.02, -.5, -.5], [.5, -.02, .5, -.5], [-.17, -.02, -.17, -.5], [.17, -.02, .17, -.5]]) {line(c, a * s, b * s, d * s, e * s, s * .036 + w * 2, INK); line(c, a * s, b * s, d * s, e * s, s * .036, '#a8703e');} c.fillStyle = '#8b7a86'; for (let i = 0; i < 12; i++) {if (i > 3 && i < 8) continue; rr(c, -s * .5 + i * s * .0835, -s * .07, s * .078, s * .07, s * .02); paint(c, i % 2 ? '#b0a4ae' : '#978a97', w * .8);}
+  // A thatched roof with a wavy edge.
+  c.beginPath(); c.moveTo(-s * .64, -s * .44); c.quadraticCurveTo(-s * .42, -s * .6, -s * .3, -s * .82); c.quadraticCurveTo(-s * .2, -s * .97, 0, -s * .97); c.quadraticCurveTo(s * .2, -s * .97, s * .3, -s * .82); c.quadraticCurveTo(s * .42, -s * .6, s * .64, -s * .44); for (let i = 0; i < 8; i++) c.quadraticCurveTo(s * (.56 - i * .16), -s * (i % 2 ? .4 : .39), s * (.48 - i * .16), -s * (i === 7 ? .44 : .46)); c.closePath(); paint(c, vertical(c, -s * .97, -s * .4, ['#ffd98a', '#e0a24a', '#a86a2e']), w * 1.1);
+  c.save(); c.clip(); for (let i = 0; i < 44; i++) {const u = (i * 37 % 44) / 43 * 2 - 1, v = (i * 17 % 44) / 43, a = u * s * (.16 + v * .46), b = -s * (.92 - v * .46); line(c, a, b, a + u * s * .05, b + s * .085, w * .9, i % 3 ? '#a8702c90' : '#fff0b0a0');} c.restore(); c.beginPath(); c.moveTo(-s * .33, -s * .76); c.quadraticCurveTo(0, -s * .68, s * .33, -s * .76); c.lineWidth = w * 1.4; c.strokeStyle = '#8a5424'; c.stroke();
+  // Two windows with boxes of marigolds.
+  for (const side of [-1, 1]) {const a = side * s * .335; rr(c, a - s * .085, -s * .36, s * .17, s * .17, s * .02); paint(c, lit ? vertical(c, -s * .36, -s * .19, ['#fff3b8', '#ffb84a']) : vertical(c, -s * .36, -s * .19, ['#4a6a94', '#2c3f68']), w * 1.2); line(c, a, -s * .36, a, -s * .19, w * 1.3, '#fff4da'); line(c, a - s * .085, -s * .275, a + s * .085, -s * .275, w * 1.3, '#fff4da'); rr(c, a - s * .1, -s * .19, s * .2, s * .055, s * .012); paint(c, '#a85a34', w); for (let i = -2; i <= 2; i++) flower(a + i * s * .042, -s * (.205 + (i % 2 ? .012 : 0)), s * .026, i % 2 ? '#ffd044' : '#ff9a2e');}
+  // The round-topped door, a warm hall behind it, and the sign over it.
+  const arch = q => {c.beginPath(); c.moveTo(-q, 0); c.lineTo(-q, -s * .25); c.arc(0, -s * .25, q, Math.PI, 0); c.lineTo(q, 0); c.closePath();}; arch(s * .145); paint(c, '#fff4da', w); arch(s * .115); paint(c, lit ? vertical(c, -s * .37, 0, ['#ffe9a0', '#f0a040']) : vertical(c, -s * .37, 0, ['#4a3048', '#2a1a30']), w); c.save(); arch(s * .115); c.clip(); c.fillStyle = lit ? '#c9743a' : '#3a2438'; c.fillRect(-s * .12, -s * .06, s * .24, s * .06); c.restore();
+  const d = 1 - open * .62; c.save(); c.translate(-s * .115, 0); c.transform(d, -open * .12, 0, 1, 0, 0); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -s * .25); c.arc(s * .115, -s * .25, s * .115, Math.PI, 0); c.lineTo(s * .23, 0); c.closePath(); paint(c, vertical(c, -s * .36, 0, ['#ff8a5a', '#d24a3a']), w); for (const q of [.077, .153]) line(c, s * q, -s * .33, s * q, -s * .01, w * .8, '#8f2c30'); ell(c, s * .195, -s * .16, s * .013, s * .013); paint(c, '#ffd97a', w * .7); c.restore();
+  rr(c, -s * .17, -s * .02, s * .34, s * .045, s * .012); paint(c, '#c9bcc4', w); rr(c, -s * .215, -s * .5, s * .43, s * .095, s * .02); paint(c, '#fff4da', w); text(c, 'MARIGOLD', 0, -s * .45, s * .073, '#a8401f', null);
+  c.restore();
+}
 // A market stall with a striped awning, w wide with its foot at (x, y).
 export function stall(c, x, y, w, h, colors = ['#e2574c', '#fff4da'], {counter = '#c98a4a', goods = null} = {}) {
   const e = Math.max(1.2, w * .014), top = y - h; for (const side of [-1, 1]) {rr(c, x + side * w * .44 - w * .025, top + h * .2, w * .05, h * .8, 2); paint(c, '#8a5a34', e);} goods?.(); rr(c, x - w * .5, y - h * .34, w, h * .34, w * .02); paint(c, vertical(c, y - h * .34, y, [counter, '#8a5a34']), e); rr(c, x - w * .53, y - h * .39, w * 1.06, h * .08, w * .02); paint(c, '#e8b974', e);
@@ -229,4 +189,17 @@ export function beanstalk(c, x, y, top, w, t, quiet, k) {
 }
 export function bigLeaf(c, x, y, q, a, {hue = ['#b8e86a', '#5fae45', '#2f7a42'], edge = 2} = {}) {
   c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(q * .15, -q * .55, q * .75, -q * .6, q * 1.15, -q * .04); c.bezierCurveTo(q * .8, q * .3, q * .25, q * .34, 0, 0); c.closePath(); const g = c.createLinearGradient(0, -q * .5, 0, q * .3); hue.forEach((h, i) => g.addColorStop(i / 2, h)); paint(c, g, edge); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(q * .55, -q * .2, q * 1.08, -q * .05); c.lineWidth = edge * .9; c.strokeStyle = hue[2]; c.stroke(); for (const u of [.3, .52, .74]) {c.beginPath(); c.moveTo(q * u, -q * .14); c.lineTo(q * (u + .12), -q * .36); c.moveTo(q * u, -q * .14); c.lineTo(q * (u + .13), q * .06); c.lineWidth = edge * .6; c.stroke();} c.restore();
+}
+
+// ---------- A cropling ----------
+// A Cukeskater: half cucumber, half pond skater, about q long, gliding on its reflection at (x, y). `stroke` from 0 to 1 is
+// where it is in a push. Croplings are crops, so it has plain bead eyes and no expression.
+export function cukeskater(c, x, y, q, stroke = 0, face = 1) {
+  const w = Math.max(1, q * .028), push = Math.sin(stroke * Math.PI), high = -q * (.36 + push * .03); c.save(); c.translate(x, y); c.scale(face, 1); c.lineCap = c.lineJoin = 'round'; ell(c, 0, q * .02, q * .44, q * .05); c.fillStyle = '#0d3a5a45'; c.fill();
+  const legs = [[-.3, -.62 - push * .1, -.02], [.3, .6 - push * .06, -.02], [-.16, -.34 - push * .16, .09], [.16, .33 - push * .05, .09]], leg = ([a, b, d]) => {const knee = [(a + b) * .52 * q + (b - a) * q * .12, high - q * .16]; for (const [size, color] of [[q * .05 + w * 1.6, INK], [q * .05, '#4f8f3a']]) {c.beginPath(); c.moveTo(a * q, high + q * .03); c.lineTo(...knee); c.lineTo(b * q, d * q); c.lineWidth = size; c.strokeStyle = color; c.stroke();}};
+  for (const [, b, d] of legs) {ell(c, b * q, d * q, q * (.09 + push * .05), q * (.028 + push * .014)); c.lineWidth = w * 1.2; c.strokeStyle = '#ffffffcc'; c.stroke();} legs.slice(0, 2).forEach(leg);
+  // Its body is a cucumber with a flower at the back.
+  c.save(); c.translate(-q * .43, high); for (let i = 0; i < 5; i++) {ell(c, Math.cos(i * TAU / 5) * q * .065, Math.sin(i * TAU / 5) * q * .065, q * .052, q * .052); paint(c, '#ffd23f', w * .8);} ell(c, 0, 0, q * .036, q * .036); paint(c, '#e8922a', w * .7); c.restore();
+  rr(c, -q * .4, high - q * .115, q * .84, q * .23, q * .115); paint(c, vertical(c, high - q * .115, high + q * .115, ['#8fd05a', '#4f9f3e', '#2f7036']), w * 1.2); for (const v of [-.055, .055]) for (let i = 0; i < 4; i++) line(c, (-.28 + i * .14) * q, high + v * q, (-.21 + i * .14) * q, high + v * q, w * .9, '#c4ea8a'); for (const [a, b] of [[-.24, 0], [-.08, .01], [.09, -.01]]) {ell(c, a * q, high + b * q, q * .013, q * .013); c.fillStyle = '#28602f'; c.fill();}
+  for (const [a, b] of [[.27, -.03], [.36, -.035]]) {ell(c, a * q, high + b * q, q * .022, q * .026); c.fillStyle = INK; c.fill(); ell(c, a * q + q * .007, high + b * q - q * .009, q * .007, q * .007); c.fillStyle = '#fff'; c.fill();} for (const [a, b] of [[.3, .4], [.36, .52]]) {c.beginPath(); c.moveTo(a * q, high - q * .1); c.quadraticCurveTo(a * q + q * .01, high - q * .22, b * q, high - q * .25); c.lineWidth = w * 1.3; c.strokeStyle = '#2f6a34'; c.stroke(); ell(c, b * q, high - q * .25, q * .02, q * .02); paint(c, '#8fd05a', w * .7);} for (const a of [.24, .33]) line(c, q * a, high + q * .09, q * (a + .12), high + q * .16, w * 1.6, '#2f6a34'); legs.slice(2).forEach(leg); c.restore();
 }

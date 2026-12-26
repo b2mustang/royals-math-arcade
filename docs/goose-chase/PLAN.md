@@ -2,7 +2,7 @@
 
 A math adventure for grades 1–4, in the spirit of *Math Blaster Episode I: In Search of Spot* (1993) and set in Leo's world. Written 26 December 2026. It is the little sibling of [The Cloud Isles](../cloud-isles/PLAN.md) and [The Sleeping City](../sleeping-city/PLAN.md), for younger players.
 
-Marigold the golden goose is missing on the morning before the Harvest Fair. All she left was one golden feather, and next to it a line of fox prints. Leo, Tally and the lamb follow the trail.
+Marigold the golden goose, who runs the Harvest Fair, is missing on the morning before it opens. All she left was one golden feather, and next to it a line of fox prints. Leo, Tally and Dot the lamb follow the trail.
 
 ## What the 1993 game was
 
@@ -45,11 +45,11 @@ The three math adventures so far are for grades 2–8 and 4–7. Younger childre
 
 ## The story
 
-**The beginning.** It's the morning before the Harvest Fair, and Marigold's pen is empty. There is a feather, and there are paw prints. Everyone knows whose: Fennel the fox. The crew sets off after that fox.
+**The beginning.** It's the morning before the Harvest Fair, and Marigold's cottage is empty, with the door wide open. There is a feather, and there are paw prints. Everyone knows whose: Fennel the fox. The crew sets off after that fox.
 
 **The clues.** Things have gone missing in all four places, and each one goes up on the case board on the map: a red blanket, a sack of corn, a bundle of straw and a lantern. In every spot, someone has left a neat pile of acorns, as if to pay.
 
-**The secret.** Fennel never stole a goose. Marigold had hidden five eggs in the old barn, and the night turned cold. The fox found her there and has been fetching what she needed ever since: something soft, something to eat, a bed and a light. The crew bursts in just as the eggs hatch. The first thing the goslings see is Leo, so they decide that he's their mother, and they follow him in a line right through the Harvest Fair.
+**The secret.** Nobody took Marigold. She was fetching the fair flags from the old barn when her five eggs began to wobble, and she couldn't leave them. Fennel, her shy neighbor, found her there and has been fetching what she needed ever since: something soft, something to eat, a bed and a light. The crew bursts in just as the eggs hatch. The first thing the goslings see is Leo, so they decide that he's their mother, and they follow him in a line right through the Harvest Fair.
 
 A child who looks at the case board and asks "what would you need all that for?" can work it out before Leo does.
 
@@ -61,7 +61,7 @@ Any order, five levels each, with a crown for each level.
 
 The fair's apples are floating away! Baskets hang from balloons, holding 1, 10 or 100 apples.
 
-- **Play:** a ticket asks for 47 apples. Tap balloons to pop them, and the baskets drop into the lamb's cart. Ring the bell when the load is right. Tap a pile to take one back.
+- **Play:** a ticket asks for 47 apples. Tap balloons to pop them, and the baskets drop into Dot's cart. Ring the bell when the load is right. Tap a pile to take one back.
 - **Ten ones tie themselves into a ten**, right there in the cart.
 - **When it's wrong:** the cart is weighed. "4 tens and 5 ones is 45. The ticket says 54." The load stays, so it can be fixed.
 - **Gets harder:** tens and ones, then numbers in words and in parts (6 ones and 3 tens), then hundreds, then ten more or ten less, then running out of tens so that 43 has to be 3 tens and 13 ones.
@@ -112,7 +112,7 @@ The closest overlaps are turning reels to make an equation and going through a g
 
 ## Code
 
-Built on the quest shell, the map screen, the speed choice, and the scene and coach the other two adventures use. Everything is drawn in code first. `goose-art.mjs` holds the countryside, Fennel, Marigold and the goslings, and `goose-kit.mjs` the rain, the clues and the reading aloud.
+Built on the quest shell, the map screen, the speed choice, and the scene and coach the other two adventures use. Everything is drawn in code first. `goose-art.mjs` holds the countryside, `goose-folk.mjs` Fennel, Marigold and the goslings, and `goose-kit.mjs` the rain, the clues and the reading aloud.
 
 | Place | Rules and problems | Game | Check |
 |---|---|---|---|
@@ -138,7 +138,7 @@ What the play-through changed:
 
 - The mill now always chalks up at least three rows. With only one, it could look for a row forever.
 - Leo leaps lower in the chase and passes in front of the sign. At first his head went behind it.
-- The lamb hops over the hay bales too, instead of trotting through them.
+- Dot hops over the hay bales too, instead of trotting through them.
 - Answering right after a tumble in the chase could stop the game, because the old hay bale took the new one with it. Fixed.
 - Picture questions in the chase have a description in words, for a screen reader and for **Read to me**.
 

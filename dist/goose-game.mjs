@@ -1,5 +1,5 @@
-// The Great Goose Chase: Marigold the golden goose has gone missing on the morning before the Harvest Fair, and Leo,
-// Tally and Dot are after the fox. Played inside the quest shell. Each place on the map is its own game about one
+// The Great Goose Chase: Marigold, who runs the Harvest Fair, has gone missing on the morning before it, and Leo,
+// Tally and Dot are after Fennel the fox. Played inside the quest shell. Each place on the map is its own game about one
 // kind of math: the Balloon Fair is place value, the Sum Mill is true equations, the Beanstalk is comparing and
 // rounding, and Tick-Tock River is telling time. The chase mixes all four, with the most of what this player misses.
 import {svg, launchShell} from './quest-shell.mjs';
@@ -60,7 +60,7 @@ const PLACES = [
       rule('#8fd8ff', 'lever', 'Pull the lever to grind. Those numbers are used up, so find a new row!')]},
   {name:'The Beanstalk', skill:'Comparing and rounding', grades:'1–4', levelWord:'Vine', winTitle:'Up you go!',
     blurb:'Leo has a number on his back. Leap through the leaves where it belongs, all the way to the clouds.',
-    chapterDone:'A bundle of straw is missing from the garden. More acorns, too! Pin it to the board!',
+    chapterDone:'The fair’s straw lion has lost his mane! And here are more acorns. Pin the straw to the board!',
     crownRule:'Make all five leaps without a slip to earn a crown and 10 XP.',
     make:rng => VINES.map((vine, index) => ({name:vine.name, intro:vine.intro, vine, index, rng, mount:on(2, mountStalk)})),
     rules:[
@@ -77,12 +77,12 @@ const PLACES = [
       rule('#8fd8ff', 'raft', 'Tap the arch whose clock matches the sign, and the raft sails through.'),
       rule('#ffd044', 'feather', 'Between bridges, steer around the logs and scoop up golden feathers.')]},
   {name:'After That Fox!', skill:'All four places together', grades:'1–4', levelWord:'Dash', levelWords:'Dashes', winTitle:'Nearly there!',
-    blurb:'All the clues are up, and there goes Fennel with a lantern. Catch that fox and find Marigold!',
+    blurb:'All the clues are up, and there goes Fennel with a lantern. Catch up with him and find Marigold!',
     chapterDone:'The mystery is solved, and Leo has five new children.',
     crownRule:'Finish a dash with no tumbles to earn a crown and 10 XP.',
     make:rng => planDashes(readLog()).map((dash, index) => ({name:dash.name, intro:dash.intro, dash, index, rng, mount:mountChase})),
     rules:[
-      rule('#ffb84a', 'run', 'Every right answer is a leap that brings Leo closer to the fox. Three leaps make a dash!'),
+      rule('#ffb84a', 'run', 'Every right answer is a leap that brings Leo closer to Fennel. Three leaps make a dash!'),
       rule('#8fd8ff', 'mix', 'Each dash comes from one of the places: apples, sums, numbers or clocks.'),
       rule('#ff9a7a', 'barn', 'The last dash is the kind you’ve missed most. Then see what’s inside the old barn…')]}
 ];
