@@ -12,7 +12,7 @@ const FINGER_OF = {};
 for (const [finger, keys] of Object.entries(FINGER_KEYS)) for (const k of keys) FINGER_OF[k] = finger;
 
 // Characters typed with Shift, and the key they live on.
-const SHIFTED = {'!':'1', '?':'/', '"':"'", ':':';', '<':',', '>':'.'};
+const SHIFTED = {'!':'1', '@':'2', '#':'3', '$':'4', '%':'5', '&':'7', '?':'/', '"':"'", ':':';', '<':',', '>':'.'};
 
 // Keyboard guide layout in key units. x is the left edge; row 0 is the number row.
 export const KEY_ROWS = [

@@ -58,12 +58,13 @@ const quests = [
   {id:'royal-parade',subject:'coding',title:'The Royal Parade',topic:'Sorting & searching',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff7ab6',hero:'Line up the knights for the king’s parade! Sort them in the fewest swaps, find hidden numbers by halving, and merge lines into one perfect parade.'},
   {id:'clockwork-workshop',subject:'coding',title:'The Clockwork Workshop',topic:'Events & timing',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffa94d',hero:'Plates, bells, lamps and gates! Write “when this happens, do that” rules, press Start, and watch the lamb trot safely home through your machine.'},
   {id:'equation-forge',subject:'math',title:'Equation Forge',topic:'Equations on a balance scale',grades:'2–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#ff9870',hero:'Leo’s forge scale is an equation. Keep it level as you open the crates, find x and forge Leo a full set of armor.'},
-  // These two have no songs of their own yet, so they play the arcade's theme.
+  // These two, and Leo's Letter Run, have no songs of their own yet, so they play the arcade's theme.
   {id:'cloud-isles',theme:'royals-arcade',subject:'math',title:'The Cloud Isles',topic:'Negatives, fractions, estimating & order',grades:'4–7',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#8fd8ff',hero:'A great storm blew out the Beacon of Kingdom Heights. Fly the royal airship to four floating isles, win back the colored flames, then face the storm itself.'},
   {id:'sleeping-city',theme:'royals-arcade',subject:'math',title:'The Sleeping City',topic:'Missing numbers, factors, ratios & patterns',grades:'4–7',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#f2c879',hero:'A golden city vanished one night and left four enormous holes behind. Cross the desert, wake its four sleeping machines, and find out where it has been all along.'},
   {id:'treasure-trail',subject:'math',title:'Treasure Trail',topic:'Fractions',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af'},
   {id:'ratio-rush',subject:'math',title:'Ratio Rush',topic:'Ratios & proportions',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#7bb7ff'},
   {id:'keys-of-the-kingdom',subject:'typing',title:'Keys of the Kingdom',topic:'Story typing adventure',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9bd2',hero:'Type to tell Leo’s story, from farm cub to Kingdom Heights knight. Every correct key moves the adventure forward.'},
+  {id:'letter-run',theme:'royals-arcade',subject:'typing',title:'Leo’s Letter Run',topic:'Touch typing, from keys to sentences',grades:'1–6',level:'Elementary',mascot:'assets/leo-champion.jpg',color:'#c3a5ff',hero:'The Great Blot has gobbled up the king’s mail! Your typing makes Leo run, leap and slash his way through four delivery routes. Then find out what the Blot really wants.'},
   {id:'function-summit',subject:'math',title:'Function Summit',topic:'Functions & quadratics',grades:'9–12',level:'High school',mascot:'assets/leo-champion.jpg',color:'#c8a4ff'}
 ];
 // Featured quests rotate within the open subject tab.
@@ -170,7 +171,8 @@ const gameModules = {
   'clockwork-workshop':()=>import('./workshop-game.mjs'),
   'equation-forge':()=>import('./forge-game.mjs'),
   'cloud-isles':()=>import('./isles-game.mjs'),
-  'sleeping-city':()=>import('./city-game.mjs')
+  'sleeping-city':()=>import('./city-game.mjs'),
+  'letter-run':()=>import('./letter-game.mjs')
 };
 async function route() {
   const hash=location.hash.slice(1)||'library';
@@ -361,7 +363,18 @@ const cityHelp = [
   'Three clean answers in a row make the numbers harder, and two misses make them easier. Each district remembers its own step.',
   'Finish a part with no misses for a crown and 10 XP. After two misses you get a tip, and after three, Show me can do it for you.'
 ];
-const questHelp = {'sleeping-city':cityHelp,'cloud-isles':islesHelp,'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp,'castle-climb':climbHelp,'royal-architect':architectHelp,'royal-orders':ordersHelp,'jesters-mixup':jesterHelp,'royal-codebreaker':codebreakerHelp,'tallys-treasury':treasuryHelp,'drawbridge-logic':drawbridgeHelp,'royal-parade':paradeHelp,'clockwork-workshop':workshopHelp,'equation-forge':forgeHelp};
+const letterHelp = [
+  'Pick a route on the map. Finish its five miles to win its postmark, and four postmarks open the last route: the Great Blot.',
+  'Rest your fingers on A S D F and J K L ; and feel for the bumps on F and J. After every key, your finger goes back home.',
+  'Leo’s paws show which finger to use. Things on the ground are for your left hand, and things in the air are for your right.',
+  'Just keep typing! Leo waits for the right key, so you never need Backspace. If you type ahead, he runs faster.',
+  'For a capital or a mark like ? or &amp;, hold Shift with the hand that isn’t pressing the key.',
+  'In Stroll, nothing chases you. In Trot and Gallop the ink follows at a speed that suits yours. A splash only costs you your streak.',
+  'Get 95% of the keys right first time for a crown and 10 XP. Go slowly to begin with. Speed comes by itself!',
+  'The Post Book on the map keeps your best for every mile, and shows which keys to practice. Those keys turn up more often.',
+  'No keyboard? Tap the keys on the screen.'
+];
+const questHelp = {'letter-run':letterHelp,'sleeping-city':cityHelp,'cloud-isles':islesHelp,'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp,'castle-climb':climbHelp,'royal-architect':architectHelp,'royal-orders':ordersHelp,'jesters-mixup':jesterHelp,'royal-codebreaker':codebreakerHelp,'tallys-treasury':treasuryHelp,'drawbridge-logic':drawbridgeHelp,'royal-parade':paradeHelp,'clockwork-workshop':workshopHelp,'equation-forge':forgeHelp};
 document.querySelectorAll('.help-icon,.help-link').forEach(button=>button.addEventListener('click',()=>{
   const lines = questHelp[activeQuest?.id];
   modal.querySelector('ol').innerHTML = lines ? lines.map(line=>'<li>'+line+'</li>').join('') : generalHelp;
