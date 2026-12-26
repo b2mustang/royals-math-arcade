@@ -132,6 +132,8 @@ Built on the quest shell, the map screen, the speed choice, and the scene and co
 
 Built and played through on December 26, 2026: the opening story, all four places, the chase, the ending, the map with its case board, the cover and the library card. A separate player that reads only the page finished every level in all five places. Each place was also tried at phone size, by keyboard, with reduced motion, in the rain and with **Show me**. No child has played it yet, so the speeds and the step from easy to hard are still a guess. **Read to me** was checked by the words it sends to the browser's voice, not by ear.
 
+All the art is drawn in code, so nothing is waiting on painted art. What could be painted later is in [Batch 2 of the art brief](../art-brief/batch-2/ART-BRIEF-BATCH-2.md), numbers 455–531, with a short guide in [ART.md](ART.md).
+
 What the play-through changed:
 
 - The mill now always chalks up at least three rows. With only one, it could look for a row forever.
