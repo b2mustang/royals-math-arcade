@@ -19,7 +19,7 @@ The game is complete with art drawn in code. Painted pictures would lift it to m
 
 If only a few can be painted, the first eleven make the biggest difference.
 
-**The cover should keep the secret.** Today’s drawn cover shows the sleeping lion under the city, which gives away the ending. The painted one (#332) shows only the tip of his nightcap and the tuft of his tail poking out of the sand.
+**The cover keeps the secret.** The lion under the city is the surprise at the end, so the cover shows only the tip of his nightcap and the tuft of his tail poking out of the sand. The painted one (#332) should do the same.
 
 Only the cover can be swapped by replacing a file. The rest need a few lines of code to load them, with today’s drawings kept as the stand-in.
 
