@@ -1,7 +1,7 @@
 // The Beanstalk: Leo climbs with a number on a sign, and at every turn there are three gaps in the leaves. The gap his
 // number fits lets him through. The others snap shut, and a number line shows why. Dewdrops change his number.
 import {LEAPS, VINES, makeLeap, fits, choices, spoken, ask, wrong, tip, solved, signed, fmt, lineFor, patience} from './stalk-engine.mjs';
-import {HOURS, TAU, INK, clamp, lerp, wrap, ell, paint, line, vertical, rr, text, glow, makeFarm, drawFarm, drawAir, farCastle, beanstalk, bigLeaf, driftLeaves, loadFolk, drawLeo, tally, lamb} from './goose-art.mjs';
+import {HOURS, TAU, INK, clamp, lerp, wrap, ell, paint, line, vertical, rr, text, glow, makeFarm, drawFarm, drawAir, farCastle, beanstalk, bigLeaf, driftLeaves, loadFolk, drawLeo, tally, drawDot} from './goose-art.mjs';
 import {sceneSize, rain, prizeClue, soak} from './goose-kit.mjs';
 import {createScene, pickKeys, ease, out, PRAISE} from './isles-kit.mjs';
 
@@ -120,7 +120,7 @@ export function mountStalk(host, level, api) {
     // The leaf he stands on, from the stem to his feet. The one he left sinks away below.
     const ledge = (x, y) => {const dir = Math.abs(x - W / 2) < 20 ? 1 : Math.sign(x - W / 2), wide = P.gw * .5; c.save(); c.translate(x - dir * wide, y + 5 * k); c.scale(dir, .34); bigLeaf(c, 0, 0, wide * 1.9, .1, {...LEAF, edge:3 * k}); c.restore(); if (dir * (x - dir * wide - W / 2) > 10) line(c, W / 2, y + 34 * k, x - dir * wide, y + 8 * k, 6 * k, '#4f9a3f');};
     if (gone) {ledge(perch, P.base + gone.dy); gates(c, {...gone, past:true}, gone.dy); if (phase === 'climb') gates(c, {q, open, gate}, slide());} else {if (!(phase === 'over')) gates(c, {q, open, gate}, 0); ledge(perch, P.base);}
-    const x = hero?.x ?? perch, y = hero?.y ?? P.base, face = 1; if (level.index === 0 && climb < 1) lamb(c, st.cheer > 0 ? 'cheer' : 'stand', W * (st.wide ? .68 : .8), P.base + climb * P.rise + 6 * k, 62 * k, {t, quiet:still, face:-1});
+    const x = hero?.x ?? perch, y = hero?.y ?? P.base, face = 1; if (level.index === 0 && climb < 1) drawDot(c, st.cheer > 0 ? 'cheer' : 'stand', W * (st.wide ? .68 : .8), P.base + climb * P.rise + 6 * k, 74 * k, {t, quiet:still, face:-1});
     drawLeo(c, x, y, P.h, {t, quiet:still, face, cheer:st.cheer, move:pose.move, moveK:pose.moveK}); if (phase !== 'over') badge(c, x, y - P.h * 1.27 - (st.cheer > 0 ? 6 * k : 0)); tally(c, x + (x > W * .6 ? -1 : 1) * P.h * .85, y - P.h * (drop?.stuck ? .34 : .7) + (still ? 0 : Math.sin(t * 2.2) * 5 * k), 50 * k, t, false, {quiet:still, fly:true, happy:st.cheer > 0, face:x > W * .6 ? 1 : -1});
     if (drop && !drop.stuck) {const to = {x:perch + 8 * k, y:P.base - P.h * 1.3}, dx = lerp(drop.from.x, to.x, drop.u), dy = lerp(drop.from.y, to.y, drop.u); dew(c, dx, dy, 34 * k, false); text(c, signed(drop.by), dx, dy + 8 * k, 26 * k, '#0f3f66', '#ffffffc0');}
     driftLeaves(c, {W, H, k, t, quiet:still}, 5); if (card) numberLine(c); prize.draw(c);

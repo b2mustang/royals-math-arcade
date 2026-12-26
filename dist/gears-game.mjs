@@ -1,5 +1,5 @@
-// The Gear Tower: the lamb's lift climbs one floor for every turn of its gear. Pick the gears, or how many times to turn
-// the crank, then pull. The teeth really mesh, so a wrong gear takes the lamb to the floor it really leads to. In Brisk
+// The Gear Tower: Dot's lift climbs one floor for every turn of its gear. Pick the gears, or how many times to turn
+// the crank, then pull. The teeth really mesh, so a wrong gear takes Dot to the floor it really leads to. In Brisk
 // and Sandstorm, sand pours into the tower while you think.
 import {LANDINGS, RIDES, TOP, SPEEDS, makeRide, build, stops, works, ways, floors, fraction, ask, story, wrong, tip, label, patience} from './gears-engine.mjs';
 import {HOURS, TAU, clamp, lerp, drawLeo, tally, townsfolk, makeCityArt, drawSandfall} from './city-art.mjs';
@@ -60,7 +60,7 @@ export function mountGears(host, level, api) {
   function judge(g, end, roof) {
     if (Math.abs(end - ride.goal) < 1e-9) {
       const clean = !slips && !st.auto; phase = 'done'; index++; st.lamps(index); showSum(); st.auto = false; sound.yes(); sound.tone(1568, .5, 'sine', .05); mood = 'cheer'; st.cheer = 1; st.pose('cheer', 1.2); st.run(.6, u => {reached = u;}); st.sparkle(P.lift, P.y(end) - P.step / 2, 20, {speed:150}); st.pass(clean); const back = st.front; st.run(.6, u => {st.front = back * (1 - u);});
-      api.say('Ding! '+story(ride, values())+' '+['The lamb hops out to ring the bell.', 'Everyone off!', 'Right on the floor!', 'The gears are humming.', 'What a ride!'][index - 1], 'right'); sync(); st.later(2.6, () => index >= RIDES ? finish() : nextRide()); return;
+      api.say('Ding! '+story(ride, values())+' '+['Dot hops out to ring the bell.', 'Everyone off!', 'Right on the floor!', 'The gears are humming.', 'What a ride!'][index - 1], 'right'); sync(); st.later(2.6, () => index >= RIDES ? finish() : nextRide()); return;
     }
     phase = 'miss'; slips++; st.slip(); showSum(roof ? null : end); st.pose('hurt', .8); mood = 'scared'; if (roof) {st.shake = st.reduced ? 0 : 1; sound.clunk(); st.drops(P.lift, P.y(TOP) - P.step, 14, '#e9c98f', {wide:50, up:90});} else sound.play('land');
     const words = (roof ? 'Bump! The lift hit the roof. ' : '')+wrong(ride, values()), hint = tip(ride); st.later(.1, () => api.miss(words, hint)); const from = {at, turned}; if (ride.slots.length === 1) tried.add(picks[0]);

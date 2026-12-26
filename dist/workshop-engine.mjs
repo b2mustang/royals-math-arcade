@@ -1,5 +1,5 @@
-// The Clockwork Workshop: event rules ("When the bell rings, open the red gate") that steer a lamb along a track.
-// The lamb steps one tile per tick. Closed gates, a raised bridge, a dark tunnel or a shut spring gate make it wait.
+// The Clockwork Workshop: event rules ("When the bell rings, open the red gate") that steer Dot along a track.
+// Dot steps one tile per tick. Closed gates, a raised bridge, a dark tunnel or a shut spring gate stop the walk.
 // A rule: {when:event, if?:'lit'|'dark', wait?:ticks, do:action}.
 // Events: start, plate1, plate2, bell (one tick after "ring"), lit (the lamp lights up).
 // Actions: open:<gate>, close:<gate>, lower, raise, ring, light, dark. Spring gates stay open for two ticks.
@@ -103,19 +103,19 @@ const waits = n => ({choose:Array.from({length:n}, (_, i) => i + 1)});
 // Smart Machines: plate 1 rings the bell; plate 2 changes the lamp, then rings the bell again.
 const smart = flip => [{when:'plate1', do:'ring'}, {when:'plate2', do:flip ? 'dark' : 'light'}, {when:'plate2', do:'ring'}];
 export const CHAPTERS = [
-  {name:'One Rule', skill:'Events', grades:'2–3', blurb:'Every rule says: when something happens, do something. Fill in the rules, press Start, and get the lamb home to the barn.',
+  {name:'One Rule', skill:'Events', grades:'2–3', blurb:'Every rule says: when something happens, do something. Fill in the rules, press Start, and get Dot the lamb safely home.',
     make(rnd) {
       const [a, b] = rnd.shuffle(['red', 'blue']);
       return [
-        machine(rnd, 'Open the Gate', 'The lamb steps on plate 1 on its way. What should happen then? Choose, then press Start.', 7, [plate(2, 1), gate(4, a)],
+        machine(rnd, 'Open the Gate', 'Dot steps on plate 1 on the way home. What should happen then? Choose, then press Start.', 7, [plate(2, 1), gate(4, a)],
           [{when:'plate1', do:pick('open:'+a, 'ring', 'light')}], [{when:'plate1', do:'open:'+a}]),
         machine(rnd, 'Lower the Bridge', 'Choose when it happens, and what happens.', 7, [plate(1, 1), bridge(4)],
           [{when:pick('start', 'plate1'), do:pick('lower', 'raise', 'light')}], [{when:'plate1', do:'lower'}]),
         machine(rnd, 'Two Gates', 'Two plates, two gates, two rules.', 8, [plate(1, 1), gate(3, a), plate(4, 2), gate(6, b)],
           [{when:'plate1', do:pick('open:'+a, 'open:'+b)}, {when:'plate2', do:pick('open:'+a, 'open:'+b)}], [{when:'plate1', do:'open:'+a}, {when:'plate2', do:'open:'+b}]),
-        machine(rnd, 'Close It Behind', 'The '+a+' gate is open, but a wolf is following the lamb! Close the gate behind it, not in front of it.', 8, [plate(2, 1), gate(3, a, true), plate(5, 2)],
+        machine(rnd, 'Close It Behind', 'The '+a+' gate is open, but a wolf is following Dot! Close the gate behind Dot, not in front.', 8, [plate(2, 1), gate(3, a, true), plate(5, 2)],
           [{when:pick('plate1', 'plate2'), do:'close:'+a}], [{when:'plate2', do:'close:'+a}], {goal:{closed:[a]}}),
-        machine(rnd, 'Light the Way', 'The lamb won’t walk into a dark tunnel. Light the lamp first!', 8, [plate(1, 1), tunnel(3), plate(5, 2), gate(6, a)],
+        machine(rnd, 'Light the Way', 'Dot won’t walk into a dark tunnel. Light the lamp first!', 8, [plate(1, 1), tunnel(3), plate(5, 2), gate(6, a)],
           [{when:'plate1', do:pick('light', 'ring', 'open:'+a)}, {when:'plate2', do:pick('light', 'ring', 'open:'+a)}], [{when:'plate1', do:'light'}, {when:'plate2', do:'open:'+a}])
       ];
     }},
@@ -131,7 +131,7 @@ export const CHAPTERS = [
         machine(rnd, 'Domino Workshop', 'No plates this time. Everything starts with Start.', 8, [tunnel(3), bridge(5)],
           [{when:'start', do:pick('ring', 'raise', 'dark')}, {when:'bell', do:pick('light', 'raise', 'dark')}, {when:'lit', do:pick('lower', 'ring', 'dark')}],
           [{when:'start', do:'ring'}, {when:'bell', do:'light'}, {when:'lit', do:'lower'}]),
-        machine(rnd, 'Open, Then Close', 'Open the '+a+' gate for the lamb, then close it behind, before the wolf gets there.', 8, [plate(1, 1), gate(3, a), plate(5, 2)],
+        machine(rnd, 'Open, Then Close', 'Open the '+a+' gate for Dot, then close it behind, before the wolf gets there.', 8, [plate(1, 1), gate(3, a), plate(5, 2)],
           [{when:'plate1', do:pick('ring', 'light')}, {when:'plate2', do:pick('ring', 'light')}, {when:'bell', do:pick('open:'+a, 'close:'+a)}, {when:'lit', do:pick('open:'+a, 'close:'+a)}],
           [{when:'plate1', do:'ring'}, {when:'plate2', do:'light'}, {when:'bell', do:'open:'+a}, {when:'lit', do:'close:'+a}], {goal:{closed:[a]}}),
         machine(rnd, 'The Great Machine', 'Four rules, a tunnel, a bridge and a gate. Plan the whole machine.', 9, [plate(1, 1), tunnel(3), plate(4, 2), bridge(6), gate(7, a)],
@@ -143,9 +143,9 @@ export const CHAPTERS = [
     make(rnd) {
       const [a] = rnd.shuffle(['red', 'blue']);
       return [
-        machine(rnd, 'Spring Gate', 'The green spring gate stays open for just two ticks. Open it when the lamb is close!', 8, [plate(1, 1), plate(4, 2), spring(5, 'green')],
+        machine(rnd, 'Spring Gate', 'The green spring gate stays open for just two ticks. Open it when Dot is close!', 8, [plate(1, 1), plate(4, 2), spring(5, 'green')],
           [{when:pick('plate1', 'plate2'), do:'open:green'}], [{when:'plate2', do:'open:green'}]),
-        machine(rnd, 'Wait for It', 'Only plate 1 can open the spring gate, and it’s far away. Count the ticks: the lamb takes one tick per tile.', 8, [plate(1, 1), spring(6, 'green')],
+        machine(rnd, 'Wait for It', 'Only plate 1 can open the spring gate, and it’s far away. Count the ticks: Dot takes one tick per tile.', 8, [plate(1, 1), spring(6, 'green')],
           [{when:'plate1', wait:waits(4), do:'open:green'}], [{when:'plate1', wait:4, do:'open:green'}]),
         machine(rnd, 'All at Once', 'Two rules can listen for the same event. Then both happen at once.', 8, [plate(1, 1), gate(3, a), bridge(5)],
           [{when:'plate1', do:pick('open:'+a, 'lower', 'ring')}, {when:'plate1', do:pick('open:'+a, 'lower', 'ring')}], [{when:'plate1', do:'open:'+a}, {when:'plate1', do:'lower'}]),
@@ -167,7 +167,7 @@ export const CHAPTERS = [
         machine(rnd, 'Pick the Check', 'This time, choose the checks.', 8, track,
           [{when:'bell', if:pick('dark', 'lit'), do:'open:'+a}, {when:'bell', if:pick('dark', 'lit'), do:'close:'+a}],
           [{when:'bell', if:'dark', do:'open:'+a}, {when:'bell', if:'lit', do:'close:'+a}], {fixed:smart(false), goal:{closed:[a]}}),
-        machine(rnd, 'Bridge Behind', 'Lower the bridge for the lamb, then raise it behind, before the wolf can cross.', 8, [plate(1, 1), bridge(3), plate(5, 2)],
+        machine(rnd, 'Bridge Behind', 'Lower the bridge for Dot, then raise it behind, before the wolf can cross.', 8, [plate(1, 1), bridge(3), plate(5, 2)],
           [{when:'bell', if:pick('dark', 'lit'), do:pick('lower', 'raise')}, {when:'bell', if:pick('dark', 'lit'), do:pick('lower', 'raise')}],
           [{when:'bell', if:'dark', do:'lower'}, {when:'bell', if:'lit', do:'raise'}], {fixed:smart(false), goal:{bridgeUp:true}}),
         machine(rnd, 'Lights Out', 'The lamp starts lit, and plate 2 puts it out. Think again about each check!', 8, track,

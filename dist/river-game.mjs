@@ -1,7 +1,7 @@
 // Tick-Tock River: a raft ride. Every bridge has three arches with a clock over each, and only the one that shows the
 // time on the sign is open. On the way there are logs to dodge and feathers to catch, just for fun.
 import {BRIDGES, BENDS, makeBridge, makeRows, digital, label, spoken, ask, sign, wrong, tip, solved, patience} from './river-engine.mjs';
-import {HOURS, TAU, INK, clamp, lerp, wrap, ell, paint, line, vertical, rr, poly, text, glow, makeFarm, drawFarm, autumnTree, driftLeaves, bunting, clock, feather, folk, loadFolk, drawLeo, tally, lamb} from './goose-art.mjs';
+import {HOURS, TAU, INK, clamp, lerp, wrap, ell, paint, line, vertical, rr, poly, text, glow, makeFarm, drawFarm, autumnTree, driftLeaves, bunting, clock, feather, folk, loadFolk, drawLeo, tally, drawDot} from './goose-art.mjs';
 import {sceneSize, rain, prizeClue, soak} from './goose-kit.mjs';
 import {createScene, pickKeys, ease, out, PRAISE} from './isles-kit.mjs';
 
@@ -101,7 +101,7 @@ export function mountRiver(host, level, api) {
     const {k} = st, still = st.reduced, p = at(x, 0), y = P.raft + (still ? 0 : Math.sin(t * 2.3) * 3 * k) + kick * 46 * k, h = P.h, lean = clamp((lane - x) * .16, -.2, .2) + spin + (still ? 0 : Math.sin(t * 1.7) * .02 + bump * Math.sin(t * 24) * .06), w = h * .74; c.save(); c.translate(p.x, y); c.rotate(lean); ell(c, 0, 12 * k, w * 1.18, 15 * k); c.fillStyle = '#ffffff66'; c.fill(); if (!still) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {const u = (t * 1.1 + i / 3) % 1; c.globalAlpha = 1 - u; ell(c, s * w * (.95 + u * .4), (14 + u * 22) * k, (6 + u * 9) * k, (3 + u * 3) * k); c.fillStyle = '#fff'; c.fill(); c.globalAlpha = 1;}
     for (let i = 0; i < 6; i++) {const a = (i - 3) * w * .34, b = (i - 2) * w * .34; poly(c, [[a * .82, -13 * k], [b * .82, -13 * k], [b, 13 * k], [a, 13 * k]]); paint(c, i % 2 ? '#c98a4a' : '#b87a40', 2.2 * k); ell(c, (a + b) / 2, 13 * k, w * .165, 7 * k); paint(c, '#e8c08a', 2 * k);} for (const v of [-7, 6]) line(c, -w * .92, v * k, w * .92, v * k, 4 * k, '#f3d79f');
     line(c, -w * .72, -8 * k, -w * .72, -h * 1.24, 5 * k, INK); line(c, -w * .72, -8 * k, -w * .72, -h * 1.24, 3 * k, '#a8703a'); const f = still ? 0 : Math.sin(t * 4) * 4 * k; c.beginPath(); c.moveTo(-w * .7, -h * 1.24); c.quadraticCurveTo(-w * .4, -h * 1.27 + f, -w * .12, -h * 1.15 + f); c.quadraticCurveTo(-w * .4, -h * 1.03 - f * .4, -w * .7, -h * .98); c.closePath(); paint(c, '#c81e3c', 2.2 * k);
-    lamb(c, bump > .2 || phase === 'wet' || kick > .1 ? 'scared' : st.cheer > 0 ? 'cheer' : 'stand', w * .62, 2 * k, h * .5, {t, quiet:still, face:-1}); drawLeo(c, -w * .12, 4 * k, h, {t, quiet:still, cheer:st.cheer, move:pose.move, moveK:pose.moveK}); tally(c, w * .7, -h * .92 + (still ? 0 : Math.sin(t * 2.2) * 4 * k), h * .42, t, false, {quiet:still, fly:true, happy:st.cheer > 0, face:-1}); c.restore();
+    drawDot(c, bump > .2 || phase === 'wet' || kick > .1 ? 'scared' : st.cheer > 0 ? 'cheer' : 'stand', w * .62, 2 * k, h * .6, {t, quiet:still, face:-1}); drawLeo(c, -w * .12, 4 * k, h, {t, quiet:still, cheer:st.cheer, move:pose.move, moveK:pose.moveK}); tally(c, w * .7, -h * .92 + (still ? 0 : Math.sin(t * 2.2) * 4 * k), h * .42, t, false, {quiet:still, fly:true, happy:st.cheer > 0, face:-1}); c.restore();
   }
   function draw(c) {
     if (!P || !q) return; const {W, H, k, now:t} = st, still = st.reduced; drawFarm(c, st.art, {W, H, k, t, quiet:still, ground:P.sky, trees:0, castleAt:.14, tufts:false, scroll:cam * 14 * k}); water(c, t); trees(c, t);

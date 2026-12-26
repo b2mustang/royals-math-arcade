@@ -32,7 +32,6 @@ export function spritePath(room, frost = false) {
 
 const roomArt = new WeakMap();
 export function prepareSprites(tower) {
-  loadPainting('climb/props/cage.png');
   if (tower.castle === 4) {
     for (const file of ['plate-up','plate-down','vine-seal']) loadPainting('climb/props/' + file + '.png');
   }

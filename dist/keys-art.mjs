@@ -2,7 +2,7 @@
 // The world is 540 units tall. Characters stand with their feet at (0, 0), facing right, before flipping.
 
 import {drawCub, loadCub} from './cub.mjs';
-import {drawLamb, loadLamb} from './companions.mjs';
+import {drawDot, loadDot} from './companions.mjs';
 
 export const WORLD_H = 540;
 const INK = '#1b1630';
@@ -26,21 +26,24 @@ export const SPRITES = {
   'leo-cub-reach': {h:66, face:1, frame:46, draw:(c, t, m) => puppet(c, CAST.leoCub, 'reach', t, m)},
   'leo-cub-carry': {h:150, face:1, draw:(c, t, m) => puppet(c, CAST.leoCub, 'carry', t, m)},
   'leo-cub-awe': {h:150, face:1, draw:(c, t, m) => puppet(c, CAST.leoCub, 'awe', t, m)},
-  'lamb-stand': {h:62, face:-1, frame:60, draw:(c, t, m) => lamb(c, t, m, false)},
-  'lamb-scared': {h:62, face:-1, frame:60, draw:(c, t, m) => lamb(c, t, m, true)},
   'barnabas-stand': {h:255, face:-1, draw:(c, t, m) => puppet(c, CAST.barnabas, 'stand', t, m)},
   'barnabas-kneel': {h:205, face:-1, frame:80, draw:(c, t, m) => puppet(c, CAST.barnabas, 'kneel', t, m)},
   'parents-wave': {h:215, face:1, draw:parents},
-  'knights-marching': {h:175, face:1, talkX:200, draw:knights},
+  'knights-marching': {h:205, face:1, frame:117, talkX:150, painted:paintedKnights, draw:knights},
   'prop-scroll': {h:52, face:1, frame:40, draw:scrollProp}
 };
+// Dot and three friends from Meadowbrook's little school. They have no pictures of their own here: companions.mjs draws
+// them all with the same joints, each in a tunic of another color.
+export const PUPILS = {dot:'', clover:'green', sunny:'gold', plum:'plum'};
+for (const [who, dress] of Object.entries(PUPILS)) for (const mood of ['stand', 'scared', 'cheer']) {
+  const h = who === 'dot' ? 88 : 98; SPRITES[who + '-' + mood] = {h, face:1, frame:h, live:true, draw:(c, t, m) => drawDot(c, mood, 0, 0, h, {t, run:m ? 1 : 0, face:1, dress, who})};
+}
 for (const [name, s] of Object.entries(SPRITES)) s.file = name + '.png';
 
 // While art arrives one piece at a time, a missing pose borrows the same character's
 // painted picture, so a character never flips between painted art and a stand-in.
 const BORROW = {
   'leo-cub-idle': ['leo-cub-run', 'leo-cub-wave', 'leo-cub-reach', 'leo-cub-carry', 'leo-cub-awe'],
-  'lamb-stand': ['lamb-scared'],
   'barnabas-stand': ['barnabas-kneel']
 };
 for (const [from, poses] of Object.entries(BORROW)) for (const pose of poses) SPRITES[pose].borrow = from;
@@ -103,9 +106,10 @@ export function createArtStore() {
       for (const name of names) {
         if (tried.has(name)) continue;
         tried.add(name);
-        if (name.startsWith('leo-cub-')) loadCub(); else if (name.startsWith('lamb-')) loadLamb();
+        if (name.startsWith('leo-cub-')) {loadCub(); loadDot();}
         const spec = SPRITES[name] || BACKGROUNDS[name];
-        if (!spec) continue;
+        if (spec?.live) loadDot();
+        if (!spec || spec.live) continue;
         const other = spec.file.endsWith('.png') ? spec.file.replace(/png$/, 'jpg') : spec.file.replace(/jpg$/, 'png');
         attempt(name, [spec.file, other]);
       }
@@ -172,8 +176,8 @@ export function drawBackground(ctx, name, store, labels) {
     const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
     const s = Math.max(spec.width / iw, WORLD_H / ih);
     ctx.drawImage(img, (spec.width - iw * s) / 2, (WORLD_H - ih * s) / 2, iw * s, ih * s);
-    // Keep the rescue ledge under Leo and the lamb at their scripted coordinates.
-    if (name === 'ch1-ravine-storm') ravineLedge(ctx);
+    // Keep the rescue ledge under Leo and Dot at their scripted coordinates.
+    if (name === 'ch1-ravine-storm') paintedLedge(ctx, img);
     if (name === 'ch1-farm-sunset') farmhousePorch(ctx);
     if (!own) {
       ctx.save();
@@ -189,17 +193,18 @@ export function drawBackground(ctx, name, store, labels) {
   if (labels) tag(ctx, spec.file, 14, 30, 'left');
 }
 
-// Young Leo and the lambs move at their joints. Everyone else is a still picture.
-export const hasJoints = name => name.startsWith('leo-cub-') || name === 'lamb-stand' || name === 'lamb-scared';
+// Young Leo, Dot and the other pupils move at their joints. Everyone else is a still picture.
+export const hasJoints = name => name.startsWith('leo-cub-') || Boolean(SPRITES[name]?.live);
 function jointed(ctx, name, t, moving) {
   if (name.startsWith('leo-cub-')) return drawCub(ctx, name.slice(8), SPRITES['leo-cub-idle'].h, {t, moving});
-  return hasJoints(name) && drawLamb(ctx, name.slice(5), 0, 0, SPRITES[name].h, {t, run:moving ? 1 : 0, face:1});
+  return false;
 }
 
 // Draws one character or prop with its feet at the origin, facing right.
 export function drawSprite(ctx, name, store, {t = 0, moving = false, labels = false} = {}) {
   const shown = shownSprite(name, store), img = store.get(shown);
   if (img && !labels && jointed(ctx, name, t, moving)) return;
+  if (!img && SPRITES[name].painted?.(ctx, store, t, moving)) return;
   if (img) {
     const spec = SPRITES[shown];
     const h = spec.h, w = h * img.width / img.height;
@@ -226,7 +231,7 @@ export function hasBackgroundPicture(name, store) {
 }
 
 export function isPlaceholder(name, store) {
-  return !store.get(shownSprite(name, store));
+  return !SPRITES[name]?.live && !store.get(shownSprite(name, store));
 }
 
 function tag(ctx, text, x, y, align) {
@@ -262,7 +267,7 @@ const POSES = {
   run:{lean:.2, armF:-.9, armB:.9, legF:.7, legB:-.6, cycle:true, mood:'brave'},
   wave:{armF:2.75, armB:-.25, item:'flag', mood:'wow', waveArm:true},
   reach:{lie:true, armF:2.95, armB:2.55, mood:'brave'},
-  carry:{armF:1.2, armB:1.05, item:'lamb', cycle:true},
+  carry:{armF:1.2, armB:1.05, item:'dot', cycle:true},
   awe:{armF:2.25, armB:.25, item:'scroll', mood:'wow', look:-.28},
   stand:{armF:.3, armB:-.12, item:'helmet', mood:'gentle'},
   kneel:{kneel:true, armF:1.3, armB:.12, item:'scroll', mood:'gentle'},
@@ -368,8 +373,8 @@ function puppet(ctx, who, poseName, t, moving) {
   ctx.rotate(pose.look || 0);
   head(ctx, who, headR, pose.mood || 'happy', t);
   ctx.restore();
-  // Carried lamb, then the front arm on top.
-  if (pose.item === 'lamb') {ctx.save(); ctx.translate(torsoW * .5, hipY - 6); ctx.scale(.42, .42); lamb(ctx, t, false, false, true); ctx.restore();}
+  // Dot in his arms, then the front arm on top.
+  if (pose.item === 'dot') drawDot(ctx, 'held', torsoW * .5, hipY + 18, 52, {t, face:1});
   const item = pose.item === 'flag' ? () => flagItem(ctx, t) : pose.item === 'scroll' ? () => scrollItem(ctx)
     : pose.item === 'helmet' ? () => helmetItem(ctx) : pose.item === 'banner' ? () => bannerItem(ctx, t) : null;
   limb(ctx, torsoW * .2, shoulderY, armF, armLen, armW, armColor, armW * .62, who.armor ? '#b5c0d0' : who.fur, item);
@@ -477,32 +482,32 @@ function bannerItem(ctx, t) {
   crownMark(ctx, 13, 59, 5);
 }
 
-// Lamb in a 60-unit frame, facing right before the sprite flips it.
-function lamb(ctx, t, moving, scared, held) {
-  const shiver = scared ? Math.sin(t * 38) * .9 : 0;
-  const hop = moving && !held ? -Math.abs(Math.sin(t * 11)) * 5 : 0;
-  ctx.save(); ctx.translate(shiver, hop);
-  if (!held) for (const x of [-14, -5, 8, 16]) path(ctx, '#3a2f38', () => rr(ctx, x - 2.4, -18, 4.8, 18, 2.4), 1.4);
-  path(ctx, '#ffffff', () => {
-    for (let i = 0; i < 9; i++) {const a = i / 9 * Math.PI * 2; ctx.moveTo(Math.cos(a) * 21 + 7, Math.sin(a) * 12 - 30); ctx.arc(Math.cos(a) * 21, Math.sin(a) * 12 - 30, 7, 0, Math.PI * 2);}
-  }, 1.8);
-  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(0, -30, 23, 14, 0, 0, Math.PI * 2); ctx.fill();
-  const tilt = scared ? .25 : 0;
-  ctx.translate(22, -36); ctx.rotate(tilt);
-  path(ctx, '#ffd6dc', () => ctx.ellipse(-5, scared ? -2 : -9, 7, 3, scared ? .2 : -.6, 0, Math.PI * 2), 1.4);
-  path(ctx, '#fbe9cf', () => ctx.ellipse(2, 0, 9, 10.5, 0, 0, Math.PI * 2), 1.8);
-  path(ctx, '#ffffff', () => {ctx.arc(-2, -9, 5, 0, Math.PI * 2); ctx.moveTo(8, -8); ctx.arc(4, -10, 4.5, 0, Math.PI * 2);}, 1.4);
-  ctx.fillStyle = '#1d1726'; ctx.beginPath(); ctx.ellipse(4.5, -1, 2.6, 3.4, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(3.8, -2.3, 1, 0, Math.PI * 2); ctx.fill();
-  ctx.lineWidth = 1.3; ctx.strokeStyle = INK; ctx.beginPath();
-  if (scared) {ctx.moveTo(5, 6); ctx.quadraticCurveTo(7, 4.5, 9, 6);} else ctx.arc(6.5, 4.5, 2.2, .2, Math.PI - .2);
-  ctx.stroke();
-  ctx.restore();
-}
-
 function parents(ctx, t, moving) {
   ctx.save(); ctx.translate(-24, 0); puppet(ctx, CAST.dad, 'cheer', t, moving); ctx.restore();
   ctx.save(); ctx.translate(26, 0); ctx.scale(.94, .94); puppet(ctx, CAST.mom, 'clasp', t + 1.7, moving); ctx.restore();
+}
+
+// The column of knights: Sir Barnabas's painting leads, and the same painting in other furs marches behind him.
+const FURS = {grey:['#23222c', '#7f8494', '#e4e8f0'], gold:['#3a1f0c', '#c98a34', '#ffe3a0'], dark:['#140d10', '#54372f', '#b28f78'], cream:['#4a3524', '#cdb089', '#fff4dc']};
+const furred = {};
+function inFur(img, fur) {
+  if (!fur) return img; if (furred[fur]?.from === img) return furred[fur].sheet;
+  const s = document.createElement('canvas'); s.width = img.width; s.height = img.height; const g = s.getContext('2d', {willReadFrequently:true}); g.drawImage(img, 0, 0);
+  const all = g.getImageData(0, 0, s.width, s.height), d = all.data, ramp = FURS[fur].map(c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)));
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], gr = d[i + 1], b = d[i + 2], warm = Math.min(1, Math.max(0, (r - b - 22) / 26)), gilt = r > 176 && gr > 128 && r - b > 78; if (!warm || gilt || gr < b - 4) continue;
+    const L = (r * .3 + gr * .59 + b * .11) / 210, k = Math.min(1, L) * 2, a = ramp[k < 1 ? 0 : 1], z = ramp[k < 1 ? 1 : 2], f = k < 1 ? k : k - 1; for (let j = 0; j < 3; j++) d[i + j] += ((a[j] + (z[j] - a[j]) * f) - d[i + j]) * warm;
+  }
+  g.putImageData(all, 0, 0); furred[fur] = {from:img, sheet:s}; return s;
+}
+function paintedKnights(ctx, store, t, moving) {
+  const img = store.get('barnabas-stand'); if (!img) return false;
+  for (const [x, h, fur, flag] of [[-190, 158, 'cream', 0], [-124, 164, 'dark', 1], [-52, 160, 'gold', 0], [20, 168, 'grey', 1], [128, 212, '', 0]]) {
+    const beat = t * 5.4 + x * .05, w = h * img.width / img.height; ctx.save(); ctx.translate(x, moving ? -Math.abs(Math.sin(beat)) * h * .035 : 0); ctx.rotate(moving ? Math.sin(beat) * .035 : 0); if (!moving) ctx.scale(1, 1 + .008 * Math.sin(t * 2.2 + x));
+    if (flag) {ctx.save(); ctx.translate(w * .34, -h * .5); ctx.rotate(.06); ctx.scale(1.9, -1.9); bannerItem(ctx, t + x); ctx.restore();}
+    ctx.scale(-1, 1); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(inFur(img, fur), -w / 2, -h, w, h); ctx.restore();
+  }
+  return true;
 }
 
 function knights(ctx, t, moving) {
@@ -680,6 +685,20 @@ function paintRavine(ctx, w) {
   ravineLedge(ctx);
 }
 
+// The same ledge cut from the painting's own rocks, so it looks like part of the picture.
+function paintedLedge(ctx, img) {
+  const rock = (pts, sx, sy, sw, sh) => {
+    const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+    ctx.save(); ctx.beginPath(); pts.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.closePath(); ctx.save(); ctx.clip(); ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    const light = ctx.createLinearGradient(0, y, 0, y + h); light.addColorStop(0, 'rgba(126,176,205,.5)'); light.addColorStop(.3, 'rgba(90,130,170,.2)'); light.addColorStop(1, 'rgba(8,14,34,.35)'); ctx.fillStyle = light; ctx.fillRect(x, y, w, h); ctx.restore();
+    ctx.lineJoin = 'round'; ctx.lineWidth = 2.6; ctx.strokeStyle = '#0a1226'; ctx.stroke(); ctx.restore();
+  };
+  rock([[446, 477], [520, 474], [640, 476], [742, 473], [826, 476], [852, 486], [806, 497], [748, 499], [700, 508], [640, 506], [588, 516], [520, 524], [452, 530]], 240, 520, 290, 70);
+  rock([[-6, 474], [120, 471], [260, 475], [380, 472], [474, 476], [486, 492], [478, 508], [500, 524], [488, 546], [-6, 546]], 205, 512, 330, 124);
+  // Cracks where it will give way, and wind-blown grass along the top.
+  ctx.lineCap = 'round'; ctx.lineWidth = 1.8; ctx.strokeStyle = '#081022'; for (const x of [566, 652, 744]) {ctx.beginPath(); ctx.moveTo(x, 477); ctx.lineTo(x + 7, 487); ctx.lineTo(x + 1, 495); ctx.lineTo(x + 6, 503); ctx.stroke();}
+  const rand = seeded(23); for (let x = 2; x < 470; x += 4 + rand() * 5) {const tall = 5 + rand() * 9, lean = 3 + rand() * 6; ctx.lineWidth = 1.6 + rand(); ctx.strokeStyle = rand() < .4 ? '#4f9a92' : rand() < .5 ? '#2f6f72' : '#1d4a56'; ctx.beginPath(); ctx.moveTo(x, 477); ctx.quadraticCurveTo(x + lean * .2, 477 - tall * .6, x + lean, 476 - tall); ctx.stroke();}
+}
 function ravineLedge(ctx) {
   // The muddy ledge on the left.
   ctx.lineWidth = 2.6; ctx.strokeStyle = INK;

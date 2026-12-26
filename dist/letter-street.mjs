@@ -40,7 +40,7 @@ export function mountStreet(host, mile, api) {
           for (let n = 0; n < 7; n++) {ell(c, wx + (-32 + n * 11) * s, wy + (w.h / 2 + 3) * s, 5.5 * s, 5 * s); paint(c, ['#ff7a9a', '#ffd044', '#fff'][n % 3], 1.3 * s);} const t = clamp((now - d.open) / 1.6); if (t < 1 && !quiet) star(c, wx + 46 * s, wy - (30 + t * 34) * s, 9 * s * Math.sin(Math.PI * t), t * 3, '#ffd044');
         } else if (i === house) {const p = slot(d); glow(c, p.x, p.y + 4 * k, 58 * k, '#ffe27a', .5 + (quiet ? 0 : Math.sin(now * 4) * .25));}
       }
-      const act = st.acting(), run = clamp(v / 170); friend(c, act, screen() - 80 * k, foot() + 2 * k, 56 * k, {t:now, quiet, run, phase:phase * 1.25});
+      const act = st.acting(), run = clamp(v / 170); friend(c, act, screen() - 86 * k, foot() + 2 * k, 70 * k, {t:now, quiet, run, phase:phase * 1.25});
       leo(c, screen(), foot(), 120 * k, {t:now, quiet, run, phase, mood:st.mood(), ...act});
       const d = doors[house]; if (d?.mail) {const u = clamp((now - d.mail - .1) / .32), p = slot(d); if (u < 1) envelope(c, lerp(screen() + 26 * k, p.x, ease(u)), lerp(foot() - 82 * k, p.y, u) - Math.sin(Math.PI * u) * 34 * k, 36 * k * (1 - u * .3), u * 6);}
       if (!mile.numbers) return;

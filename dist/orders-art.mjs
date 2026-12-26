@@ -1,10 +1,10 @@
 // Royal Orders artwork, drawn on canvas in screen pixels: a castle floor seen from above at a slight tilt, with stone
-// walls, pits, wooden doors and the lamb's cage. Leo, the monsters, the cage and the sparks come from Castle Climb.
-import {drawOccupant, drawLeo, drawCage, cageSpot, drawRing, drawEffects, preload as loadCast} from './climb-art.mjs';
+// walls, pits, wooden doors and Dot's locked tower room. Leo, the monsters, the tower room and the sparks come from Castle Climb.
+import {drawOccupant, drawLeo, drawCell, cellSpot, drawRing, drawEffects, preload as loadCast} from './climb-art.mjs';
 import {spritePath} from './climb-sprites.mjs';
 import {loadKnight, drawHero, runCycle} from './climb-hero.mjs';
 import {loadPainting, painting, cover} from './painted-art.mjs';
-import {drawLamb, loadCompanions} from './companions.mjs';
+import {drawDot, loadCompanions} from './companions.mjs';
 import {COLS, ROWS, DIRS, MONSTERS} from './orders-engine.mjs';
 export {drawEffects};
 
@@ -21,7 +21,7 @@ export function preload() {
     ...[...stones,...props].map(async name => {
       art[name] = await loadPainting('orders/' + name + (stones.includes(name) ? '.jpg' : '.png'));
     }),
-    ...Object.values(guards).map(loadPainting), loadPainting('climb/props/cage.png'), loadCast(), loadKnight(), loadCompanions()
+    ...Object.values(guards).map(loadPainting), loadCast(), loadKnight(), loadCompanions()
   ]);
 }
 
@@ -261,17 +261,17 @@ function hearts(c, x, y, left, size) {
     c.fillStyle = '#ff5d6c'; c.fill(); ink(c, Math.max(1, size * .14)); c.stroke();
   }
 }
-// When the lamb leaves the cage (seconds after Leo frees it) and how long its hop takes.
-const LAMB_WAIT = .5, LAMB_HOP = .4;
-// Where the freed lamb stands: towards an open floor square, beside Leo if it can.
-function lambSide(lay, look, g) {
+// When Dot leaves the tower room (seconds after Leo opens it) and how long the hop takes.
+const DOT_WAIT = .5, DOT_HOP = .4;
+// Where Dot stands once free: towards an open floor square, beside Leo if there is one.
+function dotSide(lay, look, g) {
   const open = (x, y) => {
     const ch = lay.tiles[y]?.[x];
     return ch !== undefined && !'#oD'.includes(ch) && !lay.monsters.some((m, i) => m.x === x && m.y === y && (look.monsters[i]?.alpha ?? 1) > 0);
   };
   const face = look.leo.face < 0 ? -1 : 1;
   for (const sx of [face, -face]) if (open(g.x + sx, g.y)) return {dx:sx * .78, dy:.06};
-  // Above or below, it goes a whole square, or Leo would hide it.
+  // Above or below, Dot goes a whole square, or Leo would be in the way.
   if (open(g.x, g.y + 1)) return {dx:face * .3, dy:.8};
   if (open(g.x, g.y - 1)) return {dx:face * .3, dy:-1};
   return {dx:face * .7, dy:.06};
@@ -311,14 +311,14 @@ export function heroPose(leo, t, quiet = false) {
   return pose;
 }
 
-function freedLamb(c, x, y, T, arc, t, quiet, face) {
+function freedDot(c, x, y, T, arc, t, quiet, face) {
   const hop = quiet ? 0 : arc + Math.abs(Math.sin(t * 8)) * T * .09;
   c.fillStyle = '#180e3044'; ell(c, x, y, T*.25-hop*.16, T*.06); c.fill();
-  drawLamb(c, 'cheer', x, y - hop, T * .72, {t, quiet, lift:hop, face:-(face || 1)});
+  drawDot(c, 'cheer', x, y - hop, T * .82, {t, quiet, lift:hop, face:-(face || 1)});
 }
 
 // Draws the whole room. `look` is what the game shows right now: Leo's place (squares, may be between them), facing
-// angle and pose, the monsters' health and poses, open doors, the cage, the run's trail and any failure mark.
+// angle and pose, the monsters' health and poses, open doors, Dot's tower room, the run's trail and any failure mark.
 export function drawRoom(c, v, lay, look, layer, torches, t) {
   if (layer) c.drawImage(layer, 0, 0, v.W, v.H);
   if (look.quiet) t = 0;
@@ -350,18 +350,16 @@ export function drawRoom(c, v, lay, look, layer, torches, t) {
   }
   if (lay.goal) {
     const g = lay.goal, f = feet(v, g.x, g.y), T = v.T;
-    // Castle Climb draws the cage a set distance from its spot; work back from that so the cage stands on its square.
-    const Q = v.P * 1.35, off = cageSpot({P:Q, spots:{c:{x:0, y:0}}, boss:'c'});
-    const cageAt = (x, y, open, cheer) => drawCage(c, {P:Q, spots:{c:{x:x - off.x, y:y - off.y}}, boss:'c'}, t, open, cheer);
-    // Once the bars are gone, the lamb hops off Leo's square to stand beside him, then cheers.
-    const out = look.freed ? Math.min(1, Math.max(0, (look.freed - LAMB_WAIT) / LAMB_HOP)) : 0;
-    if (out <= 0) items.push({y:g.y, draw:() => cageAt(f.x, f.y, look.cage || 0, false)});
+    // Castle Climb draws the tower room a set distance from its spot; work back from that so it stands on its square.
+    const Q = v.P * 1.35, off = cellSpot({P:Q, spots:{c:{x:0, y:0}}, boss:'c'});
+    const towerAt = (x, y, open, cheer) => drawCell(c, {P:Q, spots:{c:{x:x - off.x, y:y - off.y}}, boss:'c'}, t, open, cheer);
+    // Once the bars are gone, Dot hops off Leo's square to stand beside him, then cheers.
+    const out = look.freed ? Math.min(1, Math.max(0, (look.freed - DOT_WAIT) / DOT_HOP)) : 0;
+    if (out <= 0) items.push({y:g.y, draw:() => towerAt(f.x, f.y, look.cell || 0, false)});
     else {
-      const side = lambSide(lay, look, g), e = out * out * (3 - 2 * out), arc = Math.sin(out * Math.PI) * T * .42;
+      const side = dotSide(lay, look, g), e = out * out * (3 - 2 * out), arc = Math.sin(out * Math.PI) * T * .42;
       const x = f.x + side.dx * T * e, y = f.y + side.dy * T * e;
-      items.push({y:g.y + side.dy * e + .1, draw:() => painting('keys/lamb-stand.png')
-        ? freedLamb(c, x, y, T, arc, look.freed, look.quiet, Math.sign(side.dx))
-        : cageAt(x, y - arc, 1, out >= 1)});
+      items.push({y:g.y + side.dy * e + .1, draw:() => freedDot(c, x, y, T, arc, look.freed, look.quiet, Math.sign(side.dx))});
     }
   }
   items.push({y:L.y + .02, draw:() => {

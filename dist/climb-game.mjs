@@ -1,6 +1,6 @@
 import {TOWERS, CASTLES, START, makeTower, newSeed, strike, split, mathText, roomName, openGround, region, reachable, route, aboutRange, fits} from './climb-engine.mjs';
-import {H, layout, edgeSpot, centerSpot, occupantSpot, cageSpot, leoHeight, monsterSize, reachOf, roomBox, badgeSize, paintBackdrop, dropBackdrop,
-  drawOccupant, drawRing, drawWisp, drawLeo, drawCage, drawTorches, drawAmbient, drawVeil, badge, badgeFor, badgeWidth, highlight, reachGlow,
+import {H, layout, edgeSpot, centerSpot, occupantSpot, cellSpot, leoHeight, monsterSize, reachOf, roomBox, badgeSize, paintBackdrop, dropBackdrop,
+  drawOccupant, drawRing, drawWisp, drawLeo, drawCell, drawTorches, drawAmbient, drawVeil, badge, badgeFor, badgeWidth, highlight, reachGlow,
   clearedMark, drawEffects, aimGlow, drawVines, drawCurse, drawWater, drawBehind, drawBridge, preload} from './climb-art.mjs';
 
 import {prepareSprites} from './climb-sprites.mjs';
@@ -719,7 +719,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       if (room.kind === 'boss') {
         anim = {type:'free', t:0, dur:1.7, to:a.to};
         sound.fanfare();
-        const p = cageSpot(lay);
+        const p = cellSpot(lay);
         burst(p.x, p.y - lay.P * .35, ['#ffd044', '#fff', '#71dbff', '#ff9bd2'], 28);
       } else anim = null;
     } else if (a.type === 'hit') {
@@ -1016,7 +1016,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
         '<li><b class="cl-chip cl-chip-lock">Even</b><b class="cl-chip cl-chip-lock">5s</b><span>Number gates open only when Leo’s power fits: even, odd, or in a count like 5, 10, 15. Treasure waits behind them.</span></li>'+
         '<li><b class="cl-chip cl-chip-clock">'+icon('gear')+'</b><span>Turning bridges swing to their other platform every few moves. The gear counter shows how many moves are left.</span></li>' : '')+
       (mines() ? '<li><b class="cl-chip cl-chip-crystal">÷3</b><span>A splitting crystal breaks a monster into equal pieces. Tap it in Leo’s pack, then a monster: if one piece is lower than his power, he beats them all.</span></li>' : '')+
-      '<li><b class="cl-chip cl-chip-boss">'+icon('crown')+'</b><span>Climb the stairs to the boss at the top and free the lamb.</span></li></ul>';
+      '<li><b class="cl-chip cl-chip-boss">'+icon('crown')+'</b><span>Climb the stairs to the boss at the top, then let Dot out.</span></li></ul>';
   }
   function changeOverlay(mode, focusSelector, info = {}) {
     if (!mode && (overlay==='tower' || overlay==='intro')) react('arrive',.46);
@@ -1043,14 +1043,14 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     } else if (mode === 'tower') {
       symbol = 'crown';
       title = 'Tower '+(towerIndex + 1)+' cleared!';
-      body = '<p>Leo freed a lamb with '+power+' power. '+(retried ? 'Leo got knocked back, so no XP this time.' : 'No knock-backs! +10 XP')+'</p>';
+      body = '<p>Leo rescued Dot with '+power+' power. '+(retried ? 'Leo got knocked back, so no XP this time.' : 'No knock-backs! +10 XP')+'</p>';
       actions = '<button class="button gold" data-action="next">'+icon('tower')+' Climb tower '+(towerIndex + 2)+'</button>';
     } else if (mode === 'castle') {
       symbol = 'crown';
       title = CASTLES[castle].name+' conquered!';
       const best = bestScores()[castle];
       body = '<div class="cl-final"><small>Towers with no knock-backs</small><b>'+clean+' / '+TOWERS+'</b>'+(newBest ? '<em>New best!</em>' : best !== null ? '<span>Best '+best+' / '+TOWERS+'</span>' : '')+'</div>'+
-        '<p>Leo freed all five lambs · '+clean * 10+' XP</p>';
+        '<p>Leo rescued Dot from all five towers · '+clean * 10+' XP</p>';
       const next = castle === CASTLES.length - 1 ? 'Play again' : 'Go to '+CASTLES[castle + 1].name;
       actions = '<button class="button gold" data-action="advance">'+next+'</button><button class="cl-secondary" data-action="exit">Game library</button>';
     } else if (mode === 'shop') {
@@ -1337,7 +1337,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       const k = Math.min(1, (now - b.since) / 1.3);
       drawBridge(ctx, lay, {pivot:b.pivot, root:b.root, from:b.arms[k < 1 ? b.from : b.at][0], to:b.arms[b.at][0]}, k, now);
     }
-    // Monsters, chests, the stall, the cage and Leo, back to front.
+    // Monsters, chests, the stall, Dot's tower room and Leo, back to front.
     const pose = leoPose(now), actors = [];
     for (const room of tower.rooms) {
       if (!seen(room)) continue;
@@ -1359,7 +1359,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       }
       if (room.kind === 'boss') {
         const open = cleared(room.id) ? 1 : anim?.type === 'free' && anim.to === room.id ? Math.min(1, anim.t / .6) : 0;
-        actors.push({y:cageSpot(lay).y, draw:() => drawCage(ctx, lay, now, open, anim?.type === 'free' || cleared(room.id))});
+        actors.push({y:cellSpot(lay).y, draw:() => drawCell(ctx, lay, now, open, anim?.type === 'free' || cleared(room.id))});
       }
       // An opened chest stays, empty, and an opened number gate stays with its bars wound up.
       if (cleared(room.id) && room.kind !== 'chest' && room.kind !== 'lock') continue;

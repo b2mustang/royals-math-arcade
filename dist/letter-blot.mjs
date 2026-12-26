@@ -49,7 +49,7 @@ export function mountBlot(host, mile, api) {
         const jig = quiet ? 0 : clamp(1 - (now - gulp) * 7), q = {x:dx + (-16 + (st.track.done ? 40 : st.track.pos / Math.max(1, mile.items[Math.min(item, mile.items.length - 1)].length) * 36)) * k, y:y - 60 * k - jig * 4 * k}; c.save(); c.translate(q.x, q.y); c.rotate(.4 + jig * .14); feather(c, 58 * k); c.restore();
         if (now - wins < 1.1) {const u = (now - wins) / 1.1; for (let i = 0; i < 3; i++) heart(c, p.x + (i - 1) * 40 * k, p.y - p.s * 1.7 - u * 34 * k - (i % 2) * 12 * k, 11 * k * Math.sin(Math.PI * u), '#ff8fb8', k);}
       } else {
-        friend(c, act, leoX() - 90 * k, y + 2 * k, 60 * k, {t:now, quiet}); leo(c, leoX(), y, 148 * k, {t:now, quiet, ...(act.move === 'idle' ? {move:'ready', k:0} : act)});
+        friend(c, act, leoX() - 94 * k, y + 2 * k, 76 * k, {t:now, quiet}); leo(c, leoX(), y, 148 * k, {t:now, quiet, ...(act.move === 'idle' ? {move:'ready', k:0} : act)});
         // The next blob of ink floats in and waits to be hit.
         if (!st.track.done) {
           const u = quiet ? 1 : out(clamp((now - spat) / .3)), b = blob(), from = {x:p.x - p.s * .3, y:p.y - p.s * .6}, x = lerp(from.x, b.x, u), z = lerp(from.y, b.y, u) - Math.sin(Math.PI * u) * 40 * k + (quiet ? 0 : Math.sin(now * 3) * 5 * k), q = (single ? 40 : 26) * k * lerp(.4, 1, u);

@@ -25,7 +25,7 @@ export const JESTER_CHAPTERS = [
         intro:'The jester changed one card into a different one. Which card makes Leo stumble?',
         map:['########', '#v######', '#.######', '#.######', '#g..C###', '########']}),
       trick({name:'The Gatehouse', cards:ALL, fixes:2, bug:'SOSJRSSLSASSS', show:'SOSSJRSSRSASSS',
-        intro:'Two tricks this time! Fix them both to reach the lamb.',
+        intro:'Two tricks this time! Fix them both to reach Dot.',
         map:['########', '#>.D.o.#', '######.#', '##C.g..#', '########', '########']})
     ]},
   {name:'Loopy Loops', skill:'Loops', grades:'3–4', blurb:'The jester has been playing with Repeat blocks. Check the cards inside each one and how many times it runs.',
@@ -80,7 +80,7 @@ export const JESTER_CHAPTERS = [
         maps:[['########', '########', '>.g.o..C', '########', '########', '########'],
           ['########', '########', '>.o.k.oC', '########', '########', '########']]}),
       trick({name:'The Winding Hall', cards:['step', 'left', 'right', 'repeat', 'if'], conds:['monster', 'pit', 'wall'], forever:true, fixes:1, bug:'*[?w[L|S]]', show:'*[?w[R|S]]',
-        intro:'Leo walks the hall and never reaches the lamb. Watch which way he turns at the corners.',
+        intro:'Leo walks the hall and never reaches Dot. Watch which way he turns at the corners.',
         maps:[['>......#', '######.#', '.....#.#', '.###C#.#', '.#####.#', '.......#'],
           ['........', '.######.', '.#....#.', '.#.##C#.', '.#.####.', '^#......']]}),
       trick({name:'The Great Hall', cards:['step', 'left', 'right', 'jump', 'swing', 'repeat', 'if'], conds:['monster', 'pit', 'wall'], forever:true, fixes:2, bug:'*[?m[A|?w[J|?p[R|S]]]]', show:'*[?m[A|?p[J|?w[R|S]]]]',

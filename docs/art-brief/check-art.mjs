@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs';
 import {makeTower, CASTLES, TOWERS} from '../../dist/climb-engine.mjs';
 import {prepareSprites, drawSprite, spritePath} from '../../dist/climb-sprites.mjs';
 import {loadPainting} from '../../dist/painted-art.mjs';
-import {drawOccupant, drawCage, drawVines, layout, paintBackdrop, drawBehind, drawTorches,
+import {loadDot} from '../../dist/companions.mjs';
+import {drawOccupant, drawCell, drawVines, layout, paintBackdrop, drawBehind, drawTorches,
   drawWater, dropBackdrop} from '../../dist/climb-art.mjs';
 import {sceneryFiles, castleThumbnail} from '../../dist/climb-scenery.mjs';
 import {drawBackground} from '../../dist/keys-art.mjs';
@@ -92,19 +93,23 @@ const chest = {kind:'chest', id:1}, ice = {kind:'monster', monster:'ice', id:1};
 for (const castle of [4,5,7]) prepareSprites({castle, rooms:castle === 5 ? [ice] : [chest]});
 await Promise.all([...paths].filter(p => p.startsWith('climb/props/')).map(loadPainting));
 await loadPainting(spritePath(ice));
+await loadDot();
 const lay = layout(makeTower(7, 0, 12344), 720);
 for (const open of [0,.5,1]) {
   drawOccupant(ctx, lay, chest, .25, {open,empty:open === 1});
   drawOccupant(ctx, lay, ice, .25, {ice:1 - open});
   drawOccupant(ctx, lay, {kind:'lock',id:1}, .25, {open});
   drawOccupant(ctx, lay, {kind:'plate',id:1}, .25, {pressed:open > 0});
-  drawCage(ctx, lay, .25, open, open === 1);
+  drawCell(ctx, lay, .25, open, open === 1);
   drawVines(ctx, lay, 1, .25, open);
   assert.equal(depth, 0);
 }
-for (const file of ['gate-closed','gate-open','cage','vine-seal','plate-up','plate-down','ice-block','chest-closed','chest-open','chest-empty']) {
+for (const file of ['gate-closed','gate-open','vine-seal','plate-up','plate-down','ice-block','chest-closed','chest-open','chest-empty']) {
   assert.ok(draws.includes('assets/climb/props/' + file + '.png'), file);
 }
+// Dot waits in the tower room, drawn from the jointed sheet. The old lamb and its cage stay out of the game.
+assert.ok(draws.includes('assets/dot/dot.webp'), 'Dot');
+assert.ok(!draws.some(path => /cage|lamb/.test(path)), 'the old lamb');
 for (const name of ['ch1-ravine-storm','ch1-farm-sunset']) {
   const path = 'assets/keys/' + name + '.jpg';
   drawBackground(ctx, name, new Map([[name,{path,width:1138,height:640}]]));

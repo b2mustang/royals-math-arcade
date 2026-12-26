@@ -1,10 +1,11 @@
 // Castle Climb artwork, all drawn on canvas: an isometric dungeon of stone platforms joined by stairs, its monsters,
-// swords, potions, shields, treasure chests, Tally the owl's trading stall and the caged lamb. Leo is the arcade's
-// adult knight; the lamb is the Keys of the Kingdom drawing.
+// swords, potions, shields, treasure chests, Tally the owl's trading stall and Dot's locked tower room. Leo is the arcade's
+// adult knight, and Dot is the jointed lamb from companions.mjs.
 // Field units: the view is always H units tall; the map can be much wider and taller, and the game moves a camera over
 // it. P is one lattice step: a platform is 1.2 P wide on screen.
 import {START} from './climb-engine.mjs';
 import {drawSprite} from './climb-sprites.mjs';
+import {drawDot, loadDot} from './companions.mjs';
 import {cover, loadPainting, painting} from './painted-art.mjs';
 import {prepareScenery, lampGlow, drawPost, drawCog, drawFlyingBook} from './climb-scenery.mjs';
 export const H = 720;
@@ -44,9 +45,7 @@ function image(src) {
 // Adult Leo, cut out of the arcade's knight painting. The left-facing copy keeps his shield's letters readable.
 export const LEO_RIGHT = 'assets/climb/leo-knight-right.webp';
 export const LEO_LEFT = 'assets/climb/leo-knight-left.webp';
-export const LAMB = 'assets/keys/lamb-stand.png';
-export const LAMB_SCARED = 'assets/keys/lamb-scared.png';
-export function preload() {return Promise.all([LEO_RIGHT, LEO_LEFT, LAMB, LAMB_SCARED].map(src => image(src).decode?.().catch(() => {})));}
+export function preload() {return Promise.all([...[LEO_RIGHT, LEO_LEFT].map(src => image(src).decode?.().catch(() => {})), loadDot()]);}
 
 function rr(c, x, y, w, h, r) {
   c.beginPath();
@@ -165,7 +164,7 @@ export function occupantSpot(lay, id) {
   const s = lay.spots[id];
   return s.boss ? {x:s.x - lay.P * .285, y:s.y + lay.P * .06} : s.thing ? {...s.thing} : {x:s.x, y:s.y - lay.P * .05};
 }
-export function cageSpot(lay) {const s = lay.spots[lay.boss]; return {x:s.x + lay.P * .435, y:s.y + lay.P * .025};}
+export function cellSpot(lay) {const s = lay.spots[lay.boss]; return {x:s.x + lay.P * .435, y:s.y + lay.P * .025};}
 export const leoHeight = lay => lay.P * 1.02;
 const SIZES = {slime:.56, bat:.64, goblin:.74, skeleton:.8, ogre:.86, dragon:1, mole:.72, golem:.86, crystal:.88, frog:.62, monkey:.7, vine:.84, guardian:1,
   ice:.58, wolf:.76, frost:.82, yeti:1, worm:.62, paper:.66, jelly:.8, kraken:1, mouse:.56, spider:.7, knight:.82, clock:1};
@@ -1719,7 +1718,7 @@ const clockKnight = (c, x, y, s, t, king) => windKnight(c, x, y, s, t, king, tru
 const MONSTERS = {slime, bat, goblin, skeleton, ogre, dragon, mole, golem, crystal:crystalGolem, frog, monkey, vine:snapper, guardian,
   ice:iceSlime, wolf, frost:frostSkeleton, yeti, worm:bookworm, paper:paperBat, jelly:inkJelly, kraken, mouse:clockMouse, spider:gearSpider, knight:windKnight, clock:clockKnight};
 
-// ---------- Items, Leo, the cage and badges ----------
+// ---------- Items, Leo, Dot's tower room and badges ----------
 function sword(c, x, y, s, t) {
   const cy = y - s * .7 + Math.sin(t * 2.6) * s * .06, lw = Math.max(2, s * .05);
   const glow = c.createRadialGradient(x, cy, 2, x, cy, s * .8);
@@ -2211,30 +2210,36 @@ export function drawLeo(c, lay, x, y, opts = {}) {
   c.restore();
   return h;
 }
-export function drawCage(c, lay, t, open, cheer) {
-  const p = cageSpot(lay), P = lay.P, h = P * .58, w = P * .36;
-  const lamb = image(open > .5 ? LAMB : LAMB_SCARED);
-  const lh = h * .66, lw = lh * (open > .5 ? 381 / 435 : 383 / 369);
-  const hop = cheer ? Math.abs(Math.sin(t * 9)) * h * .2 : 0;
-  c.fillStyle = '#00000040'; ell(c, p.x, p.y, w * .62, w * .22); c.fill();
-  if (lamb.complete && lamb.naturalWidth) c.drawImage(lamb, p.x - lw / 2, p.y - lh - hop - 2, lw, lh);
-  // The bars rise out of sight as the cage opens.
-  const lift = open * h * 1.4, fade = 1 - Math.max(0, open - .6) / .4;
-  c.save(); c.globalAlpha = fade; c.translate(0, -lift);
-  const cage = painting('climb/props/cage.png');
-  if (cage) {
-    c.drawImage(cage, p.x - w * .74, p.y - h * 1.49, w * 1.48, h * 1.55);
+// The little tower room beside each boss, where Dot is locked in. Its bars rise out of sight as it opens, then the room
+// fades and Dot stands there cheering.
+export function drawCell(c, lay, t, open, cheer) {
+  const p = cellSpot(lay), P = lay.P, w = P * .5, h = P * .64, top = p.y - h, fade = 1 - Math.max(0, open - .6) / .4, line = Math.max(1.5, P * .02);
+  const hop = cheer ? Math.abs(Math.sin(t * 9)) * P * .1 : 0, aw = w * .39, arch = p.y - h * .5;
+  const opening = () => {c.beginPath(); c.moveTo(p.x - aw, p.y - P * .03); c.lineTo(p.x - aw, arch); c.bezierCurveTo(p.x - aw, arch - h * .5, p.x + aw, arch - h * .5, p.x + aw, arch); c.lineTo(p.x + aw, p.y - P * .03); c.closePath();};
+  c.fillStyle = '#00000040'; ell(c, p.x, p.y, w * .6, w * .17); c.fill();
+  if (fade > 0) {
+    c.save(); c.globalAlpha *= fade;
+    // Stone walls with battlements on top.
+    const notch = P * .075, m = w / 5; c.beginPath(); c.moveTo(p.x - w / 2, p.y);
+    for (let i = 0; i < 5; i++) {const x = p.x - w / 2 + i * m, y = i % 2 ? top : top - notch; c.lineTo(x, y); c.lineTo(x + m, y);}
+    c.lineTo(p.x + w / 2, p.y); c.closePath();
+    const stone = c.createLinearGradient(p.x - w / 2, 0, p.x + w / 2, 0); stone.addColorStop(0, '#b4b2cc'); stone.addColorStop(.45, '#8d8bad'); stone.addColorStop(1, '#5c5a80'); c.fillStyle = stone; c.fill(); ink(c, line * 1.3); c.stroke();
+    c.save(); c.clip(); ink(c, line * .5); c.globalAlpha *= .4; c.beginPath();
+    for (let r = 1; r < 6; r++) {const y = p.y - r * h / 6; c.moveTo(p.x - w / 2, y); c.lineTo(p.x + w / 2, y); for (const x of r % 2 ? [-.46, .43] : [-.42, .47]) {c.moveTo(p.x + x * w, y); c.lineTo(p.x + x * w, y + h / 6);}}
+    c.stroke(); c.restore();
+    opening(); const dark = c.createLinearGradient(0, top, 0, p.y); dark.addColorStop(0, '#120c2a'); dark.addColorStop(1, '#4b3a78'); c.fillStyle = dark; c.fill(); ink(c, line * 1.6); c.stroke();
     c.restore();
-    return;
   }
-  ink(c, Math.max(2, P * .025)); c.fillStyle = '#c9a54a';
-  rr(c, p.x - w / 2 - 3, p.y - h - 6, w + 6, P * .06, 3); c.fill(); c.stroke();
-  for (let i = 0; i <= 4; i++) {
-    const bx = p.x - w / 2 + i * w / 4;
-    c.beginPath(); c.moveTo(bx, p.y - h); c.lineTo(bx, p.y - 2);
-    ink(c, Math.max(4, P * .05)); c.stroke(); c.strokeStyle = '#d9b75a'; c.lineWidth = Math.max(2, P * .025); c.stroke();
+  drawDot(c, open > .5 ? 'cheer' : 'scared', p.x, p.y - hop - P * .025, P * .47, {t, lift:hop, face:-1, who:'cell' + lay.boss});
+  if (fade <= 0) return;
+  c.save(); c.globalAlpha *= fade; opening(); c.save(); c.clip(); c.translate(0, -open * h * 1.15);
+  for (const [width, color] of [[P * .034, INK], [P * .018, '#ffd257']]) {
+    c.lineWidth = Math.max(1, width); c.strokeStyle = color; c.beginPath(); for (let i = -1.5; i <= 1.5; i++) {c.moveTo(p.x + i * aw * .5, top); c.lineTo(p.x + i * aw * .5, p.y);} for (const y of [.62, .14]) {c.moveTo(p.x - aw, p.y - h * y); c.lineTo(p.x + aw, p.y - h * y);} c.stroke();
   }
-  rr(c, p.x - w / 2 - 3, p.y - P * .06, w + 6, P * .055, 3); c.fillStyle = '#c9a54a'; c.fill(); ink(c, Math.max(2, P * .025)); c.stroke();
+  c.restore();
+  // The padlock drops off as the bars go up.
+  const fall = open * open * P * .3; c.globalAlpha *= Math.max(0, 1 - open * 1.6); c.translate(p.x, p.y - h * .17 + fall); c.rotate(open * 1.2);
+  ink(c, line * 2.2); c.beginPath(); c.arc(0, -P * .035, P * .026, Math.PI, 0); c.stroke(); rr(c, -P * .042, -P * .035, P * .084, P * .072, P * .014); c.fillStyle = '#f0b232'; c.fill(); ink(c, line); c.stroke(); c.fillStyle = INK; ell(c, 0, 0, P * .011, P * .013); c.fill();
   c.restore();
 }
 export function drawTorches(c, lay, t, inView, layers) {

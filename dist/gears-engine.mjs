@@ -89,9 +89,9 @@ export function ways(ride) {
 const turnsWord = n => plural(fraction(n), 'time');
 export function ask(ride) {
   const goal = 'floor <b>'+fraction(ride.goal)+'</b>';
-  if (ride.kind === 'turns') return 'The lamb wants '+goal+'. How many times should Leo turn the <b>'+ride.crank+'-tooth</b> gear?';
-  if (ride.kind === 'pair') return 'Leo will turn the crank <b>'+plural(ride.turns, 'time')+'</b>. Which two gears take the lamb to '+goal+'?';
-  return 'Leo turns the <b>'+ride.crank+'-tooth</b> gear <b>'+plural(ride.turns, 'time')+'</b>. Which gear takes the lamb to '+goal+'?';
+  if (ride.kind === 'turns') return 'Dot wants '+goal+'. How many times should Leo turn the <b>'+ride.crank+'-tooth</b> gear?';
+  if (ride.kind === 'pair') return 'Leo will turn the crank <b>'+plural(ride.turns, 'time')+'</b>. Which two gears take Dot to '+goal+'?';
+  return 'Leo turns the <b>'+ride.crank+'-tooth</b> gear <b>'+plural(ride.turns, 'time')+'</b>. Which gear takes Dot to '+goal+'?';
 }
 // What happened, one gear at a time.
 export function story(ride, values) {

@@ -1,6 +1,6 @@
 // The story of the Cloud Isles, told in moving pictures: how the Beacon went out, and how it was lit again. The map
 // shows the beginning, and the Storm Dragon's last wall leads into the ending.
-import {SHIP, clamp, lerp, makeArt, drawSky, drawTops, drawShip, drawFlame, drawBolt, lamb, tally, island} from './isles-art.mjs';
+import {SHIP, clamp, lerp, makeArt, drawSky, drawTops, drawShip, drawFlame, drawBolt, drawDot, tally, island} from './isles-art.mjs';
 import {drawHero} from './climb-hero.mjs';
 import {drawBeacon, drawBeams, drawDragon, drawCloudWall, makeWall, holder} from './dragon-art.mjs';
 import {ease, out} from './isles-kit.mjs';
@@ -29,7 +29,7 @@ const INTRO = [
       const strike = (S.u - 1) % 5; if (!S.quiet && S.u > 1 && strike < .4) drawBolt(c, x - 60 * S.k, -10, x, y - 150 * q, S.k, 1 - strike / .4, 3 + Math.floor(strike * 14));
       COLORS.forEach((n, i) => {const u = clamp((S.u - 1.3 - i * .3) / 1.5); if (!u) return; const a = holder(x, y, q, i), e = ease(u); drawFlame(c, lerp(a.x, FAR[i][0] * S.W, e), lerp(a.y, (FAR[i][1] + .22) * S.H, e) - Math.sin(Math.PI * u) * 60 * S.k, lerp(6.5 * q, 13 * S.k, e), S.t + i, n);});
     }},
-  {sky:'dawn', next:'Then what?', text:'So Leo, Tally the owl and the lamb climb aboard the royal airship. They’ll bring back all four flames.',
+  {sky:'dawn', next:'Then what?', text:'So Leo, Tally the owl and Dot the lamb climb aboard the royal airship. They’ll bring back all four flames.',
     draw(c, S, art) {
       sky(c, S, art, .94); S.isles ||= ['mill', 'locks', 'bay', 'vault'].map((kind, i) => island(kind, 11 + i * 7, art.sky.mist, S.dpr * .8));
       S.isles.forEach((img, i) => {const s = (S.wide ? .5 : .34) * S.k, x = FAR[i][0] * S.W, y = (FAR[i][1] + (S.wide ? .06 : .02)) * S.H + (S.quiet ? 0 : Math.sin(S.t + i * 2) * 4 * S.k); c.drawImage(img, x - 130 * s, y - 60 * s, 260 * s, 270 * s); drawFlame(c, x, y - 78 * s, 9 * S.k, S.t + i, COLORS[i]);});
@@ -69,7 +69,7 @@ const ENDING = [
       sky(c, S, art, 1.1); tops(c, S, art, .86, false); drawBeams(c, x, y - 118 * q, S.W * .7, S.t, .5);
       drawDragon(c, S.W * lerp(-.15, 1.15, clamp(u / 1.15)), S.H * (.5 - Math.sin(Math.PI * clamp(u / 1.15)) * .1), .74 * S.k, {t:S.t, quiet:S.quiet, mood:'happy', fly:true, tilt:-.06});
       drawBeacon(c, x, y, q, S.t, {lit:1, flames:COLORS}); tops(c, S, art, 1.12, false);
-      tally(c, S.W * (S.wide ? .19 : .13), floor - hop(1), h * .46, S.t, false, {quiet:S.quiet, happy:true}); drawHero(c, S.W * (S.wide ? .32 : .32), floor, h, {face:1, rank:3, airborne:false, time:S.t, quiet:S.quiet, still:true, move:'cheer', k:S.quiet ? .5 : S.t * .8 % 1, flash:0}); lamb(c, 'cheer', S.W * (S.wide ? .455 : .52), floor - hop(2), h * .5, {t:S.t, quiet:S.quiet, lift:hop(2)});
+      tally(c, S.W * (S.wide ? .19 : .13), floor - hop(1), h * .46, S.t, false, {quiet:S.quiet, happy:true}); drawHero(c, S.W * (S.wide ? .32 : .32), floor, h, {face:1, rank:3, airborne:false, time:S.t, quiet:S.quiet, still:true, move:'cheer', k:S.quiet ? .5 : S.t * .8 % 1, flash:0}); drawDot(c, 'cheer', S.W * (S.wide ? .455 : .52), floor - hop(2), h * .6, {t:S.t, quiet:S.quiet, lift:hop(2)});
     }}
 ];
 export const PAGES = {intro:INTRO, ending:ENDING, both:[...INTRO, ...ENDING]};

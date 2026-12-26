@@ -94,10 +94,10 @@ function draw() {
     leoFace = DIRS[f.state.dir][0] || leoFace;
   }
   const f = frames[index], k = f ? Math.max(0,(at - f.start)/durOf(f)) : 1;
-  const options = {gone,trail,leoFace, cageAt:!f && end.win ? duration : 0,failAt:!f && end.at};
+  const options = {gone,trail,leoFace, freedAt:!f && end.win ? duration : 0,failAt:!f && end.at};
   const look = roomPose(lay,f?.before || f?.state || state,f,k,at,options);
   drawRoom(c,v,lay,look,layer,torches,at);
-  const title = f ? f.order || f.type : end.win ? 'Lamb freed' : 'Wrong turn';
+  const title = f ? f.order || f.type : end.win ? 'Dot freed' : 'Wrong turn';
   el('action').value = title[0].toUpperCase()+title.slice(1)+' · '+at.toFixed(2)+' s';
   el('time').value = at;
 }

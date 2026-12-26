@@ -6,7 +6,7 @@ import {contact} from './climb-hero.mjs';
 import {cue, setGameSound} from './sound.mjs';
 
 // Royal Orders: a coding game. The player lines up order cards (step, turn, jump, swing, open, then Repeat, a spell and
-// If), presses Run, and Leo follows them across the castle floor to free the lamb. Each card lights up as it runs.
+// If), presses Run, and Leo follows them across the castle floor to rescue Dot. Each card lights up as it runs.
 // The Jester's Mix-up plays on the same board in "debug" mode: each room starts with the jester's buggy program.
 const ORDERS = {chapters:CHAPTERS, title:'Royal <span>Orders</span>', debug:false,
   keys:{chapter:'kh-royals-royal-orders-chapter-v1', best:'kh-royals-royal-orders-best-v1'}};
@@ -85,7 +85,7 @@ function store({chapters, keys}) {
 }
 
 // Small synthesized sounds.
-// Drawn sounds, with the arcade's recordings for Leo's jumps, swings, doors and bumps, the lamb's rescue and the
+// Drawn sounds, with the arcade's recordings for Leo's jumps, swings, doors and bumps, Dot's rescue and the
 // end of each room and chapter once they are ready.
 function createSound() {
   let on = true, audio = null;
@@ -145,7 +145,7 @@ const ease = k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
 
 // Sample a card at normalized time k. The review player uses this same function
 // to pause or scrub the animation without writing to a player's save.
-export function roomPose(lay, s, f, k, t, {leoFace = 1, gone = [], cageAt = 0, trail = [], failAt = null, quiet = false} = {}) {
+export function roomPose(lay, s, f, k, t, {leoFace = 1, gone = [], freedAt = 0, trail = [], failAt = null, quiet = false} = {}) {
   let x = s.x, y = s.y, angle = facingAngle(s.dir), hop = 0, squash = 0, flash = 0;
   const active = f?.type === 'act' && k < 1;
   if (active) {
@@ -192,11 +192,11 @@ export function roomPose(lay, s, f, k, t, {leoFace = 1, gone = [], cageAt = 0, t
   for (const key of s.open) doors[key] = 1;
   const fid = active && f.opened?.join(',');
   if (fid) doors[fid] = quiet ? Number(k >= .5) : ease(Math.min(1, k * 1.2));
-  const freed = cageAt ? Math.max(0,t - cageAt) : 0;
+  const freed = freedAt ? Math.max(0,t - freedAt) : 0;
   const pose = active ? {order:f.order, fail:f.fail, distance:ease(k), k}
     : freed > 0 && freed < 1.1 && !quiet ? {order:'cheer', k:freed / 1.1} : {};
-  return {quiet, leo:{x, y, angle, face, hop, squash, flash, tint:'#ff5d6c', ...pose}, monsters, doors, cage:Math.min(1, freed / .5), freed,
-    trail, fail:failAt, arrow:cageAt ? 0 : 1};
+  return {quiet, leo:{x, y, angle, face, hop, squash, flash, tint:'#ff5d6c', ...pose}, monsters, doors, cell:Math.min(1, freed / .5), freed,
+    trail, fail:failAt, arrow:freedAt ? 0 : 1};
 }
 
 export function launchQuest(container, quest, callbacks) {return launchOrders(container, quest, callbacks, ORDERS);}
@@ -208,7 +208,7 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
   // The program: the main orders, the spell, the cursor (which list and where in it the next card goes) and any open picker.
   let main = [], spell = [], uid = 0, cursor = {ref:'main', index:0}, popover = null, clearArmed = 0;
   // The board: which hall is shown, the settled state, and the run being played.
-  let hall = 0, shown = null, play = null, passed = [], trail = [], failAt = null, badId = null, gone = [], cageAt = 0, leoFace = 1;
+  let hall = 0, shown = null, play = null, passed = [], trail = [], failAt = null, badId = null, gone = [], freedAt = 0, leoFace = 1;
   let overlay = '', exitCallback = null, modeBeforeExit = '', started = false, finished = false, disposed = false, newBest = false, touched = false;
   let W = 960, H = 540, dpr = 1, lastFrame = 0, frameId = 0, layer = null, layerKey = '', torches = [], fast = false;
   try {fast = localStorage.getItem(SPEED_KEY) === 'fast';} catch {}
@@ -428,7 +428,7 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
     const node = nodeById(id);
     if (!node || busy()) return;
     node.n = n; popover = null; sound.click();
-    say(n ? 'Repeat '+n+' times.' : 'Repeat until the lamb is free.');
+    say(n ? 'Repeat '+n+' times.' : 'Repeat until Dot is free.');
     edited();
   }
   function setCond(id, cond) {
@@ -445,7 +445,7 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
       const isIf = n.t === 'if';
       let head = '<button type="button" class="ro-card ro-c-'+n.t+bad+'" data-node="'+n.id+'" aria-label="'+(isIf ? 'If block' : 'Repeat block')+'">'+icon(n.t)+'<span>'+(isIf ? 'If' : 'Repeat')+'</span></button>';
       if (isIf) head += '<button type="button" class="ro-chip" data-cond="'+n.id+'" aria-label="Checks for '+aWord(n.cond)+' ahead. Change it" aria-expanded="'+(popover?.id === n.id)+'">'+icon(n.cond)+'<span>'+COND_WORD[n.cond]+' ahead</span></button>';
-      else head += '<button type="button" class="ro-chip" data-times="'+n.id+'" aria-label="'+(n.n ? 'Repeats '+n.n+' times' : 'Repeats until the lamb is free')+'. Change it" aria-expanded="'+(popover?.id === n.id)+'">'+countText(n)+'</button>';
+      else head += '<button type="button" class="ro-chip" data-times="'+n.id+'" aria-label="'+(n.n ? 'Repeats '+n.n+' times' : 'Repeats until Dot is free')+'. Change it" aria-expanded="'+(popover?.id === n.id)+'">'+countText(n)+'</button>';
       let pop = '';
       if (popover?.id === n.id) {
         pop = '<div class="ro-pop" role="group" aria-label="'+(isIf ? 'What to check for' : 'How many times')+'">'+(isIf
@@ -482,7 +482,7 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
       '<span class="ro-used" aria-label="'+usedMain+' of '+r.slots+' cards used">'+meter(usedMain, r.slots)+'</span>'+
       (debug ? '<span class="ro-changes" aria-label="'+plural(changesNow(), 'change')+' made">Changes <b>'+changesNow()+'</b></span>'+
         '<span class="ro-par" title="Fix it with this many changes or fewer for a crown" aria-label="Crown for '+plural(r.fixes, 'change')+' or fewer">'+icon('crown')+'<b>'+r.fixes+'</b></span>'
-        : '<span class="ro-par" title="Free the lamb with this many cards or fewer for a crown">'+icon('crown')+'<b>'+r.par+'</b></span>')+'</div>'+renderList(main, 'main')+'</div>';
+        : '<span class="ro-par" title="Rescue Dot with this many cards or fewer for a crown">'+icon('crown')+'<b>'+r.par+'</b></span>')+'</div>'+renderList(main, 'main')+'</div>';
     if (r.cards.includes('cast')) {
       html += '<div class="ro-row ro-spell'+(treeOf(cursor.ref) === 'spell' ? ' ro-row-on' : '')+'" data-spell-row><div class="ro-row-head"><button type="button" class="ro-row-name" data-start="spell">'+icon('cast')+'Spell</button>'+
         '<span class="ro-used" aria-label="'+usedSpell+' of '+r.spellSlots+' spell cards used">'+meter(usedSpell, r.spellSlots)+'</span></div>'+renderList(spell, 'spell')+'</div>';
@@ -499,7 +499,7 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
   // ---------- The board ----------
   function resetBoard(h = hall) {
     hall = h; play = null; shown = freshState(lay()); trail = [[shown.x, shown.y]]; failAt = null; badId = null;
-    gone = lay().monsters.map(() => 0); cageAt = 0; leoFace = DIRS[shown.dir][0] < 0 ? -1 : 1;
+    gone = lay().monsters.map(() => 0); freedAt = 0; leoFace = DIRS[shown.dir][0] < 0 ? -1 : 1;
     markRun(null); syncHalls(); syncTools();
     if (program.querySelector('.ro-bad')) renderProgram(true);
   }
@@ -575,11 +575,11 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
     const res = play.res, r = room(), now = performance.now() / 1000;
     if (res.end.win) {
       passed[hall] = true; syncHalls();
-      cageAt = now; sound.free();
+      freedAt = now; sound.free();
       const p = feet(view(), lay().goal.x, lay().goal.y);
       burst(p.x, p.y - view().T * .5, ['#ffd044', '#fff4c2', '#7cf0a8'], 24, true);
       const more = play.hi < play.halls.length - 1;
-      say(more ? 'Hall '+(hall + 1)+': the lamb is free! Now hall '+(hall + 2)+'…' : 'The lamb is free!', 'right');
+      say(more ? 'Hall '+(hall + 1)+': Dot is free! Now hall '+(hall + 2)+'…' : 'Dot is free!', 'right');
       play.wait = more ? 1.3 : 1.5; play.after = more ? 'hall' : play.once && r.lays.length > 1 ? 'onehall' : 'solved';
       markRun(null);
       return;
@@ -606,11 +606,11 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
       case 'land': return 'Leo can’t jump there: '+(end.what === 'monster' ? 'the '+name+' is on the other side.' : end.what === 'pit' ? 'there’s another pit on the other side.' : 'there’s a wall on the other side.');
       case 'air': return 'Leo swung at nothing! Swing only when a monster is right in front of him.';
       case 'nodoor': return 'There’s no door in front of Leo to open.';
-      case 'tired': return 'Leo is going round and round! Your Repeat never gets him to the lamb.';
+      case 'tired': return 'Leo is going round and round! Your Repeat never gets him to Dot.';
       default: {
         let casts = false;
         walk(main, n => {if (n.t === 'cast') casts = true;});
-        return casts && !spell.length ? 'Your spell is empty, so Cast does nothing yet. Fill in the Spell row.' : 'Leo ran out of orders before he reached the lamb. Add more cards.';
+        return casts && !spell.length ? 'Your spell is empty, so Cast does nothing yet. Fill in the Spell row.' : 'Leo ran out of orders before he reached Dot. Add more cards.';
       }
     }
   }
@@ -620,7 +620,7 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
       case 'pit': return 'Tip: walk right up to the edge of the pit, then Jump.';
       case 'monster': return 'Tip: Swing while the monster is right in front of Leo, then Step.';
       case 'door': return 'Tip: walk up to the door, Open it, then Step through.';
-      case 'tired': return 'Tip: make sure each turn of your Repeat moves Leo closer to the lamb.';
+      case 'tired': return 'Tip: make sure each turn of your Repeat moves Leo closer to Dot.';
       case 'short': if (r.cards.includes('repeat')) return 'Tip: check the numbers on your Repeat blocks.'; break;
       case 'wall': if (r.cards.includes('left')) return 'Tip: watch Leo’s gold arrow. Turns are from Leo’s side, as if you were walking in his boots.'; break;
     }
@@ -673,7 +673,7 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
   }
   function beginRoom(extra = '') {
     const r = room();
-    say(extra + r.intro + (r.lays.length > 1 ? ' Your orders must free the lamb in all '+r.lays.length+' halls.' : ''));
+    say(extra + r.intro + (r.lays.length > 1 ? ' Your orders must rescue Dot in all '+r.lays.length+' halls.' : ''));
   }
   function showAnswer() {
     if (busy()) return;
@@ -743,7 +743,7 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
       (chapter === 1 ? line(['repeat'], '<strong>Repeat</strong> plays the cards inside it again and again.') : '')+
       (chapter === 2 ? line(['cast'], 'Write moves in the <strong>Spell</strong> row once. Each <strong>Cast</strong> card plays the whole spell.') : '')+
       (chapter === 3 ? line(['if'], '<strong>If</strong> checks the square in front of Leo, then runs “do” or “otherwise”. The halls change, so one plan must fit them all.') : '')+
-      '<li><span class="ro-rule-cards"><b class="ro-mini ro-c-crown">'+icon('crown')+'</b></span><span>Free the lamb using the crown number of cards or fewer to earn a crown and 10 XP.</span></li></ul>';
+      '<li><span class="ro-rule-cards"><b class="ro-mini ro-c-crown">'+icon('crown')+'</b></span><span>Rescue Dot using the crown number of cards or fewer to earn a crown and 10 XP.</span></li></ul>';
   }
   function changeOverlay(mode, focusSelector) {
     overlay = mode;
@@ -754,12 +754,12 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
     const crowns = results.filter(r => r === 'crown').length;
     if (mode === 'intro') {
       title = debug ? 'Fix the jester’s tricks!' : 'Give Leo his orders!';
-      body = '<p>'+chapterCfg().blurb+(debug ? ' Free the lamb in every room.' : ' The lamb is locked in a cage at the end of each room.')+'</p>'+rules()+picker();
+      body = '<p>'+chapterCfg().blurb+(debug ? ' Rescue Dot in every room.' : ' Dot is locked in a tower room at the end of each hall.')+'</p>'+rules()+picker();
       if (debug) symbol = 'jester';
       actions = '<button class="button gold" data-action="start">'+icon('run')+' Start</button>';
     } else if (mode === 'room') {
       const r = room(), s = lastSolve, last = roomIndex === ROOMS - 1;
-      title = debug ? 'Trick fixed!' : 'Lamb freed!';
+      title = debug ? 'Trick fixed!' : 'Dot is free!';
       const used = debug ? s.made : s.cards, par = debug ? r.fixes : r.par;
       body = '<div class="ro-final"><small>'+(debug ? 'Changes made' : 'Cards used')+'</small><b>'+used+'</b>'+(s.crown ? '<em>Crown!</em>' : '<span>Crown at '+par+' or fewer</span>')+'</div>'+
         '<p>'+(s.crown ? (used < par ? 'Even fewer than the crown number. Brilliant! +10 XP' : debug ? 'Just the jester’s '+(par === 1 ? 'trick' : 'tricks')+', fixed. +10 XP' : 'That’s the crown number! +10 XP')
@@ -770,7 +770,7 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
       title = chapterCfg().name+' done!';
       const best = keep.bestScores()[chapter];
       body = '<div class="ro-final"><small>Crowns</small><b>'+crowns+' / '+ROOMS+'</b>'+(newBest ? '<em>New best!</em>' : best !== null ? '<span>Best '+best+' / '+ROOMS+'</span>' : '')+'</div>'+
-        '<p>Every lamb is safe. '+crowns * 10+' XP</p>';
+        '<p>Dot is safe and sound. '+crowns * 10+' XP</p>';
       const nextName = chapter === CH.length - 1 ? 'Play again' : 'Go to '+CH[chapter + 1].name;
       actions = '<button class="button gold" data-action="advance">'+nextName+'</button><button class="ro-secondary" data-action="exit">Game library</button>';
     } else if (mode === 'exit') {
@@ -834,7 +834,7 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
       case 'again':
         changeOverlay('');
         if (debug) {loadBug(); edited(); say('The jester’s cards are back. Can you fix them with '+plural(room().fixes, 'change')+' or fewer?');}
-        else say('Can you free the lamb with '+room().par+' cards or fewer? '+crownHint(room()));
+        else say('Can you rescue Dot with '+room().par+' cards or fewer? '+crownHint(room()));
         resetBoard(0); break;
       case 'advance': {const n = chapter === CH.length - 1 ? chapter : chapter + 1; keep.rememberChapter(n); newRun(n); changeOverlay('intro'); break;}
       case 'speed': fast = !fast; try {localStorage.setItem(SPEED_KEY, fast ? 'fast' : 'slow');} catch {} showSpeed(); break;
@@ -929,7 +929,7 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
   function look(t) {
     const k = play && !play.paused && !play.over ? play.k : 1;
     return roomPose(lay(), shown, frame(), k, t, {
-      leoFace, gone, cageAt, quiet:reducedMotion.matches, trail:play ? trail : [], failAt:play?.over ? failAt : null
+      leoFace, gone, freedAt, quiet:reducedMotion.matches, trail:play ? trail : [], failAt:play?.over ? failAt : null
     });
   }
   function draw(now) {

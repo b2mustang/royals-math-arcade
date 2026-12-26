@@ -1,13 +1,13 @@
 // Leo's Letter Run drawings: Leo with his mailbag, the Great Blot and his blotlings, the ink that follows, key caps,
-// envelopes and everything that stands along the five routes. Drawn in code; Leo, the lamb, the farm animals, the
+// envelopes and everything that stands along the five routes. Drawn in code; Leo, Dot, the farm animals, the
 // neighbors and the skies behind use the arcade's paintings once they load.
-import {TAU, INK, clamp, lerp, surface, seeded, ell, paint, poly, line, vertical, rr, star, tally, lamb, wrap} from './isles-art.mjs';
+import {TAU, INK, clamp, lerp, surface, seeded, ell, paint, poly, line, vertical, rr, star, tally, drawDot, wrap} from './isles-art.mjs';
 import {text, glow} from './city-art.mjs';
 import {drawHero} from './climb-hero.mjs';
 import {loadPainting, painting} from './painted-art.mjs';
 import {keyFor} from './keys-engine.mjs';
 
-export {TAU, INK, clamp, lerp, surface, seeded, ell, paint, poly, line, vertical, rr, star, tally, lamb, wrap, text, glow, painting, loadPainting};
+export {TAU, INK, clamp, lerp, surface, seeded, ell, paint, poly, line, vertical, rr, star, tally, drawDot, wrap, text, glow, painting, loadPainting};
 export const FINGER = {lp:'#c8a4ff', rp:'#c8a4ff', lr:'#71dbff', rr:'#71dbff', lm:'#81e6af', rm:'#81e6af', li:'#ffb36b', ri:'#ffb36b', th:'#aab6cc'};
 export const fingerColor = char => FINGER[keyFor(char)?.finger] || '#aab6cc';
 export const ROUND = 'ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif';
@@ -51,10 +51,10 @@ export function leo(c, x, y, h, {t = 0, quiet = false, run = 0, phase = 0, move 
   if (!drawHero(c, 0, 0, h, {face:1, rank:3, airborne:true, time:t, quiet, move, k, run, phase, mood, still:quiet, carry:bag ? (g, p) => satchel(g, -9, 27, 62, -p.lean * .7 + (quiet ? 0 : Math.sin(phase * 2 - .8) * .1 * run)) : null})) {ell(c, 0, -h * .72, h * .2, h * .2); paint(c, '#e9a24a', 2); rr(c, -h * .16, -h * .52, h * .32, h * .5, h * .08); paint(c, '#b52a45', 2);}
   c.restore();
 }
-// The lamb comes along on most routes. act is Leo's pose now, so it cheers and worries with him.
+// Dot comes along on most routes. act is Leo's pose now, so Dot cheers and worries with him.
 export function friend(c, act, x, y, h, {t = 0, quiet = false, run = 0, phase = 0} = {}) {
   const lift = act.move === 'cheer' && !quiet ? Math.abs(Math.sin(t * 7.5)) * h * .2 : 0;
-  ell(c, x, y, h * .4 * (1 - lift / h), h * .08); c.fillStyle = 'rgba(16,14,40,.28)'; c.fill(); lamb(c, act.move === 'hurt' ? 'scared' : act.move === 'cheer' ? 'cheer' : 'stand', x, y - lift, h, {t, quiet, run, phase, lift, face:1});
+  ell(c, x, y, h * .4 * (1 - lift / h), h * .08); c.fillStyle = 'rgba(16,14,40,.28)'; c.fill(); drawDot(c, act.move === 'hurt' || act.scared ? 'scared' : act.move === 'cheer' ? 'cheer' : 'stand', x, y - lift, h, {t, quiet, run, phase, lift, face:1});
 }
 // The royal mailbag, with a letter or two sticking out.
 export function satchel(c, x, y, s, a = 0) {

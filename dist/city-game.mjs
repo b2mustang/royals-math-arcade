@@ -1,4 +1,4 @@
-// The Sleeping City: Leo, Tally and the lamb wake a golden city that has slept under the sand for a thousand years,
+// The Sleeping City: Leo, Tally and Dot wake a golden city that has slept under the sand for a thousand years,
 // played inside the quest shell. Each district is its own game about one kind of math, chosen from a map: the Scarab
 // Falls are missing numbers, Lantern Lanes are factors, multiples and primes, the Gear Tower is ratios, and Toymaker's
 // Row is patterns and rules. The Great Heart mixes all four, with the most of whatever this player missed most.
@@ -57,7 +57,7 @@ const DISTRICTS = [
       rule([mini('#ffd044', 'lamp')], 'Tap a lamp and Leo walks over and lights it.'),
       rule([mini('#cbbcff', 'sleep')], 'Bump into a sentry and you’ll be walked back to the gate. In Calm, they only step when you do.')]},
   {name:'The Gear Tower', skill:'Ratios', grades:'5–7', levelWord:'Floor', winTitle:'Going up!',
-    blurb:'The lamb wants to ring the tower bells. Pick the gears that take the lift to just the right floor.',
+    blurb:'Dot wants to ring the tower bells. Pick the gears that take the lift to just the right floor.',
     chapterDone:'The bells are ringing, and the ruby winding key is yours.',
     crownRule:'Stop at the right floor on all five rides to earn a crown and 10 XP.',
     make:rng => LANDINGS.map((landing, index) => ({name:landing.name, intro:landing.intro, landing, index, rng, mount:on(2, mountGears)})),

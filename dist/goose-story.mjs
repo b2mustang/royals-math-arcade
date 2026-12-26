@@ -1,6 +1,6 @@
 // The story of the Great Goose Chase, told in moving pictures: an empty pen and a trail of paw prints, and what the fox
 // was really up to. The map shows the beginning, and the last dash of the chase leads into the ending.
-import {TAU, INK, clamp, lerp, ell, paint, line, vertical, rr, poly, text, glow, makeFarm, drawFarm, driftLeaves, drawParty, feather, lamb, tally, fox, pawprint, goose, gosling, egg, nest, clue, CLUES, acorns, barn, stall, bunting, basket, autumnTree, folk, loadFolk} from './goose-art.mjs';
+import {TAU, INK, clamp, lerp, ell, paint, line, vertical, rr, poly, text, glow, makeFarm, drawFarm, driftLeaves, drawParty, feather, drawDot, tally, fox, pawprint, goose, gosling, egg, nest, clue, CLUES, acorns, barn, stall, bunting, basket, autumnTree, folk, loadFolk} from './goose-art.mjs';
 import {leo} from './letter-art.mjs';
 import {ease, out} from './isles-kit.mjs';
 import {playStory} from './story-player.mjs';
@@ -77,7 +77,7 @@ const ENDING = [
   {sky:'noon', next:'Keep up, Mama Leo!', text:'They have made up their minds. Leo is their mother! They follow him everywhere, all the way through the Harvest Fair.', sounds:[[.2, 'fanfare']],
     draw(c, S, art) {
       const {W, H, k} = S, go = S.quiet ? 0 : S.t, y = H * .93; land(c, S, art, .52, {scroll:go * 60 * k}); const span = W + 380 * k, names = ['farmer-bramble', 'gardener-ivy', 'old-tom', 'goatherd-nell'], sw = size(S, 134, 92), sh = size(S, 150, 122); for (let i = 0; i < 4; i++) {const x = (((i * span / 4 - go * 60 * k) % span) + span) % span - 120 * k, h = sh; stall(c, x, H * .74, sw, h, [['#e2574c', '#fff4da'], ['#ffb43a', '#fff4da'], ['#3f8fe0', '#fff4da'], ['#7ab84e', '#fff4da']][i], {goods() {neighbor(c, S, names[i], x, H * .74 - h * .3, h * .5, i, true); basket(c, 10, x + sw * .34, H * .74 - h * .3, h * .17, {tag:false});}});}
-      for (let i = 0; i < 3; i++) bunting(c, i * W / 3, H * .1, (i + 1) * W / 3, H * .1, k, S.t, S.quiet, 24); const run = S.quiet ? 0 : .7, lx = W * (S.wide ? .74 : .78), h = size(S, 158, 108); lamb(c, 'stand', lx + h * .62, y, h * .5, {...rest(S), run, phase:S.t * 7, face:1}); leo(c, lx, y, h, {...rest(S), run, phase:S.t * 7, bag:false, mood:{feel:'proud', much:1}}); tally(c, lx + h * .45, y - h * 1.06 + (S.quiet ? 0 : Math.sin(S.t * 2) * 5 * k), h * .4, S.t, false, {quiet:S.quiet, fly:true, happy:true, face:-1});
+      for (let i = 0; i < 3; i++) bunting(c, i * W / 3, H * .1, (i + 1) * W / 3, H * .1, k, S.t, S.quiet, 24); const run = S.quiet ? 0 : .7, lx = W * (S.wide ? .74 : .78), h = size(S, 158, 108); drawDot(c, 'stand', lx + h * .62, y, h * .6, {...rest(S), run, phase:S.t * 7, face:1}); leo(c, lx, y, h, {...rest(S), run, phase:S.t * 7, bag:false, mood:{feel:'proud', much:1}}); tally(c, lx + h * .45, y - h * 1.06 + (S.quiet ? 0 : Math.sin(S.t * 2) * 5 * k), h * .4, S.t, false, {quiet:S.quiet, fly:true, happy:true, face:-1});
       for (let i = 0; i < 5; i++) gosling(c, lx - h * .62 - i * size(S, 68, 41), y + (i % 2) * 4 * k, size(S, 64, 43), {...rest(S), run:S.quiet ? 0 : 1, phase:S.t * 13 + i * 1.3, happy:i % 2 === 0});
     }},
   {sky:'gold', next:'The end', text:'Fennel gets a medal for being the kindest fox in the kingdom. And next time he needs something, he only has to ask!', sounds:[[.3, 'victory']],

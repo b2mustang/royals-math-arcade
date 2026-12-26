@@ -2,11 +2,11 @@
 // sign stones, and a door opens when the stones in its frame come to its number, worked out in the right order.
 export {coach, passed, bounced, landed} from './wind-engine.mjs';
 
-export const STEPS = 6, W = 9, H = 7, LEO = 0, LAMB = 1, OWL = 2, HEROES = ['Leo', 'The lamb', 'Tally'], PENALTY = 5;
+export const STEPS = 6, W = 9, H = 7, LEO = 0, DOT = 1, OWL = 2, HEROES = ['Leo', 'Dot', 'Tally'], PENALTY = 5;
 // Rooms are nine tiles by seven, with the door on the right. A phone turns them so the door is at the top.
-//   #  wall               o  pit: only Tally flies over     g  low gap: only the lamb fits
+//   #  wall               o  pit: only Tally flies over     g  low gap: only Dot fits
 //   H  heavy plate (Leo)  h  gate open while Leo is on it   p  light plate (anyone)   q  its gate
-//   L  lever (Leo)        b  bridge the lever lowers        d  inner door             A B C  where Leo, the lamb and Tally start
+//   L  lever (Leo)        b  bridge the lever lowers        d  inner door             A B C  where Leo, Dot and Tally start
 //   1 to 6  places for stones
 // `needs` lists which places can hold the stones the door needs, with the fewest steps that fetches them all.
 // docs/cloud-isles/check-rune.mjs works every one out again.
@@ -49,7 +49,7 @@ export function canEnter(room, s, hero, tile) {
     case '#': return false;
     case 'o': return hero === OWL;
     case 'b': return hero === OWL || s.lever;
-    case 'g': return hero === LAMB;
+    case 'g': return hero === DOT;
     case 'h': return s.at[LEO] === room.heavy;
     case 'q': return s.at.includes(room.light);
     case 'd': return s.inner;
@@ -76,11 +76,11 @@ export function reach(room, s, hero) {
 }
 // Why can't this hero get there? Says who can, or what to look for.
 export function blocked(room, s, hero, tile) {
-  const who = [LEO, LAMB, OWL].filter(h => h !== hero && route(room, s, h, tile)), kind = room.tiles[tile];
+  const who = [LEO, DOT, OWL].filter(h => h !== hero && route(room, s, h, tile)), kind = room.tiles[tile];
   if (who.length) return HEROES[hero]+' can’t get there, but '+who.map(h => HEROES[h].replace('The', 'the')).join(' or ')+' can.';
   if (kind === 'h') return 'That gate opens while Leo stands on the big plate.';
   if (kind === 'q') return 'That gate opens while someone stands on the round plate.';
-  if (kind === 'g') return 'Only the lamb can fit through a low gap.';
+  if (kind === 'g') return 'Only Dot can fit through a low gap.';
   if (kind === 'o') return 'Only Tally can fly over a pit.';
   if (kind === 'd') return 'This door needs its stones first.';
   if (kind === 'b') return 'The bridge is up. Leo can pull the lever.';
@@ -107,7 +107,7 @@ export function solve(room, s, goals, first = []) {
     const at = [a, b, c];
     for (let hero = 0; hero < 3; hero++) for (const t of next[at[hero]]) {
       const kind = type[t];
-      if (kind === 'o' && hero !== OWL || kind === 'g' && hero !== LAMB || kind === 'b' && hero !== OWL && !l || kind === 'h' && a !== heavy || kind === 'q' && a !== light && b !== light && c !== light || kind === 'd' && !s.inner && (m & key) !== key) continue;
+      if (kind === 'o' && hero !== OWL || kind === 'g' && hero !== DOT || kind === 'b' && hero !== OWL && !l || kind === 'h' && a !== heavy || kind === 'q' && a !== light && b !== light && c !== light || kind === 'd' && !s.inner && (m & key) !== key) continue;
       const to = pack(hero === 0 ? t : a, hero === 1 ? t : b, hero === 2 ? t : c, l || (hero === LEO && kind === 'L') ? 1 : 0, m | bit[t]);
       if (from[to] < 0) {from[to] = q; queue[tail++] = to;}
     }

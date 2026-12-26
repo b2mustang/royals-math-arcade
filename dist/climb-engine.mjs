@@ -1,6 +1,6 @@
 // Castle Climb rules. Leo beats any monster whose number is lower than his power, and its number is added to his.
 // Swords add to his power and potions multiply it. Each tower is a long climb of platforms and stairs that ends
-// with a boss guarding a caged lamb. Towers are built by playing a winning order forward along the stairs, then
+// with a boss guarding the room where Dot is locked in. Towers are built by playing a winning order forward along the stairs, then
 // spread over a bigger map with landings, side paths, treasure chests, upgrades and a trader who sells upgrades.
 export const TOWERS = 5;
 // Per tower: platforms, swords, doubling and tripling potions, and big "gate" monsters. `small` is the size of the

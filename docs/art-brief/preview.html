@@ -48,7 +48,7 @@ select{background:#101729;color:#f7f8ff;padding:9px;border-radius:9px;border:1px
 <iframe hidden title="Arcade playtest"></iframe>
 <script type="module">
 import {makeTower, CASTLES, TOWERS, START} from './climb-engine.mjs';
-import {drawOccupant, drawCage, drawVines, monsterSize, paintBackdrop, dropBackdrop,
+import {drawOccupant, drawCell, drawVines, monsterSize, paintBackdrop, dropBackdrop,
   drawTorches, drawBehind, drawAmbient, layout, H, preload} from './climb-art.mjs';
 import {loadPainting} from './painted-art.mjs';
 import {prepareSprites, spritePath} from './climb-sprites.mjs';
@@ -115,14 +115,14 @@ function previewCastle() {
     c.drawImage(current.map,0,0,W,H);
     drawTorches(c,lay,t,null,current);
     drawOccupant(c,lay,boss,t,{quiet:!motion.checked});
-    drawCage(c,lay,t,0,false);
+    drawCell(c,lay,t,0,false);
     drawAmbient(c,lay,castle,t);
   };
   view.setAttribute('aria-label', CASTLES[castle].name + ' boss platform');
   cards.set(view, render);
   if (visible.has(view)) visible.set(view, render);
   render(0);
-  Promise.all([current.ready,preload(),loadPainting(spritePath(boss)),loadPainting('climb/props/cage.png')])
+  Promise.all([current.ready,preload(),loadPainting(spritePath(boss))])
     .then(() => { if (layers === current) render(motion.checked ? performance.now()/1000 : 0); });
 }
 CASTLES.forEach((castle,i) => select.add(new Option((i + 1) + ' · ' + castle.name, i)));
@@ -171,7 +171,7 @@ function animateCard(item, link) {
     const open = progress * progress * (3 - 2 * progress);
     ctx.clearRect(0,0,320,320);
     if (n === 43) drawVines(ctx, lay, id, t, open * .85);
-    else if (n === 47) drawCage(ctx, lay, t, open, open > .9);
+    else if (n === 47) drawCell(ctx, lay, t, open, open > .9);
     else drawOccupant(ctx, lay, room, t, {open, pressed:open > .5, ice:n === 46 ? 1 - open : 0});
   });
   link.append(canvas);

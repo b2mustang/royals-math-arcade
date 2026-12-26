@@ -91,10 +91,10 @@ Each chapter is built around one virtue. The virtues come from the character tra
 
 ### Chapter 1: The Farm Below the Heights (compassion)
 
-1. **Dawn at Meadowbrook Farm.** Leo stretches his paws on the home row (a key-steps warm-up). He feeds the lambs: type `alfalfa`.
+1. **Dawn at Meadowbrook Farm.** Leo stretches his paws on the home row (a key-steps warm-up). He brings his friends Clover, Sunny, Plum and little Dot their breakfast: type `alfalfa`.
 2. **Knights on the road.** A column of knights marches past with blue-and-gold banners. Leo waves his little flag: type `flag`. Sir Barnabas waves back. Leo whispers, "Someday I'll be a knight."
-3. **The storm.** Clouds roll in, lightning flashes and the lambs scatter. Leo races after each one: type `dash` for each lamb, then `all` once they're gathered.
-4. **The ravine.** One lamb is stuck on a crumbling ledge. Leo inches out, one key step at a time (`f j d k s l a ;`), grabs the lamb and carries it to safety: type `glad`.
+3. **The storm.** Clouds roll in, lightning flashes and his friends run for cover the wrong way. Leo races after each one: type `dash` for each friend, then `all` once they're together.
+4. **The ravine.** Dot is stuck on a crumbling ledge. Leo inches out, one key step at a time (`f j d k s l a ;`), and carries Dot to safety: type `glad`.
 5. **The scroll.** Sir Barnabas saw the rescue from the road. He kneels and offers Leo a scroll that invites him to Kingdom Heights as a page. Leo must ask his parents: type `ask`.
 6. **Sunset.** His parents say yes. Leo looks up at the castle glowing on the mountain. "Tomorrow, the climb begins."
 
@@ -182,6 +182,7 @@ Every beat of Chapter 1 has a short animated clip in place of its drawn scene. T
 - When the line is finished, the clip plays to its end before the next beat starts. A pause beat (press the space bar) plays its clip on its own while the narration is read.
 - The clip fills the stage. Rain, lightning flashes, word pops, sounds and the keyboard guide still draw on top. Effects tied to a spot in the world (sparkles, hearts, dust) don't, because the game can't tell where a character is in the video.
 - A clip carries its own light. Only light that follows typing (`light:[from, to]`, the sunrise in beat 1) is laid over it.
+- **Out of date since 26 December 2026.** `ch1-intro-4` and `ch1-b01` to `ch1-b18` show lambs on four legs, so the game draws those scenes live until they are filmed again with Dot and friends. [The lore guide](../lore/LORE.md#films-to-make-again) has the list. The notes below about lambs describe how those old films were made.
 - **Opening film.** A chapter can list `film:[...]` clips that play in real time, one after another, right after the chapter title (the title shows over the film's first picture). The prompt line says "Press space to skip"; space or Enter skips to the first beat, and Esc pauses the film like a beat. A film clip still loading holds on its first frame, and one that fails to load ends the film. Chapter 1's film is 18 seconds: Leo's paws land on the rug by his bed, his paw grabs his neckerchief off a hanger in the wardrobe (a close-up), runs downstairs past Mom and Dad in the kitchen, and steps out the front door to his lambs. Its last shot has the night light beat 1 starts in, so the film runs straight into the sunrise.
 - A character's speech bubble moves to the screen edge on that character's side, and bubbles on one side stack. If the clip puts a character on the other side, the beat says so with `speakers:{leo:'right'}`.
 - If a clip is missing or hasn't loaded yet, the beat shows its drawn scene, so the game always works without clips.

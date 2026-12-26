@@ -64,11 +64,11 @@ export const lanternSum = lit => lit.reduce((s, on, i) => s + (on ? 2 ** (lit.le
 export const shift = (word, k) => [...word].map(ch => ABC.includes(ch) ? ABC[(ABC.indexOf(ch) + k + 26) % 26] : ch).join('');
 const WORDS = {
   3:['LEO', 'OWL', 'KEY', 'MAP', 'SUN', 'HAT', 'CUP', 'FOX'],
-  4:['LAMB', 'KING', 'GOLD', 'GATE', 'MOAT', 'FLAG', 'BELL', 'HERO', 'RUBY', 'HORN', 'BOAT', 'CAKE'],
+  4:['PAGE', 'KING', 'GOLD', 'GATE', 'MOAT', 'FLAG', 'BELL', 'HERO', 'RUBY', 'HORN', 'BOAT', 'CAKE'],
   5:['CROWN', 'SWORD', 'TOWER', 'QUEEN', 'ROYAL', 'BRAVE', 'TALLY', 'ARMOR', 'HORSE', 'MAGIC', 'FEAST', 'JEWEL'],
   6:['CASTLE', 'KNIGHT', 'SHIELD', 'DRAGON', 'BANNER', 'TURRET', 'GOBLIN', 'PALACE']
 };
-const MESSAGES = ['SAVE THE LAMB', 'OPEN THE GATE', 'RING THE BELL', 'FIND THE KEY', 'GUARD THE MOAT', 'RAISE THE FLAG', 'FEED THE OWL', 'LEO IS BRAVE'];
+const MESSAGES = ['DOT HAS A PLAN', 'OPEN THE GATE', 'RING THE BELL', 'FIND THE KEY', 'GUARD THE MOAT', 'RAISE THE FLAG', 'FEED THE OWL', 'LEO IS BRAVE'];
 
 // ---------- The spy's grid ----------
 // Data squares plus a check column and a check row, so every row and every column has an even number of gold squares.

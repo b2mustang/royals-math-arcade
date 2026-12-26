@@ -1,4 +1,4 @@
-// The Rune Vault: move Leo, the lamb and Tally around a temple room to fetch number and sign stones, then set them in
+// The Rune Vault: move Leo, Dot and Tally around a temple room to fetch number and sign stones, then set them in
 // the door's frame. The door works the sum out one part at a time, in the right order, and opens for its own number.
 import {W as COLS, H as ROWS, LEO, HEROES, PENALTY, CHAMBERS, makeRoom, patience, beside, canEnter, route, reach, step as walk, solve, blocked, work, fill, opens, isSign, answer, tip, wrong, write, say, spoken, reason} from './rune-engine.mjs';
 import {FLAMES, clamp, lerp, drawSky} from './isles-art.mjs';
@@ -7,7 +7,7 @@ import {createScene, ease} from './isles-kit.mjs';
 
 const STRONGER = ['', 'Bigger stones! You’re opening doors like a pro.', 'Trickier doors now. Think about what comes first!', 'More signs to choose from. Pick carefully!',
   'Big numbers and sneaky signs. Steady now!', 'The deepest doors in the vault!'];
-const NAMES = ['Leo', 'Lamb', 'Tally'], STEP = .15;
+const NAMES = ['Leo', 'Dot', 'Tally'], STEP = .15;
 
 export function mountVault(host, level, api) {
   const chamber = level.chamber, c = level.index, sound = api.sound, r = level.rng, last = chamber === CHAMBERS.at(-1), rooms = last ? 1 : 2, order = r() < .5 ? [0, 1] : [1, 0];
@@ -134,7 +134,7 @@ export function mountVault(host, level, api) {
     if (s.lever && !before.lever) {sound.clunk(); sound.play('gear-snap', {delay:.1}); api.say('The bridge comes down!');}
     const held = (tileNo, a) => tileNo >= 0 && a.at.includes(tileNo), H1 = s.at[LEO] === room.heavy, H0 = before.at[LEO] === room.heavy, Q1 = held(room.light, s), Q0 = held(room.light, before);
     if (H1 !== H0 || Q1 !== Q0) {(H1 && !H0) || (Q1 && !Q0) ? sound.play('key-turn', {volume:.7}) : sound.tone(200, .18, 'triangle', .05, 120); if (H1 && !H0) api.say('The big plate sinks, and a gate opens!'); else if (Q1 && !Q0) api.say('The round plate clicks, and a gate opens!');}
-    else if (tile === room.heavy && h !== LEO && before.at[h] !== tile) api.say((h === 1 ? 'The lamb is' : 'Tally is')+' too light for the big plate. It needs Leo!');
+    else if (tile === room.heavy && h !== LEO && before.at[h] !== tile) api.say((h === 1 ? 'Dot is' : 'Tally is')+' too light for the big plate. It needs Leo!');
   }
   function restart() {
     if (phase !== 'play' || moving || st.auto) return;

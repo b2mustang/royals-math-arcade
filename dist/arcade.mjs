@@ -48,15 +48,15 @@ const subjects = [
 const quests = [
   {id:'crown-count',subject:'math',title:'Crown Count',topic:'Addition & subtraction',grades:'K–2',level:'Elementary',mascot:'assets/leo-royal.jpg',color:'#71dbff',hero:'Jump for the number that solves each equation. Collect five crown upgrades to blast through the castle gate.'},
   {id:'number-slasher',subject:'math',title:'Number Slasher',topic:'Speed math, all four operations',grades:'1–5',level:'Elementary',mascot:'assets/leo-champion.jpg',color:'#ff7a8a',hero:'Equations flash and numbers fly. Swing Leo’s sword through the right answer before it drops!'},
-  {id:'castle-climb',subject:'math',title:'Castle Climb',topic:'Compare, add, multiply & divide',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffcf65',hero:'Explore a big dungeon of stairs and stone platforms. Leo beats any monster with a lower number than his. Open chests, shop for upgrades and grab swords and potions to grow stronger, then beat the boss and free the lamb.'},
+  {id:'castle-climb',subject:'math',title:'Castle Climb',topic:'Compare, add, multiply & divide',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffcf65',hero:'Explore a big dungeon of stairs and stone platforms. Leo beats any monster with a lower number than his. Open chests, shop for upgrades and grab swords and potions to grow stronger, then beat the boss and rescue Dot.'},
   {id:'royal-architect',subject:'math',title:'Royal Architect',topic:'Perimeter, area & angles',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#7fe3c4',hero:'Build pens, market floors and gardens that fit each villager’s order, then turn the ballista to the right angle to guard the village at night.'},
-  {id:'royal-orders',subject:'coding',title:'Royal Orders',topic:'Sequences, loops, functions & conditions',grades:'1–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#9be36b',hero:'Line up order cards, press Run and watch Leo follow them through the castle to free the lamb. Then learn Repeat, spells and If as the rooms get trickier.'},
+  {id:'royal-orders',subject:'coding',title:'Royal Orders',topic:'Sequences, loops, functions & conditions',grades:'1–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#9be36b',hero:'Line up order cards, press Run and watch Leo follow them through the castle to rescue Dot, his page. Then learn Repeat, spells and If as the rooms get trickier.'},
   {id:'jesters-mixup',subject:'coding',title:'The Jester’s Mix-up',topic:'Debugging',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff7ad9',hero:'The court jester has played tricks on Leo’s orders! Run them, spot where Leo goes wrong, and fix each trick with as few changes as you can.'},
   {id:'royal-codebreaker',subject:'coding',title:'Royal Codebreaker',topic:'Codes & secret messages',grades:'1–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#71dbff',hero:'Paint banners from picture codes, signal numbers with castle lanterns, crack Roman spy scrolls and catch the jester’s flipped tile.'},
   {id:'tallys-treasury',subject:'coding',title:'Tally’s Treasury',topic:'Variables',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffcf49',hero:'Tally the owl keeps the kingdom’s riches in labelled chests. Follow the orders to count what each chest holds, then write your own orders to fill them just right.'},
   {id:'drawbridge-logic',subject:'coding',title:'Drawbridge Logic',topic:'AND, OR & NOT',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffd044',hero:'Levers, gates and glowing wires decide when the drawbridge drops. Set the levers, fill the empty gate sockets and complete truth tables to keep the castle safe.'},
   {id:'royal-parade',subject:'coding',title:'The Royal Parade',topic:'Sorting & searching',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff7ab6',hero:'Line up the knights for the king’s parade! Sort them in the fewest swaps, find hidden numbers by halving, and merge lines into one perfect parade.'},
-  {id:'clockwork-workshop',subject:'coding',title:'The Clockwork Workshop',topic:'Events & timing',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffa94d',hero:'Plates, bells, lamps and gates! Write “when this happens, do that” rules, press Start, and watch the lamb trot safely home through your machine.'},
+  {id:'clockwork-workshop',subject:'coding',title:'The Clockwork Workshop',topic:'Events & timing',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffa94d',hero:'Plates, bells, lamps and gates! Write “when this happens, do that” rules, press Start, and watch Dot walk safely home through your machine.'},
   {id:'equation-forge',subject:'math',title:'Equation Forge',topic:'Equations on a balance scale',grades:'2–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#ff9870',hero:'Leo’s forge scale is an equation. Keep it level as you open the crates, find x and forge Leo a full set of armor.'},
   // The Great Goose Chase, the next two, and Leo's Letter Run have no songs of their own yet, so they play the arcade's theme.
   {id:'goose-chase',theme:'royals-arcade',subject:'math',title:'The Great Goose Chase',topic:'Place value, equations, comparing & time',grades:'1–4',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffb84a',hero:'Marigold the golden goose is missing on the morning before the Harvest Fair! Pop balloons, mill flour, climb the beanstalk and shoot the clock bridges to find four clues. Then it’s after that fox!'},
@@ -269,7 +269,7 @@ const climbHelp = [
   'In the Sunken Library, monsters show page puzzles like 2 + 3 × 4. Work out brackets first, then multiply and divide, then add and subtract: 2 + 3 × 4 = 2 + 12 = 14. The tide rises every few moves and carries off any treasure chest it reaches, so open the low chests early.',
   'In the Clockwork Tower, some monsters show a count like 5, 10, 15, ?. Find the jump between the numbers and take one more: the answer is 20. Number gates open only when Leo’s power fits their sign: Even, Odd, or a count like 5s (5, 10, 15…). The turning bridges swing to their other platform every few moves; the gear counter shows how many are left.',
   'Leo can only walk past monsters he has beaten. Drag the dungeon, or use the mouse wheel, to look around the castle.',
-  'Beat the boss at the top to free the lamb. A monster with a bigger number knocks Leo back down the stairs: he keeps his progress, but only towers cleared without a knock-back earn 10 XP.'
+  'Beat the boss at the top to rescue Dot. A monster with a bigger number knocks Leo back down the stairs: he keeps his progress, but only towers cleared without a knock-back earn 10 XP.'
 ];
 const architectHelp = [
   'Each day, villagers ask Leo to build something on the village plot. Drag across the squares to mark out a rectangle, or use the Across and Down buttons, then press Build.',
@@ -285,7 +285,7 @@ const ordersHelp = [
   'The gold marker shows where your next card goes. Tap a card to put the marker after it, press Remove to take away the card before the marker, or use the arrow buttons to move the marker.',
   'Repeat plays the cards inside it again and again: tap its number to change how many times. A spell is a row of cards with one name: each Cast card plays the whole spell. If checks the square in front of Leo and runs “do” or “otherwise”.',
   'If something goes wrong, the card that caused it turns red. Press One order to play your cards one at a time and find the mistake. After three tries, Show me can fill in an answer.',
-  'Free the lamb with the crown number of cards or fewer to earn a crown and 10 XP. Each chapter has 5 rooms.'
+  'Rescue Dot with the crown number of cards or fewer to earn a crown and 10 XP. Each chapter has 5 rooms.'
 ];
 const jesterHelp = [
   'Each room starts with the jester’s orders, and he has played a trick on them. Press Run to watch Leo try: the card where he goes wrong turns red.',
@@ -328,11 +328,11 @@ const paradeHelp = [
 ];
 const workshopHelp = [
   'Each rule says: when something happens, do something. Tap a ? to choose what goes there, then press Start.',
-  'The lamb walks one tile every tick. Stepping on a plate is an event, and so are the bell ringing and the lamp lighting up.',
+  'Dot walks one tile every tick. Stepping on a plate is an event, and so are the bell ringing and the lamp lighting up.',
   'The bell rings one tick after a rule rings it, so one rule can set off another, like dominoes.',
   'Wait holds a rule back for some ticks. Spring gates snap shut two ticks after they open, so count the tiles!',
   'A rule with “if” only works when its check is true. The same bell can do different things when the lamp is dark or lit.',
-  'Get the lamb home on the first Start for a crown and 10 XP. After two misses you get a tip, and after three, Show me can fill in the rules.'
+  'Get Dot home on the first Start for a crown and 10 XP. After two misses you get a tip, and after three, Show me can fill in the rules.'
 ];
 const forgeHelp = [
   'The forge scale is an equation. Each sealed crate holds the same number of iron ingots, and that number is x.',

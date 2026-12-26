@@ -2,7 +2,7 @@
 // lever. The numbers are ground up, so each works once, and four rows fill the sacks. A row that isn't true jams the mill:
 // Leo gets a faceful of flour, and a number line shows where the sum really lands.
 import {SACKS, GRINDS, makeStones, rowOf, truth, trueTurns, spend, aim, spoken, wrong, tip, solved, hops, text as rowText, patience} from './mill-engine.mjs';
-import {HOURS, TAU, INK, clamp, lerp, ell, paint, line, vertical, rr, poly, text, glow, crown, makeFarm, drawFarm, driftLeaves, windmill, folk, loadFolk, drawLeo, tally, lamb} from './goose-art.mjs';
+import {HOURS, TAU, INK, clamp, lerp, ell, paint, line, vertical, rr, poly, text, glow, crown, makeFarm, drawFarm, driftLeaves, windmill, folk, loadFolk, drawLeo, tally, drawDot} from './goose-art.mjs';
 import {sceneSize, rain, prizeClue, soak} from './goose-kit.mjs';
 import {createScene, ease, out, PRAISE} from './isles-kit.mjs';
 
@@ -110,7 +110,7 @@ export function mountMill(host, level, api) {
     if (!P || !mill) return; const {W, H, k, now:t, wide} = st, quiet = st.reduced, L = leo(), pose = st.ship(), ground = wide ? P.floor - 74 * k : P.floor - 58; drawFarm(c, st.art, {W, H, k, t, quiet, ground, trees:wide ? 3 : 2, castleAt:.1});
     const mx = W * (wide ? .885 : .82), mh = wide ? H * .82 : 200; windmill(c, mx, ground + 16 * k, mh, quiet ? .4 : sails); if (wide) {const face = folk('baker-rosa'), dw = mh * .2, dy = ground + 16 * k; if (face) {c.save(); c.beginPath(); c.rect(mx - dw * .6, dy - mh * .28, dw * 1.2, mh * .28 - mh * .07); c.clip(); c.drawImage(face, mx - dw * .56, dy - mh * .27 + (quiet ? 0 : Math.sin(t * 1.8) * 1.5 * k), dw * 1.12, dw * 1.12); c.restore();} rr(c, mx - dw * .5, dy - mh * .085, dw, mh * .085, 2 * k); paint(c, '#a8703a', 2 * k);}
     machine(c, t); for (let i = 0; i < SACKS; i++) sack(c, i);
-    lamb(c, phase === 'wet' || jam > .1 ? 'scared' : st.cheer > 0 ? 'cheer' : 'stand', wide ? W * .73 : W * .36, P.floor + 4, (wide ? 62 : 50) * k, {t, quiet, face:-1}); drawLeo(c, L.x, L.y, L.h, {t, quiet, cheer:st.cheer, move:pose.move, moveK:pose.moveK, sad:flour > .2});
+    drawDot(c, phase === 'wet' || jam > .1 ? 'scared' : st.cheer > 0 ? 'cheer' : 'stand', wide ? W * .755 : W * .36, P.floor + 4, (wide ? 74 : 60) * k, {t, quiet, face:-1}); drawLeo(c, L.x, L.y, L.h, {t, quiet, cheer:st.cheer, move:pose.move, moveK:pose.moveK, sad:flour > .2});
     if (flour > 0) {c.save(); c.globalAlpha = clamp(flour * 1.6) * .94; c.fillStyle = '#fffdf6'; for (const [dx, dy, q] of [[.05, -.78, .12], [.15, -.72, .09], [-.04, -.7, .09], [.1, -.64, .09], [.0, -.87, .07]]) {ell(c, L.x + dx * L.h, L.y + dy * L.h, q * L.h * lerp(.7, 1.1, flour), q * L.h * lerp(.6, 1, flour)); c.fill();} c.restore(); for (const dx of [.03, .13]) {ell(c, L.x + dx * L.h, L.y - .74 * L.h, 3.4 * k, 4 * k); c.fillStyle = '#2a1626'; c.globalAlpha = clamp(flour * 2); c.fill(); c.globalAlpha = 1;}}
     if (wide) tally(c, L.x - L.h * .1, L.y - L.h * 1.32 + (quiet ? 0 : Math.sin(t * 2.2) * 4 * k), 54 * k, t, false, {quiet, fly:true, happy:st.cheer > 0, face:1}); driftLeaves(c, {W, H, k, t, quiet}, 6); if (card) numberLine(c); prize.draw(c);
   }

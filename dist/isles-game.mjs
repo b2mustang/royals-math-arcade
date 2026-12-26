@@ -55,7 +55,7 @@ const ISLES = [
     make:rng => CANALS.map((canal, index) => ({name:canal.name, intro:canal.intro, canal, index, rng, mount:on(1, mountLocks)})),
     rules:[
       rule([mini('#ff8fc4', svg(ICON.flask))], 'A flask raises the water by exactly the amount on its label, like <b>1/2</b>, <b>0.25</b> or <b>10%</b>.'),
-      rule([mini('#ffd044', svg(ICON.line))], 'Fill the lock exactly to the gold line. Go over, and the lamb gets soaked!'),
+      rule([mini('#ffd044', svg(ICON.line))], 'Fill the lock exactly to the gold line. Go over, and Dot gets soaked!'),
       rule([mini('#9fe0ff', svg(ICON.undo))], 'Not sure? Tap a poured flask to take it back. That’s free.')]},
   {name:'Serpent Bay', skill:'Estimating', grades:'4–7', levelWord:'Cove', winTitle:'Happy serpents!',
     blurb:'The sea serpents guard the blue flame, and they’re hungry. Leo has a catapult full of pumpkins.',
@@ -72,7 +72,7 @@ const ISLES = [
     crownRule:'Finish within the step goal to earn a crown and 10 XP. A wrong try costs five steps.',
     make:rng => CHAMBERS.map((chamber, index) => ({name:chamber.name, intro:chamber.intro, chamber, index, rng, mount:on(3, mountVault)})),
     rules:[
-      rule([mini('#ffd044', svg(ICON.team))], 'Leo is heavy and strong, the lamb fits through low gaps, and Tally flies over pits. Tap a hero, then tap where to go.'),
+      rule([mini('#ffd044', svg(ICON.team))], 'Leo is heavy and strong, Dot fits through low gaps, and Tally flies over pits. Tap a hero, then tap where to go.'),
       rule([mini('#c9a8ff', svg(ICON.stone))], 'Fetch number and sign stones, then set them in the door’s frame.'),
       rule([mini('#7fd0ff', svg(ICON.door))], 'The door works in order: brackets, then <b>×</b> and <b>÷</b>, then <b>+</b> and <b>−</b>. So 3 + 4 × 2 is 11!')]},
   {name:'The Storm Dragon', skill:'All four isles together', grades:'4–7', levelWord:'Wall', winTitle:'The wall is down!',

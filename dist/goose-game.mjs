@@ -1,5 +1,5 @@
 // The Great Goose Chase: Marigold the golden goose has gone missing on the morning before the Harvest Fair, and Leo,
-// Tally and the lamb are after the fox. Played inside the quest shell. Each place on the map is its own game about one
+// Tally and Dot are after the fox. Played inside the quest shell. Each place on the map is its own game about one
 // kind of math: the Balloon Fair is place value, the Sum Mill is true equations, the Beanstalk is comparing and
 // rounding, and Tick-Tock River is telling time. The chase mixes all four, with the most of what this player misses.
 import {svg, launchShell} from './quest-shell.mjs';

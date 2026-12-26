@@ -19,9 +19,13 @@
 .ws-tile small{min-height:1.2em;color:#b9c4d8;font-weight:800;font-size:.7rem;line-height:1.2;text-align:center;white-space:nowrap}
 .ws-ground{fill:#5a7a3a}
 .ws-water{fill:#2f6fb0}
-.ws-fence{fill:none;stroke:#a8701c;stroke-width:4;stroke-linecap:round}
-.ws-barn{fill:#c8323c;stroke:#1c1630;stroke-width:2.5;stroke-linejoin:round}
-.ws-barn-door{fill:#8a2228;stroke:#f6ead0;stroke-width:2.5}
+.ws-pennant{fill:#ffd044;stroke:#1c1630;stroke-width:2;stroke-linejoin:round}
+.ws-house{fill:#f4e3c0;stroke:#1c1630;stroke-width:2.5}
+.ws-roof{fill:#c25a34;stroke:#1c1630;stroke-width:2.5;stroke-linejoin:round}
+.ws-chimney{fill:#8d8bad;stroke:#1c1630;stroke-width:2.5}
+.ws-door{fill:#2f6fd0;stroke:#1c1630;stroke-width:2.5}
+.ws-knob{fill:#ffd044}
+.ws-window{fill:#ffe9a0;stroke:#1c1630;stroke-width:2}
 .ws-plate{fill:#8a96ad;stroke:#1c1630;stroke-width:2;transition:transform .15s}
 .ws-pressed .ws-plate{fill:#ffd044;transform:translateY(3px)}
 .ws-sign{fill:#f6ead0;stroke:#1c1630;stroke-width:2.5}
@@ -43,29 +47,14 @@
 .ws-mover{position:absolute;top:4px;margin-top:calc(25% / var(--n));left:0;width:calc(100% / var(--n));aspect-ratio:1;transform:translateX(calc(var(--p,0) * 100%));transition:transform .5s ease-in-out;pointer-events:none}
 .qs .ws-mover svg{display:block;width:100%;height:auto}
 .ws-mover img{display:block;position:absolute;bottom:17.5%;left:16%;width:68%;height:62%;object-fit:contain;object-position:center bottom;transform:scaleX(-1);transform-origin:50% 100%}
-.ws-lamb.ws-home img{width:48%;height:44%;left:26%}
 .ws-wolf img{left:-10%;height:58%;bottom:16%}
-.ws-lamb.ws-paired img{left:42%;width:56%}
 @media(prefers-reduced-motion:no-preference){
- .ws-lamb img{transition:left .25s ease-out,width .25s ease-out,height .25s ease-out}
- .ws-lamb.ws-hop img{animation:ws-leap .5s both}
  .ws-wolf.ws-chase img{animation:ws-bound .2s ease-in-out 4}
- @keyframes ws-leap{
-  0%,100%{transform:scaleX(-1)}
-  12%,88%{transform:scale(-1.04,.91)}
-  35%{transform:translateY(-19%) rotate(-7deg) scale(-.98,1.04)}
-  50%{transform:translateY(-23%) scaleX(-1)}
-  72%{transform:translateY(-12%) rotate(6deg) scaleX(-1)}
- }
  @keyframes ws-bound{0%,100%{transform:scaleX(-1)}50%{transform:translateY(-12%) rotate(5deg) scaleX(-1)}}
 }
 .ws-jump{transition:none}
-.ws-lamb{z-index:2}
-.ws-lamb.ws-hop svg{animation:ws-hop .45s ease-in-out}
-@keyframes ws-hop{50%{transform:translateY(-9px)}}
-.ws-lamb.ws-home svg{transform:scale(.72) translateY(12%)}
-.ws-wool{fill:#fbf7ee;stroke:#1c1630;stroke-width:1.5}
-.ws-legs,.ws-face{fill:#2a2238}
+.ws-walker{z-index:2}
+.ws-dot{display:block;width:100%;height:auto}
 .ws-wolf{z-index:1;transition-duration:.8s}
 .ws-wolf svg{transform:translateX(-24%) scale(.8)}
 .ws-fur{fill:#6e7487;stroke:#1c1630;stroke-width:1.5}
@@ -101,4 +90,4 @@
  .ws-fixed .ws-part{line-height:1.4}
 }
 @media(hover:none){.ws-blank i{display:none}}
-@media(prefers-reduced-motion:reduce){.ws-mover,.ws-bars,.ws-plank{transition:none}.ws-lamb.ws-hop svg,.ws-bell.ws-ring svg,.ws-card.ws-fire,.ws-tile.ws-stuck svg{animation:none}}
+@media(prefers-reduced-motion:reduce){.ws-mover,.ws-bars,.ws-plank{transition:none}.ws-bell.ws-ring svg,.ws-card.ws-fire,.ws-tile.ws-stuck svg{animation:none}}

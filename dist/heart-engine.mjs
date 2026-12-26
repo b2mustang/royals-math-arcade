@@ -49,7 +49,7 @@ const row = q => {const all = [...q.shown.map(t => [t.place, toyNum(t.n).replace
 export function ask(s) {
   if (s.kind === 'falls') return s.need > 1 ? 'Which <b>two</b> numbers fill the gaps'+(s.q.clue ? ' '+s.q.clue.join(' ') : '')+'?' : 'Which number fills the gap?';
   if (s.kind === 'lanes') return 'Which lamp fits? The rule is <b>'+s.q.rule.sign+'</b>.';
-  if (s.kind === 'gears') return askGear(s.q).replace(/the lamb wants/i, 'The Heart has to reach').replace('takes the lamb to', 'gets the Heart to').replace(/floor <b>(.+?)<\/b>/, (_, n) => '<b>'+n+'</b> turn'+(n === '1' ? '' : 's')).replace('reach <b>', 'make <b>');
+  if (s.kind === 'gears') return askGear(s.q).replace('Dot wants', 'The Heart has to reach').replace('takes Dot to', 'gets the Heart to').replace(/floor <b>(.+?)<\/b>/, (_, n) => '<b>'+n+'</b> turn'+(n === '1' ? '' : 's')).replace('reach <b>', 'make <b>');
   return 'What number goes in place <b>'+s.q.place+'</b>?';
 }
 // The line of math on the panel.

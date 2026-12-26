@@ -1,6 +1,6 @@
 // The Potion Locks: the ship floats in a canal lock, and each flask poured in raises it by the amount on the label. The
 // water is stacked in layers, one for each flask. Reach the gold line exactly and the gate opens onto the next canal,
-// which is at the very same height. Go over and the wave soaks the lamb.
+// which is at the very same height. Go over and the wave soaks Dot.
 import {ONE, LOCKS, CANALS, makeLock, level as levelOf, solutions, patience, html, plain, tell, spoken, label, spilled, short, tip} from './potion-engine.mjs';
 import {SHIP, FLAMES, clamp, lerp, drawSky, drawShip, drawFlame} from './isles-art.mjs';
 import {POTIONS, WATER, makeLockArt, plan, drawLockBack, drawMarks, drawGoldLine, drawWater, drawLayerNames, drawLockFront, drawLockSign, drawSpill, drawStream, drawFlask, drawShelf} from './locks-art.mjs';

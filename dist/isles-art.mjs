@@ -1,7 +1,7 @@
 // The Cloud Isles' drawings: the royal airship and its crew, the sky above the cloud tops and the storm world under
 // them, ring gates in walls of cloud, gusts, storm stones, lift balloons and the storm front. Everything is drawn in
-// code. Leo and the lamb use the arcade's paintings once they load.
-import {drawLamb, drawTally, loadCompanions} from './companions.mjs';
+// code. Leo and Dot use the arcade's paintings once they load.
+import {drawDot, drawTally, loadCompanions} from './companions.mjs';
 import {loadKnight, drawHero} from './climb-hero.mjs';
 
 export const TAU = Math.PI * 2, INK = '#1b1733';
@@ -242,8 +242,8 @@ export function tally(c, x, y, s, t, alarm, o) {
   rr(c, -s * .18, -s * .86, s * .36, s * .13, s * .05); paint(c, '#3fa66b', w * .8);
   c.restore();
 }
-// o goes to the jointed drawings in companions.mjs: {quiet, run, phase, lift, face} for the lamb, {quiet, fly, happy, face} for Tally.
-export function lamb(c, name, x, y, h, o) {drawLamb(c, name, x, y, h, o);}
+// o goes to the jointed drawings in companions.mjs: {quiet, run, phase, lift, face} for Dot, {quiet, fly, happy, face} for Tally.
+export {drawDot};
 // Each isle's flame: the outside, the middle, the heart and the glow.
 export const FLAMES = {gold:['#ff7a1e', '#ffb52e', '#fff3b0', '#ffb03a'], green:['#12a86b', '#4fe39a', '#e6ffd6', '#3fe08c'], blue:['#1f6fe0', '#56b8ff', '#e2f7ff', '#4aa8ff'], violet:['#7a2fd6', '#c07bff', '#f8e6ff', '#a765ff']};
 // The lantern grows brighter with every flight, and holds the isle's flame at the end.
@@ -410,7 +410,7 @@ export function drawShip(c, art, x, y, s, o) {
   const hop = o.cheer > 0 && !o.quiet ? Math.abs(Math.sin(o.cheer * Math.PI * 2)) * 9 : 0;
   tally(c, -58, SHIP.deck + 3 - hop * .5, 40, t, o.alarm, {quiet:o.quiet, happy:o.cheer > 0});
   const shiver = o.wet > 0 && !o.quiet ? Math.sin(t * 46) * 1.3 * Math.min(1, o.wet * 2) : 0;
-  lamb(c, o.scared || o.wet > .3 ? 'scared' : o.cheer > 0 ? 'cheer' : 'stand', 50 + shiver, SHIP.deck + 4 - hop, 42, {t, quiet:o.quiet, lift:hop});
+  drawDot(c, o.scared || o.wet > .3 ? 'scared' : o.cheer > 0 ? 'cheer' : 'stand', 50 + shiver, SHIP.deck + 5 - hop, 52, {t, quiet:o.quiet, lift:hop});
   if (o.wet > 0) for (let i = 0; i < 7; i++) {
     const u = (t * 1.5 + i * .37) % 1; c.globalAlpha = Math.min(1, o.wet * 1.6) * (1 - u); ell(c, 34 + (i * 5.3) % 34, SHIP.deck - 32 + u * 32, 1.9, 3.1); paint(c, '#bff0ff', 1, '#3a8fd0'); c.globalAlpha = 1;
   }

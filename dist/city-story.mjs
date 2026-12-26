@@ -42,7 +42,7 @@ const INTRO = [
       castle(c, -mw * .36, mh * .3, .36 * mw / 210, ['#e6c890', '#d9b06a', '#b98a48'], 0); c.save(); c.translate(mw * .27, mh * .16); c.scale(mw / 1500, mw / 1500); drawLion(c, -40, 90, 1, {quiet:true}); c.restore(); c.fillStyle = '#eecf8ca8'; c.fillRect(mw * .06, -mh * .22, mw * .42, mh * .52); line(c, mw * .2, -mh * .1, mw * .3, mh * .14, 6 * k, '#c8344c'); line(c, mw * .3, -mh * .1, mw * .2, mh * .14, 6 * k, '#c8344c'); c.restore();
       drawParty(c, W * (S.wide ? .22 : .26), floor, (S.wide ? 168 : 128) * k, {...rest(S), cheer:S.u > 1.6 ? .5 : 0});
     }},
-  {sky:'midnight', next:'Is anyone awake?', text:'Leo, Tally and the lamb cross the great desert. And there it is, half buried in the sand, with everybody fast asleep!',
+  {sky:'midnight', next:'Is anyone awake?', text:'Leo, Tally and Dot cross the great desert. And there it is, half buried in the sand, with everybody fast asleep!',
     draw(c, S, art) {
       night(c, S, art, .6, {slide:S.quiet ? 0 : S.t * 10}); const s = (S.wide ? 1.5 : .82) * S.k, x = S.W * (S.wide ? .62 : .6), y = S.H * .73, sand = art.sky.sand; put(c, S, cityOf(S, 'blue', art.sky.stone, 0), x, y + 12 * S.k, s);
       c.beginPath(); c.moveTo(-5, S.H + 5); c.lineTo(-5, S.H * .82); c.bezierCurveTo(S.W * .2, S.H * .8, S.W * .3, S.H * .63, S.W * .5, S.H * .69); c.bezierCurveTo(S.W * .7, S.H * .75, S.W * .8, S.H * .58, S.W + 5, S.H * .73); c.lineTo(S.W + 5, S.H + 5); c.closePath(); c.fillStyle = vertical(c, S.H * .6, S.H, sand); c.fill(); c.lineWidth = 2 * S.k; c.strokeStyle = sand[0]; c.stroke();

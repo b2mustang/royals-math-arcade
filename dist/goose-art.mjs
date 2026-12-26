@@ -1,11 +1,11 @@
 // The Great Goose Chase's shared drawings: the farmland in autumn, Fennel the fox, Marigold the golden goose and her
-// goslings, the clues, apples, clocks and rain. Drawn in code; Leo, the lamb, Tally, the goose and the trees use the
+// goslings, the clues, apples, clocks and rain. Drawn in code; Leo, Dot, Tally, the goose and the trees use the
 // arcade's paintings once they load.
-import {TAU, INK, clamp, lerp, surface, seeded, ell, paint, poly, line, vertical, rr, star, tally, lamb, wrap} from './isles-art.mjs';
+import {TAU, INK, clamp, lerp, surface, seeded, ell, paint, poly, line, vertical, rr, star, tally, drawDot, wrap} from './isles-art.mjs';
 import {text, glow, drawParty, drawLeo} from './city-art.mjs';
 import {tree, createSprites, crown, feather} from './letter-art.mjs';
 import {loadPainting, painting} from './painted-art.mjs';
-export {TAU, INK, clamp, lerp, surface, seeded, ell, paint, poly, line, vertical, rr, star, tally, lamb, wrap, text, glow, drawParty, drawLeo, crown, feather, painting, loadPainting};
+export {TAU, INK, clamp, lerp, surface, seeded, ell, paint, poly, line, vertical, rr, star, tally, drawDot, wrap, text, glow, drawParty, drawLeo, crown, feather, painting, loadPainting};
 
 const GOOSE = 'architect/day/goose.png', TREE = 'architect/day/tree.png';
 export const loadFolk = (...names) => Promise.all([GOOSE, TREE, ...names.map(n => 'architect/villagers/'+n+'.png')].map(loadPainting));

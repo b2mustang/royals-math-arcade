@@ -19,11 +19,13 @@ To cut the pieces again, install `numpy`, `opencv-python` and `pillow`, then run
 
 | Who | Drawn by | Cut from |
 | --- | --- | --- |
-| The lamb | `dist/companions.mjs` | `keys/lamb-stand.png`, with legs that walk and a face that laughs. `keys/lamb-scared.png` is used whole. |
+| Dot the lamb | `dist/companions.mjs` | Head, hooves and tail from `keys/lamb-stand.png`, clothes from `keys/leo-cub-idle.png` (`python3 docs/art-brief/cut/dot.py dist/assets/dot/dot.webp`). The satchel and face are drawn. |
 | Tally the owl | `dist/companions.mjs` | Her head and wing come from `covers/tallys-treasury.webp` (`python3 docs/art-brief/cut/tally.py dist/assets/tally/tally.webp`). Her body is drawn. |
-| Leo as a cub | `dist/cub.mjs` | `keys/leo-cub-idle.png`. Keys of the Kingdom shows him whenever a story clip is still loading. |
+| Leo as a cub | `dist/cub.mjs` | `keys/leo-cub-idle.png`. Keys of the Kingdom shows him in its drawn scenes, and he carries Dot off the ledge. |
 
-If you replace one of these pictures, keep its size and pose or the joints will no longer line up.
+If you replace one of these pictures, keep its size and pose or the joints will no longer line up. `dot.py` prints where each of Dot's pieces landed. Paste that line into `SHEET_DOT` in `companions.mjs`.
+
+Dot has four poses: `stand`, `cheer`, `scared` and `held` (in Leo's arms). `run` makes Dot walk or run from any of them. Each pose has a feeling, set by numbers for the eyes, brows, mouth and ears, and one pose melts into the next. `dress: 'green'`, `'gold'` or `'plum'` recolors the tunic for Clover, Sunny and Plum. Always write "Dot", not "he" or "she".
 
 ## His skeleton
 
@@ -52,7 +54,7 @@ The game and [armory](leo.html) share the joint animation in `dist/climb-motion.
 | Fighting | Leo winds up, strikes toward the target and follows through. Watch the blade meet each piece of a split monster. A successful block ends with a braced landing. **Keep climbing** lets an unshielded Leo stand back up. |
 | Equipment | Leo bends to open a chest, lifts a reward, equips a shield or greets Tally. When aiming, he slings the shield behind him and throws from his free paw. |
 | Castle events | Leo recoils from a curse, stamps a pressure plate, reaches for a gate, looks down at rising water and steadies himself as bridges turn. |
-| Rescue | Leo jumps as the cage opens and raises his sword in victory. |
+| Rescue | Leo jumps as the bars of Dot's tower room rise, and raises his sword in victory. |
 
 Gameplay can interrupt the short reactions. Timed events keep the original sound and impact cues. With reduced motion enabled, the game holds representative poses and suppresses the hero’s idle motion, jump arcs, weapon trails and spinning projectiles.
 

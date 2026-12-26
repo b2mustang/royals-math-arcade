@@ -1,5 +1,5 @@
-// The Gear Tower's drawings: the inside of the tower with the lamb's lift, and a train of gears whose teeth really mesh.
-import {TAU, INK, clamp, lerp, surface, seeded, ell, paint, line, vertical, rr, poly, SKIES, KEYS, drawNight, house, gear, glow, townsfolk, lamb, text} from './city-art.mjs';
+// The Gear Tower's drawings: the inside of the tower with Dot's lift, and a train of gears whose teeth really mesh.
+import {TAU, INK, clamp, lerp, surface, seeded, ell, paint, line, vertical, rr, poly, SKIES, KEYS, drawNight, house, gear, glow, townsfolk, drawDot, text} from './city-art.mjs';
 import {TOP, BIGGEST, fraction} from './gears-engine.mjs';
 
 export const BRASS = ['#ffe39a', '#e5a63a', '#94591d'], STEEL = ['#e3e6f7', '#9aa3cc', '#4b5285'];
@@ -59,7 +59,7 @@ export function drawLift(c, P, at, goal, {t, quiet, mood = 'stand', reached = 0,
     const fx = x - 2 * k, label = fraction(goal), fw = (label.length > 2 ? 38 : 30) * k; poly(c, [[fx + w * .36, gy - step * .32], [fx + w * .3, gy - step * .32 - 12 * k], [fx + w * .3 - fw, gy - step * .32 - 12 * k], [fx + w * .3 - fw, gy - step * .32 + 12 * k], [fx + w * .3, gy - step * .32 + 12 * k]]); paint(c, '#ffd044', 2 * k); text(c, label, fx + w * .3 - fw / 2, gy - step * .32 + 1, 21 * k, INK, null);}
   // The rope runs over the roof wheel and down to the lift's own gear.
   const top = P.y(TOP) - step * .72; for (const [size, color] of [[4 * k, INK], [2 * k, '#f3dca4']]) {c.beginPath(); c.moveTo(lift, y - h); c.lineTo(lift, top); if (hub) {c.lineTo(x + w - 2 * k, top - 4 * k); c.lineTo(hub.x, hub.y);} c.lineWidth = size; c.strokeStyle = color; c.stroke();} gear(c, lift, top, 8 * k, 10, -at, BRASS, {plain:true, edge:1.4}); if (hub) gear(c, x + w - 2 * k, top - 4 * k, 7 * k, 10, at, BRASS, {plain:true, edge:1.4});
-  const cw = w * .4; rr(c, lift - cw / 2, y - h, cw, h, 3 * k); c.fillStyle = '#ffe9b52e'; c.fill(); lamb(c, mood, lift, y - 2 * k, tall); rr(c, lift - cw / 2, y - h, cw, h, 3 * k); c.lineWidth = 2.6 * k; c.strokeStyle = '#ffc23a'; c.stroke(); c.fillStyle = '#c5852f'; c.fillRect(lift - cw / 2, y - 3 * k, cw, 4 * k);
+  const cw = w * .4; rr(c, lift - cw / 2, y - h, cw, h, 3 * k); c.fillStyle = '#ffe9b52e'; c.fill(); drawDot(c, mood, lift, y - 2 * k, tall); rr(c, lift - cw / 2, y - h, cw, h, 3 * k); c.lineWidth = 2.6 * k; c.strokeStyle = '#ffc23a'; c.stroke(); c.fillStyle = '#c5852f'; c.fillRect(lift - cw / 2, y - 3 * k, cw, 4 * k);
   if (reached > 0) for (let i = 0; i < 6; i++) {const a = i / 6 * TAU + t; line(c, lift + Math.cos(a) * cw * .7, y - h / 2 + Math.sin(a) * cw * .7, lift + Math.cos(a) * cw * (.7 + reached * .35), y - h / 2 + Math.sin(a) * cw * (.7 + reached * .35), 2.6 * k, '#ffe27a');}
 }
 // The handle Leo turns, on the crank's hub.

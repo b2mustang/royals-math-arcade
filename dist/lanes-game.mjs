@@ -2,7 +2,7 @@
 // sentries walk in their sleep. In Calm a sentry only steps when Leo does. In Brisk and Sandstorm they keep their own
 // time. Bumping into one sends Leo back to the gate, and that never costs the crown.
 import {LANES, LAMPS, SPEEDS, makeLane, next, open, xy, spot, caught, way, wrong, praise, spoken} from './lanes-engine.mjs';
-import {clamp, lerp, drawLeo, lamb, tally, makeCityArt, HOURS} from './city-art.mjs';
+import {clamp, lerp, drawLeo, drawDot, tally, makeCityArt, HOURS} from './city-art.mjs';
 import {plan, bakeLanes, drawHouse, drawLamp, drawSentry, drawNext, makeDark, drawSign} from './lanes-art.mjs';
 import {prizeKey} from './city-kit.mjs';
 import {createScene, ease} from './isles-kit.mjs';
@@ -81,7 +81,7 @@ export function mountLanes(host, level, api) {
     things.sort((a, b) => a.y - b.y).forEach(q => q.go());
     const lights = [{x:m.x, y:m.y, q:T * 1.5}, ...lane.lamps.filter(l => l.lit).map(l => {const q = P.mid(...xy(l.place)); return {x:q.x, y:q.y, q:T * 2 * l.lit};}), ...lane.lamps.filter(l => !l.lit).map(l => {const q = P.mid(...xy(l.place)); return {x:q.x, y:q.y, q:T * .7};})]; if (P.wide) lights.push({x:P.x / 2 - 6, y:st.H * .4, q:T * 2.2}, {x:P.x / 2, y:st.H * .84, q:T * 1.3});
     dark(c, P, lights, .56 * (1 - dawn));
-    if (P.wide) {drawSign(c, P.x / 2 - 4 * k, st.H * .4, Math.min(P.x - 30 * k, 180 * k), k, lead(), now, quiet); const x = P.x / 2, y = st.H - 22 * k, hop = st.cheer > 0 && !quiet ? Math.abs(Math.sin(now * 8)) * 7 * k : 0; lamb(c, st.cheer > 0 ? 'cheer' : 'stand', x - 24 * k, y - hop, 54 * k, {t:now, quiet, lift:hop, face:1}); tally(c, x + 34 * k, y - 28 * k - hop, 50 * k, now, false, {quiet, fly:true, happy:st.cheer > 0});}
+    if (P.wide) {drawSign(c, P.x / 2 - 4 * k, st.H * .4, Math.min(P.x - 30 * k, 180 * k), k, lead(), now, quiet); const x = P.x / 2, y = st.H - 22 * k, hop = st.cheer > 0 && !quiet ? Math.abs(Math.sin(now * 8)) * 7 * k : 0; drawDot(c, st.cheer > 0 ? 'cheer' : 'stand', x - 24 * k, y - hop, 66 * k, {t:now, quiet, lift:hop, face:1}); tally(c, x + 34 * k, y - 28 * k - hop, 50 * k, now, false, {quiet, fly:true, happy:st.cheer > 0});}
     prize.draw(c);
   }
 

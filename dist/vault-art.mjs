@@ -1,6 +1,6 @@
 // The Rune Vault's drawings: a stone temple floating in the sky, seen from above, with walls, cloud pits, low gaps,
 // plates, gates, a lever and its bridge, number stones, and the great rune door.
-import {TAU, INK, clamp, lerp, surface, seeded, ell, paint, poly, line, vertical, rr, star, tally, lamb, makeArt, drawFlame} from './isles-art.mjs';
+import {TAU, INK, clamp, lerp, surface, seeded, ell, paint, poly, line, vertical, rr, star, tally, drawDot, makeArt, drawFlame} from './isles-art.mjs';
 import {drawHero} from './climb-hero.mjs';
 
 const FONT = '"Barlow Condensed","Arial Narrow",sans-serif';
@@ -60,7 +60,7 @@ export function bakeRoom(art, room, G, dpr) {
     if (!wall(up)) {g.moveTo(x, top); g.lineTo(x + T, top);} if (!wall(right)) {g.moveTo(x + T, top); g.lineTo(x + T, y + T);} if (!wall(left)) {g.moveTo(x, top); g.lineTo(x, y + T);} if (!wall(down)) {g.moveTo(x, y + T); g.lineTo(x + T, y + T); g.moveTo(x, y + T - rise); g.lineTo(x + T, y + T - rise);}
     g.stroke();
     if (t === 'g') {
-      // A low arch, just tall enough for a lamb.
+      // A low arch, just tall enough for Dot.
       g.beginPath(); g.moveTo(x + T * .16, y + T); g.lineTo(x + T * .16, y + T * .45); g.quadraticCurveTo(x + T * .16, y + T * .02, x + T * .5, y + T * .02); g.quadraticCurveTo(x + T * .84, y + T * .02, x + T * .84, y + T * .45); g.lineTo(x + T * .84, y + T); g.closePath(); paint(g, vertical(g, y, y + T, ['#141029', '#372b57']), w * 2.4, S.face[1]);
       g.lineWidth = w * 1.1; g.strokeStyle = S.floor[0]; g.stroke();
       // A small woolly face shows who fits.
@@ -179,9 +179,9 @@ export function drawHeroes(c, list, T, o) {
       const pose = {face, rank:3, time:o.t, quiet:o.quiet, still:true, airborne:true, ...(o.move && o.move !== 'idle' ? {move:o.move, k:o.moveK || 0} : o.cheer > 0 ? {move:'cheer', k:o.t * .8 % 1} : {move:o.sad ? 'sad' : 'idle', k:0}), run:run ? 1 : 0, phase:run ? o.t * 15 : 0, flash:0};
       if (!drawHero(c, x, y + T * .04, T * 1.32, pose)) {ell(c, x, y - T * .8, T * .24, T * .24); paint(c, '#e9a24a', 2); rr(c, x - T * .2, y - T * .58, T * .4, T * .5, T * .1); paint(c, '#b52a45', 2);}
     } else if (hero === 1) {
-      lamb(c, o.sad ? 'scared' : o.cheer > 0 ? 'cheer' : 'stand', x, y + T * .06 - hop, T * .78, {t:o.t, quiet:o.quiet, face, run:run ? 1 : 0, phase:o.t * 15, lift:hop});
+      drawDot(c, o.sad ? 'scared' : o.cheer > 0 ? 'cheer' : 'stand', x, y + T * .08 - hop, T * .94, {t:o.t, quiet:o.quiet, face, run:run ? 1 : 0, phase:o.t * 15, lift:hop});
     } else tally(c, x, y - T * .16 - hop - (run && !o.quiet ? T * .08 : 0), T * .74, o.t, false, {quiet:o.quiet, fly:run, happy:o.cheer > 0, face});
-    if (on) {const top = y - T * (hero === 0 ? 1.42 : hero === 1 ? .92 : 1.02) + (o.quiet ? 0 : Math.sin(o.t * 5) * T * .04); poly(c, [[x - T * .13, top - T * .15], [x + T * .13, top - T * .15], [x, top + T * .02]]); paint(c, '#ffd044', T * .035);}
+    if (on) {const top = y - T * (hero === 0 ? 1.42 : 1.02) + (o.quiet ? 0 : Math.sin(o.t * 5) * T * .04); poly(c, [[x - T * .13, top - T * .15], [x + T * .13, top - T * .15], [x, top + T * .02]]); paint(c, '#ffd044', T * .035);}
   }
 }
 export function drawPath(c, points, T, t, quiet) {points.forEach(([x, y], i) => {ell(c, x, y, T * (i === points.length - 1 ? .13 : .07), T * (i === points.length - 1 ? .13 : .07)); paint(c, '#fff', T * .025, '#1b1733a0');}); if (!quiet && points.length) {const [x, y] = points.at(-1); ell(c, x, y, T * (.2 + (t * .8 % 1) * .16), T * (.2 + (t * .8 % 1) * .16)); c.lineWidth = T * .03; c.strokeStyle = 'rgba(255,255,255,'+(1 - t * .8 % 1)+')'; c.stroke();}}

@@ -1,7 +1,7 @@
 // Opens thousands of Rune Vault doors and proves each one is fair. Run: node docs/cloud-isles/check-rune.mjs [runs] [chamber]
 // Give a chamber (1 to 5) to check just that one, so the five can run side by side.
 import assert from 'node:assert/strict';
-import {W, H, LEO, LAMB, OWL, HEROES, STEPS, PENALTY, ROOMS, CHAMBERS, readRoom, canEnter, beside, route, step as walk, solve, work, fill, opens, isSign, makeRoom, goalFor, answer, tip, wrong, write, say, reason, patience, bracketsMatter, reach, blocked} from '../../dist/rune-engine.mjs';
+import {W, H, LEO, DOT, OWL, HEROES, STEPS, PENALTY, ROOMS, CHAMBERS, readRoom, canEnter, beside, route, step as walk, solve, work, fill, opens, isSign, makeRoom, goalFor, answer, tip, wrong, write, say, reason, patience, bracketsMatter, reach, blocked} from '../../dist/rune-engine.mjs';
 
 const runs = Number(process.argv[2]) || 300, only = Number(process.argv[3]) || 0;
 function rng(a) {return () => {a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296;};}
@@ -34,7 +34,7 @@ let states = 0;
 for (const [c, pair] of ROOMS.entries()) if (!only || only === c + 1) for (const layout of pair) {
   assert.ok(layout.map.length === H && layout.map.every(row => row.length === W && /^[#.oghHpqLbdABC1-6]+$/.test(row)));
   const room = readRoom(layout), places = Object.keys(room.stones), where = CHAMBERS[c].name+' '+pair.indexOf(layout), start = {at:room.start, lever:false, inner:false};
-  for (const hero of [LEO, LAMB, OWL]) {
+  for (const hero of [LEO, DOT, OWL]) {
     const can = reach(room, start, hero);
     room.tiles.forEach((t, i) => {if (t === '#') return; assert.equal(can.has(i), Boolean(route(room, start, hero, i)), where+' reach '+i); if (!can.has(i)) {const w = blocked(room, start, hero, i); assert.ok(!/undefined|\w The /.test(w) && w.length < 90, w);}});
   }
@@ -56,7 +56,7 @@ for (const [c, pair] of ROOMS.entries()) if (!only || only === c + 1) for (const
     }
     assert.equal(got.size, goals.length); assert.ok(new Set(path.map(p => p[0])).size >= 2, where+' '+need+' needs a team');
     // No hero can fetch them all alone.
-    for (const hero of [LEO, LAMB, OWL]) assert.ok(!goals.every(g => route(room, {...start, inner:true}, hero, g)), where+' '+need+' is too easy for '+HEROES[hero]);
+    for (const hero of [LEO, DOT, OWL]) assert.ok(!goals.every(g => route(room, {...start, inner:true}, hero, g)), where+' '+need+' is too easy for '+HEROES[hero]);
     assert.ok(goalFor(par) >= par + 6 && goalFor(par) > par && par >= 15 && par <= 41, where+' '+par);
   }
 }

@@ -5,7 +5,7 @@ import {LEAPS, KEYS, makeQuestion, ask, board, shows, wrong, tip, solved, patien
 import {split} from './fair-engine.mjs';
 import {signed, fmt as num, NEAREST} from './stalk-engine.mjs';
 import {short} from './river-engine.mjs';
-import {TAU, INK, clamp, lerp, wrap, ell, paint, line, vertical, rr, poly, text, glow, makeFarm, drawFarm, drawPath, driftLeaves, windmill, stall, bunting, beanstalk, barn, basket, clock, clue, acorn, fox, loadFolk, tally, lamb} from './goose-art.mjs';
+import {TAU, INK, clamp, lerp, wrap, ell, paint, line, vertical, rr, poly, text, glow, makeFarm, drawFarm, drawPath, driftLeaves, windmill, stall, bunting, beanstalk, barn, basket, clock, clue, acorn, fox, loadFolk, tally, drawDot} from './goose-art.mjs';
 import {leo} from './letter-art.mjs';
 import {sceneSize, rain, soak} from './goose-kit.mjs';
 import {mountStory} from './goose-story.mjs';
@@ -100,7 +100,7 @@ export function mountChase(host, level, api) {
     if (thing) hurdle(c, thing);
     // The crew, in front of the sign so a leap never hides Leo.
     drawBoard(c, t);
-    const h = P.h, fallen = tumble > 0, down = fallen ? tumble < .62 : false, pose = st.ship(); lamb(c, fallen ? 'scared' : st.cheer > 0 ? 'cheer' : 'stand', P.x - h * .78, y + 6 * k, h * .5, {t, quiet:still, run, phase:stride, face:1, lift:thing && !thing.burst ? Math.sqrt(clamp(1 - Math.abs(thing.x - P.x + h * .78) / (92 * k))) * 62 * k : 0}); 
+    const h = P.h, fallen = tumble > 0, down = fallen ? tumble < .62 : false, pose = st.ship(); drawDot(c, fallen ? 'scared' : st.cheer > 0 ? 'cheer' : 'stand', P.x - h * .78, y + 6 * k, h * .6, {t, quiet:still, run, phase:stride, face:1, lift:thing && !thing.burst ? Math.sqrt(clamp(1 - Math.abs(thing.x - P.x + h * .78) / (92 * k))) * 62 * k : 0}); 
     leo(c, P.x, y + 2 * k, h, {t, quiet:still, run:fallen ? 0 : run, phase:stride, bag:false, lift, ...(fallen ? {move:down ? 'fall' : 'rise', k:down ? clamp(tumble / .5) : clamp((tumble - .62) / .38)} : lift > 2 ? {move:'jump', k:clamp(.2 + lift / (86 * k) * .4)} : pose.move !== 'idle' ? {move:pose.move, k:pose.moveK} : {}), mood:{feel:st.cheer > 0 ? 'laugh' : 'focus', much:.6}});
     if (fallen && tumble > .3) for (let i = 0; i < 5; i++) line(c, P.x + (i - 2) * 7 * k, y - h * (.74 + (i % 2) * .07) + (down ? h * .45 : 0), P.x + (i - 1.4) * 9 * k, y - h * (.86 + (i % 3) * .05) + (down ? h * .45 : 0), 2.4 * k, '#ffd25a');
     tally(c, P.x + h * .62, y - h * 1.02 + (still ? 0 : Math.sin(t * 2.2) * 5 * k), h * .42, t, false, {quiet:still, fly:true, happy:st.cheer > 0, face:1}); driftLeaves(c, {W, H, k, t, quiet:still}, 8, scroll * .2);

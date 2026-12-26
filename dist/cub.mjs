@@ -1,7 +1,7 @@
 // Leo as a cub, for Keys of the Kingdom. He is the arcade's one painting of young Leo (keys/leo-cub-idle.png), cut at the
-// joints so he can run, wave, reach, carry the lamb and look up in wonder. All places below are pixels in that painting.
+// joints so he can run, wave, reach, carry Dot and look up in wonder. All places below are pixels in that painting.
 import {loadPainting, painting} from './painted-art.mjs';
-import {drawLamb} from './companions.mjs';
+import {drawDot} from './companions.mjs';
 
 const FILE = 'keys/leo-cub-idle.png', TALL = 598, FLOOR = 601, MID = 172, EDGE = '#3a1d12', TAU = Math.PI * 2;
 export const loadCub = () => loadPainting(FILE);
@@ -73,7 +73,7 @@ export function drawCub(c, mood, h, {t = 0, moving = false, quiet = calm.matches
     if (!quiet && (t % 3.9 < .13)) for (const [x, y, rx, ry] of [[182, 131, 22, 19], [257, 132, 14.5, 16]]) {ball(x, y, rx, ry, '#f0a64c'); c.beginPath(); c.arc(x, y - 5, rx * .85, .25, Math.PI - .25); c.lineWidth = 4.5; c.strokeStyle = EDGE; c.stroke();}
     if (mood === 'wave' || mood === 'awe') {c.beginPath(); if (mood === 'awe') c.ellipse(236, 196, 10, 12, 0, 0, TAU); else {c.moveTo(214, 186); c.quadraticCurveTo(234, 193, 252, 184); c.quadraticCurveTo(247, 211, 231, 211); c.quadraticCurveTo(217, 208, 214, 186);} c.closePath(); c.fillStyle = '#8c2f3a'; c.fill(); c.lineWidth = 3.5; c.strokeStyle = EDGE; c.stroke();}
   });
-  if (busy) drawLamb(c, 'cheer', 266, 418 + 3 * wave(2.3), 205, {t, quiet, face:1});
+  if (busy) drawDot(c, 'held', 268, 540 + 3 * wave(2.3), 318, {t, quiet, face:1});
   if (!lie) arm(128, 266, 104, 346, near, nearFold, 'sleeve', 'paw', 23);
   c.restore(); return true;
 }

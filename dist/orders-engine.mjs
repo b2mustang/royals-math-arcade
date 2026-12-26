@@ -10,7 +10,7 @@ export const MONSTERS = {g:['goblin', 1], s:['slime', 1], b:['bat', 1], k:['skel
 export const ORDERS = ['step', 'left', 'right', 'jump', 'swing', 'open'];
 export const CONDS = ['monster', 'pit', 'wall', 'door'];
 
-// Map rows use # wall, . floor, o pit, D door, C the lamb's cage, > v < ^ Leo's start and facing, and monster letters.
+// Map rows use # wall, . floor, o pit, D door, C Dot's locked tower room, > v < ^ Leo's start and facing, and monster letters.
 export function parseMap(rows) {
   const tiles = [], monsters = [];
   let start = null, goal = null;
@@ -34,11 +34,11 @@ export function tileAt(lay, s, x, y) {
   if (t === 'D' && !s.open.includes(x+','+y)) return {kind:'door', x, y};
   const m = lay.monsters.findIndex((m, i) => m.x === x && m.y === y && s.hp[i] > 0);
   if (m >= 0) return {kind:'monster', monster:m, x, y};
-  return {kind:t === 'C' ? 'cage' : 'floor', x, y};
+  return {kind:t === 'C' ? 'cell' : 'floor', x, y};
 }
 export function ahead(lay, s, k = 1) {const [dx, dy] = DIRS[s.dir]; return tileAt(lay, s, s.x + dx * k, s.y + dy * k);}
 export const sense = (lay, s, cond) => ahead(lay, s).kind === cond;
-const walkable = t => t.kind === 'floor' || t.kind === 'cage';
+const walkable = t => t.kind === 'floor' || t.kind === 'cell';
 
 // One order. It changes the state and says what happened, or why Leo could not do it.
 export function act(lay, s, order) {
@@ -47,14 +47,14 @@ export function act(lay, s, order) {
   const [dx, dy] = DIRS[s.dir], t = ahead(lay, s);
   if (order === 'step') {
     if (!walkable(t)) return {fail:t.kind, monster:t.monster, at:[t.x, t.y]};
-    s.x += dx; s.y += dy; s.free = t.kind === 'cage';
+    s.x += dx; s.y += dy; s.free = t.kind === 'cell';
     return {moved:1};
   }
   if (order === 'jump') {
     if (t.kind !== 'pit') return {fail:'nojump', what:t.kind, monster:t.monster, at:[t.x, t.y]};
     const land = ahead(lay, s, 2);
     if (!walkable(land)) return {fail:'land', what:land.kind, monster:land.monster, at:[land.x, land.y]};
-    s.x += dx * 2; s.y += dy * 2; s.free = land.kind === 'cage';
+    s.x += dx * 2; s.y += dy * 2; s.free = land.kind === 'cell';
     return {moved:2};
   }
   if (order === 'swing') {
@@ -123,7 +123,7 @@ export function walk(list, fn, parent = null) {
 }
 
 // A short way to write programs: S step, L left, R right, J jump, A swing, O open, C cast the spell; 3[...] repeats
-// three times, *[...] repeats until the lamb is free, ?m[...|...] is If (m monster, p pit, w wall, d door) with Otherwise.
+// three times, *[...] repeats until Dot is free, ?m[...|...] is If (m monster, p pit, w wall, d door) with Otherwise.
 const LETTER = {S:'step', L:'left', R:'right', J:'jump', A:'swing', O:'open', C:'cast'};
 const COND = {m:'monster', p:'pit', w:'wall', d:'door'};
 export function parse(text, ids = {n:0}) {
@@ -157,7 +157,7 @@ export function write(list = []) {
   return list.map(n => n.t === 'repeat' ? (n.n || '*')+'['+write(n.body)+']' : n.t === 'if' ? '?'+cond[n.cond]+'['+write(n.then)+(n.else.length ? '|'+write(n.else) : '')+']' : back[n.t]).join('');
 }
 
-// A room passes when its program frees the lamb in every version of the hall.
+// A room passes when its program rescues Dot in every version of the hall.
 export function solves(room, main, spell = []) {return room.lays.every(lay => run(lay, main, spell).end.win);}
 
 // Program tokens, for counting changes: every card, every block's start and end, and the line between do and otherwise.
@@ -182,7 +182,7 @@ export const CHAPTERS = [
   {name:'First Orders', skill:'Sequences', grades:'1–2', blurb:'Line up Step, Turn, Jump, Swing and Open cards, press Run, and Leo follows them in order.',
     rooms:[
       room({name:'The Long Hall', cards:['step'], slots:8, par:5, show:'SSSSS',
-        intro:'Tap Step to add a card. Leo needs five steps to reach the lamb. Then press Run.',
+        intro:'Tap Step to add a card. Leo needs five steps to reach Dot. Then press Run.',
         map:['########', '########', '#>....C#', '########', '########', '########']}),
       room({name:'Round the Corner', cards:['step', 'left', 'right'], slots:12, par:10, show:'SSSRSSSLSS',
         intro:'Turn cards spin Leo where he stands. Watch his gold arrow: that is the way he will step.',
@@ -194,7 +194,7 @@ export const CHAPTERS = [
         intro:'A goblin blocks the hall. Swing your sword when it is right in front of Leo, then step on.',
         map:['########', '#>..####', '###.####', '###g####', '###..C##', '########']}),
       room({name:'The Gatehouse', cards:['step', 'left', 'right', 'jump', 'swing', 'open'], slots:16, par:14, show:'SOSSJRSSRSASSS',
-        intro:'Open unlocks a door in front of Leo. Use every card you know to reach the lamb.',
+        intro:'Open unlocks a door in front of Leo. Use every card you know to reach Dot.',
         map:['########', '#>.D.o.#', '######.#', '##C.g..#', '########', '########']})
     ]},
   {name:'Again and Again', skill:'Loops', grades:'2–4', blurb:'Repeat plays the cards inside it over and over, so one block does the work of many cards.',

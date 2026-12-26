@@ -1,8 +1,8 @@
 // The Balloon Fair: apples float away under balloons, in baskets of 1, 10, 100 and 1,000. Tap balloons and the baskets
-// drop into the lamb's wagon, each kind in its own part. Ten of a kind tie up into one of the next. Ring the bell when
+// drop into Dot's wagon, each kind in its own part. Ten of a kind tie up into one of the next. Ring the bell when
 // the load matches the ticket. After the last ticket, there is a flurry of balloons to pop just for fun.
 import {TICKETS, STALLS, NAMES, makeTicket, total, ready, tie, right, next, wrong, tip, solved, patience, count, fmt, say} from './fair-engine.mjs';
-import {HOURS, TAU, INK, clamp, lerp, ell, paint, line, vertical, rr, poly, text, glow, crown, makeFarm, drawFarm, driftLeaves, bunting, stall, basket, tagColor, folk, loadFolk, drawLeo, tally, lamb, acorn, feather, wrap} from './goose-art.mjs';
+import {HOURS, TAU, INK, clamp, lerp, ell, paint, line, vertical, rr, poly, text, glow, crown, makeFarm, drawFarm, driftLeaves, bunting, stall, basket, tagColor, folk, loadFolk, drawLeo, tally, drawDot, acorn, feather, wrap} from './goose-art.mjs';
 import {sceneSize, rain, prizeClue, soak} from './goose-kit.mjs';
 import {createScene, ease, out} from './isles-kit.mjs';
 
@@ -109,8 +109,8 @@ export function mountFair(host, level, api) {
   }
   function wagon(c, dx) {
     const {k} = st, {x, w, top, h, floor, n} = P, t = st.now, bounce = st.reduced ? 0 : Math.sin(wobble * 14) * wobble * 3 * k, y = top + bounce, turn = dx / (17 * k); c.save(); c.translate(dx, 0);
-    // The lamb pulls from the front.
-    const lx = x + w + (st.wide ? 62 : 0) * k; if (st.wide) {line(c, x + w - 4 * k, floor - 26 * k, lx - 16 * k, floor - 24 * k, 7 * k, INK); line(c, x + w - 4 * k, floor - 26 * k, lx - 16 * k, floor - 24 * k, 4 * k, '#a8703a'); lamb(c, phase === 'wet' ? 'scared' : st.cheer > 0 ? 'cheer' : 'stand', lx, floor + 6 * k, 74 * k, {t, quiet:st.reduced, run:Math.abs(dx) > 1 && !st.reduced ? 1 : 0, phase:t * 11, face:1});}
+    // Dot pulls from the front.
+    const lx = x + w + (st.wide ? 62 : 0) * k; if (st.wide) {line(c, x + w - 4 * k, floor - 26 * k, lx - 16 * k, floor - 24 * k, 7 * k, INK); line(c, x + w - 4 * k, floor - 26 * k, lx - 16 * k, floor - 24 * k, 4 * k, '#a8703a'); drawDot(c, phase === 'wet' ? 'scared' : st.cheer > 0 ? 'cheer' : 'stand', lx, floor + 6 * k, 88 * k, {t, quiet:st.reduced, run:Math.abs(dx) > 1 && !st.reduced ? 1 : 0, phase:t * 11, face:1});}
     ell(c, x + w / 2, floor + 5 * k, w * .52, 9 * k); c.fillStyle = 'rgba(30,20,40,.28)'; c.fill(); rr(c, x, y, w, h, 9 * k); paint(c, vertical(c, y, y + h, ['#8a5a34', '#5f3a26']), 2.6 * k);
     q.kinds.forEach((kind, i) => {const a = x + w * i / n; rr(c, a + 5 * k, y + 5 * k, w / n - 10 * k, h - 9 * k, 6 * k); c.fillStyle = kind === q.sold ? '#3a2530' : '#432b2c'; c.fill(); if (i) {rr(c, a - 3 * k, y - 3 * k, 6 * k, h + 4 * k, 2 * k); paint(c, '#c98a4a', 1.6 * k);}});
     // What's inside. A tied-up ten flies to the next part.
@@ -131,7 +131,7 @@ export function mountFair(host, level, api) {
     if (phase !== 'treat' && phase !== 'over') floats.forEach((f, i) => {if (f.gone && f.in === 0) return; const p = spot(f), hot = buttons[i]?.matches(':hover:not(:disabled),:focus-visible'); if (hot) glow(c, p.x, p.y, P.q * 2, '#fff3b0', .9); balloon(c, p.x, p.y, P.q, COLORS[f.kind], t + i, quiet, (x, y) => basket(c, f.kind, x, y + P.q * (f.kind === 1 ? .8 : .7), P.q * (f.kind === 1 ? 1.5 : f.kind === 10 ? 1.05 : .92)));});
     for (const d of drops) {const e = d.up ? -d.u * d.u * (P.top + 60 * k) : 0, x = d.up ? d.x : lerp(d.x, d.to.x, ease(d.u)), y = d.up ? d.y + e : lerp(d.y, d.to.y, d.u * d.u), size = d.up ? small(d.kind) : lerp(P.q * 1.05, small(d.kind), d.u); if (d.up) balloon(c, x, y - size * 2.7, size * .9, COLORS[d.kind], t, quiet); basket(c, d.kind, x, y, size, {tag:d.kind >= 100});}
     if (tying) {const {from, to, u, kind} = tying, g = ease(clamp(u * 1.25)); from.forEach((p, i) => {const a = i / 10 * TAU + u * 7, rad = Math.sin(clamp(u) * Math.PI) * 26 * k; basket(c, kind, lerp(p.x, to.x, g) + Math.cos(a) * rad, lerp(p.y, to.y, g) + Math.sin(a) * rad * .7 - Math.sin(u * Math.PI) * 50 * k, small(kind) * (1 - g * .55), {tag:false});}); if (u > .75) {glow(c, to.x, to.y - 10 * k, 60 * k, '#fff3b0', (u - .75) * 4); basket(c, kind * 10, to.x, to.y, small(kind * 10) * out((u - .75) * 4), {tag:kind >= 10});}}
-    if (!st.wide) lamb(c, phase === 'wet' ? 'scared' : st.cheer > 0 ? 'cheer' : 'stand', W * .56, H - 10 * k, 60 * k, {t, quiet, face:-1});
+    if (!st.wide) drawDot(c, phase === 'wet' ? 'scared' : st.cheer > 0 ? 'cheer' : 'stand', W * .56, H - 10 * k, 72 * k, {t, quiet, face:-1});
     drawLeo(c, L.x, L.y, L.h, {t, quiet, cheer:st.cheer, move:pose.move, moveK:pose.moveK}); tally(c, L.x + (st.wide ? -L.h * .42 : L.h * .72), L.y - L.h * (st.wide ? .86 : .42) + (quiet ? 0 : Math.sin(t * 2.2) * 4 * k), L.h * .42, t, false, {quiet, fly:true, happy:st.cheer > 0, face:1});
     for (const s of shots) acorn(c, lerp(s.from.x, s.to.x, s.u), lerp(s.from.y, s.to.y, s.u) - Math.sin(s.u * Math.PI) * 16 * k, 17 * k, s.u * 9);
     treat?.forEach(b => {if (b.done) return; const p = treatAt(b); balloon(c, p.x, p.y, 24 * k, b.hue, t, quiet, b.gold ? (x, y) => {c.save(); c.translate(x, y + 30 * k); c.rotate(.3); feather(c, 34 * k, ['#fff0a0', '#f0a82c']); c.restore();} : null);});

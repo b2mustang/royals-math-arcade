@@ -15,10 +15,10 @@ for (const kind of KINDS) for (let step = 0; step < 6; step++) for (let run = 0;
   for (let i = 0; i < HITS; i++) {
     const s = makeQuestion(r, kind, i, step, before); before.push(s); const n = s.items.length, where = kind+' step '+(step + 1)+' '+board(s)+' '+s.items.map(a => a.label).join(' | ');
     assert.ok(n >= 4 && n <= 5 && new Set(s.items.map(a => a.label)).size === n, where); assert.equal(s.best.length, s.need, where); assert.ok(correct(s, s.best) && !correct(s, []), where);
-    let ways = 0; if (s.need === 1) for (let a = 0; a < n; a++) {if (correct(s, [a])) {ways++; continue;} const w = wrong(s, [a]); assert.ok(!/undefined|NaN|floor|lift|lamb/.test(w) && w.length < 190, w);}
+    let ways = 0; if (s.need === 1) for (let a = 0; a < n; a++) {if (correct(s, [a])) {ways++; continue;} const w = wrong(s, [a]); assert.ok(!/undefined|NaN|floor|lift|lamb|\bDot\b/.test(w) && w.length < 190, w);}
     else for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {if (correct(s, [a, b])) ways++; else {const w = wrong(s, [a, b]); assert.ok(!/undefined|NaN/.test(w), w);} assert.equal(correct(s, [a, b]), correct(s, [b, a]));}
     assert.equal(ways, 1, 'one right answer: '+where);
-    for (const t of [ask(s), board(s), tip(s), solved(s), ...s.items.map(a => a.say)]) assert.ok(t && !/undefined|NaN|\bfloor|\blift\b|lamb|\btoy\b|scarab/i.test(t) && t.length < 200, kind+': '+t+' / '+where);
+    for (const t of [ask(s), board(s), tip(s), solved(s), ...s.items.map(a => a.say)]) assert.ok(t && !/undefined|NaN|\bfloor|\blift\b|lamb|\bDot\b|\btoy\b|scarab/i.test(t) && t.length < 200, kind+': '+t+' / '+where);
     assert.ok(board(s).length < 62, board(s)); places[kind] ||= [0, 0, 0, 0, 0]; if (s.need === 1) places[kind][s.best[0]]++; asked++; if (!run && !i) samples.push(where+'\n   '+ask(s)+'\n   '+tip(s)+'\n   '+wrong(s, s.need > 1 ? [0, 1].some(a => !s.best.includes(a)) ? [0, 1] : [0, 2] : [s.items.findIndex((_, a) => !s.best.includes(a))])+'\n   '+solved(s));
   }
   assert.equal(new Set(before.map(s => board(s)+ask(s))).size, HITS, 'three different questions');
