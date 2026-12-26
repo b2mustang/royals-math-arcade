@@ -43,7 +43,7 @@ const INTRO = [
   {sky:'sunset', next:'Let’s run!', text:'Only a quick pair of paws can set the letters free again. Leo’s paws… and yours!',
     draw(c, S, art) {
       const {W, H, k} = S, run = S.quiet ? 0 : S.t * 330, y = H * .9; art.sky(c, S); countryside(c, art, {W, H, y:y - 46 * k, k, t:S.t, scroll:run, quiet:S.quiet});
-      inkWave(c, W * (S.wide ? .27 : .3), y, H, k * (S.wide ? 1.25 : 1), S.t, S.quiet, .6); const s = (S.wide ? 158 : 118) * k, x = W * (S.wide ? .52 : .56); friend(c, {move:'run'}, x - s * .78, y + 2 * k, s * .48, {t:S.t, quiet:S.quiet, run:S.quiet ? 0 : 1, phase:S.t * 15 + 1}); leo(c, x, y, s, {...rest(S), run:S.quiet ? 0 : 1, phase:S.t * 15});
+      inkWave(c, W * (S.wide ? .27 : .3), y, H, k * (S.wide ? 1.25 : 1), S.t, S.quiet, .6); const s = (S.wide ? 158 : 118) * k, x = W * (S.wide ? .52 : .56); friend(c, {move:'run'}, x - s * .78, y + 2 * k, s * .48, {t:S.t, quiet:S.quiet, run:S.quiet ? 0 : 1, phase:S.t * 15 + 1}); leo(c, x, y, s, {...rest(S), run:S.quiet ? 0 : 1, phase:S.t * 15, mood:{feel:'whoa', much:.9}});
       ['r', 'u', 'n'].forEach((char, i) => keycap(c, W * (S.wide ? .7 : .74) + i * (S.wide ? 66 : 38) * k, H * .42 + (S.quiet ? 0 : Math.sin(S.t * 3 + i) * 7 * k), (S.wide ? 58 : 36) * k, char, {upper:true, hot:S.quiet ? .5 : Math.max(0, Math.sin(S.t * 3 - i))}));
     }}
 ];

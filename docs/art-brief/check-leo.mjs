@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
 import {contact, shieldContact, outfits, upgraded, rig, drawHero, loadHero, runCycle, releasePoint, drawFlight} from '../../dist/climb-hero.mjs';
 import {action, release, impact, travel, approach, stanceTransitions} from '../../dist/climb-motion.mjs';
+import {BONE, LIMIT, elbowRange} from '../../dist/skeleton.mjs';
+import {FEELINGS, feeling} from '../../dist/leo-face.mjs';
 
 const url = path => new URL(path, import.meta.url);
 const {assets} = JSON.parse(readFileSync(url('leo-simpligen.json')));
@@ -57,6 +59,57 @@ for (const type of ['open','defeat','curse','unlock']) {
   assert.equal(action(type,approach).k,0);
   assert.equal(action(type,1).k,1);
 }
+
+// ---------- The skeleton ----------
+// In every move, and halfway between moves, his bones keep their length and no joint is asked to bend further than it can.
+const turn = a => a - 360*Math.round(a/360), degrees = 180/Math.PI, length = (x,y,u,v) => Math.hypot(u-x,v-y);
+let bent = 0;
+function sound(p, label) {
+  const same = (a,b) => assert.ok(Math.abs(a-b)<.01, label+': a bone changed length');
+  for (const a of p.arms) {same(length(a.sx,a.sy,a.ex,a.ey),BONE.upper); same(length(a.ex,a.ey,a.x,a.y),BONE.fore);}
+  for (const l of p.legs) {same(length(l.hx,l.hy,l.kx,l.ky),BONE.thigh); same(length(l.kx,l.ky,l.x,l.y),BONE.shin); assert.ok(l.y<=-12, label+': a foot is under the floor');}
+  assert.deepEqual([p.hand,p.offhand],p.arms.map(a=>({x:a.x,y:a.y})));
+  const [least,most] = elbowRange(p.sa);
+  bent = Math.max(bent,least-p.se,p.se-most,LIMIT.elbow[0]-p.fe,p.fe-LIMIT.elbow[1],Math.abs(turn(p.sw))-LIMIT.wrist,LIMIT.free[0]-turn(p.fa),turn(p.fa)-LIMIT.free[1]);
+  assert.ok(bent<2, label+': a joint is bent '+bent.toFixed(1)+' degrees too far');
+}
+const every = ['idle','wait','watch','shop','victory','aim','ready','sad','slide','run','attack','guard','equip','recover','hurt','fall','rise','throw','cheer','jump','open','arrive','chest','unlock','collect','reveal','tide','bridge','curse','no','defeat','cast'];
+for (const move of every) for (let i=0;i<=120;i++) {
+  const k=i/120, p=rig({move,k,time:k*3,rank:3,...(move==='run'?{run:1,phase:k*Math.PI*2}:{})});
+  sound(p,move+' at '+k.toFixed(2));
+  // The tip of the longest sword stays out of the floor.
+  const a=p.lean+p.blade, tip=p.hipY+p.hand.x*Math.sin(p.lean)+p.hand.y*Math.cos(p.lean)-Math.cos(a)*98*p.flat;
+  assert.ok(tip<4, move+' at '+k.toFixed(2)+': the sword is in the floor');
+}
+for (const target of [-1.05,1.05]) for (let i=0;i<=60;i++) sound(rig({move:'attack',k:i/60,target}),'aimed attack');
+for (const a of every) for (const b of every) {
+  const blend=stanceTransitions(true); blend(rig({move:a,k:.4,time:1}));
+  for (let i=0;i<=8;i++) {const p=blend(rig({move:b,k:i/60,time:1+i/60})); for (const q of p.arms) {assert.ok(Math.abs(length(q.sx,q.sy,q.ex,q.ey)-BONE.upper)<.01 && Math.abs(length(q.ex,q.ey,q.x,q.y)-BONE.fore)<.01, a+' into '+b);}}
+}
+// A planted foot stays put while the ground passes under him, 232 for each full stride.
+for (const foot of [0,1]) {
+  let from=null;
+  for (let i=0;i<=400;i++) {
+    const u=i/200, l=rig({move:'run',run:1,phase:u*Math.PI*2}).legs[foot], x=l.x+232*u;
+    if (l.y<-13.8) from=null; else {from??=x; assert.ok(Math.abs(x-from)<2.5,'a planted foot slides '+(x-from).toFixed(1));}
+  }
+}
+
+// ---------- His face ----------
+// Every feeling is complete, every action shows more than one, and no feature jumps from one frame to the next.
+const spread = (a,b) => Math.max(...Object.keys(a).filter(n=>n!=='m').map(n=>Math.abs(a[n]-b[n])/({in:40,mid:40,out:40,cock:40,teeth:20,fang:20}[n] ?? 1)), ...a.m.map((v,i)=>Math.abs(v-b.m[i])/60));
+for (const [name,f] of Object.entries(FEELINGS)) {
+  assert.deepEqual(Object.keys(f),Object.keys(FEELINGS.grin)); assert.equal(f.m.length,12);
+  assert.ok(Object.values(f).flat().every(Number.isFinite),name);
+}
+const still = new Set(['idle','wait','watch','shop','victory','aim','ready','sad','slide','run']);
+for (const move of every) {
+  let last=feeling({move,k:0,time:1}), most=0;
+  for (let i=1;i<=240;i++) {const f=feeling({move,k:i/240,time:1}); assert.ok(spread(f,last)<.4,move+': his face jumps at '+(i/240).toFixed(2)); most=Math.max(most,spread(f,feeling({move,k:0,time:1}))); last=f;}
+  if (!still.has(move)) assert.ok(most>.5,move+': his face never changes');
+}
+assert.deepEqual(feeling({move:'run',run:1,phase:1,mood:{feel:'whoa',much:1}}),FEELINGS.whoa);
+assert.notDeepEqual(rig({move:'attack',k:contact}).face,rig({}).face);
 
 // Record the actual render commands and ensure missing images trigger the legacy fallback.
 assert.equal(drawHero(null,0,0,100),false);
@@ -156,4 +209,4 @@ for (let rank=0; rank<4; rank++) for (const face of [-1,1]) {
     }
   }
 }
-console.log('Checked '+calls+' Leo poses across '+cases.length+' cases, all outfits, both directions, shield break, throws and reduced motion.');
+console.log('Checked '+calls+' Leo poses across '+cases.length+' cases, all outfits, both directions, shield break, throws and reduced motion. His bones keep their length in '+every.length+' moves and '+every.length*every.length+' changes of move.');

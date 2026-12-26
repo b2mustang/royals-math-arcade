@@ -58,7 +58,7 @@ export function mountRoad(host, mile, api) {
         // The freed letter hops into the bag.
         if (gone && gone < .75) {const u = gone / .75; envelope(c, lerp(sx, screen(), ease(u)), lerp(o.low ? y - 60 * k : high(), y - 40 * k, u) - Math.sin(Math.PI * u) * 60 * k, 30 * k * (1 - u * .4), u * 5);}
       }
-      const act = st.acting(), sky = airborne(), run = clamp(v / 170); leo(c, screen(), y, 118 * k, {t:now, quiet, run:sky === null ? run : 0, phase, lift:lift(), ...(sky !== null && act.move === 'idle' ? {move:'jump', k:sky} : act)});
+      const act = st.acting(), sky = airborne(), run = clamp(v / 170); leo(c, screen(), y, 118 * k, {t:now, quiet, run:sky === null ? run : 0, phase, lift:lift(), mood:st.mood(), ...(sky !== null && act.move === 'idle' ? {move:'jump', k:sky} : act)});
       post.draw(c, {x:screen() + 24 * k, y:y - 80 * k}, door());
     }
   });

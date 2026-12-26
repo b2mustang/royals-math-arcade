@@ -1,4 +1,4 @@
-# Packs the puppet pieces: head.webp (with eyelid and muzzle patches) and one sheet per outfit. Usage: atlas.py OUTDIR
+# Packs the puppet pieces: head.webp (his head without a face, and the royal shield) and one sheet per outfit. Usage: atlas.py OUTDIR
 import os, tempfile; WORK=tempfile.mkdtemp(); ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..')
 import sys, json, numpy as np, cv2
 from PIL import Image
@@ -39,15 +39,28 @@ def pack(pics,width):
 def save(S,name):
     # Give the clear pixels the ink colour, so scaling never drags in a pale fringe.
     S=S.copy(); S[S[...,3]==0]=[27,18,38,0]; Image.fromarray(S).save(OUT+'/'+name+'.webp',quality=90,method=6,exact=True)
+# What to paint out of his face: brows and eyes, then his mouth.
+FEATURES=[[(594,166),(612,146),(640,135),(662,141),(704,166),(720,172),(720,198),(704,212),(692,230),(662,228),(626,216),(604,202),(594,180)],
+ [(736,186),(752,190),(780,182),(797,190),(801,204),(794,224),(789,240),(780,246),(768,240),(748,228),(736,212)],
+ [(620,242),(640,238),(662,250),(690,272),(736,284),(738,270),(756,270),(754,288),(770,300),(766,316),(750,346),(712,346),(676,336),(648,310),(632,276),(618,258)]]
+def fill(img,m,rounds=3000):
+    # The paint inside the mask becomes a soft blend of the paint around it. Ink lines nearby never bleed in.
+    ys,xs=np.where(m); y0,y1,x0,x1=ys.min()-14,ys.max()+15,xs.min()-14,xs.max()+15
+    a=img[y0:y1,x0:x1].astype(np.float32); k=m[y0:y1,x0:x1]; dark=cv2.dilate((a.max(2)<150).astype(np.uint8),disc(2))>0; free=k|dark; a[free]=a[~free].mean(0)
+    for _ in range(rounds):
+        b=(np.roll(a,1,0)+np.roll(a,-1,0)+np.roll(a,1,1)+np.roll(a,-1,1))/4; a[free]=b[free]
+    soft=np.clip(cv2.GaussianBlur(k.astype(np.float32),(0,0),1.2)*1.6-.1,0,1)[...,None]; out=img.copy(); out[y0:y1,x0:x1]=out[y0:y1,x0:x1]*(1-soft)+a*soft; return out
+def bare():
+    out=src.astype(np.float32)
+    for p in FEATURES: out=fill(out,poly(p)>.4)
+    # The far edge of his face ran behind the brow, so its line is drawn again.
+    line=np.zeros(src.shape[:2],np.uint8); cv2.polylines(line,[(np.array([(774,181),(785,190),(793,200),(795,210),(792,220),(789,230),(788,240),(790,248)],float)*16).round().astype(np.int32)],False,255,4,cv2.LINE_AA,4)
+    k=cv2.GaussianBlur(line.astype(np.float32)/255,(0,0),.8)[...,None]; out=out*(1-k)+np.array([43,20,16],np.float32)*k
+    return np.clip(out,0,255).round().astype(np.uint8)
 if __name__=='__main__':
     info={}
-    # The head, and the same head with its eyes shut and its mouth painted out.
-    eyes=[(604,176),(622,176),(660,180),(690,200),(690,226),(660,226),(632,216),(610,196)],[(742,216),(752,208),(778,208),(798,222),(792,246),(770,246),(746,234)]
-    mouth=[(622,240),(640,236),(662,252),(690,268),(740,284),(768,300),(762,316),(744,346),(712,346),(676,328),(650,300),(636,270),(622,256)]
-    em=sum(poly(q) for q in eyes); mm=poly(mouth); clean=cv2.inpaint(src,((em+mm)>.2).astype(np.uint8)*255,7,cv2.INPAINT_TELEA); clean=np.where((em+mm)[...,None]>.2,cv2.GaussianBlur(clean,(0,0),2.4),clean)
-    pics={}; a,box=build('head'); k=UNIT['head']*D; pics['head']=small(a,k); info['head']=box
-    for n,m,b in (('lids',em,(598,170,804,252)),('muzzle',mm,(614,230,776,352))):
-        al=np.clip(cv2.GaussianBlur(cv2.dilate(m,disc(2)),(0,0),2),0,1); q=np.dstack([clean,(al*255)]).round().astype(np.uint8)[b[1]:b[3],b[0]:b[2]]; pics[n]=small(q,k); info[n]=list(b)
+    # leo-face.mjs draws his brows, eyes and mouth, so his head is packed without them.
+    pics={}; a,box=build('head',bare()); k=UNIT['head']*D; pics['head']=small(a,k); info['head']=box
     a,box=build('shield'); pics['shield']=small(a,UNIT['shield']*D); info['shield']=box
     S,at=pack(pics,580); save(S,'head'); table={n:[*at[n],pics[n].shape[1],pics[n].shape[0],info[n][0],info[n][1],round(UNIT.get(n,UNIT['head'])*D,4)] for n in pics}
     for kind in ('royal','steel','leather','linen'):

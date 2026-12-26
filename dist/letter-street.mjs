@@ -41,7 +41,7 @@ export function mountStreet(host, mile, api) {
         } else if (i === house) {const p = slot(d); glow(c, p.x, p.y + 4 * k, 58 * k, '#ffe27a', .5 + (quiet ? 0 : Math.sin(now * 4) * .25));}
       }
       const act = st.acting(), run = clamp(v / 170); friend(c, act, screen() - 80 * k, foot() + 2 * k, 56 * k, {t:now, quiet, run, phase:phase * 1.25});
-      leo(c, screen(), foot(), 120 * k, {t:now, quiet, run, phase, ...act});
+      leo(c, screen(), foot(), 120 * k, {t:now, quiet, run, phase, mood:st.mood(), ...act});
       const d = doors[house]; if (d?.mail) {const u = clamp((now - d.mail - .1) / .32), p = slot(d); if (u < 1) envelope(c, lerp(screen() + 26 * k, p.x, ease(u)), lerp(foot() - 82 * k, p.y, u) - Math.sin(Math.PI * u) * 34 * k, 36 * k * (1 - u * .3), u * 6);}
       if (!mile.numbers) return;
       // Leo's next door is marked, however far off it is.

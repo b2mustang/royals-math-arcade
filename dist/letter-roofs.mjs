@@ -47,7 +47,7 @@ export function mountRoofs(host, mile, api) {
         const next = item === i - 1 && pos === roof.word.length; if (item <= i - 1) keycap(c, at(roof.x + roof.w + SPACE / 2), y - (62 + (quiet ? 0 : Math.sin(now * 3) * 4)) * k, 34 * k, ' ', {word:'space', hot:next ? .8 : 0, shake:next ? clamp(.5 - (now - roof.wrong)) : 0, alpha:next ? 1 : .75});
       });
       const last = roofs.length - 1; mailbox(c, at(box), top(last) + 3 * k, 104 * k, post.flag, post.flag);
-      const g = gap(), act = st.acting(), jump = g && act.move !== 'hurt', y = foot() + 3 * k; leo(c, screen(), y, 106 * k, {t:now, quiet, run:g ? 0 : clamp(v / 170), phase, lift:g ? Math.sin(Math.PI * g.u) * 52 * k : 0, shadow:!g, ...(jump ? {move:'jump', k:g.u} : act)});
+      const g = gap(), act = st.acting(), jump = g && act.move !== 'hurt', y = foot() + 3 * k; leo(c, screen(), y, 106 * k, {t:now, quiet, run:g ? 0 : clamp(v / 170), phase, lift:g ? Math.sin(Math.PI * g.u) * 52 * k : 0, shadow:!g, mood:st.mood(), ...(jump ? {move:'jump', k:g.u} : act)});
       post.draw(c, {x:screen() + 24 * k, y:y - 72 * k}, door());
     }
   });

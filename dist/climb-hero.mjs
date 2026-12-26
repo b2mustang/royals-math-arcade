@@ -1,8 +1,10 @@
 // Leo the Lion, the jointed hero of every game. Coordinates are 1/256 of his height, feet at y=0.
 // His pieces are cut from the arcade's own painting of him (docs/art-brief/LEO.md says how), so the lion who
-// moves is the lion on the covers. climb-motion.mjs holds his moves; this file joins and draws the pieces.
+// moves is the lion on the covers. skeleton.mjs holds his bones, climb-motion.mjs his moves and leo-face.mjs his feelings. This file dresses the bones in the pieces.
 import {loadPainting, painting} from './painted-art.mjs';
 import {animate, release, impact, sample, stanceTransitions} from './climb-motion.mjs';
+import {bones, HIP, SOLE, NECK} from './skeleton.mjs';
+import {drawFace} from './leo-face.mjs';
 
 export const outfits = ['Linen tunic', 'Leather vest', 'Steel armor', 'Royal armor'];
 const suits = ['linen', 'leather', 'steel', 'royal'];
@@ -36,9 +38,7 @@ export function runCycle(distance, length, unit) {
   return {phase:travelled * pi, run:ramp(Math.min(travelled, steps - travelled), 0, .38)};
 }
 
-// ---------- The skeleton ----------
-const HIP = -97, SOLE = 13, THIGH = 47, SHIN = 45, ARM = 31, FORE = 38;
-const NEAR = {x:-27, y:-50}, FAR = {x:29, y:-47}, NECK = {x:6, y:-56};
+// ---------- The pose ----------
 // Action time is normalized by the game. Keep distinct silhouettes with reduced motion.
 export function rig(options = {}) {
   let {move = 'idle', k = 0, time = 0, phase = 0, run = 0, quiet = false, rank = 0, target = 0, stun = false} = options;
@@ -49,8 +49,8 @@ export function rig(options = {}) {
     if (move === 'fall' || move === 'rise') k = 1;
   }
   const s = sample({move, k, run, phase, target, stun}), bell = (a, b, c, d) => ramp(k, a, b) * (1 - ramp(k, c, d));
-  const pose = {rank, time, move, k, quiet, run, phase, hipX:s.hx, hipY:HIP + s.hy, lean:s.ln, tilt:s.hd, headX:0, headY:0, twist:s.tw, elbow:s.el,
-    hand:{x:s.ax, y:s.ay}, offhand:{x:s.ox, y:s.oy}, blade:s.bl, capeLift:s.cp, tailLift:s.tl,
+  const pose = {rank, time, move, k, quiet, run, phase, hipX:s.hx, hipY:HIP + s.hy, lean:s.ln, tilt:s.hd, headX:0, headY:0, twist:s.tw,
+    sa:s.sa, se:s.se, sw:s.sw, fa:s.fa, fe:s.fe, capeLift:s.cp, tailLift:s.tl,
     feet:[{x:s.nx, y:s.ny - SOLE, tilt:s.nt, side:-1}, {x:s.fx, y:s.fy - SOLE, tilt:s.ft, side:1}],
     cut:move === 'attack' ? bell(.24, contact, .66, .9) : 0,
     guard:move === 'guard' ? bell(0, .2, .72, 1) : move === 'equip' ? .6 * bell(0, .26, .62, 1) : 0,
@@ -60,7 +60,7 @@ export function rig(options = {}) {
     // The tip swings toward us as the blade comes home, so it looks shorter and clears the floor.
     flat:move === 'attack' ? 1 - .34 * bell(.62, .77, .8, .95) : 1};
   animate(pose, options);
-  return pose;
+  return bones(pose);
 }
 // A point on Leo's leaning back, seen from the ground under him.
 const place = (p, x, y) => {const s = Math.sin(p.lean), c = Math.cos(p.lean); return {x:p.hipX + x * c - y * s, y:p.hipY + x * s + y * c};};
@@ -69,16 +69,10 @@ export function headSpot(p) {
   const n = place(p, NECK.x + 4 * p.twist + p.headX, NECK.y + p.headY), a = p.lean + p.tilt, s = Math.sin(a), c = Math.cos(a);
   return {x:n.x - 14 * c + 32 * s, y:n.y - 14 * s - 32 * c};
 }
-// Two links between fixed ends. `way` picks the side the joint bends to.
-function joint(ax, ay, bx, by, one, two, way) {
-  const dx = bx - ax, dy = by - ay, d = Math.min(one + two - .5, Math.max(Math.abs(one - two) + 1, Math.hypot(dx, dy))), q = (one * one - two * two + d * d) / (2 * d), h = Math.sqrt(Math.max(0, one * one - q * q)) * way, a = Math.atan2(dy, dx);
-  return {x:ax + Math.cos(a) * q - Math.sin(a) * h, y:ay + Math.sin(a) * q + Math.cos(a) * h};
-}
-
 // ---------- The painted pieces ----------
 // Where each piece lies on its sheet: x, y, width, height, then its corner in the original painting and its scale.
 const SHEET = {
-  head:[218, 2, 352, 270, 256, 0, .525], lids:[91, 283, 108, 43, 598, 170, .525], muzzle:[2, 283, 85, 64, 614, 230, .525],
+  head:[218, 2, 352, 270, 256, 0, .525],
   shield:[2, 2, 212, 277, 816, 344, .495], torso:[2, 2, 250, 211, 432, 411, .6], tabard:[256, 2, 161, 207, 472, 730, .6],
   tasset:[154, 217, 169, 140, 317, 743, .6], pauldron:[131, 364, 141, 83, 336, 355, .6], forearm:[327, 217, 146, 125, 110, 382, .6],
   fist:[477, 217, 114, 108, 4, 329, .555], cuisse:[2, 217, 148, 143, 743, 710, .6], greave:[421, 2, 143, 183, 772, 815, .63],
@@ -87,7 +81,7 @@ const SHEET = {
 // The joint each piece turns on, in the painting's own pixels, the direction the piece points in there,
 // and how long and wide a painted pixel is on Leo.
 const HOLD = {
-  head:[694, 432, 0, .176], lids:[694, 432, 0, .176], muzzle:[694, 432, 0, .176], torso:[640, 742, .1, .206], tabard:[672, 748, 1.893, .17], tasset:[500, 764, 2.02, .165],
+  head:[694, 432, 0, .176], torso:[640, 742, .1, .206], tabard:[672, 748, 1.893, .17], tasset:[500, 764, 2.02, .165],
   pauldron:[500, 424, pi, .2], forearm:[322, 482, -2.985, .185, .152], fist:[112, 424, -1.258, .152], cuisse:[868, 846, 1.385, .16], greave:[868, 868, 1.47, .166, .205], foot:[858, 1058, .128, .137],
   tuft:[348, 846, -down, .2], shield:[1034, 625, 0, .165]
 };
@@ -189,37 +183,37 @@ function tail(c, p, tuft) {
   const e = pts[9]; for (const [w, color] of [[13.4, ink], [8.8, '#c9741f'], [3.6, '#f6ab45']]) {c.beginPath(); curve(c, pts); finish(c, null, w, color);}
   piece(c, tuft, 'tuft', e.x, e.y, a, .98);
 }
-function leg(c, p, f, sheet, dark) {
-  const hip = {x:p.hipX + f.side * 12 + 3 * p.twist * f.side * -1, y:p.hipY + 3 + f.side * p.lean * 3}, reach = THIGH + SHIN - 1, d = Math.hypot(f.x - hip.x, f.y - hip.y);
-  // If a pose asks for more leg than he has, the foot comes to the leg.
-  const ankle = d > reach ? {x:hip.x + (f.x - hip.x) * reach / d, y:hip.y + (f.y - hip.y) * reach / d} : f, knee = joint(hip.x, hip.y, ankle.x, ankle.y, THIGH, SHIN, -1);
-  const up = Math.atan2(knee.y - hip.y, knee.x - hip.x), low = Math.atan2(ankle.y - knee.y, ankle.x - knee.x), cloth = CLOTH[p.rank].leg;
-  piece(c, sheet, 'foot', ankle.x, ankle.y, f.tilt);
-  limb(c, hip.x, hip.y, knee.x, knee.y, 27, 21, dark ? [ink, cloth[0], cloth[1]] : cloth);
-  if (p.rank) piece(c, sheet, 'greave', knee.x, knee.y, low); else wrapped(c, knee.x, knee.y, ankle.x - Math.cos(low) * 3, ankle.y - Math.sin(low) * 3, 20, 15, dark, .34, .86, 4);
-  if (p.rank) piece(c, sheet, 'cuisse', knee.x, knee.y, up + Math.atan2(Math.sin(low - up), Math.cos(low - up)) * .38);
+function leg(c, p, q, sheet, dark) {
+  const cloth = CLOTH[p.rank].leg;
+  piece(c, sheet, 'foot', q.x, q.y, q.tilt);
+  limb(c, q.hx, q.hy, q.kx, q.ky, 27, 21, dark ? [ink, cloth[0], cloth[1]] : cloth);
+  if (p.rank) piece(c, sheet, 'greave', q.kx, q.ky, q.low); else wrapped(c, q.kx, q.ky, q.x - Math.cos(q.low) * 3, q.y - Math.sin(q.low) * 3, 20, 15, dark, .34, .86, 4);
+  if (p.rank) piece(c, sheet, 'cuisse', q.kx, q.ky, q.up + Math.atan2(Math.sin(q.low - q.up), Math.cos(q.low - q.up)) * .38);
 }
-// The far arm is the near one in a mirror, so one drawing serves both.
-function armPose(p, near) {
-  const m = near ? 1 : -1, from = near ? NEAR : FAR, to = near ? p.hand : p.offhand, sx = (from.x + p.twist * (near ? 20 : -14)) * m, sy = from.y + (near ? 2 : -2) * p.twist;
-  let x = to.x * m, y = to.y; const d = Math.hypot(x - sx, y - sy), most = ARM + FORE - 1; if (d > most) {x = sx + (x - sx) * most / d; y = sy + (y - sy) * most / d;}
-  const e = joint(sx, sy, x, y, ARM, FORE, near ? p.elbow : -1); return {m, sx, sy, x, y, ex:e.x, ey:e.y, up:Math.atan2(e.y - sy, e.x - sx), low:Math.atan2(y - e.y, x - e.x)};
+// The shoulder plate rides on top of the arm. It lifts when the arm does and drapes over it when the arm hangs down.
+function plate(up) {
+  const d = Math.atan2(Math.sin(up - pi), Math.cos(up - pi)), a = Math.abs(d), end = ramp(a, 2.1, pi);
+  return mix((d < 0 ? -1.08 : .7) * Math.sin(Math.min(a, down)), -.3, end);
 }
-function sleeve(c, p, q, dark) {
-  const cloth = CLOTH[p.rank]; c.save(); c.scale(q.m, 1); limb(c, q.sx, q.sy, q.ex, q.ey, 21, 17, dark ? [ink, cloth.arm[0], cloth.arm[1]] : cloth.arm);
-  if (cloth.band) {const x = mix(q.sx, q.ex, .66), y = mix(q.sy, q.ey, .66), u = -Math.sin(q.up) * 9.6, v = Math.cos(q.up) * 9.6; stroke(c, x - u, y - v, x + u, y + v, 8, ink); stroke(c, x - u * .9, y - v * .9, x + u * .9, y + v * .9, 4.2, dark ? '#a9742e' : cloth.band);}
+// One whole arm, from the shoulder out, always drawn in one go so no part of it can end up on the wrong side of his
+// chest. The pieces were painted on his sword arm, so the free arm wears them in a mirror.
+function arm(c, p, near, sheet, held) {
+  const m = near ? 1 : -1, b = p.arms[near ? 0 : 1], flip = a => m > 0 ? a : pi - a, sx = b.sx * m, ex = b.ex * m, x = b.x * m, up = flip(b.up), low = flip(b.low), cloth = CLOTH[p.rank], sleeve = near ? cloth.arm : [ink, cloth.arm[0], cloth.arm[1]];
+  c.save(); c.scale(m, 1);
+  limb(c, sx, b.sy, ex, b.ey, 22, 18, sleeve);
+  if (cloth.band) {const u = mix(sx, ex, .62), v = mix(b.sy, b.ey, .62), s = -Math.sin(up) * 10, t = Math.cos(up) * 10; stroke(c, u - s, v - t, u + s, v + t, 8, ink); stroke(c, u - s * .9, v - t * .9, u + s * .9, v + t * .9, 4.2, near ? cloth.band : '#a9742e');}
+  if (p.rank) {
+    // The wrist joins cuff and glove, however the paw is turned.
+    const wx = mix(ex, x, .5), wy = mix(b.ey, b.y, .5); stroke(c, wx, wy, x, b.y, 18, ink); stroke(c, wx, wy, x, b.y, 13, sleeve[0]);
+    piece(c, sheet, 'forearm', ex, b.ey, low);
+  } else wrapped(c, ex, b.ey, x - Math.cos(low) * 5, b.y - Math.sin(low) * 5, 18, 15, !near, .4, .86, 3);
+  if (held) held(x, b.y);
+  // The paw turns with the forearm. With a sword in it, it leans part of the way after the hilt.
+  const side = near && p.wrist > 0 ? -1 : 1, lean = near ? Math.max(-.5, Math.min(.5, Math.abs(p.wrist) * pi / 180 - 1.727)) : 0;
+  c.save(); c.translate(x, b.y); c.rotate(low); c.scale(1, side); piece(c, sheet, 'fist', 0, 0, 1.727 + lean); c.restore();
+  if (p.rank) piece(c, sheet, 'pauldron', sx - 1, b.sy - 3, pi + plate(up));
   c.restore();
 }
-function forearm(c, p, q, sheet, dark) {
-  c.save(); c.scale(q.m, 1);
-  if (p.rank) piece(c, sheet, 'forearm', q.ex, q.ey, q.low); else wrapped(c, q.ex, q.ey, q.x - Math.cos(q.low) * 5, q.y - Math.sin(q.low) * 5, 18, 15, dark, .4, .86, 3);
-  c.restore();
-}
-function shoulder(c, p, q, sheet) {
-  if (!p.rank) return; let a = q.up - pi; a = Math.atan2(Math.sin(a), Math.cos(a)); c.save(); c.scale(q.m, 1); piece(c, sheet, 'pauldron', q.sx - 1, q.sy - 2, pi + Math.max(-1.25, Math.min(.75, a * .62))); c.restore();
-}
-// An empty paw follows the wrist. A paw with a sword follows the sword.
-function paw(c, p, q, sheet, near) {c.save(); c.translate(q.x * q.m, q.y); c.scale(q.m, 1); piece(c, sheet, 'fist', 0, 0, near ? p.blade - down : q.low + pi - 1.258 - .157); c.restore();}
 
 const LOCKS = [256, 292, 328, 366, 404, 444, 486];
 function head(c, p, img) {
@@ -231,29 +225,7 @@ function head(c, p, img) {
     const a = LOCKS[i], b = LOCKS[i + 1] ?? ox + w / q, last = i === LOCKS.length - 1, fa = bend(a), slope = last ? 0 : (bend(b) - fa) / (b - a), lap = last ? 0 : 2.5;
     c.save(); c.transform(1, slope, 0, 1, 0, last ? 0 : fa - slope * a); c.drawImage(img, sx + (a - ox) * q, sy, (b - a + lap) * q, h, a, oy, b - a + lap, h / q); c.restore();
   }
-  face(c, p, img); c.restore();
-}
-// His expression, in the painting's own pixels: patches cover the painted eyes or grin and new ones are drawn over them.
-function face(c, p, img) {
-  const patch = (name, x, y, w, h) => {const [sx, sy, sw, sh, ox, oy, q] = SHEET[name]; x ??= ox; y ??= oy; w ??= sw / q; h ??= sh / q; c.drawImage(img, sx + (x - ox) * q, sy + (y - oy) * q, w * q, h * q, x, y, w, h);};
-  const mark = (pts, w = 9) => {c.beginPath(); c.moveTo(pts[0], pts[1]); if (pts.length === 4) c.lineTo(pts[2], pts[3]); else c.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); finish(c, null, w);};
-  c.lineCap = c.lineJoin = 'round';
-  if (p.eyes === 'wince') {patch('lids'); for (const l of [[614, 182, 672, 206], [672, 206, 618, 222], [796, 222, 758, 232], [758, 232, 790, 246]]) mark(l, 9);}
-  else if (p.eyes === 'happy') {patch('lids'); mark([612, 214, 650, 166, 688, 220], 10); mark([752, 238, 776, 204, 796, 242], 9);}
-  else {
-    const shut = Math.max(p.blink, p.squint);
-    if (shut > .06) {
-      // The lid comes down over the painted eye, with the lashes on its edge.
-      c.save(); c.beginPath(); c.moveTo(596, 150); c.lineTo(596, 180 + 12 * shut); c.quadraticCurveTo(648, 168 + 56 * shut, 694, 200 + 20 * shut); c.lineTo(738, 214 + 14 * shut); c.quadraticCurveTo(772, 206 + 40 * shut, 806, 222 + 18 * shut); c.lineTo(806, 150); c.closePath(); c.clip(); patch('lids'); c.restore();
-      mark([612, 183 + 10 * shut, 650, 170 + 54 * shut, 688, 202 + 18 * shut], 8); mark([750, 217 + 12 * shut, 772, 208 + 38 * shut, 794, 222 + 16 * shut], 7);
-    }
-  }
-  if (p.face === 'grin') return;
-  patch('muzzle'); c.save(); c.translate(690, 296); c.rotate(.3);
-  if (p.face === 'gasp') {oval(c, 6, 4, 25, 31, '#5b1830', 9); oval(c, 6, 18, 15, 11, '#ef6b7e');}
-  else if (p.face === 'ouch') {c.beginPath(); c.moveTo(-40, 16); c.quadraticCurveTo(-32, -16, 4, -14); c.quadraticCurveTo(44, -18, 48, 10); c.quadraticCurveTo(28, 26, 6, 18); c.quadraticCurveTo(-16, 32, -40, 16); c.closePath(); finish(c, '#fffaf2', 9); mark([-34, 5, 6, 0, 42, 2], 5); for (const x of [-16, 6, 26]) mark([x, -10, x + 1, 16], 4);}
-  else {c.beginPath(); c.moveTo(-34, 20); c.quadraticCurveTo(6, -16, 46, 12); finish(c, null, 10);}
-  c.restore();
+  drawFace(c, p); c.restore();
 }
 // Weapons share one cut, from a wooden practice sword to the royal blade with its blue gem. The grip is at 0, 0.
 const BLADES = [{long:70, wide:6.5, tip:9, light:'#e0ad6c', dark:'#b67b3f', guard:['#8a5527', '#c98a4b'], grip:'#5d3a1f', span:13}, {long:62, wide:7.5, tip:19, light:'#f2f6fc', dark:'#a9b4c8', guard:['#80532d', '#cf9a5a'], grip:'#4a2c1c', span:14},
@@ -277,7 +249,7 @@ function trail(c, p, options) {
   if (p.quiet || p.move !== 'attack' || p.k < .33 || p.k > .66) return;
   const l = BLADES[p.rank].long, n = 20, span = .13, path = [], strength = Math.sin(pi * clamp((p.k - .33) / .33));
   for (let i = 0; i <= n; i++) {
-    const s = sample({...options, k:Math.max(.3, p.k - span * i / n)}), q = {hipX:s.hx, hipY:HIP + s.hy, lean:s.ln}, a = s.ln + s.bl, h = place(q, s.ax, s.ay);
+    const s = sample({...options, k:Math.max(.3, p.k - span * i / n)}), q = bones({...s, hipX:s.hx, hipY:HIP + s.hy, lean:s.ln, twist:s.tw, feet:[]}), a = q.lean + q.blade, h = place(q, q.hand.x, q.hand.y);
     path.push([{x:h.x + Math.sin(a) * l, y:h.y - Math.cos(a) * l}, {x:h.x + Math.sin(a) * l * .5, y:h.y - Math.cos(a) * l * .5}]);
   }
   const [glow, core] = p.rank ? ['#8fdcff', '#fffbe0'] : ['#ffcf6a', '#fff6d8']; c.save();
@@ -338,12 +310,12 @@ export function drawFlight(c, hero, x, y, height, duration, targetX, targetY, ar
 
 // ---------- The whole lion ----------
 function body(c, p, options, sheet, far, faceSheet, tinted) {
-  const near = armPose(p, true), off = armPose(p, false), hold = (x, y, draw) => {c.save(); c.translate(x, y); c.rotate(-p.lean); draw(); c.restore();};
+  const off = p.offhand, hold = (x, y, draw) => {c.save(); c.translate(x, y); c.rotate(-p.lean); draw(); c.restore();};
   if (!tinted) {tail(c, p, sheet); if (p.rank === 3) cape(c, p);}
-  leg(c, p, p.feet[1], far, true);
+  const beyond = tinted ? far : copy(sheet, '#140f2c', .12); leg(c, p, p.legs[1], far, true);
   c.save(); c.translate(p.hipX, p.hipY); c.rotate(p.lean);
-  sleeve(c, p, off, true); shoulder(c, p, off, far); c.restore();
-  leg(c, p, p.feet[0], sheet, false);
+  arm(c, p, false, beyond, p.tool && !tinted ? () => {c.scale(-1, 1); drawTool(c, p.tool, off.x, off.y + heldOffset(p.tool), 256, 0, p.time); c.scale(-1, 1);} : null); c.restore();
+  leg(c, p, p.legs[0], sheet, false);
   c.save(); c.translate(p.hipX, p.hipY); c.rotate(p.lean);
   if (options.shield && p.hold && !tinted) {c.save(); c.globalAlpha *= p.hold; shield(c, {...p, guard:0, block:0}, -44, -40, options); c.restore();}
   if (p.rank) {
@@ -360,15 +332,10 @@ function body(c, p, options, sheet, far, faceSheet, tinted) {
   // Something slung over his shoulder, drawn by the game in Leo's own units from the middle of his hips.
   if (options.carry && !tinted) {c.save(); options.carry(c, p); c.restore();}
   const guarding = options.shield && !p.hold, over = !guarding || p.move === 'attack';
-  if (off.x * off.m < 26) {forearm(c, p, off, far, true); paw(c, p, off, far, false);}
-  if (guarding && p.move === 'attack' && !tinted) shield(c, p, off.x * off.m + 2, off.y - 4, options);
+  if (guarding && p.move === 'attack' && !tinted) shield(c, p, off.x + 2, off.y - 4, options);
   if (faceSheet) head(c, p, faceSheet);
-  if (off.x * off.m >= 26) {
-    if (p.tool && !tinted) drawTool(c, p.tool, p.offhand.x, p.offhand.y + heldOffset(p.tool), 256, 0, p.time);
-    forearm(c, p, off, sheet); paw(c, p, off, sheet, false);
-  }
-  if (guarding && !over && !tinted) shield(c, p, off.x * off.m + 3, off.y - 6, options);
-  sleeve(c, p, near, false); forearm(c, p, near, sheet); sword(c, p, near.x, near.y); paw(c, p, near, sheet, true); shoulder(c, p, near, sheet);
+  if (guarding && !over && !tinted) shield(c, p, off.x + 3, off.y - 6, options);
+  arm(c, p, true, sheet, (x, y) => sword(c, p, x, y));
   c.restore();
 }
 // Games that don't keep Leo's last pose themselves get the same smooth changes from here.

@@ -44,11 +44,11 @@ export function createBackdrop(path, {wide = 1.2, top = 0, sky = ['#8fc4ff', '#f
 }
 
 // ---------- Leo ----------
-// His feet are at (x, y) and `lift` raises him off the ground. o = {t, quiet, run (0 to 1), phase, move, k, lift, bag}
-export function leo(c, x, y, h, {t = 0, quiet = false, run = 0, phase = 0, move = 'idle', k = 0, lift = 0, bag = true, shadow = true, lean = 0} = {}) {
+// His feet are at (x, y) and `lift` raises him off the ground. o = {t, quiet, run (0 to 1), phase, move, k, lift, bag, mood}
+export function leo(c, x, y, h, {t = 0, quiet = false, run = 0, phase = 0, move = 'idle', k = 0, lift = 0, bag = true, shadow = true, lean = 0, mood} = {}) {
   if (shadow) {const far = clamp(1 - lift / (h * 1.4), .25); ell(c, x, y, h * .27 * far, h * .055 * far); c.fillStyle = 'rgba(16,14,40,.32)'; c.fill();}
   c.save(); c.translate(x, y - lift); if (lean) c.rotate(lean);
-  if (!drawHero(c, 0, 0, h, {face:1, rank:3, airborne:true, time:t, quiet, move, k, run, phase, still:quiet, carry:bag ? (g, p) => satchel(g, -9, 27, 62, -p.lean * .7 + (quiet ? 0 : Math.sin(phase * 2 - .8) * .1 * run)) : null})) {ell(c, 0, -h * .72, h * .2, h * .2); paint(c, '#e9a24a', 2); rr(c, -h * .16, -h * .52, h * .32, h * .5, h * .08); paint(c, '#b52a45', 2);}
+  if (!drawHero(c, 0, 0, h, {face:1, rank:3, airborne:true, time:t, quiet, move, k, run, phase, mood, still:quiet, carry:bag ? (g, p) => satchel(g, -9, 27, 62, -p.lean * .7 + (quiet ? 0 : Math.sin(phase * 2 - .8) * .1 * run)) : null})) {ell(c, 0, -h * .72, h * .2, h * .2); paint(c, '#e9a24a', 2); rr(c, -h * .16, -h * .52, h * .32, h * .5, h * .08); paint(c, '#b52a45', 2);}
   c.restore();
 }
 // The lamb comes along on most routes. act is Leo's pose now, so it cheers and worries with him.

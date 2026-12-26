@@ -108,6 +108,8 @@ export function createRun(host, api, mile, game) {
     // A flash where a blow lands.
     burst(x, y, q = 34) {if (!reduced) bits.push({x, y, vx:0, vy:0, g:0, life:0, max:.2, q:q * st.k, color:'#fff', spin:Math.random() * 3, burst:true});},
     // Call it every step with how far his stride has turned: dust flies as each foot lands.
+    // He looks more and more worried as the ink gains on him.
+    mood() {return ink.share ? {feel:'whoa', much:clamp((.55 - st.gap) / .3)} : null;},
     stepped(phase, x, y) {const n = Math.floor(phase / Math.PI + .1); if (n !== st.foot && st.foot !== undefined) st.puff(x, y); st.foot = n;},
     // Moves what has already been thrown up along with the road.
     slide(dx) {for (const b of bits) b.x -= dx;},
