@@ -124,7 +124,7 @@ export function mountDragon(host, level, api) {
     if (!roomFor(i) || (!vault && full())) return;
     picks.push(i);
     if (vault) {sound.place(); showSum(); sync(); return;}
-    phase = 'act'; showSum(); sync(); st.pose('throw', .5);
+    phase = 'act'; showSum(); sync(); st.pose('throw', .7);
     if (wind) {
       const from = height, to = from + s.gate.items[i].move; sound.whoosh(); moves.push([from, from]);
       st.run(.95, u => {height = lerp(from, to, ease(u)); moves[moves.length - 1] = [from, height];}, () => {height = to; full() ? judge() : again('The ship is at <b>'+num(to)+'</b> now. One more gust.');});

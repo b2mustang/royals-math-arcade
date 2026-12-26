@@ -62,7 +62,7 @@ export function mountBay(host, level, api) {
   function launch() {
     if (phase !== 'aim') return;
     const L = layout(), at = aim, verdict = judge(shot, at), x = L.at(at), home = L.at(shot.value), q = size(), face = home > st.W / 2 ? -1 : 1, B = L.base;
-    phase = 'fly'; sync(); api.touch(); st.pose('throw', .6); sound.whoosh();
+    phase = 'fly'; sync(); api.touch(); st.pose('throw', .75); sound.whoosh();
     st.run(.2, u => {arm = ease(u);}, () => {
       const from = cup(B.x, B.y, B.s, 1), catches = verdict !== 'miss', goal = catches ? mouth(home, L.y, q, face) : {x, y:L.y}, top = Math.min(from.y, L.y) - L.arc, small = (st.wide ? 14 : 13) * st.k;
       sound.tone(420, .7, 'sine', .035, 900);

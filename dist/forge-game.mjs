@@ -70,8 +70,8 @@ function substituted(p, v) {
 function geometry(width) {
   const tall = width < 600, VW = tall ? 700 : 1000;
   const g = tall
-    ? {VH:640, pivot:{x:350, y:160}, arm:188, chain:150, PW:226, floor:610, leo:{x:84, h:205}, anvil:{x:222}, bellows:{x:600}, rack:{x:18, y:20, w:236, piece:38}, furnace:{x:350, w:240, top:200}}
-    : {VH:560, pivot:{x:625, y:142}, arm:232, chain:170, PW:252, floor:528, leo:{x:92, h:262}, anvil:{x:220}, bellows:{x:930}, rack:{x:34, y:30, w:290, piece:46}, furnace:{x:625, w:300, top:205}};
+    ? {VH:640, pivot:{x:350, y:160}, arm:188, chain:150, PW:226, floor:610, leo:{x:96, h:205}, anvil:{x:230}, bellows:{x:600}, rack:{x:18, y:20, w:236, piece:38}, furnace:{x:350, w:240, top:200}}
+    : {VH:560, pivot:{x:625, y:142}, arm:232, chain:170, PW:252, floor:528, leo:{x:112, h:262}, anvil:{x:234}, bellows:{x:930}, rack:{x:34, y:30, w:290, piece:46}, furnace:{x:625, w:300, top:205}};
   return {tall, VW, s:width / VW, ...g};
 }
 // Where each item sits on its pan: crates on the left of the pan, ingots stacked like bricks beside them,

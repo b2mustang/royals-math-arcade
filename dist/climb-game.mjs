@@ -6,7 +6,7 @@ import {H, layout, edgeSpot, centerSpot, occupantSpot, cageSpot, leoHeight, mons
 import {prepareSprites} from './climb-sprites.mjs';
 import {castleThumbnail} from './climb-scenery.mjs';
 import {frameMeter} from './painted-art.mjs';
-import {contact, shieldContact, loadHero, drawHero, outfits, upgraded, runCycle, rig, drawFlight} from './climb-hero.mjs';
+import {contact, shieldContact, loadHero, drawHero, outfits, upgraded, runCycle, rig, drawFlight, headSpot} from './climb-hero.mjs';
 import {action, approach, impact, travel, stanceTransitions} from './climb-motion.mjs';
 import {cue, setGameSound} from './sound.mjs';
 
@@ -228,7 +228,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   function buildTower(index, keepRetry = false, again = false) {
     if (again) {({gold, shields, torches, rank} = entry); crystals = [...entry.crystals];}
     else entry = {gold, shields, crystals:[...crystals], torches, rank};
-    glint = 0; reaction = null; settle = stanceTransitions();
+    glint = 0; reaction = null; settle = stanceTransitions(true);
     if (again) react('arrive',.46);
     aiming = null; opened = new Set(); lighting = false; melted = new Set();
     moves = 0; water = 0; shownWater = 0; washed = new Set(); drifts = [];
@@ -376,10 +376,9 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   }
   function paintPortrait(hero, pose) {
     // Reuse this frame's skeleton. Keep the head in the portrait when Leo ducks.
-    const x = 81 - hero.face*(pose.hipX + 114*Math.sin(pose.lean) + pose.headX)*.78;
-    const y = 215 - (pose.hipY+78)*.8;
+    const spot = headSpot(pose), tall = 300, x = 81 - hero.face*spot.x*tall/256, y = 84 - spot.y*tall/256;
     portraitCtx.clearRect(0,0,portrait.width,portrait.height);
-    drawHero(portraitCtx,x,y,209,{...hero, airborne:true, still:true, flash:0},pose);
+    drawHero(portraitCtx,x,y,tall,{...hero, airborne:true, still:true, flash:0},pose);
   }
   function syncHud() {
     syncPortrait();

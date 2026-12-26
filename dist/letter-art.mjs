@@ -12,7 +12,7 @@ export const FINGER = {lp:'#c8a4ff', rp:'#c8a4ff', lr:'#71dbff', rr:'#71dbff', l
 export const fingerColor = char => FINGER[keyFor(char)?.finger] || '#aab6cc';
 export const ROUND = 'ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif';
 const ANIMALS = ['sheep', 'goat', 'pig', 'pony', 'goose'];
-export const loadFarm = () => Promise.all(ANIMALS.map(n => loadPainting('architect/day/'+n+'.png')));
+export const loadFarm = () => Promise.all([...ANIMALS, 'tree'].map(n => loadPainting('architect/day/'+n+'.png')));
 export const loadNeighbors = ids => Promise.all(ids.map(id => loadPainting('architect/villagers/'+id+'.png')));
 
 // Pictures drawn once and kept until the screen changes size. draw(g) works in a w × h space.
@@ -48,9 +48,13 @@ export function createBackdrop(path, {wide = 1.2, top = 0, sky = ['#8fc4ff', '#f
 export function leo(c, x, y, h, {t = 0, quiet = false, run = 0, phase = 0, move = 'idle', k = 0, lift = 0, bag = true, shadow = true, lean = 0} = {}) {
   if (shadow) {const far = clamp(1 - lift / (h * 1.4), .25); ell(c, x, y, h * .27 * far, h * .055 * far); c.fillStyle = 'rgba(16,14,40,.32)'; c.fill();}
   c.save(); c.translate(x, y - lift); if (lean) c.rotate(lean);
-  if (!drawHero(c, 0, 0, h, {face:1, rank:3, airborne:true, time:t, quiet, move, k, run, phase, still:quiet})) {ell(c, 0, -h * .72, h * .2, h * .2); paint(c, '#e9a24a', 2); rr(c, -h * .16, -h * .52, h * .32, h * .5, h * .08); paint(c, '#b52a45', 2);}
-  if (bag) satchel(c, h * (.02 - run * .02), -h * .27 + (quiet ? 0 : Math.sin(phase * 2) * h * .012 * run), h * .24, quiet ? 0 : Math.sin(phase) * .12 * run);
+  if (!drawHero(c, 0, 0, h, {face:1, rank:3, airborne:true, time:t, quiet, move, k, run, phase, still:quiet, carry:bag ? (g, p) => satchel(g, -9, 27, 62, -p.lean * .7 + (quiet ? 0 : Math.sin(phase * 2 - .8) * .1 * run)) : null})) {ell(c, 0, -h * .72, h * .2, h * .2); paint(c, '#e9a24a', 2); rr(c, -h * .16, -h * .52, h * .32, h * .5, h * .08); paint(c, '#b52a45', 2);}
   c.restore();
+}
+// The lamb comes along on most routes. act is Leo's pose now, so it cheers and worries with him.
+export function friend(c, act, x, y, h, {t = 0, quiet = false, run = 0, phase = 0} = {}) {
+  const lift = act.move === 'cheer' && !quiet ? Math.abs(Math.sin(t * 7.5)) * h * .2 : 0;
+  ell(c, x, y, h * .4 * (1 - lift / h), h * .08); c.fillStyle = 'rgba(16,14,40,.28)'; c.fill(); lamb(c, act.move === 'hurt' ? 'scared' : act.move === 'cheer' ? 'cheer' : 'stand', x, y - lift, h, {t, quiet, run, phase, lift, face:1});
 }
 // The royal mailbag, with a letter or two sticking out.
 export function satchel(c, x, y, s, a = 0) {
@@ -221,21 +225,34 @@ export function mailbox(c, x, y, s, flag = 0, lit = 0) {
 
 // ---------- The land ----------
 export const LANDS = {
-  morning:{hill:[['#b7dc92', '#86bd72'], ['#8fcf70', '#559a55']], grass:['#93d667', '#4c9a4c', '#2c6a42'], path:['#efd29a', '#c79a5c'], edge:'#3c7d46', leaf:['#b5e88a', '#5aac5d', '#2f7550'], flower:['#fff', '#ffd044', '#ff8fb0']},
-  sunset:{hill:[['#8c5a8c', '#653f78'], ['#8a6a3e', '#5d4040']], grass:['#a8913f', '#66683a', '#3c3f3c'], path:['#e0a879', '#93604f'], edge:'#4c4a34', leaf:['#d6a552', '#80713e', '#44443a'], flower:['#ff7a8a', '#ffd9a0', '#ff9b6a']}
+  morning:{hill:[['#b7dc92', '#86bd72'], ['#8fcf70', '#559a55']], grass:['#93d667', '#4c9a4c', '#2c6a42'], path:['#efd29a', '#c79a5c'], edge:'#3c7d46', leaf:['#d9f0a0', '#6fae5c', '#2a6149'], tint:.4, flower:['#fff', '#ffd044', '#ff8fb0']},
+  sunset:{hill:[['#8c5a8c', '#653f78'], ['#8a6a3e', '#5d4040']], grass:['#a8913f', '#66683a', '#3c3f3c'], path:['#e0a879', '#93604f'], edge:'#4c4a34', leaf:['#ffc768', '#a8743a', '#4a2f3c'], tint:.58, flower:['#ff7a8a', '#ffd9a0', '#ff9b6a']}
 };
 function hills(c, W, y, scroll, k, rise, span, [a, b]) {
   c.beginPath(); c.moveTo(-5, y + 80 * k); for (let x = -5; x <= W + 12; x += 12) {const u = (x + scroll) / (span * k); c.lineTo(x, y - rise * k * (.55 + .3 * Math.sin(u * TAU) + .2 * Math.sin(u * TAU * 2.3 + 1)));} c.lineTo(W + 12, y + 80 * k); c.closePath(); c.fillStyle = vertical(c, y - rise * k, y + 30 * k, [a, b]); c.fill();
 }
-function tree(g, land, tall) {
-  rr(g, 46, tall - 44, 12, 42, 3); paint(g, '#7a5236', 2.2); for (const [x, y, q] of [[52, 34, 27], [30, 52, 23], [74, 52, 23], [52, 62, 26]]) {ell(g, x, y, q + 1.6, q + 1.6); g.fillStyle = INK; g.fill();}
-  for (const [x, y, q] of [[52, 34, 27], [30, 52, 23], [74, 52, 23], [52, 62, 26]]) {const s = g.createRadialGradient(x - q * .3, y - q * .4, 2, x, y, q); s.addColorStop(0, land.leaf[0]); s.addColorStop(.6, land.leaf[1]); s.addColorStop(1, land.leaf[2]); ell(g, x, y, q, q); g.fillStyle = s; g.fill();}
+// A leafy tree, 104 × 112 with its foot at the bottom. Its leaves are the arcade's painted bush, clump upon clump.
+const CLUMPS = [[[74, 60, 22], [30, 60, 22], [52, 66, 23], [38, 38, 24], [70, 40, 23], [53, 28, 24]], [[34, 66, 20], [72, 62, 23], [50, 60, 24], [34, 46, 21], [66, 38, 24], [46, 26, 22]], [[52, 70, 22], [28, 56, 20], [77, 54, 21], [44, 46, 25], [66, 34, 21], [48, 24, 19]]];
+function tree(g, land, kind) {
+  const leaf = painting('architect/day/tree.png'), wood = g.createLinearGradient(44, 0, 60, 0); wood.addColorStop(0, '#a87449'); wood.addColorStop(1, '#5c3a26');
+  g.beginPath(); g.moveTo(40, 110); g.quadraticCurveTo(47, 104, 47, 88); g.lineTo(48, 66); g.lineTo(57, 66); g.quadraticCurveTo(57, 98, 65, 110); g.quadraticCurveTo(52, 106, 40, 110); g.closePath(); paint(g, wood, 2.2);
+  line(g, 51, 92, 41, 76, 5.4, INK); line(g, 51, 92, 41, 76, 2.8, '#8a5c3a'); line(g, 53, 86, 64, 72, 5, INK); line(g, 53, 86, 64, 72, 2.4, '#6f4930');
+  for (const [x, y, q] of CLUMPS[kind]) {ell(g, x, y, q + 1.7, q + 1.7); g.fillStyle = INK; g.fill();}
+  CLUMPS[kind].forEach(([x, y, q], i) => {
+    ell(g, x, y, q, q); g.fillStyle = land.leaf[1]; g.fill(); g.save(); g.clip();
+    if (leaf) {g.save(); g.translate(x, y); g.rotate(i * 1.9 + kind); g.drawImage(leaf, -q * 1.06, -q * 1.06, q * 2.12, q * 2.12); g.restore(); g.globalAlpha = land.tint; g.fillStyle = land.leaf[1]; g.fillRect(x - q, y - q, q * 2, q * 2); g.globalAlpha = 1;}
+    const s = g.createRadialGradient(x - q * .45, y - q * .55, q * .1, x - q * .1, y - q * .1, q * 1.15); s.addColorStop(0, land.leaf[0]+'b0'); s.addColorStop(.45, land.leaf[1]+'20'); s.addColorStop(1, land.leaf[2]+'e0'); g.fillStyle = s; g.fillRect(x - q, y - q, q * 2, q * 2); g.restore();
+  });
 }
 // Hills, trees, a fence and the farm animals behind the road; then the road itself, with its top edge at y.
 export function countryside(c, art, {W, H, y, k, t, scroll, quiet}) {
   const land = art.land; hills(c, W, y - 6 * k, scroll * .18, k, 66, 620, land.hill[0]); hills(c, W, y, scroll * .34, k, 36, 430, land.hill[1]);
-  const wood = art.sprite('tree', 104, 112, g => tree(g, land, 110)), span = W + 260 * k;
-  for (let i = 0; i < 5; i++) {const s = (.7 + (i * 37 % 10) / 22) * k, x = wrap(i * span / 5 + i * 61 * k - scroll * .5, span) - 130 * k; c.drawImage(wood.canvas, x, y - 6 * k - 108 * s, 104 * s, 112 * s);}
+  const span = W + 260 * k, ready = painting('architect/day/tree.png') ? 'leafy' : 'plain';
+  for (let i = 0; i < 5; i++) {
+    const s = (.82 + (i * 37 % 10) / 20) * k, x = wrap(i * span / 5 + i * 61 * k - scroll * .5, span) - 130 * k, foot = y - 4 * k, wood = art.sprite('tree-'+ready+i % 3, 208, 224, g => {g.scale(2, 2); tree(g, land, i % 3);});
+    ell(c, x + 58 * s, foot, 34 * s, 5 * s); c.fillStyle = 'rgba(20,50,40,.25)'; c.fill();
+    c.save(); c.translate(x + 52 * s, foot); c.rotate(quiet ? 0 : Math.sin(t * .9 + i * 1.7) * .014); c.drawImage(wood.canvas, -52 * s, -110 * s, 104 * s, 112 * s); c.restore();
+  }
   ANIMALS.forEach((name, i) => {const img = painting('architect/day/'+name+'.png'); if (!img) return; const size = [58, 60, 48, 82, 46][i] * k, x = wrap(i * 610 * k + 260 * k - scroll * .72, 3050 * k) - 140 * k; if (x > W + 60 * k) return; const nod = quiet ? 0 : Math.sin(t * 2 + i * 2) * .03; c.save(); c.translate(x, y + 1 * k); c.rotate(nod); c.drawImage(img, -size / 2, -size * .97, size, size * img.naturalHeight / img.naturalWidth); c.restore();});
   // The fence keeps pace with the road.
   const gap = 58 * k; for (let i = -1; i < W / gap + 2; i++) {const x = i * gap - wrap(scroll * .86, gap), n = Math.floor(scroll * .86 / gap) + i; if (wrap(n, 14) > 8) continue; if (wrap(n, 14) < 8) for (const dy of [22, 11]) line(c, x, y + (4 - dy) * k, x + gap, y + (4 - dy) * k, 4.4 * k, '#8a5c34'); rr(c, x - 3.4 * k, y - 27 * k, 7 * k, 33 * k, 2 * k); paint(c, '#a8743f', 1.6 * k);}
@@ -246,6 +263,21 @@ function road(c, land, W, H, y, k, scroll) {
   const a = y + 12 * k, b = y + 58 * k; c.beginPath(); c.moveTo(-5, a); for (let x = -5; x <= W + 10; x += 14) c.lineTo(x, a + Math.sin((x + scroll) / (37 * k)) * 2.2 * k); for (let x = W + 10; x >= -5; x -= 14) c.lineTo(x, b + Math.sin((x + scroll) / (29 * k) + 2) * 2.6 * k); c.closePath(); paint(c, vertical(c, a, b, land.path), 2 * k, land.edge);
   const span = W + 80 * k; c.fillStyle = 'rgba(90,55,25,.28)'; for (let i = 0; i < 16; i++) {const x = wrap(i * 97.3 * k - scroll, span) - 40 * k, v = (i * .618) % 1; ell(c, x, lerp(a + 7 * k, b - 7 * k, v), (4 + i % 4 * 2) * k, 2 * k); c.fill();}
   for (let i = 0; i < 18; i++) {const front = i % 3 === 0, x = wrap(i * 73.7 * k - scroll * (front ? 1.12 : 1), span) - 40 * k, fy = front ? Math.min(H - 6 * k, b + (12 + i % 5 * 5) * k) : y + 5 * k; c.fillStyle = land.flower[i % 3]; for (let n = 0; n < 5; n++) {const q = n / 5 * TAU; ell(c, x + Math.cos(q) * 3 * k, fy + Math.sin(q) * 3 * k, 2.3 * k, 2.3 * k); c.fill();} ell(c, x, fy, 1.9 * k, 1.9 * k); c.fillStyle = '#e59a2a'; c.fill();}
+}
+
+// The town's far roofs against the evening sky: two rows of houses with a light on here and there.
+export function skyline(c, sprite, {W, H, k, scroll}) {
+  for (const [row, speed, gap, base, tall, body, dark, rim] of [[0, .16, 96, 118, 1.05, '#9a3f86', '#6d2b75', '#ff9f8a'], [1, .3, 128, 84, 1.2, '#6f2d78', '#3f1a55', '#ff8f7a']]) for (let i = 0; i < 16; i++) {
+    const span = 16 * gap * k, x = wrap(i * gap * k - scroll * speed, span) - 150 * k, n = (i * 7 + row * 3) % 5; if (x > W + 10 * k) continue;
+    const s = sprite('far'+row+n, 150, 190, g => {
+      const w = [92, 78, 110, 70, 100][n], y = 62 + [0, 16, 8, -8, 22][n], roof = [38, 46, 34, 58, 30][n], x0 = 75 - w / 2; g.fillStyle = vertical(g, y, 190, [body, dark]); g.fillRect(x0 + 5, y, w - 10, 190 - y);
+      if (n % 2 === 0) {g.fillStyle = dark; g.fillRect(x0 + w * .66, y - roof * .86, 11, roof * .8); g.fillStyle = rim+'90'; g.fillRect(x0 + w * .66 + 9, y - roof * .86, 2, roof * .5);}
+      poly(g, [[x0 - 4, y + 3], [75, y - roof], [x0 + w + 4, y + 3]]); g.fillStyle = vertical(g, y - roof, y, [dark, body]); g.fill(); g.lineWidth = 2; g.strokeStyle = rim+'b0'; g.beginPath(); g.moveTo(75, y - roof); g.lineTo(x0 + w + 4, y + 3); g.stroke();
+      if (n === 3) {line(g, 75, y - roof, 75, y - roof - 15, 2.4, dark); poly(g, [[75, y - roof - 15], [88, y - roof - 11], [75, y - roof - 7]]); g.fillStyle = rim; g.fill();}
+      for (let q = 0; q < 4; q++) {const lit = (q * 3 + n + row) % 4 < 2, wx = x0 + w * (q % 2 ? .64 : .24), wy = y + 14 + (q >> 1) * 34; g.fillStyle = lit ? '#ffd98a' : dark; rr(g, wx, wy, 12, 17, 3); g.fill(); if (lit) {g.fillStyle = dark; g.fillRect(wx + 5.2, wy, 1.6, 17);}}
+    });
+    c.drawImage(s.canvas, x, H - (base + 62) * k * tall, 150 * k * tall, 190 * k * tall);
+  }
 }
 
 // ---------- Houses ----------

@@ -716,7 +716,9 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     }
     if (ghost && !anim) drawSelection(c, v, ghost, true, t, true);
     if (sel && phase === 'day' && !(anim && anim.type === 'count')) drawSelection(c, v, sel, free(blocked, sel), t);
-    drawArchitect(c, v, t);
+    // He cheers a building that fits, worries when one tumbles down and points the way when dusk falls.
+    const a = anim && anim.type, k = a ? Math.min(1, anim.t / (anim.dur || 1)) : 0;
+    drawArchitect(c, v, t, a === 'pause' ? {move:'cheer', k} : a === 'crumble' ? {move:'sad', k} : a === 'count' ? {move:'watch', k:.5} : {});
     if (anim?.type === 'dusk') drawDusk(c, W, H, Math.min(1, anim.t / anim.dur));
   }
   function drawNightScene(c, t) {

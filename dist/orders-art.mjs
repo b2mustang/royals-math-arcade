@@ -3,7 +3,8 @@
 import {drawOccupant, drawLeo, drawCage, cageSpot, drawRing, drawEffects, preload as loadCast} from './climb-art.mjs';
 import {spritePath} from './climb-sprites.mjs';
 import {loadKnight, drawHero, runCycle} from './climb-hero.mjs';
-import {loadPainting, cover} from './painted-art.mjs';
+import {loadPainting, painting, cover} from './painted-art.mjs';
+import {drawLamb, loadCompanions} from './companions.mjs';
 import {COLS, ROWS, DIRS, MONSTERS} from './orders-engine.mjs';
 export {drawEffects};
 
@@ -15,12 +16,12 @@ export function preload() {
   // A room can be painted before this promise resolves. The game rebuilds its
   // static layer once when the paintings arrive, and keeps per-piece fallbacks.
   const stones = ['floor-1','floor-2','floor-3','pit','wall-top','wall-top-moss','wall-face','backdrop'];
-  const props = ['torch','door-closed','door-open','lamb-cheer'];
+  const props = ['torch','door-closed','door-open'];
   return loading ??= Promise.all([
     ...[...stones,...props].map(async name => {
       art[name] = await loadPainting('orders/' + name + (stones.includes(name) ? '.jpg' : '.png'));
     }),
-    ...Object.values(guards).map(loadPainting), loadPainting('climb/props/cage.png'), loadCast(), loadKnight()
+    ...Object.values(guards).map(loadPainting), loadPainting('climb/props/cage.png'), loadCast(), loadKnight(), loadCompanions()
   ]);
 }
 
@@ -101,7 +102,8 @@ function wallTile(c, v, lay, x, y, seed) {
   const below = y + 1 < ROWS && isWall(lay, x, y + 1);
   // Mix both coordinates so the same moss patch doesn't line up in columns.
   const moss = wave(31 * wave(seed * .43 + x * 7.67 + y * 2.41) + x * 11 + y) > .987;
-  const top = (moss && art['wall-top-moss']) || art['wall-top'];
+  // Without the plain stones the mossy ones would stand out as odd patches, so then draw every wall by hand.
+  const top = art['wall-top'] && ((moss && art['wall-top-moss']) || art['wall-top']);
   if (top && (below || art['wall-face'])) {
     if (moss && (x + y) % 2) {
       c.save(); c.translate(px + T, py); c.scale(-1, 1);
@@ -311,13 +313,8 @@ export function heroPose(leo, t, quiet = false) {
 
 function freedLamb(c, x, y, T, arc, t, quiet, face) {
   const hop = quiet ? 0 : arc + Math.abs(Math.sin(t * 8)) * T * .09;
-  const size = T * .78;
-  c.save(); c.translate(x,y); c.scale(face,1);
-  c.fillStyle = '#180e3044'; ell(c,0,0,T*.25-hop*.16,T*.06); c.fill();
-  c.translate(0,-hop);
-  if (!quiet) c.rotate(.09 * Math.cos(t*8));
-  c.drawImage(art['lamb-cheer'], -size/2, -size*.977, size, size);
-  c.restore();
+  c.fillStyle = '#180e3044'; ell(c, x, y, T*.25-hop*.16, T*.06); c.fill();
+  drawLamb(c, 'cheer', x, y - hop, T * .72, {t, quiet, lift:hop, face:-(face || 1)});
 }
 
 // Draws the whole room. `look` is what the game shows right now: Leo's place (squares, may be between them), facing
@@ -362,7 +359,7 @@ export function drawRoom(c, v, lay, look, layer, torches, t) {
     else {
       const side = lambSide(lay, look, g), e = out * out * (3 - 2 * out), arc = Math.sin(out * Math.PI) * T * .42;
       const x = f.x + side.dx * T * e, y = f.y + side.dy * T * e;
-      items.push({y:g.y + side.dy * e + .1, draw:() => art['lamb-cheer']
+      items.push({y:g.y + side.dy * e + .1, draw:() => painting('keys/lamb-stand.png')
         ? freedLamb(c, x, y, T, arc, look.freed, look.quiet, Math.sign(side.dx))
         : cageAt(x, y - arc, 1, out >= 1)});
     }

@@ -176,11 +176,11 @@ export function drawHeroes(c, list, T, o) {
     if (on) {const p = o.quiet ? 0 : Math.sin(o.t * 4) * .03; ell(c, x, y, T * (.42 + p), T * (.2 + p * .5)); paint(c, '#ffe27a70', T * .045, '#fff'); }
     else {ell(c, x, y, T * .3, T * .1); c.fillStyle = 'rgba(20,16,50,.28)'; c.fill();}
     if (hero === 0) {
-      const pose = {face, rank:3, time:o.t, quiet:o.quiet, still:true, airborne:true, move:o.move || 'idle', k:o.moveK || 0, run:run ? 1 : 0, phase:run ? o.t * 15 : 0, flash:0};
-      if (!drawHero(c, x, y + T * .04 - hop, T * 1.32, pose)) {ell(c, x, y - T * .8, T * .24, T * .24); paint(c, '#e9a24a', 2); rr(c, x - T * .2, y - T * .58, T * .4, T * .5, T * .1); paint(c, '#b52a45', 2);}
+      const pose = {face, rank:3, time:o.t, quiet:o.quiet, still:true, airborne:true, ...(o.move && o.move !== 'idle' ? {move:o.move, k:o.moveK || 0} : o.cheer > 0 ? {move:'cheer', k:o.t * .8 % 1} : {move:o.sad ? 'sad' : 'idle', k:0}), run:run ? 1 : 0, phase:run ? o.t * 15 : 0, flash:0};
+      if (!drawHero(c, x, y + T * .04, T * 1.32, pose)) {ell(c, x, y - T * .8, T * .24, T * .24); paint(c, '#e9a24a', 2); rr(c, x - T * .2, y - T * .58, T * .4, T * .5, T * .1); paint(c, '#b52a45', 2);}
     } else if (hero === 1) {
-      const bob = run && !o.quiet ? Math.abs(Math.sin(o.t * 16)) * T * .1 : 0; c.save(); c.translate(x, 0); c.scale(-face, 1); lamb(c, o.sad ? 'scared' : o.cheer > 0 ? 'cheer' : 'stand', 0, y + T * .06 - hop - bob, T * .74); c.restore();
-    } else tally(c, x, y - T * .16 - hop - (run && !o.quiet ? T * .08 : 0), T * .66, o.t, run);
+      lamb(c, o.sad ? 'scared' : o.cheer > 0 ? 'cheer' : 'stand', x, y + T * .06 - hop, T * .78, {t:o.t, quiet:o.quiet, face, run:run ? 1 : 0, phase:o.t * 15, lift:hop});
+    } else tally(c, x, y - T * .16 - hop - (run && !o.quiet ? T * .08 : 0), T * .74, o.t, false, {quiet:o.quiet, fly:run, happy:o.cheer > 0, face});
     if (on) {const top = y - T * (hero === 0 ? 1.42 : hero === 1 ? .92 : 1.02) + (o.quiet ? 0 : Math.sin(o.t * 5) * T * .04); poly(c, [[x - T * .13, top - T * .15], [x + T * .13, top - T * .15], [x, top + T * .02]]); paint(c, '#ffd044', T * .035);}
   }
 }

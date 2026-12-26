@@ -10,7 +10,7 @@ export function mountRoad(host, mile, api) {
   const r = seeded(mile.items.length * 31 + mile.items.join('').charCodeAt(3)), things = []; let ground = Math.floor(r() * 3), air = Math.floor(r() * 3);
   mile.items.forEach((char, i) => {const low = isLeft(char); things.push({char, low, kind:low ? GROUND[ground++ % 3] : AIR[air++ % 3], x:320 + i * GAP, color:COLORS[i % 5], typed:0, broke:0, wrong:-9});});
   const box = things.at(-1).x + 250, back = createBackdrop(mile.index > 2 ? 'keys/ch1-farm-sunset.jpg' : 'keys/ch1-farm-dawn.jpg', {top:.1, sky:mile.index > 2 ? ['#ff9d86', '#ffd9a0'] : ['#8fd0ff', '#fff0c8']});
-  let x = 0, v = 0, phase = 0, typed = 0, over = null, freed = 0; loadFarm();
+  let x = 0, v = 0, phase = 0, up = false, typed = 0, over = null, freed = 0; loadFarm();
   const S = api.sound, foot = () => st.H - 34 * st.k, screen = () => st.W * (st.wide ? .3 : .27), at = wx => screen() + (wx - x) * st.k, high = () => foot() - 132 * st.k;
   const jumping = o => o.kind !== 'crate' && o.kind !== 'blotling';
   // Leo leaves the ground for puddles and for anything in the air, and lands on the far side.
@@ -18,8 +18,8 @@ export function mountRoad(host, mile, api) {
   const airborne = () => {const o = things.find(o => o.typed && jumping(o) && x > o.x - 88 && x < o.x + 88); return o ? (x - o.x + 88) / 176 : null;};
   function clear(o) {
     o.broke = st.now; freed++; st.mail(freed); const sx = at(o.x), y = foot();
-    if (o.kind === 'crate') {S.clunk(); S.play('steel-swing', {volume:.35}); st.drops(sx, y - 40 * st.k, 8, '#c9864a', {up:230, wide:50});}
-    else if (o.kind === 'blotling') {S.pop(); st.drops(sx, y - 30 * st.k, 12, '#5a3cc0', {up:240, q:6});}
+    if (o.kind === 'crate') {st.burst(sx - 14 * st.k, y - 46 * st.k); S.clunk(); S.play('steel-swing', {volume:.35}); st.drops(sx, y - 40 * st.k, 8, '#c9864a', {up:230, wide:50});}
+    else if (o.kind === 'blotling') {st.burst(sx - 10 * st.k, y - 42 * st.k); S.pop(); st.drops(sx, y - 30 * st.k, 12, '#5a3cc0', {up:240, q:6});}
     else if (o.kind === 'puddle') S.whoosh();
     else {S.play(o.kind === 'sign' ? 'shield-block' : 'coin', {volume:.4}); st.sparkle(sx, high(), 10);}
   }
@@ -32,9 +32,10 @@ export function mountRoad(host, mile, api) {
     step(dt) {
       const goal = typed < things.length ? things[typed].x - REACH - (jumping(things[typed]) ? 26 : 8) : box - 92, behind = things.filter(o => o.typed && !o.broke).length, top = (300 + behind * 250) * (api.reduced ? 1.6 : 1), left = goal - x;
       v += (Math.min(top, Math.max(0, left * 7)) - v) * Math.min(1, dt * 12); const dx = Math.min(Math.max(0, left), v * dt); x += dx; phase += dx / 17; st.slide(dx * st.k);
+      const sky = airborne() !== null; if (sky !== up) {up = sky; st.puff(screen(), foot() + 2 * st.k, 7, {wide:56, color:'#f2dcae'});} else if (!sky && v > 60) st.stepped(phase, screen() - 14 * st.k, foot() + 2 * st.k);
       for (const o of things) {
         if (!o.typed || o.broke) continue; const d = o.x - x;
-        if (!jumping(o)) {if (!o.swung && d < REACH + 24) {o.swung = st.now; st.pose('attack', .34); S.play('sword-swing', {volume:.3});} if (o.swung && (st.now - o.swung > .15 || d < 30)) clear(o);} else if (d < (o.low ? 60 : 24)) clear(o);
+        if (!jumping(o)) {if (!o.swung && d < REACH + 24) {o.swung = st.now; st.pose('attack', .46); S.play('sword-swing', {volume:.3});} if (o.swung && (st.now - o.swung > .19 || d < 30)) clear(o);} else if (d < (o.low ? 60 : 24)) clear(o);
       }
       if (over && left < 3 && !post.sent) post.send(door, over);
     },
@@ -57,7 +58,7 @@ export function mountRoad(host, mile, api) {
         // The freed letter hops into the bag.
         if (gone && gone < .75) {const u = gone / .75; envelope(c, lerp(sx, screen(), ease(u)), lerp(o.low ? y - 60 * k : high(), y - 40 * k, u) - Math.sin(Math.PI * u) * 60 * k, 30 * k * (1 - u * .4), u * 5);}
       }
-      const act = st.acting(), sky = airborne(), run = clamp(v / 170); leo(c, screen(), y, 118 * k, {t:now, quiet, run:sky === null && act.move === 'idle' ? run : 0, phase, lift:lift(), ...(sky !== null && act.move === 'idle' ? {move:'jump', k:sky} : act)});
+      const act = st.acting(), sky = airborne(), run = clamp(v / 170); leo(c, screen(), y, 118 * k, {t:now, quiet, run:sky === null ? run : 0, phase, lift:lift(), ...(sky !== null && act.move === 'idle' ? {move:'jump', k:sky} : act)});
       post.draw(c, {x:screen() + 24 * k, y:y - 80 * k}, door());
     }
   });

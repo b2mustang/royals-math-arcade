@@ -84,18 +84,37 @@ export function gear(c, x, y, q, teeth, a, [light, mid, dark] = ['#ffe39a', '#e5
 // ---------- The townsfolk ----------
 // A little clockwork person, about s tall. Asleep under a nightcap, or awake and waving.
 export function townsfolk(c, x, y, s, t, {awake = 0, color = 0, quiet = false, face = 1} = {}) {
-  const w = Math.max(1.3, s * .035), hue = ROOFS[color % 4], breathe = quiet ? 0 : Math.sin(t * 1.6 + x) * .015, hop = awake > .5 && !quiet ? Math.abs(Math.sin(t * 4 + x)) * s * .07 : 0; c.save(); c.translate(x, y - hop); c.scale(face, 1);
-  for (const side of [-1, 1]) {rr(c, side * s * .11 - s * .06, -s * .12, s * .12, s * .12, s * .04); paint(c, '#8a5a2a', w);}
-  c.save(); c.translate(-s * .2, -s * .3); c.rotate((quiet ? 0 : t * (awake > .5 ? 5 : .4))); ell(c, -s * .02, -s * .06, s * .035, s * .06); paint(c, '#ffd97a', w * .8); ell(c, -s * .02, s * .06, s * .035, s * .06); paint(c, '#ffd97a', w * .8); c.restore();
-  rr(c, -s * .19, -s * (.46 + breathe), s * .38, s * .37, s * .13); paint(c, vertical(c, -s * .46, -s * .08, hue), w); ell(c, 0, -s * .27, s * .05, s * .05); paint(c, '#ffd97a', w * .8);
-  if (awake > .5) line(c, s * .16, -s * .36, s * (.32 + (quiet ? 0 : Math.sin(t * 9) * .03)), -s * .55, s * .07, '#e5a63a');
-  c.save(); c.translate(0, -s * .6); c.rotate(awake > .5 ? 0 : .12); ell(c, 0, 0, s * .21, s * .19); paint(c, vertical(c, -s * .2, s * .2, ['#ffe9ae', '#eeb452', '#b87527']), w);
-  for (const side of [-1, 1]) if (awake > .5) {ell(c, side * s * .08, -s * .01, s * .032, s * .045); c.fillStyle = INK; c.fill();} else {c.beginPath(); c.arc(side * s * .08, -s * .02, s * .04, .15, Math.PI - .15); c.lineWidth = w; c.strokeStyle = INK; c.stroke();}
-  c.beginPath(); c.arc(0, s * .06, s * (awake > .5 ? .055 : .025), 0, Math.PI); c.lineWidth = w; c.strokeStyle = INK; c.stroke();
-  if (awake <= .5) nightcap(c, 0, -s * .1, s * .4, hue, quiet ? 0 : Math.sin(t * 1.6 + x) * .06, w); else {poly(c, [[-s * .11, -s * .17], [-s * .13, -s * .29], [-s * .05, -s * .23], [0, -s * .32], [s * .05, -s * .23], [s * .13, -s * .29], [s * .11, -s * .17]]); paint(c, '#ffd044', w * .8);}
-  c.restore();
-  if (awake <= .5) for (let i = 0; i < 2; i++) {const u = quiet ? .5 - i * .25 : ((t * .32 + i * .5 + x * .013) % 1); c.globalAlpha = Math.sin(u * Math.PI) * .9; text(c, 'z', s * (.24 + u * .22), -s * (.85 + u * .5), s * (.16 + u * .12), '#dfe8ff', '#1b1733aa'); c.globalAlpha = 1;}
-  c.restore();
+  const up = awake > .5, w = Math.max(1.2, s * .026), [light, dark] = ROOFS[color % 4], kind = color % 4, beat = t * 4 + x, breathe = quiet ? 0 : Math.sin(t * 1.6 + x), hop = up && !quiet ? Math.max(0, Math.sin(beat)) * s * .1 : 0, land = up && !quiet ? Math.max(0, -Math.sin(beat)) * .06 : 0;
+  const [glow, fur, shade] = [['#ffe6a8', '#eba94a', '#a8632a'], ['#f3dcc0', '#c99468', '#83533a'], ['#fff6e6', '#e8d3bd', '#a98d86'], ['#e3dcf2', '#a99bc4', '#695a8c']][kind];
+  const round = (rx, ry, x0, y0, colors, q = Math.max(rx, ry)) => {const g = c.createRadialGradient(x0 - rx * .35, y0 - ry * .45, q * .08, x0, y0, q * 1.15); colors.forEach((h, i) => g.addColorStop(i / (colors.length - 1), h)); ell(c, x0, y0, rx, ry); paint(c, g, w);};
+  c.save(); c.translate(x, y); ell(c, 0, 0, s * .22 * (1 - hop / s), s * .045); c.fillStyle = 'rgba(12,10,34,.35)'; c.fill(); c.translate(0, -hop); c.scale(face * (1 + land), 1 - land); c.lineJoin = c.lineCap = 'round';
+  // The key in the back turns lazily in sleep and spins once they wake.
+  c.save(); c.translate(-s * .22, -s * .28); c.rotate(quiet ? .4 : t * (up ? 5 : .4)); for (const side of [-1, 1]) {ell(c, 0, side * s * .065, s * .045, s * .06); paint(c, '#ffd97a', w * .9); ell(c, 0, side * s * .068, s * .016, s * .024); paint(c, '#7a4a1c');} c.restore(); line(c, -s * .24, -s * .28, -s * .12, -s * .28, s * .05, INK); line(c, -s * .24, -s * .28, -s * .12, -s * .28, s * .025, '#e5a63a');
+  // Tail, feet, body and buttons.
+  if (kind !== 2) {const wag = quiet ? 0 : Math.sin(t * (up ? 9 : 1.3)) * s * .05; for (const [q, h] of [[s * .075, INK], [s * .045, fur]]) {c.beginPath(); c.moveTo(-s * .12, -s * .12); c.quadraticCurveTo(-s * .34, -s * .06, -s * .3 - wag, -s * .2 - (kind === 1 ? 0 : s * .06)); c.lineWidth = q; c.strokeStyle = h; c.stroke();}}
+  for (const side of [-1, 1]) round(s * .085, s * .055, side * s * .095, -s * .045, [glow, fur, shade]);
+  c.save(); c.translate(0, -s * .09); c.scale(1, 1 + breathe * .02); rr(c, -s * .175, -s * .36, s * .35, s * .36, s * .13); paint(c, vertical(c, -s * .36, 0, [light, dark]), w); c.save(); c.clip(); ell(c, s * .12, -s * .1, s * .12, s * .3, .2); c.fillStyle = 'rgba(20,10,50,.22)'; c.fill(); ell(c, -s * .1, -s * .25, s * .035, s * .1, .2); c.fillStyle = 'rgba(255,255,255,.4)'; c.fill(); c.restore(); for (const dy of [-.2, -.1]) {ell(c, s * .01, dy * s, s * .024, s * .024); paint(c, '#ffd97a', w * .7);} c.restore();
+  const arm = (side, a) => {c.save(); c.translate(side * s * .15, -s * .37); c.rotate(side * a); rr(c, -s * .042, -s * .01, s * .084, s * .21, s * .04); paint(c, vertical(c, 0, s * .2, [light, dark]), w); round(s * .05, s * .048, 0, s * .2, [glow, fur, shade]); c.restore();};
+  const wave = quiet ? 0 : Math.sin(t * 9 + x) * .22; arm(-1, up ? -2.5 + wave : -.24 + breathe * .03); arm(1, up ? -2.5 - wave : -.24 + breathe * .03);
+  // The head nods as they breathe.
+  c.save(); c.translate(0, -s * .43); c.rotate(up ? wave * .3 : .13 + breathe * .035); c.translate(0, -s * .19 + (up ? 0 : breathe * s * .006));
+  for (const side of [-1, 1]) {
+    if (kind === 0) {round(s * .075, s * .075, side * s * .17, -s * .15, [glow, fur, shade]); ell(c, side * s * .17, -s * .145, s * .036, s * .036); c.fillStyle = '#f7b7a0'; c.fill();}
+    else if (kind === 2) {c.save(); c.translate(side * s * .1, -s * .14); c.rotate(side * (up ? .16 : 1.05 + breathe * .04)); round(s * .055, s * .17, 0, -s * .13, [glow, fur, shade]); ell(c, 0, -s * .12, s * .024, s * .11); c.fillStyle = '#f7b7b7'; c.fill(); c.restore();}
+    else {c.beginPath(); c.moveTo(side * s * .06, -s * .17); c.quadraticCurveTo(side * s * .16, -s * .33, side * s * .23, -s * .3); c.quadraticCurveTo(side * s * .25, -s * .16, side * s * .19, -s * .05); c.closePath(); paint(c, fur, w); poly(c, [[side * s * .13, -s * .17], [side * s * .205, -s * .255], [side * s * .195, -s * .12]]); c.fillStyle = '#f7b7a0'; c.fill();}
+  }
+  round(s * .235, s * .2, 0, 0, [glow, fur, fur, shade]); ell(c, s * .02, s * .075, s * .11, s * .082); c.fillStyle = '#fff4df'; c.fill();
+  for (const side of [-1, 1]) {
+    ell(c, side * s * .155, s * .055, s * .04, s * .026); c.fillStyle = 'rgba(240,110,90,.45)'; c.fill();
+    if (up) {ell(c, side * s * .09 + s * .01, -s * .02, s * .037, s * .05); c.fillStyle = INK; c.fill(); ell(c, side * s * .09 - s * .002, -s * .038, s * .014, s * .016); c.fillStyle = '#fff'; c.fill();}
+    else {c.beginPath(); c.arc(side * s * .09 + s * .01, -s * .025, s * .042, .25, Math.PI - .25); c.lineWidth = w * 1.15; c.strokeStyle = INK; c.stroke();}
+  }
+  ell(c, s * .02, s * .035, s * .03, s * .021); c.fillStyle = '#5a2a2a'; c.fill();
+  if (up) {c.beginPath(); c.moveTo(-s * .035, s * .075); c.quadraticCurveTo(s * .02, s * .16, s * .075, s * .075); c.closePath(); paint(c, '#c9425a', w * .8);} else {ell(c, s * .02, s * .092, s * (.02 + breathe * .006), s * (.017 + breathe * .008)); c.fillStyle = '#7a2f3f'; c.fill();}
+  if (!up) nightcap(c, 0, -s * .115, s * .42, [light, dark], quiet ? 0 : breathe * .06, w);
+  else {c.translate(0, -s * .19); poly(c, [[-s * .11, 0], [-s * .13, -s * .12], [-s * .05, -s * .06], [0, -s * .15], [s * .05, -s * .06], [s * .13, -s * .12], [s * .11, 0]]); paint(c, '#ffd044', w * .9);}
+  c.restore(); c.restore();
+  if (!up) for (let i = 0; i < 2; i++) {const u = quiet ? .5 - i * .25 : ((t * .32 + i * .5 + x * .013) % 1); c.save(); c.globalAlpha *= Math.sin(u * Math.PI) * .9; text(c, 'z', x + face * s * (.24 + u * .22), y - s * (.85 + u * .5), s * (.16 + u * .12), '#dfe8ff', '#1b1733aa'); c.restore();}
 }
 // A striped cap with a pompom. (x, y) is the middle of its brim and w the brim's width.
 export function nightcap(c, x, y, w, [light, dark], sway = 0, edge = 2) {
@@ -161,13 +180,13 @@ export function makeCity(w, h, stone, lit, dpr, seed = 9) {
 // ---------- The crew ----------
 // Leo, the lamb and Tally together, with their feet at (x, y). h is Leo's height. o = {t, quiet, face, run, cheer, move, moveK, sad}
 export function drawParty(c, x, y, h, o = {}) {
-  const {t = 0, quiet = false, face = 1, run = false, cheer = 0, move = 'idle', moveK = 0, sad = false, wide = 1} = o, hop = n => cheer > 0 && !quiet ? Math.abs(Math.sin(t * 7 + n)) * h * .1 * Math.min(1, cheer * 2) : run && !quiet ? Math.abs(Math.sin(t * 13 + n)) * h * .05 : 0;
+  const {t = 0, quiet = false, face = 1, run = false, cheer = 0, move = 'idle', moveK = 0, sad = false, wide = 1} = o, hop = n => cheer > 0 && !quiet ? Math.abs(Math.sin(t * 7 + n)) * h * .1 * Math.min(1, cheer * 2) : 0;
   const lx = x - face * h * .56 * wide; ell(c, lx, y, h * .24, h * .05); c.fillStyle = 'rgba(16,14,40,.3)'; c.fill();
-  c.save(); c.translate(lx, 0); c.scale(-face, 1); lamb(c, sad ? 'scared' : cheer > 0 ? 'cheer' : 'stand', 0, y - hop(2), h * .54); c.restore();
-  drawLeo(c, x, y, h, {t, quiet, face, run, cheer, move, moveK, sad}); tally(c, x + face * h * .5 * wide, y - h * .52 - hop(1) + (quiet ? 0 : Math.sin(t * 2.2) * h * .03), h * .42, t, false);
+  lamb(c, sad ? 'scared' : cheer > 0 ? 'cheer' : 'stand', lx, y - hop(2), h * .54, {t, quiet, face, run:run ? 1 : 0, lift:hop(2)});
+  drawLeo(c, x, y, h, {t, quiet, face, run, cheer, move, moveK, sad}); tally(c, x + face * h * .5 * wide, y - h * .52 - hop(1) + (quiet ? 0 : Math.sin(t * 2.2) * h * .03), h * .46, t, false, {quiet, fly:true, happy:cheer > 0, face});
 }
 export function drawLeo(c, x, y, h, {t = 0, quiet = false, face = 1, run = false, cheer = 0, move = 'idle', moveK = 0, sad = false} = {}) {
-  const act = move !== 'idle' ? {move, k:moveK} : cheer > 0 ? {move:'cheer', k:quiet ? .5 : t * .8 % 1} : sad ? {move:'hurt', k:.5} : {move:'idle', k:0};
+  const act = move !== 'idle' ? {move, k:moveK} : cheer > 0 ? {move:'cheer', k:quiet ? .5 : t * .8 % 1} : sad ? {move:'sad', k:0} : {move:'idle', k:0};
   ell(c, x, y, h * .26, h * .055); c.fillStyle = 'rgba(16,14,40,.3)'; c.fill();
   if (!drawHero(c, x, y, h, {face, rank:3, airborne:true, time:t, quiet, still:true, ...act, run:run ? 1 : 0, phase:run ? t * 13 : 0, flash:0})) {ell(c, x, y - h * .72, h * .2, h * .2); paint(c, '#e9a24a', 2); rr(c, x - h * .16, y - h * .52, h * .32, h * .5, h * .08); paint(c, '#b52a45', 2);}
 }

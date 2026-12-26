@@ -1,6 +1,6 @@
 // The story of Leo's Letter Run, told in moving pictures: how the king's mail was gobbled up, and why. The map shows the
 // beginning, and the last page of the Great Blot leads into the ending.
-import {TAU, clamp, lerp, ell, rr, line, poly, paint, vertical, star, glow, createSprites, createBackdrop, loadNeighbors, loadPainting, painting, LANDS, countryside, drawBlot, inkWave, leo, lamb, envelope, keycap, mailbox, stamp, crown, cottage, HOUSE, feather} from './letter-art.mjs';
+import {TAU, clamp, lerp, ell, rr, line, poly, paint, vertical, star, glow, createSprites, createBackdrop, loadNeighbors, loadPainting, painting, LANDS, countryside, drawBlot, inkWave, leo, friend, envelope, keycap, mailbox, stamp, crown, cottage, HOUSE, feather} from './letter-art.mjs';
 import {drawParty} from './city-art.mjs';
 import {NEIGHBORS} from './letter-words.mjs';
 import {ease, out} from './letter-kit.mjs';
@@ -43,7 +43,7 @@ const INTRO = [
   {sky:'sunset', next:'Let’s run!', text:'Only a quick pair of paws can set the letters free again. Leo’s paws… and yours!',
     draw(c, S, art) {
       const {W, H, k} = S, run = S.quiet ? 0 : S.t * 330, y = H * .9; art.sky(c, S); countryside(c, art, {W, H, y:y - 46 * k, k, t:S.t, scroll:run, quiet:S.quiet});
-      inkWave(c, W * (S.wide ? .27 : .3), y, H, k * (S.wide ? 1.25 : 1), S.t, S.quiet, .6); const s = (S.wide ? 158 : 118) * k, x = W * (S.wide ? .52 : .56); lamb(c, 'scared', x - s * .7, y + 2 * k - (S.quiet ? 0 : Math.abs(Math.sin(S.t * 13)) * 9 * k), s * .46); leo(c, x, y, s, {...rest(S), run:S.quiet ? 0 : 1, phase:S.t * 15});
+      inkWave(c, W * (S.wide ? .27 : .3), y, H, k * (S.wide ? 1.25 : 1), S.t, S.quiet, .6); const s = (S.wide ? 158 : 118) * k, x = W * (S.wide ? .52 : .56); friend(c, {move:'run'}, x - s * .78, y + 2 * k, s * .48, {t:S.t, quiet:S.quiet, run:S.quiet ? 0 : 1, phase:S.t * 15 + 1}); leo(c, x, y, s, {...rest(S), run:S.quiet ? 0 : 1, phase:S.t * 15});
       ['r', 'u', 'n'].forEach((char, i) => keycap(c, W * (S.wide ? .7 : .74) + i * (S.wide ? 66 : 38) * k, H * .42 + (S.quiet ? 0 : Math.sin(S.t * 3 + i) * 7 * k), (S.wide ? 58 : 36) * k, char, {upper:true, hot:S.quiet ? .5 : Math.max(0, Math.sin(S.t * 3 - i))}));
     }}
 ];

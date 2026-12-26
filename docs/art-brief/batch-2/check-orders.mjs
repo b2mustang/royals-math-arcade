@@ -119,6 +119,9 @@ const trick = JESTER_CHAPTERS[0].rooms[0];
 const wrong = run(trick.lays[0],parse(trick.bug.main)).frames.at(-1);
 const bump = roomPose(trick.lays[0],wrong.before,wrong,.4,1);
 assert.equal(heroPose(bump.leo,1).move,'hurt');
+// The freed lamb is the arcade's jointed lamb (dist/companions.mjs), cut from its standing picture, so its cheering picture waits unused.
+files.delete('assets/orders/lamb-cheer.png');
+assert.ok(seen.has('assets/keys/lamb-stand.png'),'the freed lamb');
 for (const file of files) assert.ok(seen.has(file),file);
 for (const file of ['props/cage','monsters/goblin','monsters/bat','monsters/slime','monsters/ogre','monsters/skeleton','monsters/wolf']) {
   assert.ok(seen.has('assets/climb/'+file+'.png'),file);

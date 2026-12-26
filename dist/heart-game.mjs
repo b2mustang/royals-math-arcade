@@ -54,7 +54,7 @@ export function mountHeart(host, level, api) {
   // ---------- Answering ----------
   function press(i) {
     if (phase !== 'choose' || tried.has(i)) return; api.touch(); if (picks.includes(i)) {picks = picks.filter(n => n !== i); sound.tone(520, .2, 'sine', .04, 260); showSum(); sync(); return;}
-    picks.push(i); sound.place(); showSum(); if (picks.length < s.need) {sync(); return;} phase = 'act'; sync(); st.pose('throw', .5);
+    picks.push(i); sound.place(); showSum(); if (picks.length < s.need) {sync(); return;} phase = 'act'; sync(); st.pose('throw', .7);
     if (kind === 'gears') {const g = build(s.q, [s.items[i].n]), end = floors(g), n = g.turns, cut = Math.min(1, 14 / Math.max(end, 1)); st.run(clamp(.8 + n * .24, 1.1, 2.1), u => {turned = n * TAU * ease(u) * cut; count = u === 1 ? end : Math.floor(end * ease(u) + 1e-6);}, judge); return;}
     st.run(kind === 'toys' ? .7 : .45, u => {wet = u;}, judge);
   }

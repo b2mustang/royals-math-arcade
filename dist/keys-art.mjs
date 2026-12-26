@@ -1,6 +1,9 @@
 // Keys of the Kingdom art: loads illustrations from assets/keys/ and draws stand-in art for any that are missing.
 // The world is 540 units tall. Characters stand with their feet at (0, 0), facing right, before flipping.
 
+import {drawCub, loadCub} from './cub.mjs';
+import {drawLamb, loadLamb} from './companions.mjs';
+
 export const WORLD_H = 540;
 const INK = '#1b1630';
 const ART_DIR = 'assets/keys/';
@@ -100,6 +103,7 @@ export function createArtStore() {
       for (const name of names) {
         if (tried.has(name)) continue;
         tried.add(name);
+        if (name.startsWith('leo-cub-')) loadCub(); else if (name.startsWith('lamb-')) loadLamb();
         const spec = SPRITES[name] || BACKGROUNDS[name];
         if (!spec) continue;
         const other = spec.file.endsWith('.png') ? spec.file.replace(/png$/, 'jpg') : spec.file.replace(/jpg$/, 'png');
@@ -185,9 +189,17 @@ export function drawBackground(ctx, name, store, labels) {
   if (labels) tag(ctx, spec.file, 14, 30, 'left');
 }
 
+// Young Leo and the lambs move at their joints. Everyone else is a still picture.
+export const hasJoints = name => name.startsWith('leo-cub-') || name === 'lamb-stand' || name === 'lamb-scared';
+function jointed(ctx, name, t, moving) {
+  if (name.startsWith('leo-cub-')) return drawCub(ctx, name.slice(8), SPRITES['leo-cub-idle'].h, {t, moving});
+  return hasJoints(name) && drawLamb(ctx, name.slice(5), 0, 0, SPRITES[name].h, {t, run:moving ? 1 : 0, face:1});
+}
+
 // Draws one character or prop with its feet at the origin, facing right.
 export function drawSprite(ctx, name, store, {t = 0, moving = false, labels = false} = {}) {
   const shown = shownSprite(name, store), img = store.get(shown);
+  if (img && !labels && jointed(ctx, name, t, moving)) return;
   if (img) {
     const spec = SPRITES[shown];
     const h = spec.h, w = h * img.width / img.height;

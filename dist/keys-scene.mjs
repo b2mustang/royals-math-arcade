@@ -1,7 +1,7 @@
 // Keys of the Kingdom scene director: actors, camera, lighting and effects, driven by short story commands.
 // Story beats say what happens when a beat starts, on each correct key, and when the word is done.
 // Everything except drawScene works without a browser, so the story can be checked in Node.
-import {WORLD_H, BACKGROUNDS, SPRITES, drawBackground, drawSprite, shownSprite, hasBackgroundPicture} from './keys-art.mjs';
+import {WORLD_H, BACKGROUNDS, SPRITES, drawBackground, drawSprite, shownSprite, hasBackgroundPicture, hasJoints} from './keys-art.mjs';
 
 // Color washes multiplied over the picture: [red, green, blue, strength].
 export const LIGHTS = {
@@ -397,8 +397,8 @@ function drawActor(ctx, a, store, t, view) {
   ctx.globalAlpha = a.alpha;
   ctx.translate(a.x, a.y + a.hopY);
   // Pictures get life from breathing and a running bounce; stand-ins animate their own limbs.
-  const breathe = 1 + Math.sin(t * 2.3 + a.phase) * .012;
-  if (img && a.moving) {ctx.translate(0, -Math.abs(Math.sin(t * 12 + a.phase)) * h * .035); ctx.rotate(a.face * .05);}
+  const joints = hasJoints(a.sprite), breathe = joints ? 1 : 1 + Math.sin(t * 2.3 + a.phase) * .012;
+  if (img && a.moving && !joints) {ctx.translate(0, -Math.abs(Math.sin(t * 12 + a.phase)) * h * .035); ctx.rotate(a.face * .05);}
   if (a.wobble > 0) ctx.rotate(Math.sin(t * 34) * a.wobble * .14);
   ctx.scale(a.face / breathe, breathe);
   drawSprite(ctx, a.sprite, store, {t:t + a.phase, moving:a.moving, labels:view.labels});

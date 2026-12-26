@@ -1,6 +1,6 @@
 // Route 5, The Great Blot: a bit of everything, with the most of whatever this player finds tricky. He spits ink, and each
 // right key bats it back and makes him hiccup up some mail. On the last page nobody fights at all: Leo writes him a letter.
-import {clamp, lerp, line, ell, rr, paint, vertical, createBackdrop, drawBlot, puddle, leo, lamb, keycap, envelope, feather, star, glow, INK} from './letter-art.mjs';
+import {clamp, lerp, line, ell, rr, paint, vertical, createBackdrop, drawBlot, puddle, leo, friend, keycap, envelope, feather, star, glow, INK} from './letter-art.mjs';
 import {createRun, controls, ease, out} from './letter-kit.mjs';
 import {mountStory} from './letter-story.mjs';
 
@@ -13,7 +13,7 @@ export function mountBlot(host, mile, api) {
   const blue = () => gentle ? lerp(.36, 1, hits / total) : (page + hits / total) / PAGES * .4, full = () => 1 - (page + hits / total) / PAGES;
   // Leo bats the ink back; when it lands, some letters come out.
   function bat(big, at = blob()) {
-    swings++; st.pose('attack', big ? .42 : .3); S.play('sword-swing', {volume:big ? .4 : .2}); const from = {...at}, turn = swings;
+    swings++; st.pose('attack', big ? .54 : .36); S.play('sword-swing', {volume:big ? .4 : .2}); const from = {...at}, turn = swings;
     st.run(big ? .34 : .26, u => {const to = him(); shots = shots.filter(s => s.id !== turn); if (u < 1) shots.push({id:turn, x:lerp(from.x, to.x - to.s * .5, u), y:lerp(from.y, to.y - to.s * .8, u) - Math.sin(Math.PI * u) * 46 * st.k, q:(big ? 17 : 10) * st.k});}, () => {
       const p = him(); oops = st.now; squash = big ? .24 : .11; S.pop(); if (big) S.play('coin', {volume:.4}); st.drops(p.x - p.s * .5, p.y - p.s * .8, big ? 12 : 5, '#5a3cc0', {up:220, q:5});
       for (let i = 0; i < (big && !single ? 3 : 1); i++) cough(i * .07);
@@ -43,13 +43,13 @@ export function mountBlot(host, mile, api) {
       drawBlot(c, p.x, p.y, p.s, {t:now, quiet, mood:love, mail:gentle ? 0 : full(), blue:blue(), squash, open:gentle ? 0 : since < .5 ? .9 : single || now - spat < .3 ? .35 : near * .6, tear:sad ? 1 : 0, look:[-.8, gentle ? .1 : 0], arms:over && gentle ? 1 : 0});
       if (gentle) {
         // A little writing desk. Leo writes, and the Blot leans in to look.
-        const dx = leoX() + 78 * k; lamb(c, over ? 'cheer' : 'stand', leoX() - 62 * k, y + 4 * k, 54 * k); leo(c, leoX(), y, 124 * k, {t:now, quiet, bag:false, ...(act.move === 'idle' && !over ? {move:'aim', k:.5} : act)});
+        const dx = leoX() + 78 * k; friend(c, over ? {move:'cheer'} : act, leoX() - 76 * k, y + 4 * k, 62 * k, {t:now, quiet}); leo(c, leoX(), y, 144 * k, {t:now, quiet, bag:false, ...(act.move === 'idle' && !over ? {move:'aim', k:.5} : act)});
         glow(c, dx, y - 70 * k, 90 * k, '#ffd27a', .45); rr(c, dx - 42 * k, y - 50 * k, 88 * k, 11 * k, 3 * k); paint(c, '#a5682f', 2.4 * k); for (const s of [-34, 36]) {rr(c, dx + s * k, y - 40 * k, 7 * k, 42 * k, 2 * k); paint(c, '#7a4a25', 2 * k);}
         c.save(); c.translate(dx - 2 * k, y - 53 * k); c.transform(1, 0, -.35, 1, 0, 0); rr(c, -26 * k, -20 * k, 52 * k, 22 * k, 2 * k); paint(c, '#fff6dc', 1.8 * k); for (let i = 0; i < mile.items.length; i++) if (i < item || (i === item && st.track.pos)) line(c, -20 * k, (-16 + i * 3.8) * k, lerp(-20, 20, i < item ? 1 : st.track.pos / mile.items[item].length) * k, (-16 + i * 3.8) * k, 1.6 * k, '#24358c'); c.restore();
         const jig = quiet ? 0 : clamp(1 - (now - gulp) * 7), q = {x:dx + (-16 + (st.track.done ? 40 : st.track.pos / Math.max(1, mile.items[Math.min(item, mile.items.length - 1)].length) * 36)) * k, y:y - 60 * k - jig * 4 * k}; c.save(); c.translate(q.x, q.y); c.rotate(.4 + jig * .14); feather(c, 58 * k); c.restore();
         if (now - wins < 1.1) {const u = (now - wins) / 1.1; for (let i = 0; i < 3; i++) heart(c, p.x + (i - 1) * 40 * k, p.y - p.s * 1.7 - u * 34 * k - (i % 2) * 12 * k, 11 * k * Math.sin(Math.PI * u), '#ff8fb8', k);}
       } else {
-        lamb(c, act.move === 'hurt' ? 'scared' : act.move === 'cheer' ? 'cheer' : 'stand', leoX() - 78 * k, y + 2 * k, 50 * k); leo(c, leoX(), y, 128 * k, {t:now, quiet, ...(act.move === 'idle' ? {move:'guard', k:.5} : act)});
+        friend(c, act, leoX() - 90 * k, y + 2 * k, 60 * k, {t:now, quiet}); leo(c, leoX(), y, 148 * k, {t:now, quiet, ...(act.move === 'idle' ? {move:'ready', k:0} : act)});
         // The next blob of ink floats in and waits to be hit.
         if (!st.track.done) {
           const u = quiet ? 1 : out(clamp((now - spat) / .3)), b = blob(), from = {x:p.x - p.s * .3, y:p.y - p.s * .6}, x = lerp(from.x, b.x, u), z = lerp(from.y, b.y, u) - Math.sin(Math.PI * u) * 40 * k + (quiet ? 0 : Math.sin(now * 3) * 5 * k), q = (single ? 40 : 26) * k * lerp(.4, 1, u);

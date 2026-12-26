@@ -65,15 +65,18 @@ globalThis.Image = class {
   set src(path) {
     this.path=path;
     const file=readFileSync(url('../../dist/' + path));
-    this.naturalWidth=file.readUInt32BE(16);
-    this.naturalHeight=file.readUInt32BE(20);
+    const webp=file.toString('ascii',8,12)==='WEBP';
+    if (webp) assert.equal(file.toString('ascii',12,16),'VP8X',path+' has no see-through background');
+    this.naturalWidth=webp ? file.readUIntLE(24,3)+1 : file.readUInt32BE(16);
+    this.naturalHeight=webp ? file.readUIntLE(27,3)+1 : file.readUInt32BE(20);
     loaded.add(path.split('/').at(-1));
     queueMicrotask(()=>this.onload());
   }
 };
 globalThis.Path2D = class {};
 await loadHero();
-for (const file in assets) assert.ok(loaded.has(file),file);
+// The painted sheets, the linen tunic and the small shield. The older torsos and shoulders in climb/leo are no longer drawn.
+for (const file of ['head.webp','royal.webp','steel.webp','leather.webp','linen.webp','linen.png','shield.png']) assert.ok(loaded.has(file),file);
 let depth=0, calls=0;
 const drawn = [];
 let translation;
@@ -81,7 +84,13 @@ const ctx = new Proxy({
   save(){depth++;}, restore(){assert.ok(--depth >= 0);},
   createRadialGradient(){return {addColorStop(){}};},
   translate(x,y){assert.ok(Number.isFinite(x)&&Number.isFinite(y));translation={x,y};},
-  drawImage(img,...args){drawn.push(img.path);assert.ok(args.every(Number.isFinite));},
+  drawImage(img,...args){
+    assert.ok(args.every(Number.isFinite));
+    // Every cut must lie inside its sheet, or the browser quietly draws less of it.
+    if (args.length===8) assert.ok(args[0]>=0 && args[1]>=0 && args[0]+args[2]<=img.naturalWidth+.5 && args[1]+args[3]<=img.naturalHeight+.5,img.path+' '+args);
+    // The royal shield shares a sheet with his head and lies to the left of it.
+    drawn.push(img.path.endsWith('head.webp') && args[0]<215 && args[1]<280 ? 'assets/leo/shield' : img.path);
+  },
   globalAlpha:1,
 }, {get(obj,key){return obj[key] ?? ((...args)=> {
   assert.ok(args.every(a=>typeof a !== 'number' || Number.isFinite(a)),key);
@@ -91,7 +100,7 @@ function render(opts) {
   assert.ok(drawHero(ctx,100,200,96,opts));
   assert.equal(depth,0);
   calls++;
-  return drawn.filter(x=>/\/(crest|shield)\.png$/.test(x)).length;
+  return drawn.filter(x=>/\/shield(\.png)?$/.test(x)).length;
 }
 // Cover every timed encounter plus the player-controlled poses, HUD and overlays.
 const events = {

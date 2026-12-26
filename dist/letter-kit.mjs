@@ -103,6 +103,12 @@ export function createRun(host, api, mile, game) {
     banner(text, long = 2.6) {banner.textContent = text; banner.classList.add('on'); bannerOff = st.now + long;},
     sparkle(x, y, n = 16, {speed:v = 130, colors = ['#ffe27a', '#fff'], q = 5, g = 90} = {}) {if (!reduced) for (let i = 0; i < n; i++) {const a = i / n * TAU + Math.random() * .4, w = v * (.5 + Math.random() * .8) * st.k; bits.push({x, y, vx:Math.cos(a) * w, vy:Math.sin(a) * w, g, life:0, max:.5 + Math.random() * .4, q:(q + Math.random() * q) * st.k, color:colors[i % colors.length], star:true});}},
     drops(x, y, n, color, {up = 200, wide = 26, q = 4} = {}) {if (!reduced) for (let i = 0; i < n; i++) bits.push({x:x + (Math.random() - .5) * wide * st.k, y, vx:(Math.random() - .5) * up * 1.3 * st.k, vy:-(Math.random() * .8 + .3) * up * st.k, g:720, life:0, max:.5 + Math.random() * .4, q:(q * .5 + Math.random() * q) * st.k, color});},
+    // Soft dust: a little at every footfall and a ring of it at a landing.
+    puff(x, y, n = 1, {wide = 8, color = '#fff3dc', q = 6} = {}) {if (!reduced) for (let i = 0; i < n; i++) {const side = n > 1 ? i / (n - 1) * 2 - 1 : -.6; bits.push({x:x + (side * wide * .4 + (Math.random() - .5) * 9) * st.k, y:y - Math.random() * 5 * st.k, vx:(side * wide * 1.6 + (Math.random() - .5) * 20) * st.k, vy:-(14 + Math.random() * 26) * st.k, g:-10, life:0, max:.22 + Math.random() * .3, q:(q * .6 + Math.random() * q * 1.7) * st.k, color, soft:true});}},
+    // A flash where a blow lands.
+    burst(x, y, q = 34) {if (!reduced) bits.push({x, y, vx:0, vy:0, g:0, life:0, max:.2, q:q * st.k, color:'#fff', spin:Math.random() * 3, burst:true});},
+    // Call it every step with how far his stride has turned: dust flies as each foot lands.
+    stepped(phase, x, y) {const n = Math.floor(phase / Math.PI + .1); if (n !== st.foot && st.foot !== undefined) st.puff(x, y); st.foot = n;},
     // Moves what has already been thrown up along with the road.
     slide(dx) {for (const b of bits) b.x -= dx;},
     mail(n) {$('[data-mail]').textContent = n+' / '+(game.total ?? mile.items.length);},
@@ -173,7 +179,11 @@ export function createRun(host, api, mile, game) {
   function draw() {
     if (!st.art) return; const {W, H, k, now, dpr} = st; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.lineJoin = c.lineCap = 'round'; if (st.shake > 0) c.translate(Math.sin(now * 71) * 4 * st.shake * k, Math.cos(now * 63) * 3 * st.shake * k); game.draw(c);
     if (ink.share && game.edge) inkWave(c, game.edge(st.gap), game.ground(), H, k, now, reduced, 1 - st.gap);
-    for (const b of bits) {const u = b.life / b.max; c.globalAlpha = 1 - u * u; if (b.star) star(c, b.x, b.y, b.q * (1 - u * .5), b.life * 5, b.color); else {ell(c, b.x, b.y, b.q * (1 - u * .4), b.q * (1 - u * .4)); c.fillStyle = b.color; c.fill();} c.globalAlpha = 1;}
+    for (const b of bits) {const u = b.life / b.max; c.globalAlpha = 1 - u * u;
+      if (b.soft) {c.globalAlpha = .55 * (1 - u); ell(c, b.x, b.y, b.q * (.6 + u), b.q * (.5 + u * .8)); c.fillStyle = b.color; c.fill();}
+      else if (b.burst) {
+        const q = b.q * (.5 + .7 * Math.sqrt(u)); c.save(); c.translate(b.x, b.y); c.rotate(b.spin); for (const [size, color] of [[1.16, '#ff9f2e'], [1, '#ffe27a'], [.6, '#fff']]) {c.beginPath(); for (let i = 0; i < 18; i++) {const a = i / 18 * TAU, r = q * size * (i % 2 ? .42 : i % 4 ? 1 : .74); c.lineTo(Math.cos(a) * r, Math.sin(a) * r);} c.closePath(); c.fillStyle = color; c.fill();} c.restore();
+      } else if (b.star) star(c, b.x, b.y, b.q * (1 - u * .5), b.life * 5, b.color); else {ell(c, b.x, b.y, b.q * (1 - u * .4), b.q * (1 - u * .4)); c.fillStyle = b.color; c.fill();} c.globalAlpha = 1;}
     game.over?.(c); if (splash) {const u = (st.now - splash.t0) / 1.5; if (u < 1) splats(c, W, H, k, u, splash.seed); else splash = null;}
   }
   function tick(ms) {if (dead) return; const t = ms / 1000, dt = last ? clamp(t - last, 0, .05) : 0; last = t; st.now += dt; step(dt); draw(); frame = requestAnimationFrame(tick);}

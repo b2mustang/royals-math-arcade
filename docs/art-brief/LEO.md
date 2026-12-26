@@ -11,7 +11,19 @@ Leo starts each castle in linen with a wooden practice sword. A sword, potion or
 
 Armor carries between towers. Restarting a tower restores its entry gear. Choosing **Keep climbing** after a loss retains the current outfit. Shields are independent. A stronger or equal enemy consumes one shield, and Leo braces as it splits. With no shield, he recoils and lands dazed before the recovery panel opens.
 
-The game reuses Leo’s painted head and the existing shield and sword pickups. [SimpliGen jobs](leo-simpligen.json) list the source images for ten transparent equipment pieces.
+Leo is cut from the arcade’s own painting of him, `dist/assets/leo-royal.jpg`, so the lion who runs and fights is the lion on the title screen. The pieces are packed in `dist/assets/leo/`: `head.webp` holds his head, faces and royal shield, and each outfit has a sheet of its own. `dist/climb-hero.mjs` joins them at the shoulders, elbows, hips, knees and ankles. It draws the cape, tail and sword itself. The files in `dist/assets/climb/leo/` belong to the earlier Leo. Only `linen.png`, the cloth of his tunic, is still drawn. [SimpliGen jobs](leo-simpligen.json) list their source images.
+
+To cut the pieces again, install `numpy`, `opencv-python` and `pillow`, then run `python3 docs/art-brief/cut/atlas.py dist/assets/leo`. A new painting needs new outlines in `cut/parts.py`.
+
+## His friends
+
+| Who | Drawn by | Cut from |
+| --- | --- | --- |
+| The lamb | `dist/companions.mjs` | `keys/lamb-stand.png`, with legs that walk and a face that laughs. `keys/lamb-scared.png` is used whole. |
+| Tally the owl | `dist/companions.mjs` | Her head and wing come from `covers/tallys-treasury.webp` (`python3 docs/art-brief/cut/tally.py dist/assets/tally/tally.webp`). Her body is drawn. |
+| Leo as a cub | `dist/cub.mjs` | `keys/leo-cub-idle.png`. Keys of the Kingdom shows him whenever a story clip is still loading. |
+
+If you replace one of these pictures, keep its size and pose or the joints will no longer line up.
 
 ## Movement and timing
 

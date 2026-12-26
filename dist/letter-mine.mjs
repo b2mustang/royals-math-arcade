@@ -43,7 +43,7 @@ export function mountMine(host, mile, api) {
       // The station, with a buffer and a mailbox.
       const sx = at(stop + 96); if (sx < W + 120 * k) {const y = rail(stop + 96); rr(c, sx, y - 22 * k, 260 * k, H, 5 * k); paint(c, vertical(c, y - 22 * k, H, ['#8a6a55', '#4a3548']), 3 * k); rr(c, sx - 14 * k, y - 46 * k, 15 * k, 50 * k, 4 * k); paint(c, '#d8405a', 2.4 * k); mailbox(c, at(box), y - 21 * k, 100 * k, post.flag, post.flag);}
       const act = st.acting(), turn = x / 13, dog = x - 126, cheer = act.move === 'cheer'; line(c, at(x - 58), rail(x) - lift(x) - 24 * k, at(dog + 58), rail(dog) - lift(dog) - 24 * k, 4 * k, '#2a2140');
-      cart(c, at(dog), rail(dog) - lift(dog), k * .92, tilt(dog), turn, g => lamb(g, act.move === 'hurt' ? 'scared' : v > 200 || lift(dog) || cheer ? 'cheer' : 'stand', 0, -36, 74), ['#c9854a', '#7d4a26']);
+      cart(c, at(dog), rail(dog) - lift(dog), k * .92, tilt(dog), turn, g => lamb(g, act.move === 'hurt' ? 'scared' : v > 200 || lift(dog) || cheer ? 'cheer' : 'stand', 0, -34, 80, {t:now, quiet, face:1}), ['#c9854a', '#7d4a26']);
       cart(c, at(x), rail(x) - lift(x), k * .92, tilt(x), turn, g => leo(g, 0, -28, 116, {t:now, quiet, shadow:false, bag:false, ...(act.move === 'idle' ? {move:lift(x) ? 'cheer' : 'idle', k:.4} : act)}));
       for (const g of gems) if (g.front) {const px = screen() + (g.x - x * 1.25) * k, span = W + 400 * k, qx = ((px % span) + span) % span - 200 * k; crystal(c, qx, H + 12 * k, g.s * .8 * k, g.hue, .2);}
       if (v > 420 && !quiet) for (let i = 0; i < 6; i++) {const u = (now * 2.6 + i * .37) % 1; line(c, W * (1 - u), H - (90 + i * 22) * k, W * (1 - u) + 80 * k, H - (90 + i * 22) * k, 2.4 * k, '#bff6ff55');}

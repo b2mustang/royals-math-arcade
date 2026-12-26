@@ -3,11 +3,7 @@ import {CHAPTERS, CHESTS, run, lineText, itemText, sameState} from './treasury-e
 
 // Tally's Treasury: a coding game about variables. Chests hold numbers; orders like Gold = Gold + 2 change them.
 // Trace puzzles ask what each chest holds; build puzzles ask for the orders that fill the chests just right.
-const TALLY = 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#24345a"/>'+
-  '<path d="M17 16 21 4l6 10zM47 16 43 4l-6 10z" fill="#7a4f2b"/><ellipse cx="32" cy="37" rx="20" ry="24" fill="#9c6a3c"/><ellipse cx="32" cy="44" rx="12" ry="14" fill="#e8c999"/>'+
-  '<circle cx="24" cy="27" r="8" fill="#fff6d8" stroke="#1c1630" stroke-width="1.5"/><circle cx="40" cy="27" r="8" fill="#fff6d8" stroke="#1c1630" stroke-width="1.5"/>'+
-  '<circle cx="25" cy="27" r="4" fill="#1c1630"/><circle cx="39" cy="27" r="4" fill="#1c1630"/><path d="m28.5 33h7L32 39z" fill="#ff9f2e"/>'+
-  '<rect x="20" y="11" width="24" height="5" rx="2" fill="#3fa66b"/><circle cx="47" cy="52" r="7" fill="#ffd044" stroke="#c99127" stroke-width="2"/></svg>');
+const TALLY = 'assets/tally/portrait.webp';
 const CHEST_ICON = '<svg class="tt-chest-art" viewBox="0 0 48 40" aria-hidden="true"><path d="M4 17C4 7 12 4 24 4s20 3 20 13z" fill="var(--c)" stroke="#1c1630" stroke-width="2.4"/>'+
   '<rect x="4" y="17" width="40" height="20" rx="3" fill="#8a5a2a" stroke="#1c1630" stroke-width="2.4"/><rect x="4" y="22" width="40" height="4" fill="var(--c)"/><rect x="20" y="14" width="8" height="9" rx="1.5" fill="#ffd044" stroke="#1c1630" stroke-width="2"/></svg>';
 const COIN = '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/>';

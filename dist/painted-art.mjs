@@ -4,13 +4,15 @@ const ready = new Map();
 const pending = new Map();
 export function loadPainting(path) {
   if (!pending.has(path)) {
-    const img = new Image();
-    img.decoding = 'async';
-    const decoded = new Promise(resolve => {
+    // One dropped connection must not cost a game its scenery for the whole visit: try three times.
+    const fetched = left => new Promise(resolve => {
+      const img = new Image();
+      img.decoding = 'async';
       img.onload = () => resolve(img);
-      img.onerror = () => resolve(null);
+      img.onerror = () => left ? setTimeout(() => fetched(left - 1).then(resolve), 700) : resolve(null);
       img.src = 'assets/' + path;
-    }).then(async image => {
+    });
+    const decoded = fetched(2).then(async image => {
       if (!image) return null;
       try { await image.decode?.(); } catch { return null; }
       // The large scenery paintings are baked into a canvas once. Let the browser reclaim

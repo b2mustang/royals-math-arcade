@@ -46,7 +46,7 @@ export function mountFalls(host, level, api) {
   // ---------- Spraying ----------
   function spray(i, shown = false) {
     const b = bugs[i]; if (phase !== 'play' || b.state !== 'walk' || b.at <= .02) return;
-    const good = right(wave, i); api.touch(); b.state = 'hit'; sync(); jet = {b, u:0}; const C = cannon(), to = posOf(b); aim = Math.atan2(to.y - (C.y - 32 * C.s), to.x - C.x - (st.wide ? 58 : 40) * st.k); sound.whoosh(); st.pose('throw', .5);
+    const good = right(wave, i); api.touch(); b.state = 'hit'; sync(); jet = {b, u:0}; const C = cannon(), to = posOf(b); aim = Math.atan2(to.y - (C.y - 32 * C.s), to.x - C.x - (st.wide ? 58 : 40) * st.k); sound.whoosh(); st.pose('throw', .7);
     st.run(.5, u => {if (jet?.b === b) jet.u = u; pump = Math.sin(u * Math.PI);}, () => {if (jet?.b === b) jet = null;});
     st.later(.16, () => {
       const p = posOf(b); st.drops(p.x, p.y, 16, '#cdf3ff', {wide:40, up:230}); sound.play('land', {volume:.5});

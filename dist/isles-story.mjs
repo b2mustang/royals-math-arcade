@@ -69,7 +69,7 @@ const ENDING = [
       sky(c, S, art, 1.1); tops(c, S, art, .86, false); drawBeams(c, x, y - 118 * q, S.W * .7, S.t, .5);
       drawDragon(c, S.W * lerp(-.15, 1.15, clamp(u / 1.15)), S.H * (.5 - Math.sin(Math.PI * clamp(u / 1.15)) * .1), .74 * S.k, {t:S.t, quiet:S.quiet, mood:'happy', fly:true, tilt:-.06});
       drawBeacon(c, x, y, q, S.t, {lit:1, flames:COLORS}); tops(c, S, art, 1.12, false);
-      tally(c, S.W * (S.wide ? .19 : .13), floor - hop(1), h * .42, S.t); drawHero(c, S.W * (S.wide ? .32 : .32), floor, h, {face:1, rank:3, airborne:false, time:S.t, quiet:S.quiet, still:true, move:'cheer', k:S.quiet ? .5 : S.t * .8 % 1, flash:0}); lamb(c, 'cheer', S.W * (S.wide ? .455 : .52), floor - hop(2), h * .5);
+      tally(c, S.W * (S.wide ? .19 : .13), floor - hop(1), h * .46, S.t, false, {quiet:S.quiet, happy:true}); drawHero(c, S.W * (S.wide ? .32 : .32), floor, h, {face:1, rank:3, airborne:false, time:S.t, quiet:S.quiet, still:true, move:'cheer', k:S.quiet ? .5 : S.t * .8 % 1, flash:0}); lamb(c, 'cheer', S.W * (S.wide ? .455 : .52), floor - hop(2), h * .5, {t:S.t, quiet:S.quiet, lift:hop(2)});
     }}
 ];
 export const PAGES = {intro:INTRO, ending:ENDING, both:[...INTRO, ...ENDING]};

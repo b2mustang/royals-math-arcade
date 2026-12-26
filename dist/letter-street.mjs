@@ -1,7 +1,7 @@
 // Route 4, Market Street: names, numbers and marks. The ink has washed the addresses off, so each envelope has to be
 // written again before Leo can post it. Then whoever lives there comes to the window to say thank you.
 import {NEIGHBORS} from './letter-words.mjs';
-import {clamp, lerp, line, ell, rr, paint, vertical, wrap, glow, createBackdrop, cottage, HOUSE, painting, loadNeighbors, leo, lamb, envelope, mineLamp, star, INK} from './letter-art.mjs';
+import {clamp, lerp, line, ell, rr, paint, vertical, wrap, glow, createBackdrop, cottage, HOUSE, painting, loadNeighbors, leo, friend, envelope, mineLamp, star, INK} from './letter-art.mjs';
 import {createRun, controls, ease, out} from './letter-kit.mjs';
 
 const APART = 345, SIZE = .9;
@@ -10,7 +10,7 @@ export function mountStreet(host, mile, api) {
   let x = 30, v = 0, phase = 0, written = 0, house = 0, busy = false, over = null;
   const S = api.sound, foot = () => st.H - 26 * st.k, curb = () => st.H - 58 * st.k, screen = () => st.W * (st.wide ? .4 : .5), at = wx => screen() + (wx - x) * st.k, slot = d => ({x:at(d.x) + (HOUSE.door.x - 105) * SIZE * st.k, y:curb() - 42 * SIZE * st.k});
   function deliver() {
-    const d = doors[house]; busy = true; d.mail = st.now || .001; st.pose('throw', .55); S.whoosh();
+    const d = doors[house]; busy = true; d.mail = st.now || .001; st.pose('throw', .75); S.whoosh();
     st.later(.42, () => {
       if (st.dead) return; S.play('correct', {volume:.6}); d.open = st.now; const p = slot(d); st.sparkle(p.x, p.y, 14); st.mail(house + 1); api.say('<b>'+d.who.name+':</b> “'+d.who.thanks+'”', 'right');
       st.later(house === doors.length - 1 ? .9 : .5, () => {busy = false; house++; if (house === doors.length) {st.pose('cheer', 1.8); S.play('leo-cheer', {volume:.7}); over?.();}});
@@ -20,7 +20,7 @@ export function mountStreet(host, mile, api) {
     words:true, paper:'lr-envelope', art:() => {back.resize(); return {};}, ground:() => foot(), edge:gone => screen() - lerp(90, 400, gone) * st.k, delay:1200,
     hit(h) {if (h.last) written = h.item + 1;}, miss() {st.pose('no', .45);}, finish(done) {over = done;},
     step(dt) {
-      const goal = doors[Math.min(house, doors.length - 1)].x - 96, left = goal - x; v += (Math.min((330 + (written - house) * 160) * (api.reduced ? 1.6 : 1), Math.max(0, left * 7)) - v) * Math.min(1, dt * 12); const dx = Math.min(Math.max(0, left), v * dt); x += dx; phase += dx / 17; st.slide(dx * st.k);
+      const goal = doors[Math.min(house, doors.length - 1)].x - 96, left = goal - x; v += (Math.min((330 + (written - house) * 160) * (api.reduced ? 1.6 : 1), Math.max(0, left * 7)) - v) * Math.min(1, dt * 12); const dx = Math.min(Math.max(0, left), v * dt); x += dx; phase += dx / 17; st.slide(dx * st.k); if (v > 60) st.stepped(phase, screen() - 14 * st.k, foot() + 2 * st.k);
       if (!busy && house < written && left < 5) deliver();
     },
     draw(c) {
@@ -40,7 +40,7 @@ export function mountStreet(host, mile, api) {
           for (let n = 0; n < 7; n++) {ell(c, wx + (-32 + n * 11) * s, wy + (w.h / 2 + 3) * s, 5.5 * s, 5 * s); paint(c, ['#ff7a9a', '#ffd044', '#fff'][n % 3], 1.3 * s);} const t = clamp((now - d.open) / 1.6); if (t < 1 && !quiet) star(c, wx + 46 * s, wy - (30 + t * 34) * s, 9 * s * Math.sin(Math.PI * t), t * 3, '#ffd044');
         } else if (i === house) {const p = slot(d); glow(c, p.x, p.y + 4 * k, 58 * k, '#ffe27a', .5 + (quiet ? 0 : Math.sin(now * 4) * .25));}
       }
-      const act = st.acting(), run = act.move === 'idle' ? clamp(v / 170) : 0; lamb(c, act.move === 'hurt' ? 'scared' : act.move === 'cheer' ? 'cheer' : 'stand', screen() - 74 * k, foot() + 2 * k - (quiet ? 0 : Math.abs(Math.sin(phase * 1.3)) * 7 * k * run), 50 * k);
+      const act = st.acting(), run = clamp(v / 170); friend(c, act, screen() - 80 * k, foot() + 2 * k, 56 * k, {t:now, quiet, run, phase:phase * 1.25});
       leo(c, screen(), foot(), 120 * k, {t:now, quiet, run, phase, ...act});
       const d = doors[house]; if (d?.mail) {const u = clamp((now - d.mail - .1) / .32), p = slot(d); if (u < 1) envelope(c, lerp(screen() + 26 * k, p.x, ease(u)), lerp(foot() - 82 * k, p.y, u) - Math.sin(Math.PI * u) * 34 * k, 36 * k * (1 - u * .3), u * 6);}
       if (!mile.numbers) return;

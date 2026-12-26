@@ -94,7 +94,7 @@ Built and played through on December 25, 2026.
 
 No child has played it yet, so the chase speeds, the length of a mile and the 95% crown are still a guess. It hasn't been tried on a real phone or tablet, only at that size.
 
-No new sounds or music were added. It uses the arcade's own. What could be painted later is in [ART.md](ART.md).
+No new sounds or music were added. It uses the arcade's own. What could be painted later is in [ART.md](ART.md), and numbers 417–454 of the art brief's Batch 2.
 
 ## Sources
 

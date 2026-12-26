@@ -1,6 +1,6 @@
 // Route 2, The Rooftops: words. Each word hangs over a roof, one letter on each hook. A right key moves Leo along to the
 // next letter, and the space bar makes him jump to the next roof.
-import {clamp, lerp, seeded, line, poly, paint, createBackdrop, rooftop, chimney, leo, mailbox, keycap, envelope, fingerColor} from './letter-art.mjs';
+import {clamp, lerp, seeded, line, poly, paint, createBackdrop, skyline, rooftop, chimney, leo, mailbox, keycap, envelope, fingerColor} from './letter-art.mjs';
 import {createRun, controls, poster, ease} from './letter-kit.mjs';
 
 const PITCH = 52, PAD = 40, SPACE = 104, START = 300, END = 430;
@@ -23,14 +23,14 @@ export function mountRoofs(host, mile, api) {
     finish(done) {over = done;},
     step(dt) {
       const word = item < mile.items.length ? mile.items[item].trim() : '', goal = !word ? box - 92 : pos < word.length ? item === 0 && pos === 0 && !st.track.keys ? -66 : hook(item, pos) - 6 : off(item + 1);
-      const left = goal - x, fast = gap() ? 460 : 0; v += (Math.min((260 + left * 1.7) * (api.reduced ? 1.6 : 1), Math.max(fast, left * 9)) - v) * Math.min(1, dt * 14); const dx = Math.min(Math.max(0, left), v * dt), before = under(); x += dx; phase += dx / 17; st.slide(dx * st.k);
-      if (under() > before) {landed = st.now; S.play('land', {volume:.3}); st.drops(screen(), foot(), 5, '#ffe9d0', {up:90, wide:50, q:5});}
+      const left = goal - x, fast = gap() ? 460 : 0; v += (Math.min((260 + left * 1.7) * (api.reduced ? 1.6 : 1), Math.max(fast, left * 9)) - v) * Math.min(1, dt * 14); const dx = Math.min(Math.max(0, left), v * dt), before = under(); x += dx; phase += dx / 15.3; st.slide(dx * st.k); if (!gap() && v > 60) st.stepped(phase, screen() - 12 * st.k, foot() + 2 * st.k);
+      if (under() > before) {landed = st.now; st.puff(screen(), foot() + 2 * st.k, 7, {wide:60}); S.play('land', {volume:.3}); st.drops(screen(), foot(), 5, '#ffe9d0', {up:90, wide:50, q:5});}
       if (over && left < 3 && !post.sent) post.send(door, over);
     },
     draw(c) {
       const {W, H, k, now, dpr} = st, quiet = api.reduced; back.draw(c, W, H, x / box, dpr);
       // A far-off row of roofs, dark against the sky.
-      c.fillStyle = '#6b2a72'; for (let i = 0; i < 14; i++) {const w = (90 + (i * 47) % 60) * k, span = 14 * 118 * k, px = ((i * 118 * k - x * .3 * k) % span + span) % span - 130 * k, y = H - (96 + (i * 31) % 46) * k; poly(c, [[px, H], [px, y], [px + w * .5, y - 40 * k], [px + w, y], [px + w, H]]); c.fill();}
+      skyline(c, st.sprite, {W, H, k, scroll:x * k});
       roofs.forEach((roof, i) => {
         const px = at(roof.x), w = roof.w * k, y = top(i); if (px > W + 150 * k || px + w < -150 * k) return;
         if (roof.chimney) chimney(c, px + w * .34, y + 5 * k, k, now + i, quiet);
@@ -47,7 +47,7 @@ export function mountRoofs(host, mile, api) {
         const next = item === i - 1 && pos === roof.word.length; if (item <= i - 1) keycap(c, at(roof.x + roof.w + SPACE / 2), y - (62 + (quiet ? 0 : Math.sin(now * 3) * 4)) * k, 34 * k, ' ', {word:'space', hot:next ? .8 : 0, shake:next ? clamp(.5 - (now - roof.wrong)) : 0, alpha:next ? 1 : .75});
       });
       const last = roofs.length - 1; mailbox(c, at(box), top(last) + 3 * k, 104 * k, post.flag, post.flag);
-      const g = gap(), act = st.acting(), jump = g && act.move !== 'hurt', y = foot() + 3 * k; leo(c, screen(), y, 106 * k, {t:now, quiet, run:!g && act.move === 'idle' ? clamp(v / 170) : 0, phase, lift:g ? Math.sin(Math.PI * g.u) * 52 * k : 0, shadow:!g, ...(jump ? {move:'jump', k:g.u} : act)});
+      const g = gap(), act = st.acting(), jump = g && act.move !== 'hurt', y = foot() + 3 * k; leo(c, screen(), y, 106 * k, {t:now, quiet, run:g ? 0 : clamp(v / 170), phase, lift:g ? Math.sin(Math.PI * g.u) * 52 * k : 0, shadow:!g, ...(jump ? {move:'jump', k:g.u} : act)});
       post.draw(c, {x:screen() + 24 * k, y:y - 72 * k}, door());
     }
   });

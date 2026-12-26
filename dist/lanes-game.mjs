@@ -53,7 +53,7 @@ export function mountLanes(host, level, api) {
 
   // ---------- Lighting ----------
   function light(i) {
-    const l = lane.lamps[i]; if (phase !== 'walk' || l.lit || l.out) return; const m = P.mid(...xy(l.place)); api.touch(); st.pose('throw', .4);
+    const l = lane.lamps[i]; if (phase !== 'walk' || l.lit || l.out) return; const m = P.mid(...xy(l.place)); api.touch(); st.pose('throw', .6);
     if (!l.fits) {l.out = true; slips++; st.slip(); sound.tone(300, .3, 'sawtooth', .03, 90); st.drops(m.x, m.y - P.T * .2, 9, '#a9a4bd', {wide:16, up:110, g:-40}); st.pose('hurt', .6); api.miss('Fzzt! '+wrong(lane, l), lane.rule.hint); sync(); return;}
     l.lit = .01; count++; st.lamps(count); st.run(.5, u => {l.lit = Math.max(.01, u);}); sound.yes(); sound.spark(); st.sparkle(m.x, m.y - P.T * .2, 16, {speed:120, colors:['#ffd56a', '#fff']}); st.cheer = .6; st.pose('cheer', .8); api.fresh(); sync(); showRule();
     api.say(praise(lane, l)+' '+(count === LAMPS ? 'Every lamp is lit!' : count === LAMPS - 1 ? 'One more to go!' : LAMPS - count+' to go.'), 'right'); if (count === LAMPS) wake(); else st.auto = false, sync();
@@ -81,7 +81,7 @@ export function mountLanes(host, level, api) {
     things.sort((a, b) => a.y - b.y).forEach(q => q.go());
     const lights = [{x:m.x, y:m.y, q:T * 1.5}, ...lane.lamps.filter(l => l.lit).map(l => {const q = P.mid(...xy(l.place)); return {x:q.x, y:q.y, q:T * 2 * l.lit};}), ...lane.lamps.filter(l => !l.lit).map(l => {const q = P.mid(...xy(l.place)); return {x:q.x, y:q.y, q:T * .7};})]; if (P.wide) lights.push({x:P.x / 2 - 6, y:st.H * .4, q:T * 2.2}, {x:P.x / 2, y:st.H * .84, q:T * 1.3});
     dark(c, P, lights, .56 * (1 - dawn));
-    if (P.wide) {drawSign(c, P.x / 2 - 4 * k, st.H * .4, Math.min(P.x - 30 * k, 180 * k), k, lead(), now, quiet); const x = P.x / 2, y = st.H - 22 * k, hop = st.cheer > 0 && !quiet ? Math.abs(Math.sin(now * 8)) * 7 * k : 0; lamb(c, st.cheer > 0 ? 'cheer' : 'stand', x - 24 * k, y - hop, 52 * k); tally(c, x + 34 * k, y - 28 * k - hop, 46 * k, now, false);}
+    if (P.wide) {drawSign(c, P.x / 2 - 4 * k, st.H * .4, Math.min(P.x - 30 * k, 180 * k), k, lead(), now, quiet); const x = P.x / 2, y = st.H - 22 * k, hop = st.cheer > 0 && !quiet ? Math.abs(Math.sin(now * 8)) * 7 * k : 0; lamb(c, st.cheer > 0 ? 'cheer' : 'stand', x - 24 * k, y - hop, 54 * k, {t:now, quiet, lift:hop, face:1}); tally(c, x + 34 * k, y - 28 * k - hop, 50 * k, now, false, {quiet, fly:true, happy:st.cheer > 0});}
     prize.draw(c);
   }
 

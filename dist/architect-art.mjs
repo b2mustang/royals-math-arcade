@@ -3,6 +3,8 @@
 // The night's monsters and Leo come from Castle Climb, so they look the same in both games.
 import {drawOccupant, drawLeo, drawEffects, preload as preloadClimb} from './climb-art.mjs';
 import {loadPainting} from './painted-art.mjs';
+import {drawTally, loadCompanions} from './companions.mjs';
+import {drawHero, loadKnight} from './climb-hero.mjs';
 import {prepareSprites} from './climb-sprites.mjs';
 import {CHAPTERS, COLS, ROWS, kindOf} from './architect-engine.mjs';
 export {drawEffects};
@@ -25,7 +27,7 @@ export async function preload() {
   const field = !art.has('field') && loadPainting('architect/night/field.jpg').then(image => {
     if (image) art.set('field', image);
   });
-  await Promise.all([preloadClimb(), field, ...dayFiles.map(async file => {
+  await Promise.all([preloadClimb(), loadKnight(), loadCompanions(), field, ...dayFiles.map(async file => {
     const key = file.split('.')[0];
     if (art.has(key)) return;
     const image = await loadPainting('architect/day/' + file);
@@ -50,6 +52,7 @@ function texture(c, image, x, y, w, h, step) {
   c.restore();
 }
 
+const calm = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : {matches:false};
 const INK = '#1c1630';
 const FONT = '"Barlow Condensed", Impact, "Arial Narrow", sans-serif';
 const wave = n => Math.sin(n * 37.31 + 18) * .5 + .5;
@@ -434,10 +437,10 @@ export function drawTotal(c, v, b, text, k, good) {
   c.restore();
 }
 // Leo the architect, beside the plot when there is room.
-export function drawArchitect(c, v, t) {
+export function drawArchitect(c, v, t, act = {}) {
   const room = v.ox - 8, h = Math.min(v.H * .42, room * 1.5);
   if (h < 90) return;
-  drawLeo(c, {P:h / 1.02}, v.ox / 2, v.H - 14 + Math.sin(t * 2) * 1.5, {face:1});
+  if (!drawHero(c, v.ox / 2 - h * .02, v.H - 14, h * 1.06, {face:1, rank:3, shield:true, time:t, quiet:calm.matches, ...act})) drawLeo(c, {P:h / 1.02}, v.ox / 2, v.H - 14 + Math.sin(t * 2) * 1.5, {face:1});
 }
 
 // ---------- The night ----------
@@ -559,6 +562,7 @@ function ballista(c, n, aim, t, recoil = 0) {
 }
 // Tally the owl, the night lookout, perched on the wall.
 export function owl(c, x, y, s, t) {
+  if (drawTally(c, x, y, s, {t})) return;
   const lw = Math.max(1.5, s * .045), bob = Math.sin(t * 2.2) * s * .02, blink = (t % 3.7) < .14;
   for (const side of [-1, 1]) {c.beginPath(); c.moveTo(x + side * s * .12, y - s * .62 + bob); c.lineTo(x + side * s * .24, y - s * .8 + bob); c.lineTo(x + side * s * .26, y - s * .56 + bob); c.closePath(); paint(c, '#7a4f2b', lw * .8);}
   ell(c, x, y - s * .38 + bob, s * .3, s * .38); paint(c, '#9c6a3c', lw);

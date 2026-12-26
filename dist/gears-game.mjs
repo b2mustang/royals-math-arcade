@@ -88,7 +88,7 @@ export function mountGears(host, level, api) {
     for (const q of list) {if (q.id === 'second') continue; c.lineCap = 'butt'; c.fillStyle = '#0f0e29'; c.fillRect(q.x - 5 * k, q.y, 10 * k, P.floor - q.y); c.fillStyle = '#5a5488'; c.fillRect(q.x - 3 * k, q.y, 6 * k, P.floor - q.y);}
     const times = v => {const w = fraction(v); return w.startsWith('about') ? w : '× '+w;}, tenth = Math.floor(spun * 10 + 1e-6) / 10;
     drawTrain(c, list, k, {t, quiet, handle:g.crank ? by.crank : null, counts:busy && !home ? phase === 'turn' ? {crank:'× '+Math.floor(tenth), lift:'× '+Math.floor(liftTurns + 1e-6)} : {crank:times(spun), lift:times(liftTurns)} : null});
-    const h = (st.wide ? 112 : 84) * k, push = phase === 'turn' ? {move:'throw', moveK:quiet ? .4 : turned / TAU % 1} : pose; if (st.wide) {townsfolk(c, P.leo.x - 74 * k, P.floor + 6 * k, 52 * k, t, {awake:index > 2 || phase === 'over' ? 1 : 0, color:stage, quiet});} drawLeo(c, P.leo.x, P.floor + 8 * k, h, {t, quiet, face:-1, cheer:st.cheer, ...push}); tally(c, P.leo.x - (st.wide ? 46 : 38) * k, P.floor - h * .62 + (quiet ? 0 : Math.sin(t * 2) * 3 * k), h * .4, t, false);
+    const h = (st.wide ? 112 : 84) * k, push = phase === 'turn' ? {move:'throw', moveK:quiet ? .4 : turned / TAU % 1} : pose; if (st.wide) {townsfolk(c, P.leo.x - 74 * k, P.floor + 6 * k, 52 * k, t, {awake:index > 2 || phase === 'over' ? 1 : 0, color:stage, quiet});} drawLeo(c, P.leo.x, P.floor + 8 * k, h, {t, quiet, face:-1, cheer:st.cheer, ...push}); tally(c, P.leo.x - (st.wide ? 46 : 38) * k, P.floor - h * .62 + (quiet ? 0 : Math.sin(t * 2) * 3 * k), h * .44, t, false, {quiet, fly:true, happy:st.cheer > 0, face:-1});
     prize.draw(c);
   }
 

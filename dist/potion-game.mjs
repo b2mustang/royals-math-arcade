@@ -75,7 +75,7 @@ export function mountLocks(host, level, api) {
   function pour(i) {
     if (phase !== 'choose' || picks.includes(i) || tried.has(i)) return;
     const it = lock.items[i], f = flasks[i];
-    api.touch(); picks.push(i); phase = 'pour'; showSum(); syncFlasks(); st.pose('throw', .5); sound.whoosh();
+    api.touch(); picks.push(i); phase = 'pour'; showSum(); syncFlasks(); st.pose('throw', .7); sound.whoosh();
     st.run(.34, u => {f.go = ease(u); f.tip = ease(clamp(u * 1.6 - .6)) * .75;}, () => {
       const layer = {v:it.v, h:0, it, color:f.color, i}, dur = clamp(.55 + it.v / lock.target.v * .9, .6, 1.3); let glug = 0;
       layersNow().push(layer); stream = {f, u:0};
