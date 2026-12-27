@@ -98,11 +98,13 @@ export function drawCatapult(c, x, y, s, a, loaded) {
   c.restore();
 }
 export function drawCrew(c, x, y, s, o) {
+  // Leo waits with his sword up, clear of the catapult, and stands back from it where there is room.
+  const leo = Math.max(x - 120 * s, Math.min(60 * s, x - 106 * s)), waits = o.move === 'idle';
   const hop = o.cheer > 0 && !o.quiet ? Math.abs(Math.sin(o.cheer * Math.PI * 2)) * 14 * s : 0;
-  for (const dx of [-106, 86]) {ell(c, x + dx * s, y + 9 * s, 24 * s, 5 * s); c.fillStyle = 'rgba(90,50,20,.25)'; c.fill();}
+  for (const at of [leo, x + 86 * s]) {ell(c, at, y + 9 * s, 24 * s, 5 * s); c.fillStyle = 'rgba(90,50,20,.25)'; c.fill();}
   drawDot(c, o.sad ? 'scared' : o.cheer > 0 ? 'cheer' : 'stand', x + 79 * s, y + 10 * s - hop, 66 * s, {t:o.t, quiet:o.quiet, lift:hop});
   tally(c, x + 27 * s, y - 32 * s, 40 * s, o.t, o.alarm, {quiet:o.quiet, happy:o.cheer > 0, face:-1});
-  if (!drawHero(c, x - 106 * s, y + 13 * s, 112 * s, {face:1, rank:3, time:o.t, quiet:o.quiet, still:o.move === 'idle', move:o.move, k:o.moveK, flash:0})) {ell(c, x - 106 * s, y - 52 * s, 20 * s, 20 * s); paint(c, '#e9a24a', 2.4); rr(c, x - 120 * s, y - 34 * s, 30 * s, 40 * s, 8 * s); paint(c, '#b52a45', 2.4);}
+  if (!drawHero(c, leo, y + 13 * s, 112 * s, {face:1, rank:3, time:o.t, quiet:o.quiet, still:waits, move:waits ? 'ready' : o.move, k:o.moveK, flash:0})) {ell(c, leo, y - 52 * s, 20 * s, 20 * s); paint(c, '#e9a24a', 2.4); rr(c, leo - 14 * s, y - 34 * s, 30 * s, 40 * s, 8 * s); paint(c, '#b52a45', 2.4);}
 }
 export function drawBoard(c, x, y, w, k, text, wide) {
   const h = (wide ? 58 : 46) * k; let size = (wide ? 44 : 36) * k;

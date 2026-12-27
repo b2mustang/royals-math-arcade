@@ -11,9 +11,36 @@ Leo starts each castle in linen with a wooden practice sword. A sword, potion or
 
 Armor carries between towers. Restarting a tower restores its entry gear. Choosing **Keep climbing** after a loss retains the current outfit. Shields are independent. A stronger or equal enemy consumes one shield, and Leo braces as it splits. With no shield, he recoils and lands dazed before the recovery panel opens.
 
-Leo is cut from the arcade’s own painting of him, `dist/assets/leo-royal.jpg`, so the lion who runs and fights is the lion on the title screen. The pieces are packed in `dist/assets/leo/`: `head.webp` holds his head and royal shield, and each outfit has a sheet of its own. His head is packed without brows, eyes or mouth, because `dist/leo-face.mjs` draws those. `dist/climb-hero.mjs` hangs the pieces on his skeleton. It draws the cape, tail and sword itself. The files in `dist/assets/climb/leo/` belong to the earlier Leo. Only `linen.png`, the cloth of his tunic, is still drawn. [SimpliGen jobs](leo-simpligen.json) list their source images.
+Leo is cut from the arcade’s own painting of him, `dist/assets/leo-royal.jpg`, so the lion who runs and fights is the lion on the title screen. The pieces are hung on a skeleton in Blender, and the games bend them live, so he has no fixed frames and can move from any pose into any other.
 
-To cut the pieces again, install `numpy`, `opencv-python` and `pillow`, then run `python3 docs/art-brief/cut/atlas.py dist/assets/leo`. A new painting needs new outlines in `cut/parts.py`, new `FEATURES` in `cut/atlas.py` for the face to paint out, and new positions in `dist/leo-face.mjs`.
+| File | What it holds |
+| --- | --- |
+| `dist/leo-skin.mjs` | His 71 bones, and every piece as a net of points with the bones that pull on each point. Made by Blender. Do not edit it by hand. |
+| `dist/assets/leo/lion.webp` | His head, without brows, eyes or mouth, and the royal shield. |
+| `dist/assets/leo/suit-*.webp` | One sheet for each outfit: `linen`, `leather`, `steel` and `royal`. |
+| `dist/leo-soft.mjs` | What follows a moment later: mane, cape, tabard, tassets, tail, and the give in his body when he lands. |
+| `dist/leo-paint.mjs` | Draws him. The graphics card does it in one go (WebGL 2). Without one, he is drawn cell by cell and looks the same. |
+| `dist/leo-face.mjs` | His brows, eyes and mouth. |
+| `dist/climb-hero.mjs` | `drawHero`, which the games call. It adds his sword trail, thrown items and small shield. |
+
+The files in `dist/assets/climb/leo/` belong to the earlier Leo. Only `linen.png`, the cloth of his tunic, is still used, when the sheets are made. [SimpliGen jobs](leo-simpligen.json) list their source images.
+
+To make him again, install `numpy`, `opencv-python` and `pillow` for your own Python and `bpy` (Blender as a Python package) for another, then run:
+
+```sh
+python3 docs/art-brief/blender/make.py PATH_TO_THE_PYTHON_WITH_BPY
+```
+
+It takes about 20 seconds and writes `leo-skin.mjs` and all five sheets. Add a folder name at the end to keep the steps in between.
+
+| Script | What it does |
+| --- | --- |
+| `cut/parts.py`, `cut/atlas.py` | Cut the pieces from the painting, color them for each outfit, and paint out his face. |
+| `blender/paint.py` | Paints what the painting hides: sleeves, trousers, ankles, cape and tail. |
+| `blender/rig.py` | His bones, and how each piece hangs on them. |
+| `blender/export.py`, `blender/skin.py` | Take the numbers out of Blender and pack the sheets. |
+
+A new painting needs new outlines in `cut/parts.py`, new `FEATURES` in `cut/atlas.py`, new places in `HOLD` in `blender/rig.py`, and new positions in `dist/leo-face.mjs`.
 
 ## His friends
 
@@ -36,8 +63,10 @@ Dot has four poses: `stand`, `cheer`, `scared` and `held` (in Leo's arms). `run`
 
 `dist/skeleton.mjs` holds his bones: an upper arm and forearm, and a thigh and shin, for each side. Bones never change length, so an arm or leg cannot stretch, shrink or come away from his body.
 
-- **Arms** are set by joint angles in `dist/climb-motion.mjs`. `sa`, `se` and `sw` are the shoulder, elbow and wrist of his sword arm. `fa` and `fe` are the shoulder and elbow of his free arm. At the shoulder, 0 hangs straight down, 90 points ahead, 180 points up and -90 points behind him.
+- **Arms** are set by joint angles in `dist/climb-motion.mjs`. `sa`, `se` and `sw` are the shoulder, elbow and wrist of his sword arm. `fa` and `fe` are the shoulder and elbow of his free arm. At the shoulder, 0 hangs straight down, 90 points ahead, 180 points up and -90 points behind him. Angles are measured from the ground, so his arms keep their aim when he leans.
+- **The sword** points ahead of him, or straight up for a wind-up or a cheer. It never points behind him. Write a sword arm as `...arm(shoulder, elbow, blade)`, where a blade of 90 points straight ahead and 180 straight up, and the wrist follows.
 - **Legs** start from where each foot is planted, and the hip and knee follow. A planted foot moves back at the speed of the ground, so he does not skate.
+- **Feet** stand flat. A foot rises onto its toes to push off, but the toes never point up unless he has been knocked off his feet.
 - **Limits** in `LIMIT` stop an elbow, wrist, knee or ankle from bending the wrong way. The check script fails if a move goes past them.
 
 ## His feelings
@@ -67,4 +96,4 @@ Gameplay can interrupt the short reactions. Timed events keep the original sound
 
 Run `python docs/art-brief/serve.py` from the repository and open [Leo’s armory](http://127.0.0.1:8174/docs/art-brief/leo.html?frameStats). Compare 23 sequences across four outfits. Drag the slider to pause on a pose, switch direction or turn on slow motion. The armory starts paused if the browser requests reduced motion. The game link enables frame statistics on the stage canvas.
 
-Run `node docs/art-brief/check-leo.mjs` to check equipment assets, encounter coverage, bone lengths, joint limits, planted feet, feelings, transitions, drawing commands, shield states, thrown items and reduced motion. Run `node docs/art-brief/batch-2/check-orders.mjs` to check Royal Orders, which also uses the renderer.
+Run `node docs/art-brief/check-leo.mjs` to check equipment assets, encounter coverage, bone lengths, joint limits, flat feet, where his sword points, his painted pieces, feelings, transitions, drawing commands, shield states, thrown items and reduced motion. Run `node docs/art-brief/batch-2/check-orders.mjs` to check Royal Orders, which also uses the renderer.

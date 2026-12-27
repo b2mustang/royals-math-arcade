@@ -102,6 +102,7 @@ h2,h3,h1 {margin:0}
 .cover-art[src$="/royal-parade.webp"] {object-position:50% 76%}
 .cover-art[src$="/royal-architect.webp"] {object-position:50% 33%}
 .cover-art[src$="/ratio-rush.webp"] {object-position:61% 40%}
+.cover-art[src$="/goose-chase.webp"] {object-position:62% 80%}
 .game-cover .cover-art {position:absolute;inset:0}
 .game-card .cover-art {transition:scale .35s ease}
 .game-card:is(:hover,:focus-visible) .cover-art {scale:1.045}

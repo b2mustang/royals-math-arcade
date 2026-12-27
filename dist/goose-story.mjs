@@ -82,7 +82,9 @@ const ENDING = [
       if (!S.quiet) for (let i = 0; i < 34; i++) {const v = (S.t * .16 + i * .137) % 1; c.save(); c.translate((i * 79 % 100) / 100 * W + Math.sin(S.t * 2 + i) * 9 * k, v * H); c.rotate(S.t * 3 + i); c.fillStyle = ['#ffd044', '#e2574c', '#3f8fe0', '#7ab84e', '#fff'][i % 5]; c.fillRect(-4 * k, -2.5 * k, 8 * k, 5 * k); c.restore();}
     }}
 ];
-export const PAGES = {intro:INTRO, ending:ENDING, both:[...INTRO, ...ENDING]};
+// A short window gets a short picture, so every page is drawn to fit its height as well as its width.
+const fit = page => ({...page, draw:(c, S, art) => page.draw(c, {...S, k:Math.min(S.k, S.H / (S.wide ? 450 : 400))}, art)}), intro = INTRO.map(fit), ending = ENDING.map(fit);
+export const PAGES = {intro, ending, both:[...intro, ...ending]};
 export function mountStory(host, {which, ...more}) {
   loadFolk('grocer-hal', 'baker-rosa', 'fishmonger-finn', 'farmer-bramble', 'gardener-ivy', 'old-tom', 'goatherd-nell').catch(() => {}); return playStory(host, {pages:PAGES[which], make:(name, S) => makeFarm(name, S.k, S.dpr), ...more});
 }

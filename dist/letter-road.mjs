@@ -4,7 +4,8 @@ import {isLeft} from './letter-engine.mjs';
 import {clamp, lerp, seeded, line, LANDS, countryside, createBackdrop, loadFarm, leo, crate, plank, blotling, puddle, balloon, parcel, kite, hangingSign, mailbox, keycap, envelope, star} from './letter-art.mjs';
 import {createRun, controls, poster, ease} from './letter-kit.mjs';
 
-const GAP = 205, REACH = 74, GROUND = ['crate', 'blotling', 'puddle'], AIR = ['balloon', 'kite', 'sign'];
+// He waits REACH short of a crate. His blade lands when it is BLOW ahead of him, WINDUP seconds after he starts to swing.
+const GAP = 205, REACH = 84, BLOW = 64, WINDUP = .15, GROUND = ['crate', 'blotling', 'puddle'], AIR = ['balloon', 'kite', 'sign'];
 const COLORS = [['#ff8fb0', '#d43d63'], ['#7fd0ff', '#2f7fd8'], ['#ffd76a', '#ee9a2c'], ['#a5e88a', '#42a35c'], ['#c9a6ff', '#7b4bd0']];
 export function mountRoad(host, mile, api) {
   const r = seeded(mile.items.length * 31 + mile.items.join('').charCodeAt(3)), things = []; let ground = Math.floor(r() * 3), air = Math.floor(r() * 3);
@@ -30,12 +31,12 @@ export function mountRoad(host, mile, api) {
     miss(h) {things[h.item].wrong = st.now; if (st.leo.move !== 'attack') st.pose('no', .45);},
     finish(done) {over = done;},
     step(dt) {
-      const goal = typed < things.length ? things[typed].x - REACH - (jumping(things[typed]) ? 26 : 8) : box - 92, behind = things.filter(o => o.typed && !o.broke).length, top = (300 + behind * 250) * (api.reduced ? 1.6 : 1), left = goal - x;
+      const goal = typed < things.length ? things[typed].x - REACH - (jumping(things[typed]) ? 16 : 8) : box - 92, behind = things.filter(o => o.typed && !o.broke).length, top = (300 + behind * 250) * (api.reduced ? 1.6 : 1), left = goal - x;
       v += (Math.min(top, Math.max(0, left * 7)) - v) * Math.min(1, dt * 12); const dx = Math.min(Math.max(0, left), v * dt); x += dx; phase += dx / 17; st.slide(dx * st.k);
       const sky = airborne() !== null; if (sky !== up) {up = sky; st.puff(screen(), foot() + 2 * st.k, 7, {wide:56, color:'#f2dcae'});} else if (!sky && v > 60) st.stepped(phase, screen() - 14 * st.k, foot() + 2 * st.k);
       for (const o of things) {
         if (!o.typed || o.broke) continue; const d = o.x - x;
-        if (!jumping(o)) {if (!o.swung && d < REACH + 24) {o.swung = st.now; st.pose('attack', .46); S.play('sword-swing', {volume:.3});} if (o.swung && (st.now - o.swung > .19 || d < 30)) clear(o);} else if (d < (o.low ? 60 : 24)) clear(o);
+        if (!jumping(o)) {if (!o.swung && d < Math.max(REACH + 9, BLOW + v * WINDUP)) {o.swung = st.now; st.pose('attack', .36); S.play('sword-swing', {volume:.3});} if (o.swung && (d < BLOW - 14 || d < BLOW + 4 && st.now - o.swung >= WINDUP)) clear(o);} else if (d < (o.low ? 60 : 24)) clear(o);
       }
       if (over && left < 3 && !post.sent) post.send(door, over);
     },

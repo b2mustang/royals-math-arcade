@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
 import {contact, shieldContact, outfits, upgraded, rig, drawHero, loadHero, runCycle, releasePoint, drawFlight} from '../../dist/climb-hero.mjs';
 import {action, release, impact, travel, approach, stanceTransitions} from '../../dist/climb-motion.mjs';
-import {BONE, LIMIT, elbowRange} from '../../dist/skeleton.mjs';
+import {BONE, ID, LIMIT, along, elbowRange, frame, spot} from '../../dist/skeleton.mjs';
+import {BONES, PIECES, LION, SHEETS} from '../../dist/leo-skin.mjs';
+import {follow, loose} from '../../dist/leo-soft.mjs';
+import {bend} from '../../dist/leo-paint.mjs';
 import {FEELINGS, feeling} from '../../dist/leo-face.mjs';
 
 const url = path => new URL(path, import.meta.url);
@@ -26,7 +29,8 @@ for (let i=0; i<4; i++) {
 
 const stance = rig({});
 const attack = rig({move:'attack',k:contact});
-assert.ok(attack.hand.x > stance.hand.x+80 && attack.blade > 1);
+// The blow lands well ahead of him, blade out.
+assert.ok(along(frame(attack),60).x > 85 && attack.blade > 1);
 assert.ok(rig({move:'guard',k:shieldContact}).offhand.y < stance.offhand.y-25);
 assert.ok(rig({move:'fall',k:1}).hipY > stance.hipY+40);
 for (const length of [0,30,100,280,4200]) {
@@ -73,27 +77,57 @@ function sound(p, label) {
   bent = Math.max(bent,least-p.se,p.se-most,LIMIT.elbow[0]-p.fe,p.fe-LIMIT.elbow[1],Math.abs(turn(p.sw))-LIMIT.wrist,LIMIT.free[0]-turn(p.fa),turn(p.fa)-LIMIT.free[1]);
   assert.ok(bent<2, label+': a joint is bent '+bent.toFixed(1)+' degrees too far');
 }
+// His sword points ahead of him, or up to straight over his head. It never points behind him.
+function armed(p, label) {const a=p.blade*degrees; assert.ok(a>-12 && a<165, label+': his sword points behind him ('+a.toFixed(0)+' degrees)');}
+// A foot on the ground lies flat or rises onto its toes. Only a lion knocked off his feet shows his soles.
+const tumbled = new Set(['fall','rise','hurt']);
+function footed(p, move, label) {
+  if (!tumbled.has(move)) for (const f of p.feet) assert.ok(f.tilt>-.08, label+': his toes point up '+(-f.tilt*degrees).toFixed(0)+' degrees');
+}
 const every = ['idle','wait','watch','shop','victory','aim','ready','sad','slide','run','attack','guard','equip','recover','hurt','fall','rise','throw','cheer','jump','open','arrive','chest','unlock','collect','reveal','tide','bridge','curse','no','defeat','cast'];
 for (const move of every) for (let i=0;i<=120;i++) {
   const k=i/120, p=rig({move,k,time:k*3,rank:3,...(move==='run'?{run:1,phase:k*Math.PI*2}:{})});
   sound(p,move+' at '+k.toFixed(2));
   // The tip of the longest sword stays out of the floor.
-  const a=p.lean+p.blade, tip=p.hipY+p.hand.x*Math.sin(p.lean)+p.hand.y*Math.cos(p.lean)-Math.cos(a)*98*p.flat;
-  assert.ok(tip<4, move+' at '+k.toFixed(2)+': the sword is in the floor');
+  assert.ok(along(frame(p),98).y<4, move+' at '+k.toFixed(2)+': the sword is in the floor');
+  armed(p,move+' at '+k.toFixed(2)); footed(p,move,move+' at '+k.toFixed(2));
 }
-for (const target of [-1.05,1.05]) for (let i=0;i<=60;i++) sound(rig({move:'attack',k:i/60,target}),'aimed attack');
+for (const target of [-1.05,1.05]) for (let i=0;i<=60;i++) {const p=rig({move:'attack',k:i/60,target}); sound(p,'aimed attack'); armed(p,'aimed attack');}
 for (const a of every) for (const b of every) {
   const blend=stanceTransitions(true); blend(rig({move:a,k:.4,time:1}));
-  for (let i=0;i<=8;i++) {const p=blend(rig({move:b,k:i/60,time:1+i/60})); for (const q of p.arms) {assert.ok(Math.abs(length(q.sx,q.sy,q.ex,q.ey)-BONE.upper)<.01 && Math.abs(length(q.ex,q.ey,q.x,q.y)-BONE.fore)<.01, a+' into '+b);}}
+  for (let i=0;i<=8;i++) {const p=blend(rig({move:b,k:i/60,time:1+i/60})); armed(p,a+' into '+b); if (!tumbled.has(a)) footed(p,b,a+' into '+b); for (const q of p.arms) {assert.ok(Math.abs(length(q.sx,q.sy,q.ex,q.ey)-BONE.upper)<.01 && Math.abs(length(q.ex,q.ey,q.x,q.y)-BONE.fore)<.01, a+' into '+b);}}
 }
 // A planted foot stays put while the ground passes under him, 232 for each full stride.
 for (const foot of [0,1]) {
   let from=null;
   for (let i=0;i<=400;i++) {
-    const u=i/200, l=rig({move:'run',run:1,phase:u*Math.PI*2}).legs[foot], x=l.x+232*u;
-    if (l.y<-13.8) from=null; else {from??=x; assert.ok(Math.abs(x-from)<2.5,'a planted foot slides '+(x-from).toFixed(1));}
+    // The ball of the foot is what stays on the ground, from the heel's landing to the last push of the toes.
+    const u=i/200, p=rig({move:'run',run:1,phase:u*Math.PI*2}), name='foot'+'NF'[foot], [,ax,ay]=BONES[ID[name]], ball=spot(frame(p)[ID[name]],ax+15.2,ay+7.8), x=ball.x+232*u;
+    if (ball.y<-5.6) from=null; else {from??=x; assert.ok(Math.abs(x-from)<2.5,'a planted foot slides '+(x-from).toFixed(1));}
   }
 }
+
+// ---------- His painted pieces ----------
+// Every point belongs to bones that exist, its shares add up, and every picture lies inside its sheet.
+for (const [rank,sheet] of SHEETS.entries()) for (const q of PIECES.filter(q=>q.on>>rank&1)) {
+  let at=0; for (let i=0;i<q.v.length/4;i++) {const n=q.w[at++]; let sum=0; for (let j=0;j<n;j++) {assert.ok(BONES[q.w[at++]]); sum+=q.w[at++];} assert.equal(sum,255,q.name);}
+  assert.equal(at,q.w.length); assert.ok(Math.max(...q.f)<q.v.length/4 && q.f.length%4===0,q.name);
+  if (q.pic!=='expression') assert.ok(q.pic==='head' ? LION.head : sheet[q.pic],q.name+' has no picture for outfit '+rank);
+}
+// At rest, with every bone where it was in Blender, the net lies exactly where it was drawn.
+{const M=BONES.map(()=>[1,0,0,1,0,0]), n=bend(3,M); for (let i=0;i<n.now.length;i++) assert.ok(Math.abs(n.now[i]-n.rest[i])<.001);}
+// Through ten seconds of changing moves at three frame rates, nothing on him flies apart, and his cape stays off the floor.
+let wildest=0;
+for (const rate of [24,60,120]) {
+  const soft=loose(), blend=stanceTransitions(true); let last=null;
+  for (let i=0;i<rate*10;i++) {
+    const t=i/rate, move=every[Math.floor(t*2)%every.length], p=blend(rig({move,k:t*2%1,time:t,rank:3,...(move==='run'?{run:1,phase:t*9.4}:{})})), M=follow(soft,p), {now}=bend(3,M);
+    let far=0, low=-1e9; for (let j=0;j<now.length;j+=2) {far=Math.max(far,Math.hypot(now[j]-p.hipX,now[j+1]-p.hipY)); low=Math.max(low,now[j+1]);}
+    assert.ok(Number.isFinite(far) && far<290,move+' at '+rate+' frames a second: a piece is '+far.toFixed(0)+' from his hips'); assert.ok(low<12,move+': something hangs '+low.toFixed(0)+' under the floor'); wildest=Math.max(wildest,far);
+  }
+}
+// Standing still with reduced motion, he is drawn the same way every time.
+assert.deepEqual(follow(loose(),rig({quiet:true,time:3})),follow(loose(),rig({quiet:true,time:8})));
 
 // ---------- His face ----------
 // Every feeling is complete, every action shows more than one, and no feature jumps from one frame to the next.
@@ -128,8 +162,8 @@ globalThis.Image = class {
 };
 globalThis.Path2D = class {};
 await loadHero();
-// The painted sheets, the linen tunic and the small shield. The older torsos and shoulders in climb/leo are no longer drawn.
-for (const file of ['head.webp','royal.webp','steel.webp','leather.webp','linen.webp','linen.png','shield.png']) assert.ok(loaded.has(file),file);
+// His head, a sheet for each outfit and the small shield. The older pieces in climb/leo are no longer drawn.
+for (const file of ['lion.webp','suit-royal.webp','suit-steel.webp','suit-leather.webp','suit-linen.webp','shield.png']) assert.ok(loaded.has(file),file);
 let depth=0, calls=0;
 const drawn = [];
 let translation;
@@ -142,7 +176,7 @@ const ctx = new Proxy({
     // Every cut must lie inside its sheet, or the browser quietly draws less of it.
     if (args.length===8) assert.ok(args[0]>=0 && args[1]>=0 && args[0]+args[2]<=img.naturalWidth+.5 && args[1]+args[3]<=img.naturalHeight+.5,img.path+' '+args);
     // The royal shield shares a sheet with his head and lies to the left of it.
-    drawn.push(img.path.endsWith('head.webp') && args[0]<215 && args[1]<280 ? 'assets/leo/shield' : img.path);
+    drawn.push(img.path.endsWith('lion.webp') && args[0]<LION.head[0]-2 ? 'assets/leo/shield' : img.path);
   },
   globalAlpha:1,
 }, {get(obj,key){return obj[key] ?? ((...args)=> {
@@ -185,8 +219,9 @@ for (let rank=0; rank<4; rank++) for (const face of [-1,1]) {
   assert.equal(render({...base,move:'recover'}),0);
   for (const [type,move,details] of cases) for (const quiet of [false,true]) {
     const shield=move==='guard'||move==='equip'||move==='cast'||move==='aim';
-    for (let frame=0;frame<=60;frame++) {
-      const k=frame/60, pose=action(type,k,details);
+    // This draws him cell by cell, the slower way, so a few moments of each move are enough. A frozen pose needs only one.
+    for (const k of quiet ? [.5] : [0,.1,.13,.37,.62,1]) {
+      const pose=action(type,k,details);
       const gait=pose.move==='run'?runCycle(4*travel(pose.k),4,1):{};
       const hero={...base,...pose,...gait,quiet,shield,time:k};
       const count=render(hero);

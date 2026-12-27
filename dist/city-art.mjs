@@ -178,12 +178,12 @@ export function makeCity(w, h, stone, lit, dpr, seed = 9) {
 }
 
 // ---------- The crew ----------
-// Leo, Dot and Tally together, with their feet at (x, y). h is Leo's height. o = {t, quiet, face, run, cheer, move, moveK, sad}
+// Leo, Dot and Tally together, with their feet at (x, y). Tally flies over Dot, clear of Leo's sword. h is Leo's height. o = {t, quiet, face, run, cheer, move, moveK, sad}
 export function drawParty(c, x, y, h, o = {}) {
   const {t = 0, quiet = false, face = 1, run = false, cheer = 0, move = 'idle', moveK = 0, sad = false, wide = 1} = o, hop = n => cheer > 0 && !quiet ? Math.abs(Math.sin(t * 7 + n)) * h * .1 * Math.min(1, cheer * 2) : 0;
   const lx = x - face * h * .56 * wide; ell(c, lx, y, h * .24, h * .05); c.fillStyle = 'rgba(16,14,40,.3)'; c.fill();
   drawDot(c, sad ? 'scared' : cheer > 0 ? 'cheer' : 'stand', lx, y - hop(2), h * .62, {t, quiet, face, run:run ? 1 : 0, lift:hop(2)});
-  drawLeo(c, x, y, h, {t, quiet, face, run, cheer, move, moveK, sad}); tally(c, x + face * h * .5 * wide, y - h * .52 - hop(1) + (quiet ? 0 : Math.sin(t * 2.2) * h * .03), h * .46, t, false, {quiet, fly:true, happy:cheer > 0, face});
+  drawLeo(c, x, y, h, {t, quiet, face, run, cheer, move, moveK, sad}); tally(c, lx - face * h * .04, y - h * .8 - hop(2) * 1.2 + (quiet ? 0 : Math.sin(t * 2.2) * h * .03), h * .46, t, false, {quiet, fly:true, happy:cheer > 0, face});
 }
 export function drawLeo(c, x, y, h, {t = 0, quiet = false, face = 1, run = false, cheer = 0, move = 'idle', moveK = 0, sad = false} = {}) {
   const act = move !== 'idle' ? {move, k:moveK} : cheer > 0 ? {move:'cheer', k:quiet ? .5 : t * .8 % 1} : sad ? {move:'sad', k:0} : {move:'idle', k:0};

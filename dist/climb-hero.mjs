@@ -1,21 +1,23 @@
 // Leo the Lion, the jointed hero of every game. Coordinates are 1/256 of his height, feet at y=0.
-// His pieces are cut from the arcade's own painting of him (docs/art-brief/LEO.md says how), so the lion who
-// moves is the lion on the covers. skeleton.mjs holds his bones, climb-motion.mjs his moves and leo-face.mjs his feelings. This file dresses the bones in the pieces.
+// He was cut from the arcade's own painting of him and hung on a skeleton in Blender (docs/art-brief/LEO.md says how).
+// climb-motion.mjs holds his moves, skeleton.mjs his bones, leo-soft.mjs his cape, tail and mane, leo-face.mjs his feelings,
+// and leo-paint.mjs bends his pieces over the bones. This file puts them together and adds what he carries.
 import {loadPainting, painting} from './painted-art.mjs';
 import {animate, release, impact, sample, stanceTransitions} from './climb-motion.mjs';
-import {bones, HIP, SOLE, NECK} from './skeleton.mjs';
-import {drawFace} from './leo-face.mjs';
+import {HIP, SOLE, ID, along, bones, frame, ramp, spot} from './skeleton.mjs';
+import {follow, loose} from './leo-soft.mjs';
+import {paint} from './leo-paint.mjs';
+import {LION} from './leo-skin.mjs';
 
 export const outfits = ['Linen tunic', 'Leather vest', 'Steel armor', 'Royal armor'];
 const suits = ['linen', 'leather', 'steel', 'royal'];
-const files = Object.fromEntries(['head', ...suits].map(name => [name, 'leo/' + name + '.webp']));
-files.tunic = 'climb/leo/linen.png';
+const files = {lion:'leo/lion.webp', ...Object.fromEntries(suits.map(name => [name, 'leo/suit-' + name + '.webp']))};
 files.shield = 'climb/items/shield.png';
 files.crystal = 'climb/items/crystal.png';
 files.torch = 'climb/items/torch.png';
 const part = name => painting(files[name]);
 export const loadHero = () => Promise.all(Object.values(files).map(loadPainting));
-export const loadKnight = () => Promise.all(['head', 'royal'].map(name => loadPainting(files[name])));
+export const loadKnight = () => Promise.all(['lion', 'royal'].map(name => loadPainting(files[name])));
 
 // Gear records actual upgrades, never current power. Curses and changing towers affect
 // the math independently. A shield is a consumable and never changes armor rank.
@@ -23,9 +25,8 @@ export function upgraded(rank, op) {
   return op === 'add' || op === 'times' ? Math.min(rank + 1, outfits.length - 1) : rank;
 }
 
-const pi = Math.PI, down = pi / 2;
+const pi = Math.PI;
 const clamp = n => Math.max(0, Math.min(1, n));
-function ramp(t, a, b) {const k = clamp((t - a) / (b - a)); return k * k * (3 - 2 * k);}
 const mix = (a, b, k) => a + (b - a) * k;
 export const contact = .46;
 export const shieldContact = .4;
@@ -50,63 +51,20 @@ export function rig(options = {}) {
   }
   const s = sample({move, k, run, phase, target, stun}), bell = (a, b, c, d) => ramp(k, a, b) * (1 - ramp(k, c, d));
   const pose = {rank, time, move, k, quiet, run, phase, hipX:s.hx, hipY:HIP + s.hy, lean:s.ln, tilt:s.hd, headX:0, headY:0, twist:s.tw,
-    sa:s.sa, se:s.se, sw:s.sw, fa:s.fa, fe:s.fe, capeLift:s.cp, tailLift:s.tl,
+    sa:s.sa, se:s.se, sw:s.sw, fa:s.fa, fe:s.fe, capeLift:s.cp, tailLift:s.tl, bend:s.bd, hip:s.hp, shrug:s.sh, turn:0,
     feet:[{x:s.nx, y:s.ny - SOLE, tilt:s.nt, side:-1}, {x:s.fx, y:s.fy - SOLE, tilt:s.ft, side:1}],
     cut:move === 'attack' ? bell(.24, contact, .66, .9) : 0,
     guard:move === 'guard' ? bell(0, .2, .72, 1) : move === 'equip' ? .6 * bell(0, .26, .62, 1) : 0,
     block:move === 'guard' ? Math.sin(pi * clamp((k - .34) / .34)) : 0,
     hurt:move === 'hurt' ? stun ? ramp(k, .1, .22) : bell(.1, .21, .52, .68) : move === 'fall' ? 1 - ramp(k, .5, .74) : 0,
-    sit:move === 'fall' ? ramp(k, .5, .8) : move === 'rise' ? 1 - ramp(k, .1, .5) : 0,
-    // The tip swings toward us as the blade comes home, so it looks shorter and clears the floor.
-    flat:move === 'attack' ? 1 - .34 * bell(.62, .77, .8, .95) : 1};
+    sit:move === 'fall' ? ramp(k, .5, .8) : move === 'rise' ? 1 - ramp(k, .1, .5) : 0};
   animate(pose, options);
   return bones(pose);
 }
-// A point on Leo's leaning back, seen from the ground under him.
-const place = (p, x, y) => {const s = Math.sin(p.lean), c = Math.cos(p.lean); return {x:p.hipX + x * c - y * s, y:p.hipY + x * s + y * c};};
 // The middle of his head, in the same units, for a portrait that follows him.
-export function headSpot(p) {
-  const n = place(p, NECK.x + 4 * p.twist + p.headX, NECK.y + p.headY), a = p.lean + p.tilt, s = Math.sin(a), c = Math.cos(a);
-  return {x:n.x - 14 * c + 32 * s, y:n.y - 14 * s - 32 * c};
-}
-// ---------- The painted pieces ----------
-// Where each piece lies on its sheet: x, y, width, height, then its corner in the original painting and its scale.
-const SHEET = {
-  head:[218, 2, 352, 270, 256, 0, .525],
-  shield:[2, 2, 212, 277, 816, 344, .495], torso:[2, 2, 250, 211, 432, 411, .6], tabard:[256, 2, 161, 207, 472, 730, .6],
-  tasset:[154, 217, 169, 140, 317, 743, .6], pauldron:[131, 364, 141, 83, 336, 355, .6], forearm:[327, 217, 146, 125, 110, 382, .6],
-  fist:[477, 217, 114, 108, 4, 329, .555], cuisse:[2, 217, 148, 143, 743, 710, .6], greave:[421, 2, 143, 183, 772, 815, .63],
-  foot:[276, 364, 150, 81, 789, 976, .45], tuft:[2, 364, 125, 98, 159, 720, .6]
-};
-// The joint each piece turns on, in the painting's own pixels, the direction the piece points in there,
-// and how long and wide a painted pixel is on Leo.
-const HOLD = {
-  head:[694, 432, 0, .176], torso:[640, 742, .1, .206], tabard:[672, 748, 1.893, .17], tasset:[500, 764, 2.02, .165],
-  pauldron:[500, 424, pi, .2], forearm:[322, 482, -2.985, .185, .152], fist:[112, 424, -1.258, .152], cuisse:[868, 846, 1.385, .16], greave:[868, 868, 1.47, .166, .205], foot:[858, 1058, .128, .137],
-  tuft:[348, 846, -down, .2], shield:[1034, 625, 0, .165]
-};
-const ink = '#1b1226', gold = '#ffc64f';
-// Cloth and fur drawn between the plates: [shade, body, light], then the band by the elbow.
-const CLOTH = [
-  {arm:['#a8581c', '#e6962f', '#ffc862'], leg:['#5b4630', '#9a7d54', '#cbb083'], band:null, seat:'#7a6242'},
-  {arm:['#101d55', '#2239a4', '#4766d8'], leg:['#101d55', '#1f3492', '#3f5dc9'], band:'#c99a5c', seat:'#18256b'},
-  {arm:['#3b2418', '#7b4b2c', '#b17a4a'], leg:['#3b2418', '#704328', '#a06c42'], band:'#b9c7dc', seat:'#4b2d1d'},
-  {arm:['#0e1a55', '#1c36b4', '#3f63e6'], leg:['#0e1a55', '#1a319f', '#3857d6'], band:gold, seat:'#13226e'}
-];
-// Copies of a sheet in one flat color or in shade, made once and kept: the far limbs, and the flash of a blow.
-const copies = new WeakMap();
-function copy(img, color, strength) {
-  if (typeof document === 'undefined') return img;
-  let made = copies.get(img); if (!made) copies.set(img, made = {});
-  const key = color + strength; if (made[key]) return made[key];
-  const v = document.createElement('canvas'); v.width = img.naturalWidth; v.height = img.naturalHeight; const g = v.getContext('2d');
-  g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = strength; g.fillStyle = color; g.fillRect(0, 0, v.width, v.height);
-  return made[key] = v;
-}
-function piece(c, img, name, x, y, turn = 0, size = 1) {
-  const [sx, sy, w, h, ox, oy, q] = SHEET[name], [px, py, rest, u, v = u] = HOLD[name];
-  c.save(); c.translate(x, y); c.rotate(turn - rest); c.scale(u * size, v * size); c.drawImage(img, sx, sy, w, h, ox - px, oy - py, w / q, h / q); c.restore();
-}
+export const headSpot = p => spot(frame(p)[ID.head], -7, HIP - 86);
+
+const ink = '#1b1226';
 
 // ---------- Simple shapes ----------
 function finish(c, color, width = 0, edge = ink) {
@@ -114,144 +72,17 @@ function finish(c, color, width = 0, edge = ink) {
   if (width) {c.lineWidth = width; c.strokeStyle = edge; c.stroke();}
 }
 function oval(c, x, y, w, h, color, line = 0, angle = 0) {c.beginPath(); c.ellipse(x, y, w, h, angle, 0, pi * 2); finish(c, color, line);}
-function stroke(c, x, y, u, v, w, color) {c.beginPath(); c.moveTo(x, y); c.lineTo(u, v); finish(c, null, w, color);}
 function star(c, x, y, size, angle, color = '#ffdc54') {
   c.save(); c.translate(x, y); c.rotate(angle); c.beginPath();
   for (let i = 0; i < 10; i++) {const a = i * pi / 5, r = size * (i % 2 ? .48 : 1); c.lineTo(Math.sin(a) * r, -Math.cos(a) * r);}
   c.closePath(); finish(c, color, Math.max(1.4, size * .16)); c.restore();
 }
-// A rounded limb that narrows from a to b, with a shaded underside and a soft light along the top.
-function limb(c, ax, ay, bx, by, wa, wb, [shade, body, light]) {
-  const a = Math.atan2(by - ay, bx - ax), d = Math.hypot(bx - ax, by - ay);
-  c.save(); c.translate(ax, ay); c.rotate(a);
-  const shape = (ra, rb, dy = 0, from = 0, to = d) => {c.beginPath(); c.arc(from, dy, ra, down, down * 3); c.lineTo(to, dy - rb); c.arc(to, dy, rb, -down, down); c.closePath();};
-  shape(wa / 2 + 2.4, wb / 2 + 2.4); finish(c, ink); shape(wa / 2, wb / 2); finish(c, shade);
-  // The light always falls from above, whichever way the limb points.
-  const up = Math.cos(a) >= 0 ? -1 : 1, side = Math.abs(Math.cos(a)); shape(wa * .4, wb * .4, up * wa * .1 * (.4 + side * .6)); finish(c, body);
-  c.beginPath(); c.moveTo(d * .08, up * wa * .2); c.quadraticCurveTo(d * .45, up * wa * .36, d * .82, up * wb * .22); finish(c, null, wa * .16, light);
-  c.restore();
-}
-// Bare fur with linen wound round it: his shins and wrists before he owns any armor.
-function wrapped(c, ax, ay, bx, by, wa, wb, dark, from, to, turns) {
-  const a = Math.atan2(by - ay, bx - ax), d = Math.hypot(bx - ax, by - ay), fur = CLOTH[0].arm;
-  limb(c, ax, ay, bx, by, wa, wb, dark ? ['#6d3712', '#a8651f', '#c98a3a'] : fur);
-  c.save(); c.translate(ax, ay); c.rotate(a); c.lineCap = 'butt';
-  for (let i = 0; i < turns; i++) {
-    const x = d * mix(from, to, i / (turns - 1)), r = mix(wa, wb, x / d) / 2 + 1.4, w = d * (to - from) / (turns - 1) * .8;
-    const band = (width, color, y) => {c.beginPath(); c.moveTo(x - 2, -y); c.quadraticCurveTo(x + 3, 0, x + 1.5, y); finish(c, null, width, color);};
-    band(w + 3, ink, r + 1); band(w, dark ? '#9a876e' : '#dcc9a8', r); band(w * .34, dark ? '#ad9a80' : '#f1e4ca', r * .55);
-  }
-  c.restore();
-}
-// A smooth line through points.
-function curve(c, pts, start = true) {
-  if (start) c.moveTo(pts[0].x, pts[0].y); else c.lineTo(pts[0].x, pts[0].y);
-  for (let i = 1; i < pts.length - 1; i++) c.quadraticCurveTo(pts[i].x, pts[i].y, (pts[i].x + pts[i + 1].x) / 2, (pts[i].y + pts[i + 1].y) / 2);
-  const e = pts[pts.length - 1]; c.lineTo(e.x, e.y);
-}
-
-// ---------- Leo, from back to front ----------
-// The cape hangs from both shoulders. Each fold follows the one above it a moment later.
-function cape(c, p) {
-  const wind = .1 + p.capeLift, t = p.time, n = 6, top = place(p, -5, -55), mid = [{...top}], half = [], turn = [], speed = 3 + 5 * Math.min(1, wind);
-  for (let i = 0; i < n; i++) {
-    const a = Math.min(1.72, .13 + p.lean * .25 + wind * (.62 + .1 * i) + (p.quiet ? 0 : Math.sin(t * speed + (p.phase || 0) * .5 - i * .95) * (.035 + .1 * wind) * (i + 1) / n)), q = mid[i];
-    mid.push({x:q.x - Math.sin(a) * 18.5, y:Math.min(-5, q.y + Math.cos(a) * 18.5)}); turn.push(a);
-  }
-  turn.push(turn[n - 1]); for (let i = 0; i <= n; i++) half.push(mix(20, 36 - 8 * Math.min(1, wind), i / n));
-  const rib = side => mid.map((q, i) => ({x:q.x + side * half[i] * Math.cos(turn[i]), y:Math.min(-2, q.y + side * half[i] * Math.sin(turn[i]))}));
-  const out = rib(-1), near = rib(1), low = out[n], end = near[n], hem = [], flap = p.quiet ? 0 : t * speed;
-  for (let i = 0; i <= 8; i++) {const u = i / 8, w = Math.sin(u * pi * 3 + flap * .6) * 2.6 * Math.sin(u * pi) + Math.sin(u * pi) * 5; hem.push({x:mix(low.x, end.x, u) - Math.sin(turn[n]) * w, y:Math.min(-2, mix(low.y, end.y, u) + Math.cos(turn[n]) * w)});}
-  const outline = () => {c.beginPath(); curve(c, out); curve(c, hem, false); curve(c, near.slice().reverse(), false); c.closePath();};
-  outline(); finish(c, null, 5.4); finish(c, '#14267f');
-  c.save(); outline(); c.clip();
-  // Broad folds, lit from the left.
-  for (const [a, b, color] of [[-1, -.5, '#2a4bd2'], [-.24, .06, '#1f3cba'], [.36, .58, '#1c36a8']]) {
-    const line = v => mid.map((q, i) => ({x:q.x + v * half[i] * Math.cos(turn[i]), y:q.y + v * half[i] * Math.sin(turn[i])})), l = line(a), r = line(b); r[0] = l[0];
-    c.beginPath(); curve(c, l); curve(c, r.reverse(), false); c.closePath(); finish(c, color);
-  }
-  c.beginPath(); curve(c, out); curve(c, hem, false); finish(c, null, 15); finish(c, null, 11.5, '#d98a24'); finish(c, null, 7, gold);
-  c.restore();
-}
-// The tail curls up behind him, and streams out flat when he runs.
-function tail(c, p, tuft) {
-  const root = place(p, -12, 6), lift = p.tailLift / 60, run = p.run, pts = [root]; let a = pi - .5 + run * .42 + lift * .5;
-  for (let i = 0; i < 9; i++) {
-    const q = pts[i]; pts.push({x:q.x + Math.cos(a) * 9.2, y:Math.min(-5, q.y + Math.sin(a) * 9.2)});
-    a += mix(.2 + .1 * i / 8, .045, run) + lift * .1 + (p.quiet ? 0 : Math.sin(p.time * (2.1 + run * 6) - i * .55) * (.045 + .05 * run));
-  }
-  const e = pts[9]; for (const [w, color] of [[13.4, ink], [8.8, '#c9741f'], [3.6, '#f6ab45']]) {c.beginPath(); curve(c, pts); finish(c, null, w, color);}
-  piece(c, tuft, 'tuft', e.x, e.y, a, .98);
-}
-function leg(c, p, q, sheet, dark) {
-  const cloth = CLOTH[p.rank].leg;
-  piece(c, sheet, 'foot', q.x, q.y, q.tilt);
-  limb(c, q.hx, q.hy, q.kx, q.ky, 27, 21, dark ? [ink, cloth[0], cloth[1]] : cloth);
-  if (p.rank) piece(c, sheet, 'greave', q.kx, q.ky, q.low); else wrapped(c, q.kx, q.ky, q.x - Math.cos(q.low) * 3, q.y - Math.sin(q.low) * 3, 20, 15, dark, .34, .86, 4);
-  if (p.rank) piece(c, sheet, 'cuisse', q.kx, q.ky, q.up + Math.atan2(Math.sin(q.low - q.up), Math.cos(q.low - q.up)) * .38);
-}
-// The shoulder plate rides on top of the arm. It lifts when the arm does and drapes over it when the arm hangs down.
-function plate(up) {
-  const d = Math.atan2(Math.sin(up - pi), Math.cos(up - pi)), a = Math.abs(d), end = ramp(a, 2.1, pi);
-  return mix((d < 0 ? -1.08 : .7) * Math.sin(Math.min(a, down)), -.3, end);
-}
-// One whole arm, from the shoulder out, always drawn in one go so no part of it can end up on the wrong side of his
-// chest. The pieces were painted on his sword arm, so the free arm wears them in a mirror.
-function arm(c, p, near, sheet, held) {
-  const m = near ? 1 : -1, b = p.arms[near ? 0 : 1], flip = a => m > 0 ? a : pi - a, sx = b.sx * m, ex = b.ex * m, x = b.x * m, up = flip(b.up), low = flip(b.low), cloth = CLOTH[p.rank], sleeve = near ? cloth.arm : [ink, cloth.arm[0], cloth.arm[1]];
-  c.save(); c.scale(m, 1);
-  limb(c, sx, b.sy, ex, b.ey, 22, 18, sleeve);
-  if (cloth.band) {const u = mix(sx, ex, .62), v = mix(b.sy, b.ey, .62), s = -Math.sin(up) * 10, t = Math.cos(up) * 10; stroke(c, u - s, v - t, u + s, v + t, 8, ink); stroke(c, u - s * .9, v - t * .9, u + s * .9, v + t * .9, 4.2, near ? cloth.band : '#a9742e');}
-  if (p.rank) {
-    // The wrist joins cuff and glove, however the paw is turned.
-    const wx = mix(ex, x, .5), wy = mix(b.ey, b.y, .5); stroke(c, wx, wy, x, b.y, 18, ink); stroke(c, wx, wy, x, b.y, 13, sleeve[0]);
-    piece(c, sheet, 'forearm', ex, b.ey, low);
-  } else wrapped(c, ex, b.ey, x - Math.cos(low) * 5, b.y - Math.sin(low) * 5, 18, 15, !near, .4, .86, 3);
-  if (held) held(x, b.y);
-  // The paw turns with the forearm. With a sword in it, it leans part of the way after the hilt.
-  const side = near && p.wrist > 0 ? -1 : 1, lean = near ? Math.max(-.5, Math.min(.5, Math.abs(p.wrist) * pi / 180 - 1.727)) : 0;
-  c.save(); c.translate(x, b.y); c.rotate(low); c.scale(1, side); piece(c, sheet, 'fist', 0, 0, 1.727 + lean); c.restore();
-  if (p.rank) piece(c, sheet, 'pauldron', sx - 1, b.sy - 3, pi + plate(up));
-  c.restore();
-}
-
-const LOCKS = [256, 292, 328, 366, 404, 444, 486];
-function head(c, p, img) {
-  const x = NECK.x + 4 * p.twist + p.headX, y = NECK.y + p.headY; c.save(); c.translate(x, y); c.rotate(p.tilt); c.scale(.176, .176); c.translate(-694, -432);
-  const [sx, sy, w, h, ox, oy, q] = SHEET.head, t = p.time, run = p.run;
-  // The mane behind his ears swings a little late, like hair does.
-  const sway = p.quiet ? 0 : Math.sin(t * 2.6 - 1.2) * 5 * (1 - run) + run * (Math.sin((p.phase || 0) * 2 - 1.6) * 13 - 15) - p.capeLift * 7 * (1 - run), bend = v => sway * ((486 - v) / 230) ** 1.7;
-  for (let i = 0; i < LOCKS.length; i++) {
-    const a = LOCKS[i], b = LOCKS[i + 1] ?? ox + w / q, last = i === LOCKS.length - 1, fa = bend(a), slope = last ? 0 : (bend(b) - fa) / (b - a), lap = last ? 0 : 2.5;
-    c.save(); c.transform(1, slope, 0, 1, 0, last ? 0 : fa - slope * a); c.drawImage(img, sx + (a - ox) * q, sy, (b - a + lap) * q, h, a, oy, b - a + lap, h / q); c.restore();
-  }
-  drawFace(c, p); c.restore();
-}
-// Weapons share one cut, from a wooden practice sword to the royal blade with its blue gem. The grip is at 0, 0.
-const BLADES = [{long:70, wide:6.5, tip:9, light:'#e0ad6c', dark:'#b67b3f', guard:['#8a5527', '#c98a4b'], grip:'#5d3a1f', span:13}, {long:62, wide:7.5, tip:19, light:'#f2f6fc', dark:'#a9b4c8', guard:['#80532d', '#cf9a5a'], grip:'#4a2c1c', span:14},
-  {long:88, wide:7.6, tip:18, light:'#f4f8ff', dark:'#a5b1c7', guard:['#57647e', '#b6c3d8'], grip:'#4a2c1c', span:18}, {long:96, wide:9, tip:21, light:'#fdfaff', dark:'#b9aec6', guard:['#c97a1d', gold], grip:'#5a2f1f', span:20}];
-function sword(c, p, x, y) {
-  const b = BLADES[p.rank], {long:l, wide:w, tip, span:s} = b; c.save(); c.translate(x, y); c.rotate(p.blade); c.scale(1, p.flat ?? 1);
-  stroke(c, 0, 13, 0, -16, 10.5, ink); stroke(c, 0, 13, 0, -16, 6, b.grip); oval(c, 0, 19, 6.2, 6, b.guard[1], 2.6); oval(c, -1.6, 17.4, 2, 1.8, '#fff3c9');
-  const edge = () => {c.beginPath(); c.moveTo(-w, -20); c.lineTo(-w, -l + tip); c.quadraticCurveTo(-w * .8, -l + tip * .45, 0, -l - 2); c.quadraticCurveTo(w * .8, -l + tip * .45, w, -l + tip); c.lineTo(w, -20); c.closePath();};
-  edge(); finish(c, null, 5.2); finish(c, b.light);
-  if (p.rank) {
-    c.beginPath(); c.moveTo(0, -20); c.lineTo(0, -l - 2); c.quadraticCurveTo(w * .8, -l + tip * .45, w, -l + tip); c.lineTo(w, -20); c.closePath(); finish(c, b.dark);
-    c.beginPath(); c.moveTo(-w, -l * .52); c.lineTo(0, -l * .62); c.lineTo(0, -l * .72); c.lineTo(-w, -l * .62); c.closePath(); finish(c, '#ffffff'); c.beginPath(); c.moveTo(0, -l * .3); c.lineTo(w, -l * .2); c.lineTo(w, -l * .3); c.lineTo(0, -l * .4); c.closePath(); finish(c, '#ffffff55'); stroke(c, 0, -22, 0, -l + 4, 1.1, '#6d6480');
-  } else {stroke(c, -1.5, -24, -1.5, -l + 8, 1.3, '#94602e'); stroke(c, 2.6, -30, 2.6, -l + 16, 1, '#94602e');}
-  // The guard sweeps up at both ends.
-  c.beginPath(); c.moveTo(-s, -24); c.lineTo(-s - 1.5, -16); c.quadraticCurveTo(-s * .5, -12, -5, -11); c.lineTo(5, -11); c.quadraticCurveTo(s * .5, -12, s + 1.5, -16); c.lineTo(s, -24); c.quadraticCurveTo(s * .5, -19, 0, -21); c.quadraticCurveTo(-s * .5, -19, -s, -24); c.closePath(); finish(c, b.guard[0], 4); c.save(); c.clip(); stroke(c, -s - 3, -21, s + 3, -21, 7, b.guard[1]); c.restore();
-  if (p.rank === 3) {c.beginPath(); c.moveTo(0, -22.5); c.lineTo(5, -16); c.lineTo(0, -9.5); c.lineTo(-5, -16); c.closePath(); finish(c, '#1f4fd6', 1.8); stroke(c, -1.6, -17.5, .4, -19.8, 1.6, '#bfe0ff');}
-  c.restore();
-}
 // The path the blade has just swept, brightest where the sword is now.
+const BLADES = [70, 62, 88, 96];
 function trail(c, p, options) {
-  if (p.quiet || p.move !== 'attack' || p.k < .33 || p.k > .66) return;
-  const l = BLADES[p.rank].long, n = 20, span = .13, path = [], strength = Math.sin(pi * clamp((p.k - .33) / .33));
-  for (let i = 0; i <= n; i++) {
-    const s = sample({...options, k:Math.max(.3, p.k - span * i / n)}), q = bones({...s, hipX:s.hx, hipY:HIP + s.hy, lean:s.ln, twist:s.tw, feet:[]}), a = q.lean + q.blade, h = place(q, q.hand.x, q.hand.y);
-    path.push([{x:h.x + Math.sin(a) * l, y:h.y - Math.cos(a) * l}, {x:h.x + Math.sin(a) * l * .5, y:h.y - Math.cos(a) * l * .5}]);
-  }
+  if (p.quiet || p.move !== 'attack' || p.k < .3 || p.k > .66) return;
+  const l = BLADES[p.rank], n = 20, span = .13, path = [], strength = Math.sin(pi * clamp((p.k - .3) / .36));
+  for (let i = 0; i <= n; i++) {const M = frame(rig({...options, k:Math.max(.3, p.k - span * i / n)})); path.push([along(M, l), along(M, l * .5)]);}
   const [glow, core] = p.rank ? ['#8fdcff', '#fffbe0'] : ['#ffcf6a', '#fff6d8']; c.save();
   const alpha = c.globalAlpha; for (let i = 0; i < n; i++) {
     const [a, b] = path[i], [d, e] = path[i + 1], fade = (1 - i / n) * strength, m = u => ({x:mix(b.x, a.x, u), y:mix(b.y, a.y, u)}), o = u => ({x:mix(e.x, d.x, u), y:mix(e.y, d.y, u)});
@@ -260,12 +91,12 @@ function trail(c, p, options) {
   c.restore();
 }
 function shield(c, p, x, y, options) {
-  const royal = p.rank === 3, img = part(royal ? 'head' : 'shield'); if (!img) return;
+  const royal = p.rank === 3, img = part(royal ? 'lion' : 'shield'); if (!img) return;
   const broken = p.move === 'guard' && !p.quiet ? ramp(p.k, .59, .98) : 0;
-  c.save(); c.translate(x, y); c.rotate(.1 - p.guard * .12 + p.block * .16 - p.lean * .5); const s = .98 + p.guard * .3; c.scale(s * (.84 + p.guard * .16), s);
+  c.save(); c.translate(x, y); c.rotate(.1 - p.guard * .12 + p.block * .16 + p.lean * .5); const s = .98 + p.guard * .3; c.scale(s * (.84 + p.guard * .16), s);
   // The letters on it always read the right way round.
   if (options.face === -1) c.scale(-1, 1);
-  const [sx, sy, w, h, , , q] = royal ? SHEET.shield : [0, 0, img.naturalWidth, img.naturalHeight, 0, 0, img.naturalWidth / 460], u = .165 / q, W = w * u, H = h * u;
+  const [sx, sy, w, h] = royal ? LION.shield : [0, 0, img.naturalWidth, img.naturalHeight], q = royal ? .495 : w / 460, u = .165 / q, W = w * u, H = h * u;
   const show = () => c.drawImage(img, sx, sy, w, h, -W / 2, -H / 2, W, H);
   if (!broken) show();
   else {
@@ -282,6 +113,7 @@ function shield(c, p, x, y, options) {
   c.restore();
 }
 
+
 // ---------- Things he throws ----------
 // Keep a thrown object at exactly the same scale and angle as the one in Leo's paw.
 function heldOffset(tool) {return tool === 'torch' ? -25 : -21;}
@@ -296,7 +128,7 @@ export function drawTool(c, tool, x, y, height, rotation = 0, time = 0) {
   const size = fire ? 84 : 62; c.drawImage(img, -size / 2, -size / 2, size, size); c.restore();
 }
 export function releasePoint(options, x, y, height) {
-  const p = rig({...options, k:release, quiet:false}), s = height / 256, q = place(p, p.offhand.x, p.offhand.y + heldOffset(options.tool)), face = options.face || 1;
+  const p = rig({...options, k:release, quiet:false}), s = height / 256, q = {x:p.offhand.x, y:p.offhand.y + heldOffset(options.tool)}, face = options.face || 1;
   return {x:x + face * s * q.x, y:y + s * q.y, angle:p.lean * face};
 }
 // Anchor the trajectory to the wrist at release, even while the arm follows through.
@@ -309,60 +141,44 @@ export function drawFlight(c, hero, x, y, height, duration, targetX, targetY, ar
 }
 
 // ---------- The whole lion ----------
-function body(c, p, options, sheet, far, faceSheet, tinted) {
-  const off = p.offhand, hold = (x, y, draw) => {c.save(); c.translate(x, y); c.rotate(-p.lean); draw(); c.restore();};
-  if (!tinted) {tail(c, p, sheet); if (p.rank === 3) cape(c, p);}
-  const beyond = tinted ? far : copy(sheet, '#140f2c', .12); leg(c, p, p.legs[1], far, true);
-  c.save(); c.translate(p.hipX, p.hipY); c.rotate(p.lean);
-  arm(c, p, false, beyond, p.tool && !tinted ? () => {c.scale(-1, 1); drawTool(c, p.tool, off.x, off.y + heldOffset(p.tool), 256, 0, p.time); c.scale(-1, 1);} : null); c.restore();
-  leg(c, p, p.legs[0], sheet, false);
-  c.save(); c.translate(p.hipX, p.hipY); c.rotate(p.lean);
-  if (options.shield && p.hold && !tinted) {c.save(); c.globalAlpha *= p.hold; shield(c, {...p, guard:0, block:0}, -44, -40, options); c.restore();}
-  if (p.rank) {
-    // The skirt of plates swings with the thighs, and the cloth in front hangs straight down.
-    const swing = side => Math.max(-.55, Math.min(.55, (p.hipX + side * 14 - p.feet[side < 0 ? 0 : 1].x) * .012));
-    oval(c, 2, 2, 25, 10, CLOTH[p.rank].seat, 4);
-    hold(13, 1, () => {c.scale(-1, 1); piece(c, far, 'tasset', 0, 0, down + .32 - swing(1) - (p.sit ? .3 : 0), .86);});
-    hold(-10, 1, () => piece(c, sheet, 'tasset', 0, 0, down + .36 + swing(-1) + (p.sit ? -.6 : 0), .9));
-    if (p.rank === 3) hold(5, 0, () => piece(c, sheet, 'tabard', 0, 0, down + .08 + Math.min(.6, p.capeLift * .34) + p.lean * .35 + (p.quiet ? 0 : Math.sin(p.time * 2.2 + (p.phase || 0) - .8) * .04) - p.sit * 1.25, .98 - p.sit * .2));
-  }
-  c.save(); c.scale(1 - .06 * Math.abs(p.twist), 1); c.transform(1, 0, -.12 * p.twist, 1, 0, 0); if (!p.quiet) c.scale(1, 1 + .008 * p.breath);
-  if (p.rank) piece(c, sheet, 'torso', 0, 0); else if (part('tunic')) c.drawImage(part('tunic'), -53, -78, 112, 116);
-  c.restore();
+// What the games add between his pieces, from back to front: the thing in his free paw, the shield, a bag on his shoulder.
+function extras(c, p, M, options) {
+  const list = [], paw = spot(M[ID.handF], 32, HIP + 27), guarding = options.shield && !p.hold, early = guarding && p.move === 'attack';
+  if (p.tool) list.push({before:'fistF', draw:() => drawTool(c, p.tool, paw.x, paw.y + heldOffset(p.tool), 256, p.lean, p.time)});
+  if (options.shield && p.hold) list.push({before:'seat', draw:() => {const back = spot(M[ID.chest], -44, HIP - 40); c.save(); c.globalAlpha *= p.hold; shield(c, {...p, guard:0, block:0}, back.x, back.y, options); c.restore();}});
   // Something slung over his shoulder, drawn by the game in Leo's own units from the middle of his hips.
-  if (options.carry && !tinted) {c.save(); options.carry(c, p); c.restore();}
-  const guarding = options.shield && !p.hold, over = !guarding || p.move === 'attack';
-  if (guarding && p.move === 'attack' && !tinted) shield(c, p, off.x + 2, off.y - 4, options);
-  if (faceSheet) head(c, p, faceSheet);
-  if (guarding && !over && !tinted) shield(c, p, off.x + 3, off.y - 6, options);
-  arm(c, p, true, sheet, (x, y) => sword(c, p, x, y));
-  c.restore();
+  if (options.carry || early) list.push({before:'head', draw:() => {
+    if (options.carry) {c.save(); c.transform(...M[ID.spine]); c.translate(0, HIP); options.carry(c, p); c.restore();}
+    if (early) shield(c, p, paw.x + 2, paw.y - 4, options);
+  }});
+  if (guarding && !early) list.push({before:'sleeveN', draw:() => shield(c, p, paw.x + 3, paw.y - 6, options)});
+  return list;
 }
-// Games that don't keep Leo's last pose themselves get the same smooth changes from here.
+// Each Leo on a canvas keeps his own last pose and his own swinging cape. A lion of nearly the same height, a moment
+// later, is the same lion, even while the view zooms.
 const seen = new WeakMap();
-function smooth(c, height, options) {
-  const p = rig(options); if (options.quiet || options.time === undefined) return p;
-  let list = seen.get(c); if (!list) seen.set(c, list = new Map());
-  const key = options.who ?? Math.round(height); let blend = list.get(key); if (!blend) {if (list.size > 12) list.clear(); list.set(key, blend = stanceTransitions(true));}
-  return blend(p);
+function known(c, height, options) {
+  let list = seen.get(c); if (!list) seen.set(c, list = []);
+  let it = options.who ? list.find(q => q.who === options.who) : list.find(q => !q.who && Math.abs(q.height / height - 1) < .2);
+  if (!it) {if (list.length > 7) list.shift(); list.push(it = {who:options.who, blend:stanceTransitions(true), soft:loose()});}
+  it.height = height; return it;
 }
-export function drawHero(c, x, y, height, options = {}, p = smooth(c, height, options)) {
-  const sheet = part(suits[p.rank]), faces = part('head'); if (!faces || !sheet) return false;
-  const scale = height / 256;
+export function drawHero(c, x, y, height, options = {}, given = null) {
+  const rank = given?.rank ?? options.rank ?? 0, sheet = part(suits[rank]), lion = part('lion'); if (!lion || !sheet) return false;
+  const it = known(c, height, options); let p = given || rig(options); if (!given && !options.quiet && options.time !== undefined) p = it.blend(p);
+  const M = follow(it.soft, p), scale = height / 256;
   c.save(); c.translate(x, y); c.scale((options.face || 1) * scale, scale); c.lineCap = c.lineJoin = 'round'; c.imageSmoothingQuality = 'high';
   if (!options.airborne) {const high = clamp(-Math.max(p.feet[0].y, p.feet[1].y) / 60 - .2); oval(c, p.hipX * .5 + 2, 0, 62 * (1 - high * .35), 11 * (1 - high * .35), '#120e2759');}
   // The sweep of the blade passes behind him, so it never hides his face.
   if (!options.still) trail(c, p, options);
-  body(c, p, options, sheet, copy(sheet, '#140f2c', .24), faces, false);
-  if (!p.quiet && options.flash > 0) {
-    const tint = options.tint || '#ff5954'; c.save(); c.globalAlpha *= Math.min(.85, options.flash * .9); body(c, p, options, copy(sheet, tint, .8), copy(sheet, tint, .8), copy(faces, tint, .8), true); c.restore();
-  }
+  const flash = !p.quiet && options.flash > 0 ? Math.min(.85, options.flash * .9) * .8 : 0, tint = options.tint || '#ff5954';
+  paint(c, p, M, [sheet, lion], extras(c, p, M, options), [...[1, 3, 5].map(i => parseInt(tint.slice(i, i + 2), 16) / 255), flash]);
   if (!p.quiet && options.glint > 0) {
     const t = 1 - options.glint;
     for (let i = 0; i < 7; i++) {const a = i * 2 * pi / 7 + t * 2; star(c, Math.cos(a) * (70 + 24 * t), -96 - t * 70 + Math.sin(a) * 58, Math.sin(pi * t) * (i % 2 ? 9 : 14), a, i % 2 ? '#fff6cf' : '#ffdc54');}
   }
   if (!p.quiet && p.sit > .3 && p.move === 'fall') {
-    const h = place(p, NECK.x - 4, NECK.y - 66);
+    const h = spot(M[ID.head], 2, HIP - 118);
     for (let i = 0; i < 4; i++) {const a = p.time * 4.4 + i * pi / 2; star(c, h.x + Math.cos(a) * 42, h.y + Math.sin(a) * 11, (8 + 3 * Math.sin(a)) * p.sit, a);}
   }
   c.restore();
