@@ -1,79 +1,79 @@
-// Leo as a cub, for Keys of the Kingdom. He is the arcade's one painting of young Leo (keys/leo-cub-idle.png), cut at the
-// joints so he can run, wave, reach, carry Dot and look up in wonder. All places below are pixels in that painting.
+// Leo as a cub, for Keys of the Kingdom. He is the arcade's one painting of young Leo (keys/leo-cub-idle.png), cut into whole
+// limbs and hung on a skeleton in Blender (docs/art-brief/blender/crew.py), so he can run, wave, reach, carry Dot and look up in
+// wonder. His eyes, brows and mouth are drawn from how he feels.
 import {loadPainting, painting} from './painted-art.mjs';
 import {drawDot} from './companions.mjs';
+import {TAU, clamp, mix, skeleton, memory, settle, follow, chain, give, walker} from './puppet.mjs';
+import {character} from './net-paint.mjs';
+import * as skin from './cub-skin.mjs';
 
-const FILE = 'keys/leo-cub-idle.png', TALL = 598, FLOOR = 601, MID = 172, EDGE = '#3a1d12', TAU = Math.PI * 2;
+const FILE = 'crew/cub.webp', TALL = 598, INK = '#3a1d12';
 export const loadCub = () => loadPainting(FILE);
-const CUTS = {
-  head:[[-5, -5], [326, -5], [326, 150], [284, 186], [268, 202], [254, 214], [244, 223], [224, 227], [204, 222], [184, 214], [160, 208], [142, 204], [126, 198], [104, 182], [60, 150], [-5, 150]],
-  torso:[[122, 240], [128, 226], [137, 220], [136, 208], [146, 204], [160, 206], [184, 212], [204, 220], [224, 224], [244, 220], [252, 217], [262, 236], [264, 262], [264, 300], [267, 326], [274, 346], [272, 374], [281, 416], [276, 430], [273, 441], [262, 441], [261, 433], [255, 436], [257, 456], [250, 460], [241, 455], [242, 437], [222, 441], [188, 438], [183, 425], [178, 437], [145, 428], [142, 394], [133, 412], [124, 396], [128, 383], [136, 368], [137, 358], [139, 340], [144, 312], [150, 298], [150, 282], [145, 262], [136, 246]],
-  sleeve:[[66, 356], [64, 336], [72, 306], [84, 290], [98, 262], [110, 243], [124, 234], [136, 237], [146, 252], [153, 280], [152, 300], [146, 314], [141, 342], [138, 364], [126, 364], [124, 356], [104, 346], [80, 343], [78, 354]],
-  paw:[[74, 346], [82, 344], [104, 347], [124, 357], [127, 362], [120, 388], [124, 398], [134, 414], [138, 426], [130, 435], [123, 434], [126, 448], [114, 458], [90, 452], [76, 432]],
-  farSleeve:[[258, 240], [268, 246], [284, 284], [292, 306], [298, 312], [306, 334], [298, 346], [286, 354], [270, 357], [272, 346], [266, 326], [262, 300]],
-  farPaw:[[270, 358], [286, 355], [299, 347], [307, 362], [318, 408], [316, 434], [302, 447], [288, 447], [274, 436], [281, 418], [274, 392]],
-  thigh:[[120, 436], [132, 436], [138, 426], [135, 412], [142, 396], [145, 428], [178, 437], [184, 426], [188, 438], [224, 441], [208, 456], [202, 470], [192, 497], [188, 512], [150, 519], [106, 512], [108, 503], [116, 488], [118, 468]],
-  shin:[[116, 486], [194, 486], [189, 526], [173, 540], [171, 550], [170, 562], [184, 580], [180, 602], [110, 602], [107, 584], [119, 556], [116, 530], [105, 514]],
-  farThigh:[[224, 443], [241, 440], [240, 456], [250, 462], [258, 457], [258, 441], [277, 441], [277, 482], [273, 498], [274, 508], [238, 515], [199, 510], [206, 494], [201, 472], [208, 456]],
-  farShin:[[203, 484], [276, 484], [274, 516], [262, 530], [262, 548], [286, 552], [302, 568], [300, 582], [280, 589], [258, 589], [230, 580], [208, 572], [210, 540], [207, 526], [198, 514]],
-  tail:[[0, 444], [16, 444], [60, 488], [98, 480], [112, 455], [123, 455], [122, 482], [108, 494], [70, 516], [20, 520], [0, 502]]
-};
+// Units are pixels of the painting. His feet are at 0, 0 and he looks to the right.
+const B = skeleton(skin.BONES), stride = walker(B, {stride:66, lift:42, toe:[50, 45], heel:[-20, 45], bounce:18, under:16});
+const pieces = Object.fromEntries(skin.PIECES.map(p => [p.name, p])), LOWER = 'tail footF trouserF footN trouserN torso rope knot', BACK = LOWER.replace('tail', 'tail armF sleeveF') + ' head expression';
+const LOOKS = Object.fromEntries(Object.entries({up:BACK + ' armN sleeveN', holding:BACK, arms:'armN sleeveN', lying:LOWER + ' armF sleeveF armN sleeveN head expression'}).map(([k, v]) => [k, v.split(' ').map(n => pieces[n])]));
+const body = character({fine:8, wear:look => LOOKS[look], where:pic => pic === 'expression' ? {unit:2, x:0, y:0, k:1, size:[8, 8]} : {unit:0, x:skin.SHEET.at[pic][0], y:skin.SHEET.at[pic][1], k:1, size:skin.SHEET.size},
+  face:{...skin.FACE, k:1, draw:drawFace, place:(c, M) => c.transform(...M[B.ID.face]), key:p => [...['open', 'high', 'worry', 'brave', 'smile', 'mouth', 'round', 'glance', 'down'].map(n => Math.round(p[n] * 12)), p.shut].join()}});
+// Angles in turns of the joint, in radians. Arms: 0 hangs down and plus lifts the arm out to its own side. A minus elbow folds
+// the paw in. lie is 1 when he is flat on the ground.
 const POSES = {
-  //       near arm, elbow, far arm, elbow, head, lean, lie
-  idle:[.02, -.05, -.02, -.05, 0, 0, 0], wave:[.1, -.3, -2.3, -.3, -.06, -.03, 0], carry:[-.36, -1.18, .2, -1.55, .05, -.05, 0], awe:[-.5, -1.75, -1.75, -.25, -.17, -.05, 0], reach:[-2.72, -.12, -2.5, -.3, -.95, 0, 1]
+  idle:{near:.05, nearFold:-.22, far:.03, farFold:-.2, nod:0, lean:0, sink:2, lie:0}, wave:{near:.12, nearFold:-.4, far:2.25, farFold:.35, nod:-.06, lean:-.03, sink:2, lie:0}, carry:{near:-.3, nearFold:-1.18, far:-.05, farFold:1.25, nod:.05, lean:-.05, sink:6, lie:0},
+  awe:{near:.24, nearFold:-1.85, far:1.7, farFold:.3, nod:-.17, lean:-.06, sink:1, lie:0}, reach:{near:-2.72, nearFold:-.12, far:2.5, farFold:.3, nod:-.82, lean:0, sink:0, lie:1}
 };
-let cuts = null;
-function pieces(img) {
-  if (cuts) return cuts; cuts = {};
-  for (const [name, pts] of Object.entries(CUTS)) {
-    const s = document.createElement('canvas'); s.width = img.naturalWidth; s.height = img.naturalHeight; const g = s.getContext('2d'); g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.clip(); g.drawImage(img, 0, 0); cuts[name] = s;
-  }
-  return cuts;
-}
-const mix = (a, b, k) => a + (b - a) * k, calm = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : {matches:false};
-const now = {pose:null, run:0, t:0};
+// open: eyelids. high: brows up. worry: brows up in the middle. brave: brows down in the middle. smile: mouth corners. mouth: how
+// far it is open. round: the mouth of an "oh".
+const calmly = {open:1, high:0, worry:0, brave:0, smile:1, mouth:0, round:0};
+const FEELINGS = {
+  idle:calmly, run:{...calmly, brave:.8, smile:.8, mouth:.45}, wave:{...calmly, high:.7, smile:1.3, mouth:1}, carry:{...calmly, open:.86, high:.2, worry:.35, smile:1.1}, awe:{...calmly, open:1.14, high:1.2, mouth:.8, round:1, smile:.3}, reach:{...calmly, open:1.06, worry:1, smile:-.5, mouth:.6}
+};
+const still = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : {matches:false};
 
 // Draws him h tall with his feet at the origin, facing right. mood is one of POSES or 'run'; moving sets his legs going.
-export function drawCub(c, mood, h, {t = 0, moving = false, quiet = calm.matches} = {}) {
+export function drawCub(c, mood, h, {t = 0, moving = false, quiet = still.matches} = {}) {
   const img = painting(FILE); if (!img) return false;
-  const P = pieces(img), goal = POSES[mood] || POSES.idle, dt = Math.abs(t - now.t), k = !now.pose || quiet || dt > .5 ? 1 : 1 - Math.exp(-dt * 13); now.t = t;
-  now.pose = now.pose ? now.pose.map((n, i) => mix(n, goal[i], k)) : [...goal]; now.run = mix(now.run, moving ? 1 : 0, k);
-  let [near, nearFold, far, farFold, nod, lean, lie] = now.pose; const run = quiet ? 0 : now.run * (1 - lie), wave = (speed, off = 0) => quiet ? 0 : Math.sin(t * speed + off), phase = t * 12.5, busy = mood === 'carry' ? 1 : 0;
-  const u = h / TALL, part = name => c.drawImage(P[name], 0, 0), ball = (x, y, rx, ry, fill) => {c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fillStyle = fill; c.fill();};
-  const turn = (x, y, a, draw) => {c.save(); c.translate(x, y); c.rotate(a); c.translate(-x, -y); draw(); c.restore();};
-  // Each leg swings from the hip and folds at the knee as it comes forward. The lower foot always meets the ground.
-  const leg = beat => {const s = Math.sin(phase + beat), up = Math.max(0, Math.cos(phase + beat)); return {hip:run * (-.12 - .72 * s) + lie * .06 * wave(7, beat), knee:run * (.3 + 1.05 * up) + lie * (.12 + .1 * wave(7, beat)), foot:run * (.1 * s - .25 * up)};};
-  const legs = [leg(0), leg(Math.PI)], low = legs.map(l => 50 * Math.cos(l.hip) + 111 * Math.cos(l.hip + l.knee)), drop = run ? 161 - Math.max(...low) : 0, hop = run * Math.abs(Math.sin(phase + .6)) * 16;
-  const swing = run * Math.sin(phase) * (1 - busy); near = mix(near, -.05 + .95 * swing, run * (1 - busy)); nearFold = mix(nearFold, -1.25 - .25 * swing, run * (1 - busy)); far = mix(far, -.15 - .95 * swing, run * (1 - busy)); farFold = mix(farFold, -1.2 + .25 * swing, run * (1 - busy));
-  if (mood === 'wave' && !run) farFold += .42 * wave(9); if (mood === 'awe' && !run) far += .05 * wave(2.4); if (mood === 'reach') {near += .12 * wave(5); far -= .12 * wave(5);}
-  if (mood === 'idle' || mood === 'run') {near += .035 * wave(2.1) * (1 - run); far -= .035 * wave(2.1) * (1 - run);}
-  c.save(); c.scale(u, u); c.lineCap = c.lineJoin = 'round'; c.imageSmoothingQuality = 'high';
-  if (lie) {c.translate(-285 * lie, -132 * lie); c.rotate(1.46 * lie);}
-  c.translate(-MID, -FLOOR + drop - hop); if (run) turnBody();
-  function turnBody() {c.translate(190, 440); c.rotate(run * (.13 + .03 * Math.sin(phase * 2))); c.translate(-190, -440);}
-  const lower = (which, l, hx, hy, kx, ky, top, bottom, cloth, dx) => {c.save(); c.translate(dx * run, 0); turn(hx, hy, l.hip, () => {
-    turn(kx, ky, l.knee, () => {ball(kx, ky, 35, 27, cloth); part(bottom);}); ball(hx, hy + 4, 37, 26, cloth); part(top);
-  }); c.restore();};
-  turn(120, 466, .07 * wave(2.2) + run * .22 * Math.sin(phase * 2) - run * .1, () => part('tail'));
-  const arm = (x, y, ex, ey, a, fold, upper, hand, r) => turn(x, y, a, () => {turn(ex, ey, fold, () => {ball(ex, ey + 3, r, r * .8, EDGE); ball(ex, ey + 3, r - 3, r * .8 - 3, '#d98a3c'); part(hand);}); part(upper);});
-  // Only a sliver of his far arm shows in the painting, so once it moves it borrows the near arm.
-  const other = () => {
-    if (Math.abs(far) < .12 && Math.abs(farFold) < .3) return arm(272, 268, 286, 346, far, farFold, 'farSleeve', 'farPaw', 15);
-    c.save(); c.translate(262, 268); c.scale(.93, .93); c.translate(-128, -266); arm(128, 266, 104, 346, far, farFold, 'sleeve', 'paw', 23); c.restore();
-  };
-  if (!lie) other();
-  lower('far', legs[1], 238, 446, 238, 492, 'farThigh', 'farShin', '#6a4936', -26); lower('near', legs[0], 156, 446, 148, 494, 'thigh', 'shin', '#6f4c38', 18);
-  // The body leans from the hips, breathes, and carries the head and arms with it.
-  const breath = .008 * wave(2.3); c.translate(190, 440); c.rotate(lean); c.scale(1 - breath * .6, 1 + breath); c.translate(-190, -440);
-  ball(200, 432, 74, 16, '#5e3f30'); if (lie) {arm(128, 266, 104, 346, near, nearFold, 'sleeve', 'paw', 23); other();}
-  part('torso'); c.beginPath(); c.moveTo(144, 258); c.quadraticCurveTo(153, 292, 144, 314); c.lineTo(138, 358); c.lineWidth = 3; c.strokeStyle = '#6b4a35'; c.stroke();
-  ball(196, 210, 52, 17, '#b96a2f');
-  turn(198, 214, nod + .02 * wave(1.4, .7) - run * (.1 + .035 * Math.sin(phase * 2 + .8)), () => {
-    part('head');
-    if (!quiet && (t % 3.9 < .13)) for (const [x, y, rx, ry] of [[182, 131, 22, 19], [257, 132, 14.5, 16]]) {ball(x, y, rx, ry, '#f0a64c'); c.beginPath(); c.arc(x, y - 5, rx * .85, .25, Math.PI - .25); c.lineWidth = 4.5; c.strokeStyle = EDGE; c.stroke();}
-    if (mood === 'wave' || mood === 'awe') {c.beginPath(); if (mood === 'awe') c.ellipse(236, 196, 10, 12, 0, 0, TAU); else {c.moveTo(214, 186); c.quadraticCurveTo(234, 193, 252, 184); c.quadraticCurveTo(247, 211, 231, 211); c.quadraticCurveTo(217, 208, 214, 186);} c.closePath(); c.fillStyle = '#8c2f3a'; c.fill(); c.lineWidth = 3.5; c.strokeStyle = EDGE; c.stroke();}
-  });
-  if (busy) drawDot(c, 'held', 268, 540 + 3 * wave(2.3), 318, {t, quiet, face:1});
-  if (!lie) arm(128, 266, 104, 346, near, nearFold, 'sleeve', 'paw', 23);
+  const pose = POSES[mood] ? mood : 'idle', feel = pose === 'idle' && (moving || mood === 'run') ? 'run' : pose, it = memory(c, 'cub'), p = settle(it, {...POSES[pose], ...FEELINGS[feel], run:+moving, busy:+(mood === 'carry')}, t, quiet), {lie, busy} = p, run = quiet ? 0 : p.run * (1 - lie), rest = (1 - run) * (1 - lie), u = h / TALL;
+  const phase = t * 12.5, wave = (speed, off = 0) => quiet ? 0 : Math.sin(t * speed + off), swing = run * Math.sin(phase), arms = run * (1 - busy), hi = pose === 'wave' ? 1 - run : 0, strain = pose === 'reach' ? 1 : 0, wow = pose === 'awe' ? 1 - run : 0;
+  const glance = quiet || pose !== 'idle' ? 0 : clamp(Math.sin(t * .6) * 4 - 2.7) * rest;
+  const M = stride({run, phase, air:lie * (.35 + .12 * wave(7)), sink:p.sink + hi * 4 * (1 - Math.abs(wave(4.6))), lean:p.lean + .012 * wave(1.6) * rest, bend:hi * .03 * wave(4.6, 1) - lie * .06, breath:.009 * wave(2.3) * rest, squash:give(it, run * Math.abs(Math.sin(phase + .6)) * 18),
+    near:mix(p.near + .035 * wave(2.1) + strain * .12 * wave(5), -.05 + .8 * swing, arms), nearFold:mix(p.nearFold + .04 * wave(2.1, -.8), -1.3 - .25 * swing, arms), nearHand:.08 * wave(2.1, -1.4) * rest + strain * .2 * wave(5, -.8),
+    far:mix(p.far + .035 * wave(2.1, .5) + strain * .12 * wave(5, 1) - wow * .05 * wave(2.4), .1 + .75 * swing, arms), farFold:mix(p.farFold + hi * .42 * wave(9), 1.45 - .2 * swing, arms), farHand:hi * .3 * wave(9, -1) + strain * .2 * wave(5, .2),
+    nod:p.nod + .022 * wave(1.4, .7) * rest + run * .045 * Math.sin(phase * 2 - 1) + glance * .04, neck:1.6 * wave(2.3, -.7) * rest, glance:[glance * 5 + run * 2 + busy * 3, busy * 3 - wow * 3]});
+  chain(B, M, it, ['tail0', 'tail1', 'tail2'], i => quiet ? 0 : (hi ? .2 : .08) * Math.sin(t * (hi ? 8 : 2.2) - i * .9) + run * (.1 + .2 * Math.sin(phase * 2 - .8 - i * .9)));
+  const flick = quiet ? 0 : .25 * Math.max(0, Math.sin(t * 15)) * clamp(Math.sin(t * .8 + 2) * 9 - 8), ears = p.worry * .3 - p.high * .1;
+  follow(B, M, it, [{bone:'earN', on:'skull', end:[-94, -523], k:.34, drag:.62, wind:.3, most:.5, push:-ears - flick}, {bone:'earF', on:'skull', end:[130, -521], k:.34, drag:.62, wind:.3, most:.5, push:ears}, {bone:'tuft', on:'skull', end:[54, -593], k:.26, drag:.7, wind:.45, most:.35},
+    {bone:'knot', on:'chest', end:[78, -282], k:.18, drag:.74, wind:.8, most:1, hang:.8}, {bone:'rope', on:'body', end:[85, -148], k:.15, drag:.78, wind:.7, most:.8, hang:.9}], {t, wind:run * 1.1, rise:run * Math.abs(Math.sin(phase + .6)) * 4, quiet});
+  Object.assign(p, {glance:glance + busy * .5, down:busy * .8 - wow * .7, shut:+(!quiet && t % 3.9 < .13)});
+  c.save(); c.scale(u, u); c.imageSmoothingQuality = 'high'; c.lineCap = c.lineJoin = 'round'; if (lie) {c.translate(-285 * lie, -132 * lie); c.rotate(1.46 * lie);}
+  body.paint(c, lie > .5 ? 'lying' : mood === 'carry' ? 'holding' : 'up', p, M, [img]);
+  // Dot rides in his arms, between his chest and his near arm.
+  if (mood === 'carry') {c.save(); c.transform(...M[B.ID.chest]); drawDot(c, 'held', 96, -61 + 3 * wave(2.3), 318, {t, quiet, face:1, who:'held'}); c.restore(); body.paint(c, 'arms', p, M, [img]);}
   c.restore(); return true;
+}
+// Places are in the painting.
+function drawFace(c, p) {
+  const shape = (fill, line = 0) => {if (fill) {c.fillStyle = fill; c.fill();} if (line) {c.lineWidth = line; c.strokeStyle = INK; c.stroke();}}, ell = (x, y, rx, ry) => {c.beginPath(); c.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), 0, 0, TAU);};
+  c.save(); c.translate(-172, -601); c.lineCap = c.lineJoin = 'round'; const {worry, brave, high} = p;
+  for (const [x, y, rx, ry, ix, ir, side] of [[182, 131, 20.5, 18.5, 188, 13.2, -1], [257, 131, 11.8, 18, 254.5, 9.6, 1]]) {
+    if (p.shut) {c.beginPath(); c.moveTo(x - rx, y + 1); c.quadraticCurveTo(x, y + 13, x + rx, y + 1); shape(null, 4.6); continue;}
+    // The white, then the iris with a dark rim, a glow at its foot and two lights, all behind the lids.
+    const top = ry * Math.min(1.16, p.open), eye = () => {c.beginPath(); c.moveTo(x - rx, y + 1); c.bezierCurveTo(x - rx * .86, y - top * 1.02, x - rx * .2, y - top * 1.12, x + rx * .2, y - top); c.bezierCurveTo(x + rx * .82, y - top * .86, x + rx * 1.06, y - top * .2, x + rx, y + 4); c.bezierCurveTo(x + rx * .8, y + ry * .92, x - rx * .72, y + ry * 1.1, x - rx, y + 1); c.closePath();};
+    eye(); shape('#fdf9f4'); c.save(); eye(); c.clip(); const gx = ix + p.glance * ir * .42, gy = y - 1 + p.down * 5, tall = 16.5, g = c.createLinearGradient(0, gy - tall, 0, gy + tall); g.addColorStop(0, '#174a68'); g.addColorStop(.5, '#2f86ad'); g.addColorStop(1, '#8fd8ea');
+    ell(gx, gy, ir, tall); shape(g, 2.4); ell(gx + .5, gy - 1, ir * .58, tall * .6); shape('#141a2c'); ell(gx - ir * .42, gy - 5.5, ir * .25, 3.6); shape('#ffffff'); ell(gx + ir * .36, gy + 7, ir * .14, 2); shape('#ffffffaa');
+    c.fillStyle = 'rgba(58,29,18,.2)'; c.fillRect(x - rx - 2, y - top * 1.2, rx * 2 + 4, 6 + top * .2); c.restore();
+    eye(); shape(null, 2); c.beginPath(); c.moveTo(x - rx, y + 1); c.bezierCurveTo(x - rx * .86, y - top * 1.02, x - rx * .2, y - top * 1.12, x + rx * .2, y - top); c.bezierCurveTo(x + rx * .82, y - top * .86, x + rx * 1.06, y - top * .2, x + rx, y + 4); shape(null, 4.6);
+  }
+  // Brows, thick in the middle and thin at the ends.
+  for (const [x0, y0, x1, y1, x2, y2] of [[202, 97, 184, 81, 159, 103], [250, 96, 259, 82, 272, 101]]) {
+    const inner = -worry * 9 + brave * 7 - high * 7, outer = worry * 3 - brave * 2 - high * 4, mid = -high * 7 + brave * 2.5; c.beginPath(); c.moveTo(x0, y0 + inner); c.quadraticCurveTo(x1, y1 + mid + inner * .4, x2, y2 + outer); c.quadraticCurveTo(x1 + (x0 - x1) * .1, y1 + 9.5 + mid + inner * .4, x0, y0 + 2 + inner); c.closePath(); shape('#4d2a1a', 2.6);
+  }
+  // From his nose down to his mouth.
+  const s = p.smile, my = 190, open = p.mouth, cx = 238; c.beginPath(); c.moveTo(241, 177); c.lineTo(cx, my - (p.round > .5 ? 3 : 0)); shape(null, 3.4);
+  if (p.round > .5) {ell(234, my + 9, 9 + open * 2, 6 + open * 7); shape('#8c2f3a'); c.save(); ell(234, my + 9, 9 + open * 2, 6 + open * 7); c.clip(); ell(234, my + 20, 9, 6); shape('#ff9d9a'); c.restore(); ell(234, my + 9, 9 + open * 2, 6 + open * 7); shape(null, 3.6); c.restore(); return;}
+  const lip = () => {c.moveTo(190, my - 12 * s); c.bezierCurveTo(199, my + 1 * s, 214, my + 8 * s, cx, my); c.bezierCurveTo(248, my + 5 * s, 256, my + 3 * s, 263, my - 9 * s);};
+  if (open > .1) {
+    const mouth = () => {c.beginPath(); if (s > 0) {c.moveTo(199, my - 1); c.bezierCurveTo(212, my + 6, 226, my + 5, cx, my); c.bezierCurveTo(246, my + 4, 252, my + 2, 257, my - 2); c.bezierCurveTo(256, my + 8 + 13 * open, 244, my + 9 + 19 * open, 229, my + 8 + 19 * open); c.bezierCurveTo(212, my + 6 + 16 * open, 202, my + 4 + 9 * open, 199, my - 1);} else {c.moveTo(210, my + 12); c.quadraticCurveTo(222, my - 1, cx, my + 1); c.quadraticCurveTo(252, my - 1, 257, my + 9); c.quadraticCurveTo(254, my + 14 + 13 * open, 234, my + 13 + 15 * open); c.quadraticCurveTo(214, my + 14 + 12 * open, 210, my + 12);} c.closePath();};
+    mouth(); shape('#8c2f3a'); c.save(); mouth(); c.clip(); ell(231, my + 14 + 22 * open, 17, 11); shape('#ff9d9a'); if (s > 0) {c.beginPath(); c.moveTo(214, my); c.lineTo(217, my + 9); c.lineTo(221, my); c.moveTo(248, my); c.lineTo(251, my + 8); c.lineTo(254, my - 2); shape('#ffffff');} c.restore(); mouth(); shape(null, 3.4); if (s <= 0) {c.restore(); return;}
+  }
+  c.beginPath(); lip(); shape(null, 3.8); c.beginPath(); c.moveTo(186, my - 11 * s); c.quadraticCurveTo(190, my - 14 * s, 194, my - 12 * s); shape(null, 3); c.restore();
 }

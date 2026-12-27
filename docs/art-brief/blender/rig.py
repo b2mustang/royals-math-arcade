@@ -1,16 +1,12 @@
 # Builds Leo in Blender: painted pieces on bending meshes, hung on a real skeleton.
 # Lengths are 1/256 of his height, feet at 0, x to his front. In here y grows downward, like in the game; Blender gets it as Z.
-import bpy, json, math, os, numpy as np
-from mathutils import Vector
-W=os.environ['LEO_WORK']; S=.01;   # make.py's work folder, with the cut pieces in parts/ and the painted ones in tex/
+import json, os
+from net import *
+W=os.environ['LEO_WORK']   # make.py's work folder, with the cut pieces in parts/ and the painted ones in tex/
 H=104; PI=math.pi
 WHERE=json.load(open(W+'/parts/where.json'))
 HOLD=dict(head=(694,432,0,.165,.165),torso=(640,742,.1,.206,.206),tabard=(672,748,1.893,.17,.17),tasset=(500,764,2.02,.165,.165),pauldron=(500,424,PI,.2,.2),forearm=(322,482,-2.985,.185,.152),fist=(112,424,-1.258,.152,.152),cuisse=(868,846,1.385,.16,.16),greave=(868,868,1.47,.166,.205),foot=(858,1058,-.175,.128,.137),tuft=(348,846,-PI/2,.2,.2))
-COARSE=1   # the games use a coarser net
 HIP=(0,-H); SHN=(-27,-H-49); SHF=(32,-H-46); UP,FORE,THIGH,SHIN=35,38,47,45; LEGY=-H+3
-smooth=lambda a,b,x:(lambda t:t*t*(3-2*t))(min(1,max(0,(x-a)/(b-a))))
-gauss=lambda dx,dy,r:math.exp(-(dx*dx+dy*dy)/(r*r))
-V=lambda x,y:Vector((x*S,0,-y*S))
 
 # ---------- Bones: name, where it starts, where it ends, parent ----------
 hx,hy=HIP
@@ -33,12 +29,7 @@ for r in range(ROWS):
     for c in range(COLS): q=cape_rest(r,c); BONES.append((f'cape{r}{c}',q,(q[0],q[1]-6),'root'))
 
 def armature():
-    arm=bpy.data.armatures.new('Leo skeleton'); ob=bpy.data.objects.new('Leo skeleton',arm); bpy.context.collection.objects.link(ob); bpy.context.view_layer.objects.active=ob; bpy.ops.object.mode_set(mode='EDIT')
-    for n,a,b,p in BONES:
-        e=arm.edit_bones.new(n); e.head=V(*a); e.tail=V(*b); e.align_roll(Vector((0,-1,0))); e.use_deform=not n.startswith('ankle')
-        if p: e.parent=arm.edit_bones[p]
-    bpy.ops.object.mode_set(mode='OBJECT'); P=ob.pose.bones
-    for b in P: b.rotation_mode='XYZ'
+    ob=skeleton('Leo skeleton',BONES); P=ob.pose.bones
     for s in 'NF':
         # The foot is put somewhere and the knee follows. A knee only folds one way.
         P['thigh'+s].rotation_euler[2]=math.radians(14); P['shin'+s].rotation_euler[2]=math.radians(-28)
@@ -51,34 +42,6 @@ def armature():
     return ob
 
 # ---------- Pieces ----------
-def material(name,path,tint=0,frames=0):
-    m=bpy.data.materials.new(name); m.surface_render_method='BLENDED'; m.use_backface_culling=False; t=m.node_tree or None
-    if t is None: m.use_nodes=True; t=m.node_tree
-    t.nodes.clear(); N=t.nodes.new; tex=N('ShaderNodeTexImage'); tex.image=bpy.data.images.load(path); tex.extension='CLIP'; tex.interpolation='Linear'
-    if frames: tex.image.source='SEQUENCE'; u=tex.image_user; u.frame_duration=frames; u.frame_start=1; u.frame_offset=0; u.use_auto_refresh=True
-    mix=N('ShaderNodeMix'); mix.data_type='RGBA'; mix.inputs[0].default_value=tint; mix.inputs[7].default_value=(.007,.0048,.025,1)
-    em,tr,sh,out=N('ShaderNodeEmission'),N('ShaderNodeBsdfTransparent'),N('ShaderNodeMixShader'),N('ShaderNodeOutputMaterial'); L=t.links.new
-    L(tex.outputs['Color'],mix.inputs[6]); L(mix.outputs[2],em.inputs['Color']); L(tex.outputs['Alpha'],sh.inputs[0]); L(tr.outputs[0],sh.inputs[1]); L(em.outputs[0],sh.inputs[2]); L(sh.outputs[0],out.inputs[0]); return m
-def alpha_of(path):
-    im=bpy.data.images.load(path); w,h=im.size; a=np.empty(w*h*4,np.float32); im.pixels.foreach_get(a); a=a.reshape(h,w,4)[::-1,:,3]; bpy.data.images.remove(im); return a
-def sheet(rig,name,path,put,weigh,depth,cell=22,tint=0,frames=0,solid=False):
-    # A picture on a net of small squares. `put` says where a pixel lies on Leo at rest; `weigh` says which bones move it.
-    a=alpha_of(path); h,w=a.shape; cell=9999 if getattr(weigh,'stiff',False) else cell*COARSE; nx,ny=max(1,round(w/cell)),max(1,round(h/cell)); xs,ys=np.linspace(0,w,nx+1),np.linspace(0,h,ny+1); ids={}; verts=[]; px=[]; faces=[]
-    def vert(i,j):
-        if (i,j) not in ids: ids[i,j]=len(verts); x,y=put(xs[i],ys[j]); verts.append(V(x,y)); px.append((xs[i],ys[j],x,y))
-        return ids[i,j]
-    for j in range(ny):
-        for i in range(nx):
-            if solid or a[int(ys[j]):int(np.ceil(ys[j+1])),int(xs[i]):int(np.ceil(xs[i+1]))].max()>.004: faces.append((vert(i,j),vert(i,j+1),vert(i+1,j+1),vert(i+1,j)))
-    me=bpy.data.meshes.new(name); me.from_pydata(verts,[],faces); uv=me.uv_layers.new(name='UV')
-    for l in me.loops: q=px[l.vertex_index]; uv.data[l.index].uv=(q[0]/w,1-q[1]/h)
-    ob=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(ob); ob.parent=rig; ob.location.y=depth; ob['pic']=os.path.basename(path)[:-4]; ob['tint']=tint; ob['size']=(w,h); me.materials.append(material(name,path,tint,frames)); groups={}
-    for k,q in enumerate(px):
-        ws={b:v for b,v in weigh(*q).items() if v>.002}; total=sum(ws.values())
-        for b,v in ws.items():
-            if b not in groups: groups[b]=ob.vertex_groups.new(name=b)
-            groups[b].add([k],v/total,'REPLACE')
-    m=ob.modifiers.new('Skeleton','ARMATURE'); m.object=rig; return ob
 def piece(name,joint,turn,size=1,mirror=False):
     # Where a cut-out piece lies when the bone at `joint` points along `turn`.
     ox,oy=WHERE[name][:2]; px,py,rest,u,v=HOLD[name]; c,s=math.cos(turn-rest),math.sin(turn-rest); m=-1 if mirror else 1
@@ -89,10 +52,6 @@ def SOLE_LINE(lay):
     a=alpha_of(W+'/parts/foot.png')>.5; h,w=a.shape; xs,ys=[],[]
     for x in range(24,w-8,4): q=lay(x,np.where(a[:,x])[0].max()+1); xs.append(q[0]); ys.append(q[1])
     ys=np.convolve(np.pad(ys,4,'edge'),np.ones(9)/9,'valid'); return lambda v:float(np.interp(v,xs,ys))
-def only(name):
-    # A piece that rides on one bone never bends, so it needs just four corners.
-    f=lambda *_:{name:1}; f.stiff=True; return f
-def spread(pairs): return pairs
 
 def dress(rig,suit='royal'):
     # Royal, steel and leather share every shape here; only their colors differ. In linen he has bare fur, a tunic and no plates.

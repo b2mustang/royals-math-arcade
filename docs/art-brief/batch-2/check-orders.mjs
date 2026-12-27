@@ -121,7 +121,7 @@ const bump = roomPose(trick.lays[0],wrong.before,wrong,.4,1);
 assert.equal(heroPose(bump.leo,1).move,'hurt');
 // Dot (dist/companions.mjs) is drawn from one jointed sheet, so the old lamb's cheering picture waits unused.
 files.delete('assets/orders/lamb-cheer.png');
-assert.ok(seen.has('assets/dot/dot.webp'),'Dot');
+assert.ok(seen.has('assets/crew/dot.webp'),'Dot');
 assert.ok(![...seen].some(path => /cage|lamb/.test(path)),'the old lamb');
 for (const file of files) assert.ok(seen.has(file),file);
 for (const file of ['monsters/goblin','monsters/bat','monsters/slime','monsters/ogre','monsters/skeleton','monsters/wolf']) {

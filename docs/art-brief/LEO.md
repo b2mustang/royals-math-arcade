@@ -19,7 +19,7 @@ Leo is cut from the arcade’s own painting of him, `dist/assets/leo-royal.jpg`,
 | `dist/assets/leo/lion.webp` | His head, without brows, eyes or mouth, and the royal shield. |
 | `dist/assets/leo/suit-*.webp` | One sheet for each outfit: `linen`, `leather`, `steel` and `royal`. |
 | `dist/leo-soft.mjs` | What follows a moment later: mane, cape, tabard, tassets, tail, and the give in his body when he lands. |
-| `dist/leo-paint.mjs` | Draws him. The graphics card does it in one go (WebGL 2). Without one, he is drawn cell by cell and looks the same. |
+| `dist/leo-paint.mjs` | Chooses the pieces of his outfit and draws him with `dist/net-paint.mjs`. The graphics card does it in one go (WebGL 2). Without one, he is drawn cell by cell and looks the same. |
 | `dist/leo-face.mjs` | His brows, eyes and mouth. |
 | `dist/climb-hero.mjs` | `drawHero`, which the games call. It adds his sword trail, thrown items and small shield. |
 
@@ -44,18 +44,39 @@ A new painting needs new outlines in `cut/parts.py`, new `FEATURES` in `cut/atla
 
 ## His friends
 
-| Who | Drawn by | Cut from |
+His friends have Blender skeletons too, made the same way. Their pieces bend at the joints, their feet plant and roll, and loose things such as ears, scarves, tails and skirts follow a moment later. Their faces are drawn live from what they feel.
+
+| Who | Drawn by | Made from |
 | --- | --- | --- |
-| Dot the lamb | `dist/companions.mjs` | Head, hooves and tail from `keys/lamb-stand.png`, clothes from `keys/leo-cub-idle.png` (`python3 docs/art-brief/cut/dot.py dist/assets/dot/dot.webp`). The satchel and face are drawn. |
-| Tally the owl | `dist/companions.mjs` | Her head and wing come from `covers/tallys-treasury.webp` (`python3 docs/art-brief/cut/tally.py dist/assets/tally/tally.webp`). Her body is drawn. |
-| Leo as a cub | `dist/cub.mjs` | `keys/leo-cub-idle.png`. Keys of the Kingdom shows him in its drawn scenes, and he carries Dot off the ledge. |
-| Fennel the fox | `dist/goose-folk.mjs` | Head from `architect/villagers/tailor-mabel.png`, recolored orange. Vest, shirt, trousers and paws from Leo's father in `keys/parents-wave.png`, and the neckerchief from `keys/leo-cub-idle.png`. His face and tail are drawn. |
-| Marigold the goose | `dist/goose-folk.mjs` | Head and feet from `architect/day/goose.png`, in gold. Dress and apron from Leo's mother in `keys/parents-wave.png`, hat from `architect/villagers/farmer-bramble.png` and its flower from `architect/villagers/gardener-ivy.png`. Her wings are drawn. |
-| The goslings | `dist/goose-folk.mjs` | Drawn. `BIBS` holds the five bib colors. |
+| Dot the lamb | `dist/companions.mjs` | Head, hooves and tail from `keys/lamb-stand.png`, clothes from `keys/leo-cub-idle.png`. The satchel is painted by `cut/dot.py`. |
+| Tally the owl | `dist/companions.mjs` | Head, eyes, wings and tail from `covers/tallys-treasury.webp`. Her downy body and feet are painted by `cut/tally.py`. |
+| Leo as a cub | `dist/cub.mjs` | `keys/leo-cub-idle.png`, with his face painted out. Keys of the Kingdom shows him in its drawn scenes, and he carries Dot off the ledge. |
+| Fennel the fox | `dist/goose-folk.mjs` | Head from `architect/villagers/tailor-mabel.png`, recolored orange. Vest, shirt, trousers and paws from Leo's father in `keys/parents-wave.png`, and the neckerchief from `keys/leo-cub-idle.png`. His neck and tail are painted by `cut/folk.py`. |
+| Marigold the goose | `dist/goose-folk.mjs` | Head and feet from `architect/day/goose.png`, in gold. Dress and apron from Leo's mother in `keys/parents-wave.png`, hat from `architect/villagers/farmer-bramble.png` and its flower from `architect/villagers/gardener-ivy.png`. Her wings are painted by `cut/folk.py`. |
+| The goslings | `dist/goose-folk.mjs` | Painted by `cut/gosling.py`, with a bib in each of the five colors, an eggshell and a cap of shell. |
 
-If you replace one of these pictures, keep its size and pose or the joints will no longer line up. `dot.py` prints where each of Dot's pieces landed. Paste that line into `SHEET_DOT` in `companions.mjs`.
+| File | What it holds |
+| --- | --- |
+| `dist/dot-skin.mjs`, `tally-skin.mjs`, `fennel-skin.mjs`, `marigold-skin.mjs`, `gosling-skin.mjs`, `cub-skin.mjs` | Their bones, and every piece as a net of points with the bones that pull on each point. Made by Blender. Do not edit them by hand. |
+| `dist/assets/crew/` | One sheet of painted pieces for each of them. |
+| `dist/puppet.mjs` | What they share: bones, walking with planted feet, springs for loose things, and the give of a body when it lands. |
+| `dist/net-paint.mjs` | Draws everyone with a skeleton, Leo included. |
 
-`python3 docs/art-brief/cut/folk.py dist/assets/folk` cuts Fennel and Marigold and prints where their pieces landed. Those numbers go into `F` and `M` in `goose-folk.mjs`. Fennel's feelings are `calm`, `shy`, `worried`, `happy` and `shh`. Marigold's are `calm`, `happy`, `cheer`, `worried` and `hug`.
+To make them all again, which takes about five seconds, run:
+
+```sh
+python3 docs/art-brief/blender/make_crew.py PATH_TO_THE_PYTHON_WITH_BPY
+```
+
+Add a folder name to keep the steps in between, and names after it (`dot tally`) to make only those. `cut/WHO.py` cuts and paints the pieces, `blender/crew.py` holds the bones and says how each piece hangs on them, and `blender/crew_pack.py` packs the result. If you replace one of the paintings, keep its size and pose, or the outlines in `cut/` and the bones in `blender/crew.py` will no longer line up.
+
+Afterwards run `node docs/art-brief/check-crew.mjs`. It plays every mood at three frame rates and fails if toes point up, a foot skates or sinks into the ground, a piece tears or flies off, or a pose jumps.
+
+Nobody stands or flies at the tip of Leo's sword. Where he cheers or fights, put Tally and Dot behind him or well to the side.
+
+Keep necks in sight. A head that sits straight on the shoulders looks wrong, so Fennel's stands 58 units above them, and a paw or a scarf should not cover the gap.
+
+Fennel's feelings are `calm`, `shy`, `worried`, `happy` and `shh`. Marigold's are `calm`, `happy`, `cheer`, `worried` and `hug`. Young Leo's moods are `idle`, `run`, `wave`, `carry`, `awe` and `reach`.
 
 Dot has four poses: `stand`, `cheer`, `scared` and `held` (in Leo's arms). `run` makes Dot walk or run from any of them. Each pose has a feeling, set by numbers for the eyes, brows, mouth and ears, and one pose melts into the next. `dress: 'green'`, `'gold'` or `'plum'` recolors the tunic for Clover, Sunny and Plum. Always write "Dot", not "he" or "she".
 

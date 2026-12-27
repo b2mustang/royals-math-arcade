@@ -115,7 +115,7 @@ export function mountHeart(host, level, api) {
     ['teal', 'gold', 'ruby', 'violet'].forEach((n, i) => windingKey(c, (i - 1.5) * h.q * .42, h.q * (i % 3 ? .12 : -.14), h.q * .17, n, quiet ? 0 : Math.sin(t * 1.4 + i) * .3)); c.restore();
     device(c, t, quiet);
     if (pulse) {const {u, from:a, to:b} = pulse, x = lerp(a.x, b.x, u), y = lerp(a.y, b.y, u) + Math.sin(u * Math.PI) * 26 * k; glow(c, x, y, 40 * k, color[1], 1); ell(c, x, y, 11 * k, 11 * k); paint(c, color[0], 2 * k);}
-    const x = W * (st.wide ? .85 : .87); if (st.wide) for (const [i, dx] of [[0, .09]]) townsfolk(c, x + W * dx, H - 12 * k, 62 * k, t, {awake:stage + hits / 3 > 2 ? 1 : 0, color:i, quiet, face:-1}); drawParty(c, x, H - 12 * k, (st.wide ? 104 : 72) * k, {t, quiet, face:-1, cheer:st.cheer, move:pose.move, moveK:pose.moveK, sad:phase === 'miss', wide:st.wide ? 1 : .8});
+    const x = W * (st.wide ? .85 : .83); if (st.wide) for (const [i, dx] of [[0, .09]]) townsfolk(c, x + W * dx, H - 12 * k, 62 * k, t, {awake:stage + hits / 3 > 2 ? 1 : 0, color:i, quiet, face:-1}); drawParty(c, x, H - 12 * k, (st.wide ? 104 : 72) * k, {t, quiet, face:-1, cheer:st.cheer, move:pose.move, moveK:pose.moveK, sad:phase === 'miss', wide:st.wide ? 1 : .8});
   }
 
   // ---------- Start ----------

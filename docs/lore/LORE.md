@@ -111,7 +111,7 @@ Four villagers keep their pictures and get a new job title:
 
 ## What changes in each game
 
-**Done:** the lamb is Dot in every game. Dot walks on two legs, wears clothes, talks and shows how Dot feels. The pictures live in `dist/assets/dot/dot.webp` and the joints in `dist/companions.mjs` ([how Dot is built](../art-brief/LEO.md#his-friends)).
+**Done:** the lamb is Dot in every game. Dot walks on two legs, wears clothes, talks and shows how Dot feels. The pictures live in `dist/assets/crew/` and the joints in `dist/dot-skin.mjs` ([how Dot is built](../art-brief/LEO.md#his-friends)).
 
 - **The Clockwork Workshop:** Dot walks home to a front door, not a barn. The wolf is a monster, so it stays.
 - **Castle Climb, Royal Orders and The Jester's Mix-up:** "Free the lamb" is now "Rescue Dot", and the birdcage is a locked tower room.
@@ -119,7 +119,7 @@ Four villagers keep their pictures and get a new job title:
 - **Royal Codebreaker:** the code word LAMB is now PAGE, and "SAVE THE LAMB" is now "DOT HAS A PLAN".
 - **Library covers:** The Clockwork Workshop, The Cloud Isles, The Sleeping City and The Great Goose Chase show Dot.
 
-**Done:** The Great Goose Chase. Fennel, Marigold and the goslings walk on two legs, wear clothes and show how they feel. The pictures live in `dist/assets/folk/` and the joints in `dist/goose-folk.mjs` ([how they're built](../art-brief/LEO.md#his-friends)).
+**Done:** The Great Goose Chase. Fennel, Marigold and the goslings walk on two legs, wear clothes and show how they feel. The pictures live in `dist/assets/crew/` and the way they move in `dist/goose-folk.mjs` ([how they're built](../art-brief/LEO.md#his-friends)).
 
 - **The story:** Marigold runs the Harvest Fair. She's missing from her cottage, not a pen, and nobody took her: her eggs began to wobble while she was fetching the fair flags. Fennel is a shy neighbor who brought her everything she needed.
 - **The river:** a Cukeskater glides across where a fish used to jump. It's the first cropling in a game.

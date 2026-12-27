@@ -40,14 +40,14 @@ const INTRO = [
       const u = spot(S.u, .3, 1.1), mw = (S.wide ? 300 : 206) * k, mh = mw * .62, mx = W * (S.wide ? .6 : .57), my = H * .44; c.save(); c.translate(mx, my); c.rotate(-.05); c.scale(lerp(.1, 1, u), 1); rr(c, -mw / 2, -mh / 2, mw, mh, 8 * k); paint(c, vertical(c, -mh / 2, mh / 2, ['#fff1c9', '#eecf8c']), 3 * k);
       c.strokeStyle = '#a5713a'; c.lineWidth = 2.4 * k; c.setLineDash([9 * k, 7 * k]); c.beginPath(); c.moveTo(-mw * .36, mh * .26); c.bezierCurveTo(-mw * .2, -mh * .34, mw * .04, mh * .42, mw * .2, -mh * .02); c.stroke(); c.setLineDash([]); for (let i = 0; i < 3; i++) {c.beginPath(); c.arc((-.24 + i * .16) * mw, mh * (.36 - (i % 2) * .58), mw * .07, Math.PI, 0); c.stroke();}
       castle(c, -mw * .36, mh * .3, .36 * mw / 210, ['#e6c890', '#d9b06a', '#b98a48'], 0); c.save(); c.translate(mw * .27, mh * .16); c.scale(mw / 1500, mw / 1500); drawLion(c, -40, 90, 1, {quiet:true}); c.restore(); c.fillStyle = '#eecf8ca8'; c.fillRect(mw * .06, -mh * .22, mw * .42, mh * .52); line(c, mw * .2, -mh * .1, mw * .3, mh * .14, 6 * k, '#c8344c'); line(c, mw * .3, -mh * .1, mw * .2, mh * .14, 6 * k, '#c8344c'); c.restore();
-      drawParty(c, W * (S.wide ? .22 : .26), floor, (S.wide ? 168 : 128) * k, {...rest(S), cheer:S.u > 1.6 ? .5 : 0});
+      drawParty(c, W * (S.wide ? .22 : .33), floor, (S.wide ? 168 : 128) * k, {...rest(S), cheer:S.u > 1.6 ? .5 : 0});
     }},
   {sky:'midnight', next:'Is anyone awake?', text:'Leo, Tally and Dot cross the great desert. And there it is, half buried in the sand, with everybody fast asleep!',
     draw(c, S, art) {
       night(c, S, art, .6, {slide:S.quiet ? 0 : S.t * 10}); const s = (S.wide ? 1.5 : .82) * S.k, x = S.W * (S.wide ? .62 : .6), y = S.H * .73, sand = art.sky.sand; put(c, S, cityOf(S, 'blue', art.sky.stone, 0), x, y + 12 * S.k, s);
       c.beginPath(); c.moveTo(-5, S.H + 5); c.lineTo(-5, S.H * .82); c.bezierCurveTo(S.W * .2, S.H * .8, S.W * .3, S.H * .63, S.W * .5, S.H * .69); c.bezierCurveTo(S.W * .7, S.H * .75, S.W * .8, S.H * .58, S.W + 5, S.H * .73); c.lineTo(S.W + 5, S.H + 5); c.closePath(); c.fillStyle = vertical(c, S.H * .6, S.H, sand); c.fill(); c.lineWidth = 2 * S.k; c.strokeStyle = sand[0]; c.stroke();
       for (const [i, u] of [[0, .57], [1, .7], [2, .84], [3, .95]]) townsfolk(c, S.W * u, S.H * (.86 + (i % 2) * .06), (S.wide ? 74 : 54) * S.k, S.t + i, {color:i, quiet:S.quiet, face:-1});
-      const u = out(clamp(S.u / 2.2)); drawParty(c, lerp(-.2, S.wide ? .25 : .24, u) * S.W, S.H * .93, (S.wide ? 138 : 104) * S.k, {...rest(S), run:u < .97});
+      const u = out(clamp(S.u / 2.2)); drawParty(c, lerp(-.2, S.wide ? .25 : .28, u) * S.W, S.H * .93, (S.wide ? 138 : 104) * S.k, {...rest(S), run:u < .97});
     }},
   {sky:'midnight', next:'Wake up, city!', text:'Every morning, four great machines wound up the city’s Great Heart. All four have stopped. Can you wake the Sleeping City?',
     draw(c, S, art) {

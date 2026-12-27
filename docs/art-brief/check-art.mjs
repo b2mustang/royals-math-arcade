@@ -108,7 +108,7 @@ for (const file of ['gate-closed','gate-open','vine-seal','plate-up','plate-down
   assert.ok(draws.includes('assets/climb/props/' + file + '.png'), file);
 }
 // Dot waits in the tower room, drawn from the jointed sheet. The old lamb and its cage stay out of the game.
-assert.ok(draws.includes('assets/dot/dot.webp'), 'Dot');
+assert.ok(draws.includes('assets/crew/dot.webp'), 'Dot');
 assert.ok(!draws.some(path => /cage|lamb/.test(path)), 'the old lamb');
 for (const name of ['ch1-ravine-storm','ch1-farm-sunset']) {
   const path = 'assets/keys/' + name + '.jpg';
