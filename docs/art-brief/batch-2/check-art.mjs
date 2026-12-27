@@ -129,4 +129,9 @@ for (const file of ['architect-engine', 'architect-game', 'architect-art']) {
   const said = read('../../../dist/' + file + '.mjs').toString().match(/'(?:[^'\\\n]|\\.)*'/g).filter(s => words.test(s.replaceAll('-', '_')));
   assert.deepEqual(said, [], file + ' still says ' + said.join(', '));
 }
+// The old four-legged lamb is Dot now, in the whole list. Its toys and Dot's own looks may still say lamb.
+for (const i of manifest) {
+  assert.ok(!/\bthe (little )?lamb\b|painted-lamb|four hooves/i.test([i.name, i.where, i.description, i.prompt].join(' ')), '#' + i.number + ' still has the old lamb');
+  assert.ok(i.prompt.startsWith(i.description), '#' + i.number + ' has a prompt that no longer matches');
+}
 console.log(files.size + ' Royal Architect assets verified with landscape, portrait and fallback rendering.');

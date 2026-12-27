@@ -164,10 +164,12 @@ The files are still in `dist/assets/keys/clips/`. When a new one is ready, give 
 
 ### The art brief
 
-These pictures in [Batch 2](../art-brief/batch-2/ART-BRIEF-BATCH-2.md) show the old versions and haven't been painted. **Hold them until they're rewritten:**
+Every entry in [Batch 2](../art-brief/batch-2/ART-BRIEF-BATCH-2.md) that showed the old lamb now has Dot, so nothing there is on hold for it:
 
-- **#228–229:** the lamb's barn and starting pen in The Clockwork Workshop (now Dot's house and a signpost)
-- **#205, #213, #273 and #332:** the cheering lamb and the library covers that show it
+- **#228–229:** the barn and starting pen in The Clockwork Workshop are now Dot's house and a starting flag, as the game draws them.
+- **#213, #273 and #332:** the library covers of The Clockwork Workshop, The Cloud Isles and The Sleeping City show Dot on two legs.
+- **#205:** the cheering lamb is now Dot jumping for joy. It's optional, because Royal Orders already draws Dot cheering.
+- **`current-dot.jpg`** in its `reference` folder shows Dot standing, walking, cheering and worried. Send it along with every picture that has Dot in it.
 
 The Great Goose Chase's entries (#455–531) are rewritten and ready to paint.
 

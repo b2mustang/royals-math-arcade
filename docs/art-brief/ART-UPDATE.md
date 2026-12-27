@@ -6,7 +6,7 @@ The scenery update is on `art/castle-scenery`, based on `0e39031`. That revision
 
 From the repository root, run `python docs/art-brief/serve.py` and open [the art review](http://127.0.0.1:8174/docs/art-brief/preview.html). If that address already works, the server is running. Use **Show Castle Climb animations** to compare motion against the exported stills. Select a thumbnail for the full-size file. The gate, ice, vine seal, pressure plate, chest and cage previews cycle through their states. The game buttons start playable tests with frame timing. [The full arcade](http://127.0.0.1:8174/dist/index.html) includes Keys of the Kingdom.
 
-Choose a castle in the scenery selector to see a three-platform preview. The scene uses the game renderer and shows the boss, the lamb, the castle lighting, and both banners. Use the animation checkbox for a still view. The castle picker in the game also has its own illustrations.
+Choose a castle in the scenery selector to see a three-platform preview. The scene uses the game renderer and shows the boss, Dot in the tower room, the castle lighting, and both banners. Use the animation checkbox for a still view. The castle picker in the game also has its own illustrations.
 
 The scenery ZIP contains the new changes only. To apply it to another checkout, start from the same base revision, review any overlapping local edits and extract at the repository root. Keep the original characters, fonts, clips and other unchanged files.
 

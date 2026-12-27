@@ -11,7 +11,8 @@ const read = name => readFileSync(new URL(name,import.meta.url));
 const {items} = JSON.parse(read('art-manifest-batch-2.json'));
 const {assets} = JSON.parse(read('orders-simpligen.json'));
 const files = new Set();
-for (const number of [...Array.from({length:18},(_,i) => 192 + i),214,239,240]) {
+// #205 is an optional still of Dot that nobody has painted: the game draws Dot from one jointed sheet instead.
+for (const number of [...Array.from({length:18},(_,i) => 192 + i).filter(n => n !== 205),214,239,240]) {
   const item = items.find(it => it.number === number);
   assert.match(assets[number].jobId, /^[\da-f-]{36}$/);
   const file = read('../../../dist/' + item.file);
@@ -119,8 +120,6 @@ const trick = JESTER_CHAPTERS[0].rooms[0];
 const wrong = run(trick.lays[0],parse(trick.bug.main)).frames.at(-1);
 const bump = roomPose(trick.lays[0],wrong.before,wrong,.4,1);
 assert.equal(heroPose(bump.leo,1).move,'hurt');
-// Dot (dist/companions.mjs) is drawn from one jointed sheet, so the old lamb's cheering picture waits unused.
-files.delete('assets/orders/lamb-cheer.png');
 assert.ok(seen.has('assets/crew/dot.webp'),'Dot');
 assert.ok(![...seen].some(path => /cage|lamb/.test(path)),'the old lamb');
 for (const file of files) assert.ok(seen.has(file),file);

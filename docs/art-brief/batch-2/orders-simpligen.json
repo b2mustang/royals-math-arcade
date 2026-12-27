@@ -89,11 +89,6 @@
       "seed": 121777,
       "prompt": "(side profile facing left:1.3) cute grumpy blue faced white shaggy yeti monster roaring with raised arms, tiny curved goat horns, big blue feet, furious funny chibi snow beast, chunky sprite full body, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
     },
-    "205": {
-      "jobId": "21f447a5-9114-4794-93ee-10dacf4931e3",
-      "seed": 121765,
-      "prompt": "(One little lamb jumping:1.25) side view facing left, joyfully laughing eyes closed in happy arcs, fluffy cream wool, pink cheeks, peach skin, dark hooves, sticker, simple silhouette, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
-    },
     "206": {
       "jobId": "00abd03d-5ff2-4a1d-aeaf-34b995892cbb",
       "seed": 803714,
@@ -181,6 +176,14 @@
       "seed": 121740,
       "prompt": "Single golden brass camping lantern, upright, round ring handle on top, (one small orange yellow flame inside clear amber glass:1.3), sturdy bronze base, antique, ornate, simple readable shape, symmetrical front view, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left",
       "grade": "Flame lit"
+    }
+  },
+  "retired": {
+    "205": {
+      "was": "lamb, cheering",
+      "jobId": "21f447a5-9114-4794-93ee-10dacf4931e3",
+      "seed": 121765,
+      "prompt": "(One little lamb jumping:1.25) side view facing left, joyfully laughing eyes closed in happy arcs, fluffy cream wool, pink cheeks, peach skin, dark hooves, sticker, simple silhouette, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
     }
   }
 }

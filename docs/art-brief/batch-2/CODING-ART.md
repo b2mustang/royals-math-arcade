@@ -1,21 +1,21 @@
 # Coding games artwork and animation
 
-This pass adds 21 exports from the 20 December 2026 brief, based on `8037b84`. It covers 19 required items and both optional Royal Orders poses. All game files run directly from `dist/`.
+This pass added 21 exports from the 20 December 2026 brief, based on `8037b84`. It covers 19 required items and both optional Royal Orders poses. All game files run directly from `dist/`.
 
 | Entries | Where to look |
 | --- | --- |
 | 192–201 and 203 | Sandstone, pits, two wall tops, wall face, gate, torch and backdrop in Royal Orders and The Jester’s Mix-up |
 | 202, 208 and 209 | Library cards for Royal Orders, The Jester’s Mix-up and Royal Codebreaker |
-| 204–205 | The uncrowned yeti in Guard Duty and The Great Hall, plus the freed lamb |
+| 204–205 | The uncrowned yeti in Guard Duty and The Great Hall, plus the freed lamb. Dot has since taken the lamb’s place, and #205 is now an optional still of Dot |
 | 206–207 | Transparent jump and swing stills exported from Leo’s animated knight |
 | 214 | Jester portrait with a blue card in the top bar |
 | 239–240 | Dark and lit brass lanterns in Royal Codebreaker |
 
-The Clockwork Workshop also uses the existing painted lamb and snow wolf, flipped to face right. Its track pieces remain the drawn originals. Entries 210–213, 215–238 and 241–243 remain open in the new list.
+The Clockwork Workshop draws Dot from the arcade’s jointed sheet. Its wolf and track pieces remain the drawn originals. Entries 210–213, 215–238 and 241–243 remain open in the new list.
 
 ## Review
 
-Run `python docs/art-brief/serve.py` in the repository and open [the animation review](http://127.0.0.1:8174/docs/art-brief/batch-2/orders.html?frameStats). The replay offers The Gatehouse, Guard Duty and The Wrong Turn. Drag the timeline to inspect a pose, or choose half or quarter speed. Links above the replay open the playable games. In Royal Codebreaker choose Lantern Numbers. In The Clockwork Workshop choose Smart Machines to see both animals.
+Run `python docs/art-brief/serve.py` in the repository and open [the animation review](http://127.0.0.1:8174/docs/art-brief/batch-2/orders.html?frameStats). The replay offers The Gatehouse, Guard Duty and The Wrong Turn. Drag the timeline to inspect a pose, or choose half or quarter speed. Links above the replay open the playable games. In Royal Codebreaker choose Lantern Numbers. In The Clockwork Workshop choose Smart Machines to see Dot and the wolf.
 
 The replay uses the same card timing, pose sampler and renderer as the games. It does not write progress. The frame readout samples completed draws over two seconds. Its p95 value measures CPU time to submit a frame, excluding GPU presentation. The display refresh rate and machine affect the result.
 
