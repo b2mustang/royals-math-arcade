@@ -72,10 +72,10 @@ Files in this folder:
 | File | What it's for |
 |---|---|
 | `../reference/painted-leo-knight-right.png` (Batch 1's folder) | **The main style anchor.** Attach to every request. |
-| `reference/current-architect-pieces.png` | Every Royal Architect day piece as the game draws it now, labelled with its Batch 2 number (P1). Keep each design, just paint it properly. |
-| `reference/current-architect-day.png` | A day in progress: how the plot, buildings and the marked-out rectangle sit together. |
+| `reference/current-architect-pieces.jpg` | Every Royal Architect day piece as the game draws it now, labelled with its Batch 2 number (P1). Only the training dummy (#168) is still drawn with code: keep its design, just paint it properly. |
+| `reference/current-architect-day.jpg` | A day in progress: how the plot, buildings and the marked-out rectangle sit together. |
 | `reference/current-architect-night.jpg` | The night watch as drawn now, labelled (P2). |
-| `reference/current-architect-cover.png` | The current Royal Architect menu card, drawn with code (#169 replaces it). |
+| `reference/current-architect-cover.png` | The Royal Architect menu card as it was first drawn with code (#169 replaces it). It still shows sheep in the pen: paint Cottonmoths there. |
 | Tally the owl (Batch 1, #131), once painted | Attach to every Tally request (#176–178), the Tally’s Treasury menu card (#210), the Cloud Isles menu card (#273), the Sleeping City menu card (#332) and the Great Goose Chase menu card (#455) so the owl matches. |
 | `reference/current-orders-pieces.png` | Every Royal Orders piece as the game draws it now, labelled with its Batch 2 number. Keep each design, just paint it properly. |
 | `reference/current-orders-room.jpg` | A room in play (The Gatehouse): how the floor, walls, pit, open door, torches, Leo, a monster and the cage sit together. |
@@ -98,7 +98,7 @@ Files in this folder:
 | The grinning Blot (#418), once painted | Attach to every other picture of him (#417, #419–425, #430–431) and the little blot (#437) so he is clearly the same creature. |
 | `reference/current-goose-pieces.jpg` | Every piece in #455–531 as The Great Goose Chase draws it now, labelled with its Batch 2 number. The dashed lines are the edges of each picture, so it also shows where each piece sits. Keep each design, just paint it properly. The clock on the map’s bridge (#475) and the name on Marigold’s cottage (#519) are the game’s: leave both blank. |
 | `reference/current-goose-scenes.jpg` | The map, one moment from each place, the chase and two pages of the ending: how the crew, stalls, cart, stones, leaves, bridge, barn, nest and Fennel sit together. |
-| `dist/assets/architect/day/goose.png` (#160, already painted) | Attach to both pictures of Marigold (#462–463) for her head and beak, in gold. Her clothes and pose are on `reference/current-goose-pieces.jpg`. |
+| `docs/art-brief/cut/goose.png` | Attach to both pictures of Marigold (#462–463) for her head and beak, in gold. Her clothes and pose are on `reference/current-goose-pieces.jpg`. |
 | `dist/assets/covers/goose-chase.webp` (today’s card) | Attach to the new menu card (#455) so Dot and Fennel match. |
 | Fennel standing (#456), once painted | Attach to every other picture of him (#457–461), and to the menu card (#455). |
 
@@ -111,7 +111,7 @@ Bold, bright cartoon fantasy game art in the style of the attached Leo knight pi
 ### Royal Architect view rules
 
 - **The day plot is seen from straight above**, like a board game on a grid of squares. Ground, tiles, fences, walls, trees, rocks and the fountain are straight top-down.
-- **Animals, wares and the dummy** are seen from above at a steep three-quarter angle (mostly top-down, a little of the side showing), so they stay readable on the flat plot. **Animals face RIGHT.**
+- **Wares and the dummy** are seen from above at a steep three-quarter angle (mostly top-down, a little of the side showing), so they stay readable on the flat plot. The croplings (#157–161) are seen from the side, facing RIGHT, and are painted already.
 - **Each fence or wall section is exactly one grid square long and must read as one piece.** Players count them one by one to learn perimeter. Floor slabs likewise need a clear edge so they can be counted for area.
 - **The night watch is seen straight on**, looking out from the top of the castle wall. The ballista is the exception: it is drawn flat from above, pointing right, with its pivot at the exact centre, because the game spins it to every angle.
 - One still picture per item. The game adds the bobbing, sway, counting numbers and hit flashes.
@@ -222,7 +222,7 @@ Single character or object, centred, transparent background (PNG with alpha), no
 | # | Image | Where it appears | Size (px) | Facing | Description |
 |---|---|---|---|---|---|
 | 149 | **Bakery floor tile**<br>`assets/architect/day/tile-bakery.jpg` | Baker Rosa’s bakery floors | 256x256 | n/a | Warm cream sandstone (#e8c99a, darker #dcb882) with a light dusting of flour. |
-| 150 | **Fish stall floor tile**<br>`assets/architect/day/tile-fish.jpg` | Fishmonger Finn’s stall floors | 256x256 | n/a | Cool blue-grey slate (#c9d9e2, darker #b6c9d4) with a faint wet sheen. |
+| 150 | **Cucumber stall floor tile**<br>`assets/architect/day/tile-cucumber.jpg` | Pondkeeper Finn’s stall floors | 256x256 | n/a | Cool blue-grey slate (#c9d9e2, darker #b6c9d4) with a faint wet sheen. |
 | 151 | **Cloth stall floor tile**<br>`assets/architect/day/tile-cloth.jpg` | Tailor Mabel’s stall floors | 256x256 | n/a | Soft rose-pink glazed tile (#e6c3d6, darker #d9aec6) with a faint woven pattern. |
 | 152 | **Fruit stall floor tile**<br>`assets/architect/day/tile-fruit.jpg` | Grocer Hal’s stall floors | 256x256 | n/a | Honey-yellow terracotta (#f0d9a8, darker #e4c98f). |
 | 153 | **Pottery stall floor tile**<br>`assets/architect/day/tile-pottery.jpg` | Potter June’s stall floors | 256x256 | n/a | Warm orange clay brick (#e3b48f, darker #d6a07a). |
@@ -230,22 +230,24 @@ Single character or object, centred, transparent background (PNG with alpha), no
 | 155 | **Flower bed**<br>`assets/architect/day/tile-flowers.jpg` | Gardener Ivy’s gardens, one per square | 256x256 | n/a | A square flower bed: dark soil and leaves (#5e9a3e) planted with four clumps of pink, yellow, purple, white and orange flowers. |
 | 156 | **Pen grass**<br>`assets/architect/day/tile-pen.jpg` | Inside pens and paddocks | 256x256 | n/a | Lush pen grass (#a6d46a) with a few loose tufts of hay (#d9c26a). Seamless on all four sides, with no edge line. |
 
-### Animals
+### Croplings
+
+These five are painted already. The rows are here so the numbers stay complete. [The lore guide](../../lore/LORE.md#croplings) says what a cropling is.
 
 | # | Image | Where it appears | Size (px) | Facing | Description |
 |---|---|---|---|---|---|
-| 157 | **Sheep**<br>`assets/architect/day/sheep.png` | In sheep pens | 256x256, transparent | right | A fluffy round white sheep (#fbf8ef) with a dark charcoal face and legs (#2c2833), facing right. |
-| 158 | **Goat**<br>`assets/architect/day/goat.png` | In goat pens | 256x256, transparent | right | A cream-grey goat (#e9e2d6, with darker #b9ad98 patches), small curved horns and a little beard, facing right. |
-| 159 | **Pig**<br>`assets/architect/day/pig.png` | In pig pens | 256x256, transparent | right | A round pink pig (#f4a9b8, snout #e88aa0) with a curly tail, facing right. |
-| 160 | **Goose**<br>`assets/architect/day/goose.png` | In goose pens | 256x256, transparent | right | A plump white goose with an orange beak and feet (#ff9f2e), facing right. |
-| 161 | **Pony**<br>`assets/architect/day/pony.png` | In the pony paddock | 512x512, transparent | right | A friendly chestnut pony (#b5773f) with a dark-brown mane and tail (#5a3418), standing side-on with its head up, facing right. |
+| 157 | **Cottonmoth**<br>`assets/croplings/cottonmoth.webp` | In Farmer Bramble’s Cottonmoth pens | 1280x256, transparent | right | Already painted by docs/art-brief/cut/croplings.py, so there is nothing to make. Half moth, half cotton: a round white puff of cotton with a small head, a leafy collar, feathery green feelers and four tan moth wings, facing right. Plain bead eyes and no expression. Its body and each wing are side by side, so the game can beat the wings. |
+| 158 | **Leekhopper**<br>`assets/croplings/leekhopper.webp` | In Hopperherd Nell’s Leekhopper pens | 256x256, transparent | right | Already painted by docs/art-brief/cut/croplings.py, so there is nothing to make. Half grasshopper, half leek: a long white leek stalk with a green leafy tail, a small head and curled feelers, facing right. Plain bead eyes and no expression. The game draws its six legs, so it can hop. |
+| 159 | **Rollymelon**<br>`assets/croplings/rollymelon.webp` | In Old Tom’s Rollymelon pens | 512x256, transparent | right | Already painted by docs/art-brief/cut/croplings.py, so there is nothing to make. Half pill bug, half watermelon: a striped green melon rind for a shell and a small head with feelers, facing right. Plain bead eyes and no expression. The game draws its row of short pink legs. |
+| 160 | **Eggplant Ant**<br>`assets/croplings/eggplant-ant.webp` | In Little Pip’s Eggplant Ant pens | 512x256, transparent | right | Already painted by docs/art-brief/cut/croplings.py, so there is nothing to make. Half ant, half eggplant: a glossy purple eggplant with its leafy cap for a tail end, a small middle and a round head with feelers, facing right. Plain bead eyes and no expression. The game draws its six legs. |
+| 161 | **Gourdhorn**<br>`assets/croplings/gourdhorn.webp` | In Stablemaster Quill’s paddocks, one big one at a time | 512x256, transparent | right | Already painted by docs/art-brief/cut/croplings.py, so there is nothing to make. Half rhinoceros beetle, half pumpkin: a big ribbed orange pumpkin with a curling stem on its back, a green head with one tall curved horn, and leafy feelers, facing right. Plain bead eyes and no expression. The game draws its six sturdy green legs. |
 
 ### Shop wares and centrepieces
 
 | # | Image | Where it appears | Size (px) | Facing | Description |
 |---|---|---|---|---|---|
 | 162 | **Bread basket**<br>`assets/architect/day/ware-bread.png` | Middle of a finished bakery | 256x256, transparent | n/a | A small wicker basket of golden crusty loaves (#c98a3e) with scored tops. |
-| 163 | **Fish tray**<br>`assets/architect/day/ware-fish.png` | Middle of a finished fish stall | 256x256, transparent | n/a | A wooden tray of fresh blue-silver fish (#7fb2d4) on crushed ice. |
+| 163 | **Cucumber tray**<br>`assets/architect/day/ware-cucumbers.png` | Middle of a finished cucumber stall | 256x256, transparent | n/a | A wooden tray of fresh green pond cucumbers (#469a42), some with a yellow flower still on the end, on crushed ice. They are ripe croplings, so they have no legs, eyes or faces. |
 | 164 | **Cloth bolts**<br>`assets/architect/day/ware-cloth.png` | Middle of a finished cloth stall | 256x256, transparent | n/a | Three folded bolts of cloth stacked up, in red (#c23b55), blue (#2f56a0) and green (#3d8f3a). |
 | 165 | **Apple crate**<br>`assets/architect/day/ware-apples.png` | Middle of a finished fruit stall | 256x256, transparent | n/a | A wooden crate (#9c6a3c) heaped with shiny red apples (#e2483f). |
 | 166 | **Clay pots**<br>`assets/architect/day/ware-pots.png` | Middle of a finished pottery stall | 256x256, transparent | n/a | Two round terracotta pots (#c46a3a) and a small jug. |
@@ -256,7 +258,7 @@ Single character or object, centred, transparent background (PNG with alpha), no
 
 | # | Image | Where it appears | Size (px) | Facing | Description |
 |---|---|---|---|---|---|
-| 169 | **New Royal Architect library card**<br>`assets/architect/cover.webp` | Arcade menu | 2240x1068 | n/a | The Royal Architect menu card, split by a diagonal gold line. Left (day): a bright village building plot on a grass grid, with a fenced sheep pen, a tiled bakery floor and a walled flower garden with a fountain; adult Leo the lion knight (as in the reference) holds a rolled-up building plan. Right (night): a moonlit field beyond a castle wall, a wooden ballista on a round tower aiming up at a goblin, a brass half-circle protractor behind it, and Tally the owl on the wall. Leave the top-left corner clear for the grade badge the game draws. |
+| 169 | **New Royal Architect library card**<br>`assets/architect/cover.webp` | Arcade menu | 2240x1068 | n/a | The Royal Architect menu card, split by a diagonal gold line. Left (day): a bright village building plot on a grass grid, with a fenced pen of Cottonmoths (#157), a tiled bakery floor and a walled flower garden with a fountain; adult Leo the lion knight (as in the reference) holds a rolled-up building plan. Right (night): a moonlit field beyond a castle wall, a wooden ballista on a round tower aiming up at a goblin, a brass half-circle protractor behind it, and Tally the owl on the wall. Leave the top-left corner clear for the grade badge the game draws. |
 
 ## P2 — Royal Architect: the night watch (9)
 
@@ -285,17 +287,17 @@ Single character or object, centred, transparent background (PNG with alpha), no
 
 | # | Image | Where it appears | Size (px) | Facing | Description |
 |---|---|---|---|---|---|
-| 179 | **Farmer Bramble**<br>`assets/architect/villagers/farmer-bramble.png` | The job panel above the plot, when Farmer Bramble gives an order | 512x512, transparent | front | A friendly head-and-shoulders portrait of Farmer Bramble, a kindly old badger farmer in a straw hat and green dungarees, leaning on a shepherd’s crook (orders sheep pens), smiling at the viewer. |
-| 180 | **Goatherd Nell**<br>`assets/architect/villagers/goatherd-nell.png` | The job panel above the plot, when Goatherd Nell gives an order | 512x512, transparent | front | A friendly head-and-shoulders portrait of Goatherd Nell, a cheerful young hare goatherd with a red headscarf and a little brass bell on a cord (orders goat pens), smiling at the viewer. |
-| 181 | **Old Tom**<br>`assets/architect/villagers/old-tom.png` | The job panel above the plot, when Old Tom gives an order | 512x512, transparent | front | A friendly head-and-shoulders portrait of Old Tom, a slow, smiling old tortoise in a flat cap and waistcoat (orders pig pens), smiling at the viewer. |
-| 182 | **Little Pip**<br>`assets/architect/villagers/little-pip.png` | The job panel above the plot, when Little Pip gives an order | 512x512, transparent | front | A friendly head-and-shoulders portrait of Little Pip, a tiny, excited mouse child in a blue smock holding a white goose feather (orders goose pens), smiling at the viewer. |
+| 179 | **Farmer Bramble**<br>`assets/architect/villagers/farmer-bramble.png` | The job panel above the plot, when Farmer Bramble gives an order | 512x512, transparent | front | A friendly head-and-shoulders portrait of Farmer Bramble, a kindly old badger farmer in a straw hat and green dungarees, holding a long broom (orders Cottonmoth pens), smiling at the viewer. |
+| 180 | **Hopperherd Nell**<br>`assets/architect/villagers/goatherd-nell.png` | The job panel above the plot, when Hopperherd Nell gives an order | 512x512, transparent | front | A friendly head-and-shoulders portrait of Hopperherd Nell, a cheerful young hare who looks after Leekhoppers, with a red headscarf and a little brass bell on a cord (orders Leekhopper pens), smiling at the viewer. |
+| 181 | **Old Tom**<br>`assets/architect/villagers/old-tom.png` | The job panel above the plot, when Old Tom gives an order | 512x512, transparent | front | A friendly head-and-shoulders portrait of Old Tom, a slow, smiling old tortoise in a flat cap and waistcoat (orders Rollymelon pens), smiling at the viewer. |
+| 182 | **Little Pip**<br>`assets/architect/villagers/little-pip.png` | The job panel above the plot, when Little Pip gives an order | 512x512, transparent | front | A friendly head-and-shoulders portrait of Little Pip, a tiny, excited mouse child in a blue smock (orders Eggplant Ant pens), smiling at the viewer. |
 | 183 | **Baker Rosa**<br>`assets/architect/villagers/baker-rosa.png` | The job panel above the plot, when Baker Rosa gives an order | 512x512, transparent | front | A friendly head-and-shoulders portrait of Baker Rosa, a round, rosy brown bear baker in a white apron and baker’s hat, with flour on her nose, smiling at the viewer. |
-| 184 | **Fishmonger Finn**<br>`assets/architect/villagers/fishmonger-finn.png` | The job panel above the plot, when Fishmonger Finn gives an order | 512x512, transparent | front | A friendly head-and-shoulders portrait of Fishmonger Finn, a grinning otter in a striped sailor’s jumper and a yellow rain hat, smiling at the viewer. |
+| 184 | **Pondkeeper Finn**<br>`assets/architect/villagers/fishmonger-finn.png` | The job panel above the plot, when Pondkeeper Finn gives an order | 512x512, transparent | front | A friendly head-and-shoulders portrait of Pondkeeper Finn, a grinning otter in a striped sailor’s jumper and a yellow rain hat, smiling at the viewer. |
 | 185 | **Tailor Mabel**<br>`assets/architect/villagers/tailor-mabel.png` | The job panel above the plot, when Tailor Mabel gives an order | 512x512, transparent | front | A friendly head-and-shoulders portrait of Tailor Mabel, an elegant red fox tailor with a measuring tape round her neck and a pincushion on her wrist, smiling at the viewer. |
 | 186 | **Grocer Hal**<br>`assets/architect/villagers/grocer-hal.png` | The job panel above the plot, when Grocer Hal gives an order | 512x512, transparent | front | A friendly head-and-shoulders portrait of Grocer Hal, a friendly hedgehog grocer in a green apron with an apple tucked behind one ear, smiling at the viewer. |
 | 187 | **Potter June**<br>`assets/architect/villagers/potter-june.png` | The job panel above the plot, when Potter June gives an order | 512x512, transparent | front | A friendly head-and-shoulders portrait of Potter June, a beaver potter in a clay-spattered smock, holding a small vase, smiling at the viewer. |
 | 188 | **Gardener Ivy**<br>`assets/architect/villagers/gardener-ivy.png` | The job panel above the plot, when Gardener Ivy gives an order | 512x512, transparent | front | A friendly head-and-shoulders portrait of Gardener Ivy, a white rabbit gardener wearing a crown of flowers and holding a little trowel, smiling at the viewer. |
-| 189 | **Stablemaster Quill**<br>`assets/architect/villagers/stablemaster-quill.png` | The job panel above the plot, when Stablemaster Quill gives an order | 512x512, transparent | front | A friendly head-and-shoulders portrait of Stablemaster Quill, a tall porcupine stablemaster in a riding coat, holding a horseshoe, smiling at the viewer. |
+| 189 | **Stablemaster Quill**<br>`assets/architect/villagers/stablemaster-quill.png` | The job panel above the plot, when Stablemaster Quill gives an order | 512x512, transparent | front | A friendly head-and-shoulders portrait of Stablemaster Quill, a tall porcupine stablemaster in a riding coat, holding a soft brush, smiling at the viewer. |
 | 190 | **Captain Rook**<br>`assets/architect/villagers/captain-rook.png` | The job panel above the plot, when Captain Rook gives an order | 512x512, transparent | front | A friendly head-and-shoulders portrait of Captain Rook, a proud rook (a black bird) who captains the castle guard, in a steel helmet and a blue tabard with a small gold crown badge, smiling at the viewer. |
 
 ## Optional — Royal Architect: optional extras (1)

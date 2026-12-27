@@ -4,7 +4,7 @@
   "preset": "local-core-pack:sdxl-refiner",
   "backend": "local",
   "steps": 21,
-  "notes": "Sources in the SimpliGen gallery. Game exports use selected crops, color balancing, edge matching, transparency masks and scaling. See art-manifest-batch-2.json for file names. Villagers 179–190 use 26 steps, with the seed and prompts recorded per portrait. The local SDXL preset took text only. Portrait exports are cropped, masked and scaled from the selected renders.",
+  "notes": "Sources in the SimpliGen gallery. Game exports use selected crops, color balancing, edge matching, transparency masks and scaling. See art-manifest-batch-2.json for file names. Villagers 179–190 use 26 steps, with the seed and prompts recorded per portrait. The local SDXL preset took text only. Portrait exports are cropped, masked and scaled from the selected renders. #163 is the tray and ice from its job, with the pond cucumbers painted over the fish by docs/art-brief/cut/croplings.py. The farm animals under \"retired\" left the game when the croplings moved in; the goose is still the source for Marigold (docs/art-brief/cut/goose.png).",
   "assets": {
     "141": {
       "jobId": "92f74490-22ca-4fd0-af9d-c2c321445136",
@@ -85,31 +85,6 @@
       "jobId": "8e28478e-bb6e-4b96-87a9-0f0bfd171ead",
       "seed": 91556,
       "prompt": "Sunlit spring green grass with sparse short tufts of loose straw, tiny yellow hay sprigs, light apple green lawn, seamless repeating texture, orthographic overhead flat view, edge to edge, uniform light, painted cartoon fantasy game texture, simple shapes"
-    },
-    "157": {
-      "jobId": "c1fef36a-05c3-4697-b256-3c5e1b2ae285",
-      "seed": 91603,
-      "prompt": "(Side view:1.4) of one white woolly sheep walking to the right, black face in profile, little black legs, tiny ears, cute smile, from above, full body, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
-    },
-    "158": {
-      "jobId": "08061e75-7953-4c26-9739-33b76a7526af",
-      "seed": 91604,
-      "prompt": "(Side view:1.4) of one little ivory goat walking to the right in profile, small curved horns, little beard, beige spots, smiling, full body, from above, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
-    },
-    "159": {
-      "jobId": "5103c426-7f13-4651-8a37-bdb95eab4669",
-      "seed": 91605,
-      "prompt": "(Side view:1.4) of a single cute round pink piglet walking to the right, curly tail, in profile, one eye visible, from above, full body, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
-    },
-    "160": {
-      "jobId": "01dc5f8e-7ede-47d5-9df5-57f8db9118e8",
-      "seed": 91619,
-      "prompt": "Cute chubby white domestic goose in profile waddling right, long neck, smiling orange beak and two orange webbed feet, small folded wings, cartoon animal full body side view, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
-    },
-    "161": {
-      "jobId": "d8869b21-67b7-4505-8551-39731c4af5ea",
-      "seed": 91607,
-      "prompt": "(Side view:1.4) cute short stocky chestnut brown pony standing in profile facing right, dark brown mane and tail, big head, short legs, smiling, full body, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
     },
     "162": {
       "jobId": "5ad03572-c140-47d4-b0bd-25e9bc99c879",
@@ -241,6 +216,38 @@
       "cfg": 7.5,
       "prompt": "Cute anthropomorphic black crow bird knight in shining steel plate armor, silver medieval great helm with raised visor, dark beak, blue tabard and golden crown brooch, bust on plain white, smiling at viewer, big expressive eyes, centered bust portrait, isolated on pure white background, original fantasy village mascot, colorful 2D cartoon game icon, bold dark plum outlines, cel shading, warm rim light, polished storybook illustration",
       "negativePrompt": "text, letters, words, logo, watermark, signature, numbers, emblem border, frame, background scenery, ground, feet, long shot, full body, duplicate characters, clipped ears, cropped head, photo, realistic, sketch, grayscale, mean, angry, extra hands, deformed, hat, captain's cap, military hat, wearing crown, king, sailor"
+    }
+  },
+  "retired": {
+    "157": {
+      "was": "sheep",
+      "jobId": "c1fef36a-05c3-4697-b256-3c5e1b2ae285",
+      "seed": 91603,
+      "prompt": "(Side view:1.4) of one white woolly sheep walking to the right, black face in profile, little black legs, tiny ears, cute smile, from above, full body, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "158": {
+      "was": "goat",
+      "jobId": "08061e75-7953-4c26-9739-33b76a7526af",
+      "seed": 91604,
+      "prompt": "(Side view:1.4) of one little ivory goat walking to the right in profile, small curved horns, little beard, beige spots, smiling, full body, from above, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "159": {
+      "was": "pig",
+      "jobId": "5103c426-7f13-4651-8a37-bdb95eab4669",
+      "seed": 91605,
+      "prompt": "(Side view:1.4) of a single cute round pink piglet walking to the right, curly tail, in profile, one eye visible, from above, full body, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "160": {
+      "was": "goose",
+      "jobId": "01dc5f8e-7ede-47d5-9df5-57f8db9118e8",
+      "seed": 91619,
+      "prompt": "Cute chubby white domestic goose in profile waddling right, long neck, smiling orange beak and two orange webbed feet, small folded wings, cartoon animal full body side view, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
+    },
+    "161": {
+      "was": "pony",
+      "jobId": "d8869b21-67b7-4505-8551-39731c4af5ea",
+      "seed": 91607,
+      "prompt": "(Side view:1.4) cute short stocky chestnut brown pony standing in profile facing right, dark brown mane and tail, big head, short legs, smiling, full body, centered, uncropped, isolated on (pure white background:1.25), bold dark navy outlines, vivid polished cel shading, cartoon fantasy game icon, glossy highlights from upper left"
     }
   }
 }

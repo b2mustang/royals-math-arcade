@@ -52,7 +52,7 @@ His friends have Blender skeletons too, made the same way. Their pieces bend at 
 | Tally the owl | `dist/companions.mjs` | Head, eyes, wings and tail from `covers/tallys-treasury.webp`. Her downy body and feet are painted by `cut/tally.py`. |
 | Leo as a cub | `dist/cub.mjs` | `keys/leo-cub-idle.png`, with his face painted out. Keys of the Kingdom shows him in its drawn scenes, and he carries Dot off the ledge. |
 | Fennel the fox | `dist/goose-folk.mjs` | Head from `architect/villagers/tailor-mabel.png`, recolored orange. Vest, shirt, trousers and paws from Leo's father in `keys/parents-wave.png`, and the neckerchief from `keys/leo-cub-idle.png`. His neck and tail are painted by `cut/folk.py`. |
-| Marigold the goose | `dist/goose-folk.mjs` | Head and feet from `architect/day/goose.png`, in gold. Dress and apron from Leo's mother in `keys/parents-wave.png`, hat from `architect/villagers/farmer-bramble.png` and its flower from `architect/villagers/gardener-ivy.png`. Her wings are painted by `cut/folk.py`. |
+| Marigold the goose | `dist/goose-folk.mjs` | Head and feet from `docs/art-brief/cut/goose.png`, in gold. Dress and apron from Leo's mother in `keys/parents-wave.png`, hat from `architect/villagers/farmer-bramble.png` and its flower from `architect/villagers/gardener-ivy.png`. Her wings are painted by `cut/folk.py`. |
 | The goslings | `dist/goose-folk.mjs` | Painted by `cut/gosling.py`, with a bib in each of the five colors, an eggshell and a cap of shell. |
 
 | File | What it holds |

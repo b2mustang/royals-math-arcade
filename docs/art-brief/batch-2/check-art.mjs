@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {CHAPTERS, DAYS, makeDay} from '../../../dist/architect-engine.mjs';
 import {showOrderPortrait} from '../../../dist/architect-game.mjs';
+import {CROPLINGS} from '../../../dist/croplings.mjs';
 import {preload, plotView, screenRect, cellAt, drawGround, drawProp, drawBuilding, lookOf,
   edgesOf, tilesOf, nightLayout, drawNight} from '../../../dist/architect-art.mjs';
 
@@ -50,8 +51,8 @@ function scenes(painted) {
     assert.equal(tiles.length,12);
     for (const e of edges) assert.equal(Math.hypot(e.x2-e.x1,e.y2-e.y1),v.cell);
     const orders = [
-      ...['sheep','goats','pigs','geese'].map(animal=>({kind:'pen',animal})),
-      ...['bakery','fish stall','cloth stall','fruit stall','pottery stall'].map(shop=>({kind:'floor',shop})),
+      ...['cottonmoth','leekhopper','rollymelon','eggplant-ant'].map(crop=>({kind:'pen',crop})),
+      ...['bakery','cucumber stall','cloth stall','fruit stall','pottery stall'].map(shop=>({kind:'floor',shop})),
       {kind:'paddock'},{kind:'garden'},{kind:'both'}
     ];
     for (const order of orders) {
@@ -99,7 +100,8 @@ const img = {dataset:{}};
 const speakers = new Set();
 for (let chapter = 0; chapter < CHAPTERS.length; chapter++) {
   for (let day = 0; day < DAYS; day++) {
-    for (const {who} of makeDay(chapter, day, 1234).orders) {
+    for (const {who, crop} of makeDay(chapter, day, 1234).orders) {
+      if (crop) assert.ok(CROPLINGS[crop], crop + ' is not a cropling');
       showOrderPortrait(img, who);
       assert.equal(img.src, portraits.find(item => item.name === who)?.file, who);
       speakers.add(who);
@@ -120,4 +122,11 @@ assert.equal(img.src, 'assets/leo-knight.jpg');
 showOrderPortrait(img, 'Captain Rook');
 assert.equal(img.src, 'assets/architect/villagers/captain-rook.png');
 for (const path of files) assert.ok(seen.has(path),path + ' was never drawn');
+for (const name of Object.keys(CROPLINGS)) assert.ok(seen.has('assets/croplings/' + name + '.webp'), name + ' never wandered into a pen');
+// Nobody in the kingdom is livestock or a meal (docs/lore/LORE.md), so the old farm words stay out of the game.
+const words = /\b(sheep|lambs?|goats?|goatherd|pigs?|goose|geese|pony|ponies|horses?|cows?|fish|fishmonger|farm animals?|humans?|man|men|woman|women)\b/i;
+for (const file of ['architect-engine', 'architect-game', 'architect-art']) {
+  const said = read('../../../dist/' + file + '.mjs').toString().match(/'(?:[^'\\\n]|\\.)*'/g).filter(s => words.test(s.replaceAll('-', '_')));
+  assert.deepEqual(said, [], file + ' still says ' + said.join(', '));
+}
 console.log(files.size + ' Royal Architect assets verified with landscape, portrait and fallback rendering.');

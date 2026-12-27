@@ -62,14 +62,14 @@ function render(ms) {
     drawNight(c,night,{aim:Math.round(80+52*Math.sin(t*.56)),readout:true,herd},t);
   } else {
     c.drawImage(ground,0,0);
-    const build = (x,y,w,h,kind,subject) => drawBuilding(c,v,{x,y,w,h},lookOf({kind,animal:subject,shop:subject}),t,{done:true});
+    const build = (x,y,w,h,kind,subject) => drawBuilding(c,v,{x,y,w,h},lookOf({kind,crop:subject,shop:subject}),t,{done:true});
     if (scene === 0) {
-      build(0,0,4,2,'pen','sheep'); build(0,3,3,2,'pen','goats');
+      build(0,0,4,2,'pen','cottonmoth'); build(0,3,3,2,'pen','leekhopper');
       build(5,0,3,3,'garden'); build(9,1,3,2,'floor','bakery');
-      build(0,6,4,2,'pen','geese'); build(9,5,3,3,'pen','pigs');
+      build(0,6,4,2,'pen','eggplant-ant'); build(9,5,3,3,'pen','rollymelon');
       drawSelection(c,v,{x:5,y:4,w:3,h:3},true,t);
     } else if (scene === 1) {
-      build(0,0,4,3,'floor','bakery'); build(5,0,3,3,'floor','fish stall');
+      build(0,0,4,3,'floor','bakery'); build(5,0,3,3,'floor','cucumber stall');
       build(9,1,3,2,'floor','fruit stall'); build(1,5,4,2,'floor','cloth stall');
       build(7,4,4,4,'floor','pottery stall');
     } else {

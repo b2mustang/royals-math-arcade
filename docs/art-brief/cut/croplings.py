@@ -1,7 +1,7 @@
 # The croplings that wander the fields: half bug, half fruit or vegetable. Painted here from scratch in pieces (a body, a head,
 # wings), side by side in one strip per cropling. dist/croplings.mjs adds the legs, joint by joint, and moves them all.
 # Croplings are crops: plain bead eyes, no expression, no clothes (docs/lore/LORE.md).
-# Run: python3 docs/art-brief/cut/croplings.py NAME... [--look PICTURE.png]     (no names paints them all)
+# Run: python3 docs/art-brief/cut/croplings.py NAME... [--look PICTURE.png]     (no names paints them all, and `cucumbers`)
 # Each piece has a 256 x 256 cell of its own, in its place on the cropling. The ground is at y = 236 and they face right.
 import sys
 from brush import *
@@ -113,10 +113,36 @@ def eggplant():
         a=empty(); feeler(a,[(186,120+b),(192,98+b),(204,90+b),(218,96+b)],PLUM,4); feeler(a,[(200,122+b),(212,106+b),(226,104+b),(236,112+b)],PLUM,4); head(a,188,144+b,31,PLUM,26); [eye(a,x,y+b,4.6,(255,226,140),(255,255,240)) for x,y in ((194,142),(210,141))]; return a
     return body(),face(0)
 
+# ---------- Pond cucumbers, for Finn's stall in Royal Architect ----------
+CUKE=[(0,'#123d28'),(.28,'#22683a'),(.55,'#469a42'),(.8,'#86c955'),(1,'#d8f29c')]
+def cucumbers():
+    # Ripe Cukeskaters are plain cucumbers, with no legs or eyes. They lie on the ice of the tray that used to hold a fish (tray.png).
+    # Take the fish out of the picture first, so none of it peeks between the cucumbers.
+    old=np.array(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'tray.png')).convert('RGBA')); fish=np.zeros(old.shape[:2],np.uint8)
+    cv2.fillPoly(fish,[np.array([(42,140),(60,118),(86,92),(90,72),(112,60),(118,78),(160,72),(164,50),(177,33),(188,60),(211,72),(182,86),(174,94),(163,128),(164,146),(136,148),(112,160),(126,182),(104,176),(96,166),(78,172),(44,160)],np.int32)],255)
+    old[...,:3]=cv2.inpaint(old[...,:3].copy(),cv2.dilate(fish,np.ones((3,3),np.uint8)),5,cv2.INPAINT_TELEA)
+    a=sized(old.astype(np.float32),S*N/256); ice=shape([(44,52),(212,48),(222,130),(222,196),(150,214),(60,206),(42,150)])
+    def one(x,y,l,w,turn,bow,flower=False):
+        c,s=np.cos(turn),np.sin(turn); at=lambda u,v:(x+u*c-v*s,y+u*s+v*c); mid=[at(l*(t-.5),bow*(1-(2*t-1)**2)) for t in np.linspace(0,1,9)]; wide=[w*k for k in (.62,.86,.98,1,1,1,.97,.86,.66)]
+        tint(a,cv2.GaussianBlur(shape([at(l*(t-.5)-2,bow*(1-(2*t-1)**2)+w*.62) for t in np.linspace(-.06,1.02,12)]+[at(l*(t-.5)-2,bow*(1-(2*t-1)**2)-w*.3) for t in np.linspace(1.02,-.06,12)]),(0,0),5)*ice,(28,82,128),.5)
+        limb(a,[at(l*.5,0),at(l*.5+9,-1.5)],[9,7],HUSK,2.6)
+        if flower:
+            fx,fy=at(-l*.5-9,0)
+            for i in range(5): q=ring(fx+8.5*np.cos(i*1.257+.4),fy+8.5*np.sin(i*1.257+.4),7.4,7.4); lay(a,shape(q),ramp(solid(fx,fy,18,18),[(0,'#c98a12'),(.5,'#ffcf33'),(1,'#fff0a0')])); ink(a,q,2)
+            lay(a,shape(ring(fx,fy,4.4,4.4)),hx('#d9861f')); ink(a,ring(fx,fy,4.4,4.4),1.8)
+        m=limb(a,mid,wide,CUKE,3)
+        for v in (-.24,.06,.33): [ink(a,[at(l*(t-.5),bow*(1-(2*t-1)**2)+v*w) for t in np.linspace(p,p+.15,5)],2.3,False,(176,222,116),m) for p in (.1,.32,.55,.77)]
+        for t,v in ((.2,-.1),(.42,.2),(.5,-.12),(.68,.18),(.84,-.08),(.3,.34)): px,py=at(l*(t-.5),bow*(1-(2*t-1)**2)+v*w); tint(a,shape(ring(px,py,1.9,1.9))*m,(24,80,46)); tint(a,shape(ring(px-.5,py-.8,.8,.8))*m,(214,240,160))
+        sx,sy=at(l*.1,bow-w*.3); shine(a,sx,sy,l*.24,w*.085,turn,.6,m)
+    one(146,72,118,33,-.5,-5); one(88,94,92,32,-.62,4,True); one(150,108,134,35,-.44,-4,True); one(98,142,126,35,-.5,5); one(160,158,104,33,-.36,-4); one(120,178,88,31,-.2,3,True)
+    return sized(a,1/S)
+
 ALL={'gourdhorn':gourdhorn,'rollymelon':rollymelon,'leekhopper':leekhopper,'cottonmoth':cottonmoth,'eggplant-ant':eggplant}
 if __name__=='__main__':
     args=sys.argv[1:]; look=None
     if '--look' in args: i=args.index('--look'); look=args[i+1]; del args[i:i+2]
-    for name in args or ALL:
+    if not args or 'cucumbers' in args:
+        out=np.clip(cucumbers(),0,255).round().astype(np.uint8); Image.fromarray(out).save(ROOT+'/dist/assets/architect/day/ware-cucumbers.png',optimize=True); print('cucumbers',out.shape[:2]); args=[n for n in args if n!='cucumbers'] or (args and ['none'])
+    for name in [n for n in args or ALL if n in ALL]:
         strip=np.concatenate([sized(f,1/S) for f in ALL[name]()],1); im=Image.fromarray(np.clip(strip,0,255).round().astype(np.uint8)); os.makedirs(ROOT+'/dist/assets/croplings',exist_ok=True); file=ROOT+'/dist/assets/croplings/'+name+'.webp'; im.save(file,quality=88,method=6); print(name,im.size,os.path.getsize(file)//1024,'KB')
         if look: v=Image.new('RGBA',im.size,(146,190,112,255)); v.alpha_composite(im); v.convert('RGB').save(look.replace('.png','-'+name+'.png'))

@@ -93,7 +93,7 @@ def fennel():
 
 # ---------- Marigold ----------
 def marigold():
-    goose=load('architect/day/goose.png'); GS=goose.shape[:2]; Lg=lum(goose); GOLD=[(0,'#4a2a1c'),(.2,'#7a4420'),(.55,'#d8922c'),(.8,'#f3b843'),(.93,'#ffdb68'),(1,'#fff0a4')]
+    goose=np.array(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'goose.png')).convert('RGBA')).astype(np.float32); GS=goose.shape[:2]; Lg=lum(goose); GOLD=[(0,'#4a2a1c'),(.2,'#7a4420'),(.55,'#d8922c'),(.8,'#f3b843'),(.93,'#ffdb68'),(1,'#fff0a4')]
     r,g,b=[goose[...,i] for i in range(3)]; beak=soft(r-b,60,120); gold=goose.copy(); gold[...,:3]=ramp(Lg,GOLD)*(1-beak[...,None])+goose[...,:3]*beak[...,None]
     blend(gold,poly([(182,14),(194,14),(196,24),(190,26),(182,25)],GS)); NK=2.2; neck=cut(gold,[(150,-4),(212,-4),(232,40),(230,54),(200,52),(190,50),(190,60),(197,68),(199,78),(162.5,78),(159,68),(156,60),(153,50),(152,30)]); neck=sized(neck,NK); N0=(112-176*NK,222-76*NK)
     mom=folk.copy(); cloth=soft(mom[...,0]-mom[...,1],46,70)*soft(mom[...,0]-mom[...,2],30,60); L=lum(mom); BLUE=[(0,'#10142c'),(.2,'#1f2c5c'),(.36,'#2f5a9c'),(.5,'#4a86cc'),(.64,'#74aee6'),(1,'#d8efff')]

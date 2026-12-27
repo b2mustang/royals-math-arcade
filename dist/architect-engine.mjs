@@ -8,7 +8,7 @@ export const COLS = 12, ROWS = 8;
 export const SHOTS = 3;
 
 export const CHAPTERS = [
-  {name:'Farm Fields', skill:'Perimeter', blurb:'Fence pens for the farm animals.', night:{step:'bench', tol:8, readout:true},
+  {name:'Farm Fields', skill:'Perimeter', blurb:'Fence pens for the croplings, the crops that walk about until they’re ripe.', night:{step:'bench', tol:8, readout:true},
     monsters:['slime', 'bat', 'goblin']},
   {name:'Market Square', skill:'Area', blurb:'Tile floors for the market stalls.', night:{step:10, tol:5, readout:false},
     monsters:['goblin', 'bat', 'skeleton']},
@@ -55,8 +55,8 @@ export function answerFor(order) {
 }
 
 // The villagers and what each kind of order asks for.
-const FARM = [['Farmer Bramble', 'sheep'], ['Goatherd Nell', 'goats'], ['Old Tom', 'pigs'], ['Farmer Bramble', 'sheep'], ['Little Pip', 'geese']];
-const MARKET = [['Baker Rosa', 'bakery'], ['Fishmonger Finn', 'fish stall'], ['Tailor Mabel', 'cloth stall'], ['Grocer Hal', 'fruit stall'], ['Potter June', 'pottery stall']];
+const FARM = [['Farmer Bramble', 'cottonmoth'], ['Hopperherd Nell', 'leekhopper'], ['Old Tom', 'rollymelon'], ['Farmer Bramble', 'cottonmoth'], ['Little Pip', 'eggplant-ant']];
+const MARKET = [['Baker Rosa', 'bakery'], ['Pondkeeper Finn', 'cucumber stall'], ['Tailor Mabel', 'cloth stall'], ['Grocer Hal', 'fruit stall'], ['Potter June', 'pottery stall']];
 
 // The day's orders for each chapter. `day` is 0 to 4: the numbers grow through the week.
 function ordersFor(chapter, day, r) {
@@ -65,15 +65,15 @@ function ordersFor(chapter, day, r) {
   const fresh = make => {for (let i = 0; i < 20; i++) {const o = make(); const k = JSON.stringify(o); if (!used.has(k)) {used.add(k); return o;}} return make();};
   for (let i = 0; i < count; i++) {
     if (chapter === 0) {
-      const [who, animal] = FARM[(day + i) % FARM.length];
+      const [who, crop] = FARM[(day + i) % FARM.length];
       // A missing side from day 3 on: the last order of the day gives one side of the pen.
       if (day >= 2 && i === count - 1) orders.push(fresh(() => {
         const s = between(r, 2, 4), o = between(r, 2, day >= 3 ? 5 : 4);
-        return {kind:'penSide', who, animal, perimeter:2 * (s + o), side:s};
+        return {kind:'penSide', who, crop, perimeter:2 * (s + o), side:s};
       }));
       else orders.push(fresh(() => {
         const half = between(r, [3, 4, 5, 5, 6][day], [5, 6, 7, 8, 8][day]);
-        return {kind:'pen', who, animal, perimeter:2 * half};
+        return {kind:'pen', who, crop, perimeter:2 * half};
       }));
     } else if (chapter === 1) {
       const [who, shop] = MARKET[(day + i) % MARKET.length];

@@ -98,34 +98,36 @@ export function showOrderPortrait(img, who = '') {
     img.onerror = null;
     img.src = leoPortrait;
   } : null;
-  img.src = who ? 'assets/architect/villagers/' + who.toLowerCase().replaceAll(' ', '-') + '.png' : leoPortrait;
+  img.src = who ? 'assets/architect/villagers/' + (PORTRAIT[who] || who.toLowerCase().replaceAll(' ', '-')) + '.png' : leoPortrait;
 }
 
 // What each villager says about their order.
 function jobText(o) {
   switch (o.kind) {
-    case 'pen': return ANIMAL[o.animal]+' pen · '+o.perimeter+' fence pieces';
-    case 'penSide': return ANIMAL[o.animal]+' pen · one side '+o.side+' · '+o.perimeter+' fence pieces';
+    case 'pen': return CROP[o.crop]+' pen · '+o.perimeter+' fence pieces';
+    case 'penSide': return CROP[o.crop]+' pen · one side '+o.side+' · '+o.perimeter+' fence pieces';
     case 'floor': return cap(o.shop)+' floor · '+o.area+' tiles';
     case 'floorSide': return cap(o.shop)+' floor · one side '+o.side+' · '+o.area+' tiles';
     case 'garden': return 'Flower garden · '+o.area+' beds · shortest wall';
-    case 'paddock': return 'Pony paddock · '+o.perimeter+' fence pieces · most room';
+    case 'paddock': return 'Gourdhorn paddock · '+o.perimeter+' fence pieces · most room';
     default: return 'Training yard · '+o.area+' tiles · '+o.perimeter+' wall pieces';
   }
 }
 function askText(o) {
   switch (o.kind) {
-    case 'pen': return o.who+' has '+o.perimeter+' pieces of fence for the '+o.animal+'. Mark out a pen that uses all '+o.perimeter+'.';
-    case 'penSide': return o.who+'’s '+o.animal+' pen must be '+o.side+' squares along one side and use '+o.perimeter+' fence pieces. How long is the other side?';
+    case 'pen': return o.who+' has '+o.perimeter+' pieces of fence for the '+CROP[o.crop]+'s. Mark out a pen that uses all '+o.perimeter+'.';
+    case 'penSide': return o.who+'’s '+CROP[o.crop]+' pen must be '+o.side+' squares along one side and use '+o.perimeter+' fence pieces. How long is the other side?';
     case 'floor': return o.who+' needs a '+o.shop+' floor of exactly '+o.area+' square tiles.';
     case 'floorSide': return o.who+'’s '+o.shop+' must be '+o.side+' tiles along one side and '+o.area+' tiles in all. How long is the other side?';
     case 'garden': return o.who+' wants '+o.area+' flower beds with the shortest wall round them. Stone walls are costly!';
-    case 'paddock': return o.who+' has '+o.perimeter+' fence pieces. Give the pony as much room inside as you can.';
+    case 'paddock': return o.who+' has '+o.perimeter+' fence pieces. Give the Gourdhorn as much room inside as you can.';
     default: return o.who+' wants a training yard with '+o.area+' tiles inside and '+o.perimeter+' wall pieces round it.';
   }
 }
 const cap = s => s[0].toUpperCase() + s.slice(1);
-const ANIMAL = {sheep:'Sheep', goats:'Goat', pigs:'Pig', geese:'Goose'};
+const CROP = {cottonmoth:'Cottonmoth', leekhopper:'Leekhopper', rollymelon:'Rollymelon', 'eggplant-ant':'Eggplant Ant'};
+// Two villagers have a new job, but their portraits keep their old file names.
+const PORTRAIT = {'Hopperherd Nell':'goatherd-nell', 'Pondkeeper Finn':'fishmonger-finn'};
 const tileWord = o => o.kind === 'garden' ? 'beds' : o.kind === 'paddock' ? 'squares of room' : 'tiles';
 const nounOf = o => ({pen:'pen', penSide:'pen', floor:'floor', floorSide:'floor', garden:'garden', paddock:'paddock'})[o.kind] || 'yard';
 const plural = (n, word) => n+' '+word+(n === 1 ? '' : 's');
@@ -321,7 +323,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     switch (res.why) {
       case 'side': return 'One side must be '+o.side+' squares long, and this one is '+across+' by '+down+'.';
       case 'wall': return area(b)+' beds is right, but that wall takes '+perimeter(b)+' pieces: '+sideSum(b)+'. A squarer garden needs less wall.';
-      case 'room': return perimeter(b)+' fence pieces is right, but the pony only gets '+area(b)+' squares. A squarer paddock gives more room.';
+      case 'room': return perimeter(b)+' fence pieces is right, but the Gourdhorn only gets '+area(b)+' squares. A squarer paddock gives more room.';
       case 'more-fence': case 'less-fence': return 'That takes '+perimeter(b)+' '+fence+': '+sideSum(b)+'. '+o.who+' has '+o.perimeter+'.';
     }
     if (o.kind === 'pen' || o.kind === 'penSide') return 'That pen takes '+perimeter(b)+' fence pieces: '+sideSum(b)+'. '+o.who+' has '+o.perimeter+(res.why === 'more' ? ', so try a smaller pen.' : ' to use up, so try a bigger pen.');

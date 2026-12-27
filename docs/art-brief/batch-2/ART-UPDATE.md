@@ -1,14 +1,14 @@
 # Royal Architect artwork
 
-Royal Architect now uses 40 of the 50 required images in Batch 2. The order generator, hit tests, protractor geometry, angle calculations and count sequence are unchanged.
+Royal Architect now uses 35 images from SimpliGen, and five croplings painted by `docs/art-brief/cut/croplings.py`. That covers 40 of the 50 required images in Batch 2. The order generator, hit tests, protractor geometry, angle calculations and count sequence are unchanged.
 
 | Manifest entries | Delivered |
 | --- | --- |
 | 141–145 | Plot, meadow, path, oak crown and mossy rock |
 | 146–148 | Fence rails, garden wall and capstone |
 | 149–156 | Five shop surfaces, sand, flowers and pen grass |
-| 157–161 | Sheep, goat, pig, goose and pony |
-| 162–167 | Bread, fish, cloth, apples, pots and fountain |
+| 157–161 | Cottonmoth, Leekhopper, Rollymelon, Eggplant Ant and Gourdhorn |
+| 162–167 | Bread, pond cucumbers, cloth, apples, pots and fountain |
 | 170 | Moonlit field |
 | 179–190 | All 12 villager portraits for the order panel |
 
@@ -28,9 +28,9 @@ Run `node docs/art-brief/batch-2/check-art.mjs` to check the file headers, alpha
 
 [SimpliGen records](simpligen.json) map each manifest number to its local job ID, seed and prompt. The installed local SDXL model accepts text only. The reference sheets and painted Leo guided visual review. The original renders remain in the Royals Math Arcade project. The game files are cropped, masked, color balanced and scaled. Opposite edges of repeating textures were matched before JPEG export.
 
-The game keeps one cached ground layer per active plot and animates the animals and trees using elapsed time. Every counted floor square has a code-drawn outline. The renderer rotates the fence and wall by quarter turns and centers their posts on shared grid intersections. Measurements, protractor ticks, aim marks, fog and count labels remain live. The night watch reuses Castle Climb's painted monsters. Failed loads keep the original canvas drawings.
+The game keeps one cached ground layer per active plot and animates the croplings and trees using elapsed time. Croplings wander to and fro on their own stretch of the pen, and stand still when reduced motion is on. Every counted floor square has a code-drawn outline. The renderer rotates the fence and wall by quarter turns and centers their posts on shared grid intersections. Measurements, protractor ticks, aim marks, fog and count labels remain live. The night watch reuses Castle Climb's painted monsters. Failed loads keep the original canvas drawings.
 
-Some views are approximate. The animals read more in profile than from overhead. The fountain is angled, the fish tray has a single fish, and the cloth stack and pottery group have more pieces than specified. The original canvas training dummy remains in place because the generated versions missed the target design.
+Some views are approximate. The croplings are seen from the side. The fountain is angled, and the cloth stack and pottery group have more pieces than specified. The original canvas training dummy remains in place because the generated versions missed the target design.
 
 ## Still open
 

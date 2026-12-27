@@ -74,7 +74,7 @@ This gives the arcade three things:
 | **Gourdhorn** | pumpkin + rhino beetle | pumpkin pie, and it pulls carts | ponies | big numbers |
 | **Glowpepper** | chili pepper + firefly | spice, and light for lanterns | | on, off and codes |
 
-**Painted so far:** the Cottonmoth, Leekhopper, Rollymelon, Gourdhorn and Eggplant Ant. `docs/art-brief/cut/croplings.py` paints their bodies, heads and wings into `dist/assets/croplings/`. `dist/croplings.mjs` draws their legs, hip to knee to foot, and moves them, so any game can use `cropling(c, 'gourdhorn', x, y, size, {t})`. `docs/art-brief/check-croplings.mjs` makes sure their feet don't slide.
+**Painted so far:** the Cottonmoth, Leekhopper, Rollymelon, Gourdhorn and Eggplant Ant. `docs/art-brief/cut/croplings.py` paints their bodies, heads and wings into `dist/assets/croplings/`. `dist/croplings.mjs` draws their legs, hip to knee to foot, and moves them, so any game can use `cropling(c, 'gourdhorn', x, y, size, {t})`, and `patrol('gourdhorn', size, span, t)` to have one wander to and fro in a pen. `docs/art-brief/check-croplings.mjs` makes sure their feet don't slide.
 
 **Keep it our own.** The 2020 game *Bugsnax* is about creatures that are half bug, half snack, and its characters eat them. Now that croplings are eaten too, the two ideas sit closer together, so these differences matter:
 
@@ -135,13 +135,20 @@ Four villagers keep their pictures and get a new job title:
 - **Sentences to type:** nobody rides a tiger, owls don't hunt, and the cat knits. `docs/letter-run/check-letters.mjs` now stops lines like those.
 - **Royal Codebreaker:** the code word HORSE is now TORCH, and "FEED THE OWL" is now "MEET THE OWL".
 
+**Done:** Royal Architect. The math is exactly the same: every day gives the same numbers as before.
+
+- **The pens** hold wandering croplings: Farmer Bramble's Cottonmoths, Hopperherd Nell's Leekhoppers, Old Tom's Rollymelons and Little Pip's Eggplant Ants. They walk to and fro inside the fence.
+- **The paddock** holds one big Gourdhorn, which Stablemaster Quill looks after.
+- **The cucumber stall** is Pondkeeper Finn's. Its tray holds ripe pond cucumbers on ice, where a fish used to lie.
+- **The first chapter's opening line** tells new players what croplings are: "the crops that walk about until they're ripe".
+- `docs/art-brief/batch-2/check-art.mjs` stops the old farm words coming back.
+
 "Lamb" is still a fine word for what Dot *is*, the way Leo is a lion. The wind-up toy lambs in Toymaker's Row are toys, so they stay.
 
 **Still to do:**
 
 | Game | What changes | Size |
 |---|---|---|
-| **Royal Architect** | The pens hold croplings, the pony paddock holds a Gourdhorn, and the fish stall sells pond cucumbers. The math doesn't change. | Medium |
 | **Keys of the Kingdom, Chapter 1** | 19 of its 28 films need making again (see below). The story, words and drawn scenes are done. | Large |
 
 **No change needed:** Number Slasher, Crown Count, Tally's Treasury, Drawbridge Logic, The Royal Parade and Equation Forge have no farm animals or fish.
@@ -164,7 +171,7 @@ These pictures in [Batch 2](../art-brief/batch-2/ART-BRIEF-BATCH-2.md) show the 
 
 The Great Goose Chase's entries (#455–531) are rewritten and ready to paint.
 
-Painted pictures that will need a new version: the sheep, goat, pig, goose, pony and fish tray (#157–161 and #163).
+Royal Architect's farm animals and fish tray (#157–161 and #163) are now croplings and pond cucumbers.
 
 No longer used, and kept only as the source for Dot's pieces or as spares: `keys/lamb-stand.png`, `keys/lamb-scared.png`, `orders/lamb-cheer.png` and `climb/props/cage.png`.
 

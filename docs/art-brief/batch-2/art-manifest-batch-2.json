@@ -144,13 +144,13 @@
   },
   {
    "number": 150,
-   "id": "architect-tile-fish",
+   "id": "architect-tile-cucumber",
    "priority": "P1",
    "game": "Royal Architect",
    "group": "Floor tiles",
-   "name": "Fish stall floor tile",
-   "where": "Fishmonger Finn’s stall floors",
-   "file": "assets/architect/day/tile-fish.jpg",
+   "name": "Cucumber stall floor tile",
+   "where": "Pondkeeper Finn’s stall floors",
+   "file": "assets/architect/day/tile-cucumber.jpg",
    "size": "256x256",
    "background": "opaque",
    "facing": "n/a",
@@ -249,78 +249,78 @@
   },
   {
    "number": 157,
-   "id": "architect-sheep",
+   "id": "architect-cottonmoth",
    "priority": "P1",
    "game": "Royal Architect",
-   "group": "Animals",
-   "name": "Sheep",
-   "where": "In sheep pens",
-   "file": "assets/architect/day/sheep.png",
-   "size": "256x256",
+   "group": "Croplings",
+   "name": "Cottonmoth",
+   "where": "In Farmer Bramble’s Cottonmoth pens",
+   "file": "assets/croplings/cottonmoth.webp",
+   "size": "1280x256",
    "background": "transparent",
    "facing": "right",
-   "description": "A fluffy round white sheep (#fbf8ef) with a dark charcoal face and legs (#2c2833), facing right.",
-   "prompt": "A fluffy round white sheep (#fbf8ef) with a dark charcoal face and legs (#2c2833), facing right. Seen from above at a steep three-quarter angle (mostly top-down, a little of the side showing), like a cosy farm board game. Facing RIGHT. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
+   "description": "Already painted by docs/art-brief/cut/croplings.py, so there is nothing to make. Half moth, half cotton: a round white puff of cotton with a small head, a leafy collar, feathery green feelers and four tan moth wings, facing right. Plain bead eyes and no expression. Its body and each wing are side by side, so the game can beat the wings.",
+   "prompt": "Already painted by docs/art-brief/cut/croplings.py, so there is nothing to make. Half moth, half cotton: a round white puff of cotton with a small head, a leafy collar, feathery green feelers and four tan moth wings, facing right. Plain bead eyes and no expression. Its body and each wing are side by side, so the game can beat the wings."
   },
   {
    "number": 158,
-   "id": "architect-goat",
+   "id": "architect-leekhopper",
    "priority": "P1",
    "game": "Royal Architect",
-   "group": "Animals",
-   "name": "Goat",
-   "where": "In goat pens",
-   "file": "assets/architect/day/goat.png",
+   "group": "Croplings",
+   "name": "Leekhopper",
+   "where": "In Hopperherd Nell’s Leekhopper pens",
+   "file": "assets/croplings/leekhopper.webp",
    "size": "256x256",
    "background": "transparent",
    "facing": "right",
-   "description": "A cream-grey goat (#e9e2d6, with darker #b9ad98 patches), small curved horns and a little beard, facing right.",
-   "prompt": "A cream-grey goat (#e9e2d6, with darker #b9ad98 patches), small curved horns and a little beard, facing right. Seen from above at a steep three-quarter angle (mostly top-down, a little of the side showing), like a cosy farm board game. Facing RIGHT. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
+   "description": "Already painted by docs/art-brief/cut/croplings.py, so there is nothing to make. Half grasshopper, half leek: a long white leek stalk with a green leafy tail, a small head and curled feelers, facing right. Plain bead eyes and no expression. The game draws its six legs, so it can hop.",
+   "prompt": "Already painted by docs/art-brief/cut/croplings.py, so there is nothing to make. Half grasshopper, half leek: a long white leek stalk with a green leafy tail, a small head and curled feelers, facing right. Plain bead eyes and no expression. The game draws its six legs, so it can hop."
   },
   {
    "number": 159,
-   "id": "architect-pig",
+   "id": "architect-rollymelon",
    "priority": "P1",
    "game": "Royal Architect",
-   "group": "Animals",
-   "name": "Pig",
-   "where": "In pig pens",
-   "file": "assets/architect/day/pig.png",
-   "size": "256x256",
+   "group": "Croplings",
+   "name": "Rollymelon",
+   "where": "In Old Tom’s Rollymelon pens",
+   "file": "assets/croplings/rollymelon.webp",
+   "size": "512x256",
    "background": "transparent",
    "facing": "right",
-   "description": "A round pink pig (#f4a9b8, snout #e88aa0) with a curly tail, facing right.",
-   "prompt": "A round pink pig (#f4a9b8, snout #e88aa0) with a curly tail, facing right. Seen from above at a steep three-quarter angle (mostly top-down, a little of the side showing), like a cosy farm board game. Facing RIGHT. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
+   "description": "Already painted by docs/art-brief/cut/croplings.py, so there is nothing to make. Half pill bug, half watermelon: a striped green melon rind for a shell and a small head with feelers, facing right. Plain bead eyes and no expression. The game draws its row of short pink legs.",
+   "prompt": "Already painted by docs/art-brief/cut/croplings.py, so there is nothing to make. Half pill bug, half watermelon: a striped green melon rind for a shell and a small head with feelers, facing right. Plain bead eyes and no expression. The game draws its row of short pink legs."
   },
   {
    "number": 160,
-   "id": "architect-goose",
+   "id": "architect-eggplant-ant",
    "priority": "P1",
    "game": "Royal Architect",
-   "group": "Animals",
-   "name": "Goose",
-   "where": "In goose pens",
-   "file": "assets/architect/day/goose.png",
-   "size": "256x256",
+   "group": "Croplings",
+   "name": "Eggplant Ant",
+   "where": "In Little Pip’s Eggplant Ant pens",
+   "file": "assets/croplings/eggplant-ant.webp",
+   "size": "512x256",
    "background": "transparent",
    "facing": "right",
-   "description": "A plump white goose with an orange beak and feet (#ff9f2e), facing right.",
-   "prompt": "A plump white goose with an orange beak and feet (#ff9f2e), facing right. Seen from above at a steep three-quarter angle (mostly top-down, a little of the side showing), like a cosy farm board game. Facing RIGHT. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
+   "description": "Already painted by docs/art-brief/cut/croplings.py, so there is nothing to make. Half ant, half eggplant: a glossy purple eggplant with its leafy cap for a tail end, a small middle and a round head with feelers, facing right. Plain bead eyes and no expression. The game draws its six legs.",
+   "prompt": "Already painted by docs/art-brief/cut/croplings.py, so there is nothing to make. Half ant, half eggplant: a glossy purple eggplant with its leafy cap for a tail end, a small middle and a round head with feelers, facing right. Plain bead eyes and no expression. The game draws its six legs."
   },
   {
    "number": 161,
-   "id": "architect-pony",
+   "id": "architect-gourdhorn",
    "priority": "P1",
    "game": "Royal Architect",
-   "group": "Animals",
-   "name": "Pony",
-   "where": "In the pony paddock",
-   "file": "assets/architect/day/pony.png",
-   "size": "512x512",
+   "group": "Croplings",
+   "name": "Gourdhorn",
+   "where": "In Stablemaster Quill’s paddocks, one big one at a time",
+   "file": "assets/croplings/gourdhorn.webp",
+   "size": "512x256",
    "background": "transparent",
    "facing": "right",
-   "description": "A friendly chestnut pony (#b5773f) with a dark-brown mane and tail (#5a3418), standing side-on with its head up, facing right.",
-   "prompt": "A friendly chestnut pony (#b5773f) with a dark-brown mane and tail (#5a3418), standing side-on with its head up, facing right. Seen from above at a steep three-quarter angle (mostly top-down, a little of the side showing), like a cosy farm board game. Facing RIGHT. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
+   "description": "Already painted by docs/art-brief/cut/croplings.py, so there is nothing to make. Half rhinoceros beetle, half pumpkin: a big ribbed orange pumpkin with a curling stem on its back, a green head with one tall curved horn, and leafy feelers, facing right. Plain bead eyes and no expression. The game draws its six sturdy green legs.",
+   "prompt": "Already painted by docs/art-brief/cut/croplings.py, so there is nothing to make. Half rhinoceros beetle, half pumpkin: a big ribbed orange pumpkin with a curling stem on its back, a green head with one tall curved horn, and leafy feelers, facing right. Plain bead eyes and no expression. The game draws its six sturdy green legs."
   },
   {
    "number": 162,
@@ -339,18 +339,18 @@
   },
   {
    "number": 163,
-   "id": "architect-ware-fish",
+   "id": "architect-ware-cucumbers",
    "priority": "P1",
    "game": "Royal Architect",
    "group": "Shop wares and centrepieces",
-   "name": "Fish tray",
-   "where": "Middle of a finished fish stall",
-   "file": "assets/architect/day/ware-fish.png",
+   "name": "Cucumber tray",
+   "where": "Middle of a finished cucumber stall",
+   "file": "assets/architect/day/ware-cucumbers.png",
    "size": "256x256",
    "background": "transparent",
    "facing": "n/a",
-   "description": "A wooden tray of fresh blue-silver fish (#7fb2d4) on crushed ice.",
-   "prompt": "A wooden tray of fresh blue-silver fish (#7fb2d4) on crushed ice. Seen from above at a steep three-quarter angle (mostly top-down, a little of the side showing), like a cosy farm board game. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
+   "description": "A wooden tray of fresh green pond cucumbers (#469a42), some with a yellow flower still on the end, on crushed ice. They are ripe croplings, so they have no legs, eyes or faces.",
+   "prompt": "A wooden tray of fresh green pond cucumbers (#469a42), some with a yellow flower still on the end, on crushed ice. They are ripe croplings, so they have no legs, eyes or faces. Seen from above at a steep three-quarter angle (mostly top-down, a little of the side showing), like a cosy farm board game. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
   },
   {
    "number": 164,
@@ -439,8 +439,8 @@
    "size": "2240x1068",
    "background": "opaque",
    "facing": "n/a",
-   "description": "The Royal Architect menu card, split by a diagonal gold line. Left (day): a bright village building plot on a grass grid, with a fenced sheep pen, a tiled bakery floor and a walled flower garden with a fountain; adult Leo the lion knight (as in the reference) holds a rolled-up building plan. Right (night): a moonlit field beyond a castle wall, a wooden ballista on a round tower aiming up at a goblin, a brass half-circle protractor behind it, and Tally the owl on the wall. Leave the top-left corner clear for the grade badge the game draws.",
-   "prompt": "The Royal Architect menu card, split by a diagonal gold line. Left (day): a bright village building plot on a grass grid, with a fenced sheep pen, a tiled bakery floor and a walled flower garden with a fountain; adult Leo the lion knight (as in the reference) holds a rolled-up building plan. Right (night): a moonlit field beyond a castle wall, a wooden ballista on a round tower aiming up at a goblin, a brass half-circle protractor behind it, and Tally the owl on the wall. Leave the top-left corner clear for the grade badge the game draws. Wide game menu illustration. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
+   "description": "The Royal Architect menu card, split by a diagonal gold line. Left (day): a bright village building plot on a grass grid, with a fenced pen of Cottonmoths (#157), a tiled bakery floor and a walled flower garden with a fountain; adult Leo the lion knight (as in the reference) holds a rolled-up building plan. Right (night): a moonlit field beyond a castle wall, a wooden ballista on a round tower aiming up at a goblin, a brass half-circle protractor behind it, and Tally the owl on the wall. Leave the top-left corner clear for the grade badge the game draws.",
+   "prompt": "The Royal Architect menu card, split by a diagonal gold line. Left (day): a bright village building plot on a grass grid, with a fenced pen of Cottonmoths (#157), a tiled bakery floor and a walled flower garden with a fountain; adult Leo the lion knight (as in the reference) holds a rolled-up building plan. Right (night): a moonlit field beyond a castle wall, a wooden ballista on a round tower aiming up at a goblin, a brass half-circle protractor behind it, and Tally the owl on the wall. Leave the top-left corner clear for the grade badge the game draws. Wide game menu illustration. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
   },
   {
    "number": 170,
@@ -589,23 +589,23 @@
    "size": "512x512",
    "background": "transparent",
    "facing": "front",
-   "description": "A friendly head-and-shoulders portrait of Farmer Bramble, a kindly old badger farmer in a straw hat and green dungarees, leaning on a shepherd’s crook (orders sheep pens), smiling at the viewer.",
-   "prompt": "A friendly head-and-shoulders portrait of Farmer Bramble, a kindly old badger farmer in a straw hat and green dungarees, leaning on a shepherd’s crook (orders sheep pens), smiling at the viewer. Seen from the front, head and shoulders. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
+   "description": "A friendly head-and-shoulders portrait of Farmer Bramble, a kindly old badger farmer in a straw hat and green dungarees, holding a long broom (orders Cottonmoth pens), smiling at the viewer.",
+   "prompt": "A friendly head-and-shoulders portrait of Farmer Bramble, a kindly old badger farmer in a straw hat and green dungarees, holding a long broom (orders Cottonmoth pens), smiling at the viewer. Seen from the front, head and shoulders. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
   },
   {
    "number": 180,
-   "id": "architect-villager-goatherd-nell",
+   "id": "architect-villager-hopperherd-nell",
    "priority": "P3",
    "game": "Royal Architect",
    "group": "Villagers",
-   "name": "Goatherd Nell",
-   "where": "The job panel above the plot, when Goatherd Nell gives an order",
+   "name": "Hopperherd Nell",
+   "where": "The job panel above the plot, when Hopperherd Nell gives an order",
    "file": "assets/architect/villagers/goatherd-nell.png",
    "size": "512x512",
    "background": "transparent",
    "facing": "front",
-   "description": "A friendly head-and-shoulders portrait of Goatherd Nell, a cheerful young hare goatherd with a red headscarf and a little brass bell on a cord (orders goat pens), smiling at the viewer.",
-   "prompt": "A friendly head-and-shoulders portrait of Goatherd Nell, a cheerful young hare goatherd with a red headscarf and a little brass bell on a cord (orders goat pens), smiling at the viewer. Seen from the front, head and shoulders. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
+   "description": "A friendly head-and-shoulders portrait of Hopperherd Nell, a cheerful young hare who looks after Leekhoppers, with a red headscarf and a little brass bell on a cord (orders Leekhopper pens), smiling at the viewer.",
+   "prompt": "A friendly head-and-shoulders portrait of Hopperherd Nell, a cheerful young hare who looks after Leekhoppers, with a red headscarf and a little brass bell on a cord (orders Leekhopper pens), smiling at the viewer. Seen from the front, head and shoulders. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
   },
   {
    "number": 181,
@@ -619,8 +619,8 @@
    "size": "512x512",
    "background": "transparent",
    "facing": "front",
-   "description": "A friendly head-and-shoulders portrait of Old Tom, a slow, smiling old tortoise in a flat cap and waistcoat (orders pig pens), smiling at the viewer.",
-   "prompt": "A friendly head-and-shoulders portrait of Old Tom, a slow, smiling old tortoise in a flat cap and waistcoat (orders pig pens), smiling at the viewer. Seen from the front, head and shoulders. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
+   "description": "A friendly head-and-shoulders portrait of Old Tom, a slow, smiling old tortoise in a flat cap and waistcoat (orders Rollymelon pens), smiling at the viewer.",
+   "prompt": "A friendly head-and-shoulders portrait of Old Tom, a slow, smiling old tortoise in a flat cap and waistcoat (orders Rollymelon pens), smiling at the viewer. Seen from the front, head and shoulders. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
   },
   {
    "number": 182,
@@ -634,8 +634,8 @@
    "size": "512x512",
    "background": "transparent",
    "facing": "front",
-   "description": "A friendly head-and-shoulders portrait of Little Pip, a tiny, excited mouse child in a blue smock holding a white goose feather (orders goose pens), smiling at the viewer.",
-   "prompt": "A friendly head-and-shoulders portrait of Little Pip, a tiny, excited mouse child in a blue smock holding a white goose feather (orders goose pens), smiling at the viewer. Seen from the front, head and shoulders. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
+   "description": "A friendly head-and-shoulders portrait of Little Pip, a tiny, excited mouse child in a blue smock (orders Eggplant Ant pens), smiling at the viewer.",
+   "prompt": "A friendly head-and-shoulders portrait of Little Pip, a tiny, excited mouse child in a blue smock (orders Eggplant Ant pens), smiling at the viewer. Seen from the front, head and shoulders. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
   },
   {
    "number": 183,
@@ -654,18 +654,18 @@
   },
   {
    "number": 184,
-   "id": "architect-villager-fishmonger-finn",
+   "id": "architect-villager-pondkeeper-finn",
    "priority": "P3",
    "game": "Royal Architect",
    "group": "Villagers",
-   "name": "Fishmonger Finn",
-   "where": "The job panel above the plot, when Fishmonger Finn gives an order",
+   "name": "Pondkeeper Finn",
+   "where": "The job panel above the plot, when Pondkeeper Finn gives an order",
    "file": "assets/architect/villagers/fishmonger-finn.png",
    "size": "512x512",
    "background": "transparent",
    "facing": "front",
-   "description": "A friendly head-and-shoulders portrait of Fishmonger Finn, a grinning otter in a striped sailor’s jumper and a yellow rain hat, smiling at the viewer.",
-   "prompt": "A friendly head-and-shoulders portrait of Fishmonger Finn, a grinning otter in a striped sailor’s jumper and a yellow rain hat, smiling at the viewer. Seen from the front, head and shoulders. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
+   "description": "A friendly head-and-shoulders portrait of Pondkeeper Finn, a grinning otter in a striped sailor’s jumper and a yellow rain hat, smiling at the viewer.",
+   "prompt": "A friendly head-and-shoulders portrait of Pondkeeper Finn, a grinning otter in a striped sailor’s jumper and a yellow rain hat, smiling at the viewer. Seen from the front, head and shoulders. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
   },
   {
    "number": 185,
@@ -739,8 +739,8 @@
    "size": "512x512",
    "background": "transparent",
    "facing": "front",
-   "description": "A friendly head-and-shoulders portrait of Stablemaster Quill, a tall porcupine stablemaster in a riding coat, holding a horseshoe, smiling at the viewer.",
-   "prompt": "A friendly head-and-shoulders portrait of Stablemaster Quill, a tall porcupine stablemaster in a riding coat, holding a horseshoe, smiling at the viewer. Seen from the front, head and shoulders. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
+   "description": "A friendly head-and-shoulders portrait of Stablemaster Quill, a tall porcupine stablemaster in a riding coat, holding a soft brush, smiling at the viewer.",
+   "prompt": "A friendly head-and-shoulders portrait of Stablemaster Quill, a tall porcupine stablemaster in a riding coat, holding a soft brush, smiling at the viewer. Seen from the front, head and shoulders. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
   },
   {
    "number": 190,

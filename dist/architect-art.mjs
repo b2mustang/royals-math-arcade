@@ -6,6 +6,7 @@ import {loadPainting} from './painted-art.mjs';
 import {drawTally, loadCompanions} from './companions.mjs';
 import {drawHero, loadKnight} from './climb-hero.mjs';
 import {prepareSprites} from './climb-sprites.mjs';
+import {CROPLINGS, loadCroplings, cropling, patrol} from './croplings.mjs';
 import {CHAPTERS, COLS, ROWS, kindOf} from './architect-engine.mjs';
 export {drawEffects};
 
@@ -16,10 +17,9 @@ const art = new Map();
 const dayFiles = [
   'grass.jpg', 'meadow.jpg', 'path.jpg', 'tree.png', 'rock.png',
   'fence.png', 'wall.png', 'wall-post.png',
-  'tile-bakery.jpg', 'tile-fish.jpg', 'tile-cloth.jpg', 'tile-fruit.jpg', 'tile-pottery.jpg',
+  'tile-bakery.jpg', 'tile-cucumber.jpg', 'tile-cloth.jpg', 'tile-fruit.jpg', 'tile-pottery.jpg',
   'tile-sand.jpg', 'tile-flowers.jpg', 'tile-pen.jpg',
-  'sheep.png', 'goat.png', 'pig.png', 'goose.png', 'pony.png',
-  'ware-bread.png', 'ware-fish.png', 'ware-cloth.png', 'ware-apples.png', 'ware-pots.png',
+  'ware-bread.png', 'ware-cucumbers.png', 'ware-cloth.png', 'ware-apples.png', 'ware-pots.png',
   'fountain.png'
 ];
 export async function preload() {
@@ -27,7 +27,7 @@ export async function preload() {
   const field = !art.has('field') && loadPainting('architect/night/field.jpg').then(image => {
     if (image) art.set('field', image);
   });
-  await Promise.all([preloadClimb(), loadKnight(), loadCompanions(), field, ...dayFiles.map(async file => {
+  await Promise.all([preloadClimb(), loadKnight(), loadCompanions(), loadCroplings(), field, ...dayFiles.map(async file => {
     const key = file.split('.')[0];
     if (art.has(key)) return;
     const image = await loadPainting('architect/day/' + file);
@@ -178,16 +178,16 @@ export function drawProp(c, v, p, t) {
 
 // What each order looks like once built: the floor inside, the edge round it and what lives there.
 const SHOPS = {
-  bakery:{tile:['#e8c99a', '#dcb882'], ware:'bread'}, 'fish stall':{tile:['#c9d9e2', '#b6c9d4'], ware:'fish'},
+  bakery:{tile:['#e8c99a', '#dcb882'], ware:'bread'}, 'cucumber stall':{tile:['#c9d9e2', '#b6c9d4'], ware:'cucumbers'},
   'cloth stall':{tile:['#e6c3d6', '#d9aec6'], ware:'cloth'}, 'fruit stall':{tile:['#f0d9a8', '#e4c98f'], ware:'apples'},
   'pottery stall':{tile:['#e3b48f', '#d6a07a'], ware:'pots'}
 };
 export function lookOf(order) {
   switch (order.kind) {
-    case 'pen': case 'penSide': return {floor:'grass', edge:'fence', decor:order.animal};
+    case 'pen': case 'penSide': return {floor:'grass', edge:'fence', decor:order.crop};
     case 'floor': case 'floorSide': return {floor:'tiles', surface:order.shop.split(' ')[0], tile:SHOPS[order.shop].tile, edge:null, decor:SHOPS[order.shop].ware};
     case 'garden': return {floor:'flowers', edge:'wall', decor:'fountain'};
-    case 'paddock': return {floor:'grass', edge:'fence', decor:'pony'};
+    case 'paddock': return {floor:'grass', edge:'fence', decor:'gourdhorn'};
     default: return {floor:'sand', tile:['#e9d29a', '#dfc486'], edge:'wall', decor:'dummy'};
   }
 }
@@ -206,62 +206,31 @@ export function tilesOf(r, cell) {
   for (let j = 0; j < down; j++) for (let i = 0; i < across; i++) out.push({x:r.x + i * cell, y:r.y + j * cell});
   return out;
 }
-function sheep(c, x, y, s, t, k) {
-  const lw = Math.max(1.2, s * .05), bob = Math.sin(t * 3 + k * 2) * s * .02;
-  ell(c, x, y + bob, s * .3, s * .24); paint(c, '#fbf8ef', lw);
-  for (const [dx, dy] of [[-.18, -.12], [.18, -.12], [-.2, .12], [.2, .12], [0, -.2]]) {ell(c, x + dx * s, y + dy * s + bob, s * .1, s * .09); c.fillStyle = '#fbf8ef'; c.fill();}
-  ell(c, x + s * .27, y - s * .02 + bob, s * .12, s * .1); paint(c, '#2c2833', lw * .8);
-  c.fillStyle = '#fff'; ell(c, x + s * .31, y - s * .05 + bob, s * .025, s * .025); c.fill();
-}
-function goat(c, x, y, s, t, k) {
-  const lw = Math.max(1.2, s * .05), bob = Math.sin(t * 3 + k * 2) * s * .02;
-  ell(c, x, y + bob, s * .28, s * .17); paint(c, '#e9e2d6', lw);
-  ell(c, x + s * .27, y - s * .04 + bob, s * .11, s * .09); paint(c, '#e9e2d6', lw * .8);
-  ink(c, lw); c.beginPath(); c.moveTo(x + s * .25, y - s * .12 + bob); c.quadraticCurveTo(x + s * .2, y - s * .24 + bob, x + s * .1, y - s * .22 + bob); c.stroke();
-  c.fillStyle = INK; ell(c, x + s * .3, y - s * .06 + bob, s * .02, s * .02); c.fill();
-  c.fillStyle = '#b9ad98'; ell(c, x - s * .05, y + bob, s * .1, s * .07); c.fill();
-}
-function pig(c, x, y, s, t, k) {
-  const lw = Math.max(1.2, s * .05), bob = Math.sin(t * 3 + k * 2) * s * .02;
-  ell(c, x, y + bob, s * .29, s * .2); paint(c, '#f4a9b8', lw);
-  ell(c, x + s * .29, y + bob, s * .08, s * .07); paint(c, '#e88aa0', lw * .7);
-  c.fillStyle = INK; ell(c, x + s * .2, y - s * .08 + bob, s * .022, s * .022); c.fill();
-  ink(c, lw * .8); c.beginPath(); c.arc(x - s * .32, y + bob, s * .05, 0, Math.PI * 1.5); c.stroke();
-}
-function goose(c, x, y, s, t, k) {
-  const lw = Math.max(1.2, s * .05), bob = Math.sin(t * 4 + k * 2) * s * .02;
-  ell(c, x, y + bob, s * .22, s * .15); paint(c, '#ffffff', lw);
-  ell(c, x + s * .2, y - s * .1 + bob, s * .08, s * .07); paint(c, '#ffffff', lw * .8);
-  c.beginPath(); c.moveTo(x + s * .27, y - s * .12 + bob); c.lineTo(x + s * .38, y - s * .09 + bob); c.lineTo(x + s * .27, y - s * .06 + bob); paint(c, '#ff9f2e', lw * .6);
-}
-function pony(c, x, y, s, t) {
-  // A pony seen from the side, its head up and its tail swishing. `s` is about its length.
-  const lw = Math.max(1.4, s * .035), swish = Math.sin(t * 2.4) * s * .05, nod = Math.sin(t * 1.7) * s * .015;
-  const coat = '#b5773f', dark = '#5a3418';
-  for (const [dx, back] of [[-.27, 1], [.2, 1], [-.2, 0], [.27, 0]]) {
-    rr(c, x + dx * s - s * .04, y + s * .02, s * .08, s * .3, s * .03); paint(c, back ? '#97602f' : coat, lw);
-    rr(c, x + dx * s - s * .05, y + s * .28, s * .1, s * .06, s * .02); paint(c, dark, lw * .7);
+// The croplings in a pen wander to and fro, each on its own stretch of grass: up to three of them, or one big Gourdhorn.
+const PLAIN = {cottonmoth:'#fbf8ef', leekhopper:'#8fd05e', rollymelon:'#3f9a4a', 'eggplant-ant':'#7a47a8', gourdhorn:'#e8912e'};
+function penned(c, name, r, s, b, squares, t) {
+  const one = name === 'gourdhorn', want = one ? 1 : Math.min(3, Math.max(1, Math.floor(squares / 2))), lanes = Math.min(want, Math.round(r.h / s));
+  const pad = s * .14, tall = CROPLINGS[name].float ? .95 : .74, room = r.h - s * .34;
+  const size = one ? Math.min(s * 2.5, r.w * .86, room / tall) : Math.min(s * 1.16, (r.w - pad * 2) / .92, room / tall);
+  // Each one gets a stretch wide enough to wander in, so nobody walks through a neighbor.
+  const n = Math.min(want, lanes * Math.max(1, Math.floor((r.w - pad * 2) / (size * 1.3))));
+  for (let lane = 0; lane < lanes; lane++) {
+    const share = Math.floor((n - 1 - lane) / lanes) + 1, high = size * tall, spare = room - high;
+    const y = r.y + pad + high + spare * (lanes === 1 ? .5 : lane / (lanes - 1)), wide = (r.w - pad * 2) / share;
+    for (let i = 0; i < share; i++) {
+      const span = Math.max(0, wide - size * .92), time = calm.matches ? 0 : t, at = patrol(name, size, span, time + b.x * 2.3 + b.y * 3.1 + (lane + i * lanes) * 7.6);
+      const x = r.x + pad + wide * i + (wide - span) / 2 + at.x;
+      if (cropling(c, name, x, y, size, {t:at.t, face:at.face, quiet:calm.matches || at.still})) continue;
+      ell(c, x, y - size * .24, size * .3, size * .2); paint(c, PLAIN[name], Math.max(1.2, s * .05));
+      c.fillStyle = INK; ell(c, x + size * .2, y - size * .28, size * .03, size * .03); c.fill();
+    }
   }
-  c.beginPath(); c.moveTo(x - s * .38, y - s * .06); c.quadraticCurveTo(x - s * .55 + swish, y + s * .02, x - s * .5 + swish, y + s * .22);
-  c.lineWidth = s * .07; c.strokeStyle = INK; c.lineCap = 'round'; c.stroke(); c.lineWidth = s * .045; c.strokeStyle = dark; c.stroke();
-  ell(c, x, y, s * .4, s * .17); paint(c, coat, lw);
-  c.beginPath(); c.moveTo(x + s * .22, y - s * .08); c.lineTo(x + s * .36, y - s * .36 + nod); c.lineTo(x + s * .48, y - s * .3 + nod); c.lineTo(x + s * .38, y + s * .02); c.closePath(); paint(c, coat, lw);
-  ell(c, x + s * .5, y - s * .3 + nod, s * .14, s * .08, .45); paint(c, coat, lw);
-  c.beginPath(); c.moveTo(x + s * .35, y - s * .44 + nod); c.lineTo(x + s * .39, y - s * .52 + nod); c.lineTo(x + s * .42, y - s * .4 + nod); c.closePath(); paint(c, coat, lw * .7);
-  c.beginPath(); c.moveTo(x + s * .38, y - s * .42 + nod); c.quadraticCurveTo(x + s * .24, y - s * .28, x + s * .2, y - s * .08);
-  c.lineWidth = s * .06; c.strokeStyle = dark; c.stroke();
-  c.fillStyle = INK; ell(c, x + s * .47, y - s * .34 + nod, s * .022, s * .022); c.fill();
-  ell(c, x + s * .6, y - s * .26 + nod, s * .015, s * .015); c.fill();
 }
-const ANIMALS = {sheep, goats:goat, pigs:pig, geese:goose};
-const animalFiles = {sheep:'sheep', goats:'goat', pigs:'pig', geese:'goose'};
 function ware(c, kind, x, y, s) {
   if (sprite(c, kind === 'fountain' || kind === 'dummy' ? kind : 'ware-' + kind, x, y, s)) return;
   const lw = Math.max(1.2, s * .05);
   if (kind === 'bread') {ell(c, x, y, s * .3, s * .17, -.3); paint(c, '#c98a3e', lw); ink(c, lw * .7); for (let i = -1; i <= 1; i++) {c.beginPath(); c.moveTo(x + i * s * .1 - s * .05, y - s * .08); c.lineTo(x + i * s * .1 + s * .05, y + s * .06); c.stroke();}}
-  else if (kind === 'fish') {c.beginPath(); c.ellipse(x - s * .03, y, s * .25, s * .11, 0, 0, Math.PI * 2); paint(c, '#7fb2d4', lw);
-    c.beginPath(); c.moveTo(x + s * .2, y); c.lineTo(x + s * .34, y - s * .1); c.lineTo(x + s * .34, y + s * .1); c.closePath(); paint(c, '#5e94bb', lw * .8);
-    c.fillStyle = INK; ell(c, x - s * .17, y - s * .02, s * .025, s * .025); c.fill();}
+  else if (kind === 'cucumbers') {for (const [dy, col] of [[-.14, '#4d9a3e'], [0, '#66b04a'], [.14, '#3f8a3a']]) {ell(c, x, y + dy * s, s * .28, s * .085, -.25); paint(c, col, lw * .8);}}
   else if (kind === 'cloth') {for (const [dy, col] of [[-.12, '#c23b55'], [0, '#2f56a0'], [.12, '#3d8f3a']]) {rr(c, x - s * .28, y + dy * s - s * .06, s * .56, s * .12, s * .05); paint(c, col, lw * .8);}}
   else if (kind === 'apples') {rr(c, x - s * .3, y - s * .2, s * .6, s * .4, s * .06); paint(c, '#9c6a3c', lw);
     for (const [dx, dy] of [[-.14, -.06], [0, -.08], [.14, -.06], [-.07, .07], [.07, .07]]) {ell(c, x + dx * s, y + dy * s, s * .075, s * .075); paint(c, '#e2483f', lw * .5);}}
@@ -369,35 +338,15 @@ export function drawBuilding(c, v, b, look, t, opts = {}) {
   if (look.floor === 'grass' && art.has('tile-pen')) {
     texture(c, art.get('tile-pen'), r.x, r.y, r.w, r.h, s);
   } else if (look.floor === 'grass') {
-    rr(c, r.x + 1, r.y + 1, r.w - 2, r.h - 2, s * .08); c.fillStyle = look.decor === 'pony' ? '#9ccf62' : '#a6d46a'; c.fill();
+    rr(c, r.x + 1, r.y + 1, r.w - 2, r.h - 2, s * .08); c.fillStyle = look.decor === 'gourdhorn' ? '#9ccf62' : '#a6d46a'; c.fill();
     c.fillStyle = '#d9c26a';
     for (let i = 0; i < tiles.length; i++) if (wave(b.x * 3.1 + b.y * 7.3 + i) > .72) {const p = tiles[i]; ell(c, p.x + s * .5, p.y + s * .55, s * .16, s * .08, .3); c.fill();}
   } else {
     for (let i = 0; i < Math.min(nt, tiles.length); i++) floorTile(c, look, tiles[i].x, tiles[i].y, s, i, opts.popTile === i ? opts.pop : 0);
   }
   if (opts.done) {
-    if (ANIMALS[look.decor]) {
-      const n = Math.min(3, Math.max(1, Math.floor(tiles.length / 2)));
-      const cols = Math.round(r.w / s), rows = Math.round(r.h / s);
-      for (let k = 0; k < n; k++) {
-        // Choose different cells even in narrow pens. Bob gently out of phase.
-        const col = Math.round((cols - 1) * (n === 1 ? .5 : k / (n - 1)));
-        const row = cols === 1 ? Math.round((rows - 1) * k / Math.max(1, n - 1))
-          : (k + b.x + b.y) % 2 ? 0 : rows - 1;
-        const p = tiles[row * cols + col];
-        const bob = Math.sin(t * 2.6 + k * 2.4 + b.x) * s * .024;
-        const x = p.x + s * .5 + Math.sign(cols - 1 - 2 * col) * s * .09;
-        const y = p.y + s * .5 + Math.sign(rows - 1 - 2 * row) * s * .09;
-        if (!sprite(c, animalFiles[look.decor], x, y + bob, s * .78)) {
-          ANIMALS[look.decor](c, p.x + s * .5, p.y + s * .52, s * .9, t, k);
-        }
-      }
-    } else if (look.decor === 'pony') {
-      const size = Math.min(s * 2.2, r.w * .78, r.h * 1.05);
-      const bob = Math.sin(t * 2.1) * size * .012;
-      if (!sprite(c, 'pony', r.x + r.w / 2, r.y + r.h / 2 + bob, Math.min(size, r.h * .94))) {
-        pony(c, r.x + r.w / 2 - size * .06, r.y + r.h / 2 + size * .09, size, t);
-      }
+    if (CROPLINGS[look.decor]) {
+      penned(c, look.decor, r, s, b, tiles.length, t);
     } else ware(c, look.decor, r.x + r.w / 2, r.y + r.h / 2, Math.min(s * 1.3, Math.min(r.w, r.h) * .8));
   }
   if (look.edge) for (let i = 0; i < Math.min(ne, edges.length); i++) (look.edge === 'wall' ? wallPiece : fencePiece)(c, edges[i], s, opts.popEdge === i ? opts.pop : 0);

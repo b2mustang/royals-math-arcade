@@ -32,6 +32,18 @@ function knee([hx, hy], [fx, fy], thigh, shin, way) {
 const air = v => clamp((v - .36) / .46);
 function roamed({rate, reach, leap, drift}, t) {const u = t * rate; return leap ? leap * (Math.floor(u) + air(wrap(u))) : drift ? drift * t : u * reach * 2 / DOWN;}
 export const wandered = (name, size, t) => roamed(CROPLINGS[name], t) * size / CELL;
+// Wandering to and fro inside a pen, over a stretch `span` long: how far along it is and which way it faces. It walks at its own
+// pace, so its feet never slide. A hopper covers the stretch in whole hops and turns on the ground. With no room it stays put.
+export function patrol(name, size, span, t) {
+  const {rate, leap, drift} = CROPLINGS[name], turn = (right, secs) => {const f = (right ? 1 : -1) * (2 * ease(clamp(secs / .2)) - 1); return Math.abs(f) < .4 ? (f < 0 ? -.4 : .4) : f;};
+  if (span < size * .3) {const w = t / 6, side = Math.floor(w) % 2 === 0; return {x:span / 2, face:turn(side, wrap(w) * 6), t, still:!leap && !drift};}
+  if (leap) {
+    const n = Math.max(1, Math.round(span / (leap * size / CELL))), u = t * rate, v = wrap(u), i = Math.floor(u) % (2 * n), at = i + air(v), first = i % n === 0;
+    return {x:(at <= n ? at : 2 * n - at) / n * span, face:turn(i < n, first ? v / rate : 1), t};
+  }
+  const d = wrap(wandered(name, size, t) / (2 * span)) * 2 * span, right = d < span;
+  return {x:right ? d : 2 * span - d, face:turn(right, (right ? d : d - span) / wandered(name, size, 1)), t};
+}
 // Its skeleton after t seconds: how the body sits, and every leg from hip to toe, the far side's first.
 export function skeleton(name, t, quiet = false) {
   const K = CROPLINGS[name], u = quiet ? .2 : t * K.rate, legs = [];
