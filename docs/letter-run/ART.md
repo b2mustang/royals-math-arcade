@@ -1,6 +1,6 @@
 # Leo's Letter Run: art and music that could come later
 
-The game is complete. Leo, the lamb, the farm animals, the neighbors and the painted skies come from pictures the arcade already had. Everything else is drawn in code. Painted pictures would lift it further.
+The game is complete. Leo, Dot, the croplings, the neighbors and the painted skies are painted already. Everything else is drawn in code. Painted pictures would lift it further.
 
 **The art list is in [Batch 2 of the art brief](../art-brief/batch-2/ART-BRIEF-BATCH-2.md), numbers 417–454.** Every picture there has its own size, description and ready-to-use prompt, and two reference sheets show the game as it is drawn now: [every piece](../art-brief/batch-2/reference/current-letter-pieces.jpg) and [the scenes](../art-brief/batch-2/reference/current-letter-scenes.jpg).
 

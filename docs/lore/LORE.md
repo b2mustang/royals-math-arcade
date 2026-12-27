@@ -74,6 +74,8 @@ This gives the arcade three things:
 | **Gourdhorn** | pumpkin + rhino beetle | pumpkin pie, and it pulls carts | ponies | big numbers |
 | **Glowpepper** | chili pepper + firefly | spice, and light for lanterns | | on, off and codes |
 
+**Painted so far:** the Cottonmoth, Leekhopper, Rollymelon, Gourdhorn and Eggplant Ant. `docs/art-brief/cut/croplings.py` paints their bodies, heads and wings into `dist/assets/croplings/`. `dist/croplings.mjs` draws their legs, hip to knee to foot, and moves them, so any game can use `cropling(c, 'gourdhorn', x, y, size, {t})`. `docs/art-brief/check-croplings.mjs` makes sure their feet don't slide.
+
 **Keep it our own.** The 2020 game *Bugsnax* is about creatures that are half bug, half snack, and its characters eat them. Now that croplings are eaten too, the two ideas sit closer together, so these differences matter:
 
 - Croplings are **farm crops**: raw fruit and vegetables only, never creatures made of snacks, cooked dishes or packaged food.
@@ -126,6 +128,13 @@ Four villagers keep their pictures and get a new job title:
 - **The garden:** the scarecrow looked human, so it's now the fair's straw lion. The straw Fennel borrows is its mane.
 - **The library cover** shows Fennel hurrying away with his lantern.
 
+**Done:** Leo's Letter Run and Royal Codebreaker.
+
+- **The fields beside the road** have wandering croplings where a sheep, goat, pig, pony and goose used to stand: a Cottonmoth, a Leekhopper, a Rollymelon, a Gourdhorn and an Eggplant Ant.
+- **Market Street** has Hopperherd Nell and Pondkeeper Finn. Finn & Pip sell pickles, Nell sells leeks, and Stablemaster Quill brags about Gourdhorns.
+- **Sentences to type:** nobody rides a tiger, owls don't hunt, and the cat knits. `docs/letter-run/check-letters.mjs` now stops lines like those.
+- **Royal Codebreaker:** the code word HORSE is now TORCH, and "FEED THE OWL" is now "MEET THE OWL".
+
 "Lamb" is still a fine word for what Dot *is*, the way Leo is a lion. The wind-up toy lambs in Toymaker's Row are toys, so they stay.
 
 **Still to do:**
@@ -134,8 +143,6 @@ Four villagers keep their pictures and get a new job title:
 |---|---|---|
 | **Royal Architect** | The pens hold croplings, the pony paddock holds a Gourdhorn, and the fish stall sells pond cucumbers. The math doesn't change. | Medium |
 | **Keys of the Kingdom, Chapter 1** | 19 of its 28 films need making again (see below). The story, words and drawn scenes are done. | Large |
-| **Leo's Letter Run** | A few sentences and signs: riding a purple tiger, owls that hunt, "before the goats eat it", "my ponies", "Fish $3", "Nell's Goats". | Small |
-| **Royal Codebreaker** | One code word and one secret message: HORSE and "FEED THE OWL". | Small |
 
 **No change needed:** Number Slasher, Crown Count, Tally's Treasury, Drawbridge Logic, The Royal Parade and Equation Forge have no farm animals or fish.
 

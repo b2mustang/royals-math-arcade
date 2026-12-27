@@ -34,7 +34,7 @@ export const SENTENCES = [
     dad has a gala hall`),
   lines(`the tired tiger slept
     pour the hot water
-    we rode a purple tiger
+    a purple tiger told a joke
     write to your sister today
     hop up the stairs together
     a pirate lost his yellow hat
@@ -47,14 +47,14 @@ export const SENTENCES = [
   lines(`the lamb naps on the mailbag.
     six foxes jump over a log.
     bring bread, milk, and jam.
-    a cozy cat can nap in a box.
+    a cozy cat can knit six vests.
     the dragon mixed a cup of cocoa.
     zip up your coat, it is cold.
     my boat has a very big blue sail.
     five wizards baked a dozen buns.
     calm waves carry the boat home.
     a brave knight can also be kind.`),
-  lines(`Owls hunt at night.
+  lines(`Owls can see well in the dark.
     An octopus has three hearts.
     A group of lions is called a pride.
     A baby goat is called a kid.
@@ -89,22 +89,22 @@ export const NEIGHBORS = [
   {id:'baker-rosa', name:'Baker Rosa', thanks:'My new recipe! Come back for a bun.'},
   {id:'captain-rook', name:'Captain Rook', thanks:'Right on time, courier!'},
   {id:'farmer-bramble', name:'Farmer Bramble', thanks:'My seeds! I can start planting.'},
-  {id:'fishmonger-finn', name:'Fishmonger Finn', thanks:'A postcard from the sea!'},
+  {id:'fishmonger-finn', name:'Pondkeeper Finn', thanks:'A postcard from the sea!'},
   {id:'gardener-ivy', name:'Gardener Ivy', thanks:'An invitation! How lovely.'},
-  {id:'goatherd-nell', name:'Goatherd Nell', thanks:'Quick, before the goats eat it!'},
+  {id:'goatherd-nell', name:'Hopperherd Nell', thanks:'Quick, before a Leekhopper lands on it!'},
   {id:'grocer-hal', name:'Grocer Hal', thanks:'You are faster than a hedgehog!'},
   {id:'little-pip', name:'Little Pip', thanks:'It’s for me? It’s really for me!'},
   {id:'old-tom', name:'Old Tom', thanks:'Slow down and have some tea!'},
   {id:'potter-june', name:'Potter June', thanks:'I’ll make you a mug to say thanks.'},
-  {id:'stablemaster-quill', name:'Stablemaster Quill', thanks:'You outran all my ponies!'},
+  {id:'stablemaster-quill', name:'Stablemaster Quill', thanks:'You outran all my Gourdhorns!'},
   {id:'tailor-mabel', name:'Tailor Mabel', thanks:'My ribbon samples. Splendid!'}
 ];
 export const STREETS = ['Mill Lane', 'Well Road', 'Plum Row', 'Duck Street', 'Oak Hill', 'Castle Gate', 'Bell Court', 'Pond Walk', 'Fern Way', 'Lamb Lane', 'Jubilee Road', 'Maple Row'];
 // Shops and signs, with a mark or two each. {n} becomes a number. The last word is the neighbor who answers the door.
 export const SHOPS = [
-  ['Rosa & Sons, Bread $2', 0], ['Pig & Goose Inn, Room #{n}', 4], ['Finn & Pip, Fish $3', 3], ["Hal's Fruit, 5 for $1", 6],
+  ['Rosa & Sons, Bread $2', 0], ['Pig & Goose Inn, Room #{n}', 4], ['Finn & Pip, Pickles $3', 3], ["Hal's Fruit, 5 for $1", 6],
   ["Mabel's Hats, Shop #{n}", 11], ["June's Pots, Box #{n}", 9], ['Needle & Thread, Shop #{n}', 11], ["Tom's Clocks, 1/2 off!", 8],
-  ["Nell's Goats, Barn #{n}", 5], ['Quill & Co., Stable #{n}', 10], ["Ivy's Roses, $4 a dozen", 4], ['Guard Tower #{n}, Knock!', 1]
+  ["Nell's Leeks, Barn #{n}", 5], ['Quill & Co., Stable #{n}', 10], ["Ivy's Roses, $4 a dozen", 4], ['Guard Tower #{n}, Knock!', 1]
 ];
 export const POSTCARDS = [
   ['{who}, {n} {street}. Wish you were here!', null], ['To {who}: See you at 7 o\'clock!', null], ['{who}, {n} {street}. Happy birthday!', null],

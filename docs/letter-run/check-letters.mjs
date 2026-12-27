@@ -18,6 +18,9 @@ const ALLOWED = {
 };
 // Nothing a child shouldn't have to type, even by accident in a list.
 const RUDE = /\b(ass|damn|hell|fag|hag|gash|crap|kill|die|dead|gun|hate|stupid|dumb|idiot|fat|ugly)\b/i;
+// Animals are folk here, so nobody is ridden, hunted, kept or sold (docs/lore/LORE.md).
+const LORE = /\b(rode|ride|riding|hunts?|hunting|pets?|leash|herd|fish \$|fishmonger|goatherd|humans?|man|men|woman|women)\b|\bmy (ponies|goats|sheep|cows|pigs|hens)\b/i;
+for (const s of [...WORDS.flat(), ...SENTENCES.flat(), ...NEIGHBORS.flatMap(n => [n.name, n.thanks]), ...STREETS, ...SHOPS.map(s => s[0]), ...POSTCARDS.map(s => s[0]), ...LETTER]) assert.ok(!LORE.test(s), 'not in this kingdom: '+s);
 let miles = 0, keys = 0; const spread = [];
 
 assert.equal(ROUTES.length, 5); for (const r of ROUTES) {assert.equal(r.miles.length, MILES); assert.ok(ALLOWED[r.id]);}

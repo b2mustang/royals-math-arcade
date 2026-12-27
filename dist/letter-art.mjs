@@ -1,18 +1,20 @@
 // Leo's Letter Run drawings: Leo with his mailbag, the Great Blot and his blotlings, the ink that follows, key caps,
-// envelopes and everything that stands along the five routes. Drawn in code; Leo, Dot, the farm animals, the
+// envelopes and everything that stands along the five routes. Drawn in code; Leo, Dot, the croplings, the
 // neighbors and the skies behind use the arcade's paintings once they load.
 import {TAU, INK, clamp, lerp, surface, seeded, ell, paint, poly, line, vertical, rr, star, tally, drawDot, wrap} from './isles-art.mjs';
 import {text, glow} from './city-art.mjs';
 import {drawHero} from './climb-hero.mjs';
 import {loadPainting, painting} from './painted-art.mjs';
 import {keyFor} from './keys-engine.mjs';
+import {cropling, loadCroplings, wandered} from './croplings.mjs';
 
 export {TAU, INK, clamp, lerp, surface, seeded, ell, paint, poly, line, vertical, rr, star, tally, drawDot, wrap, text, glow, painting, loadPainting};
 export const FINGER = {lp:'#c8a4ff', rp:'#c8a4ff', lr:'#71dbff', rr:'#71dbff', lm:'#81e6af', rm:'#81e6af', li:'#ffb36b', ri:'#ffb36b', th:'#aab6cc'};
 export const fingerColor = char => FINGER[keyFor(char)?.finger] || '#aab6cc';
 export const ROUND = 'ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif';
-const ANIMALS = ['sheep', 'goat', 'pig', 'pony', 'goose'];
-export const loadFarm = () => Promise.all([...ANIMALS, 'tree'].map(n => loadPainting('architect/day/'+n+'.png')));
+// The croplings in the fields along the road, and how big each one is.
+const FIELD = [['cottonmoth', 92], ['leekhopper', 104], ['rollymelon', 88], ['gourdhorn', 108], ['eggplant-ant', 90]];
+export const loadFarm = () => Promise.all([loadCroplings(FIELD.map(([name]) => name)), loadPainting('architect/day/tree.png')]);
 export const loadNeighbors = ids => Promise.all(ids.map(id => loadPainting('architect/villagers/'+id+'.png')));
 
 // Pictures drawn once and kept until the screen changes size. draw(g) works in a w × h space.
@@ -244,7 +246,7 @@ export function tree(g, land, kind) {
     const s = g.createRadialGradient(x - q * .45, y - q * .55, q * .1, x - q * .1, y - q * .1, q * 1.15); s.addColorStop(0, land.leaf[0]+'b0'); s.addColorStop(.45, land.leaf[1]+'20'); s.addColorStop(1, land.leaf[2]+'e0'); g.fillStyle = s; g.fillRect(x - q, y - q, q * 2, q * 2); g.restore();
   });
 }
-// Hills, trees, a fence and the farm animals behind the road; then the road itself, with its top edge at y.
+// Hills, trees, a fence and wandering croplings behind the road; then the road itself, with its top edge at y.
 export function countryside(c, art, {W, H, y, k, t, scroll, quiet}) {
   const land = art.land; hills(c, W, y - 6 * k, scroll * .18, k, 66, 620, land.hill[0]); hills(c, W, y, scroll * .34, k, 36, 430, land.hill[1]);
   const span = W + 260 * k, ready = painting('architect/day/tree.png') ? 'leafy' : 'plain';
@@ -253,7 +255,7 @@ export function countryside(c, art, {W, H, y, k, t, scroll, quiet}) {
     ell(c, x + 58 * s, foot, 34 * s, 5 * s); c.fillStyle = 'rgba(20,50,40,.25)'; c.fill();
     c.save(); c.translate(x + 52 * s, foot); c.rotate(quiet ? 0 : Math.sin(t * .9 + i * 1.7) * .014); c.drawImage(wood.canvas, -52 * s, -110 * s, 104 * s, 112 * s); c.restore();
   }
-  ANIMALS.forEach((name, i) => {const img = painting('architect/day/'+name+'.png'); if (!img) return; const size = [58, 60, 48, 82, 46][i] * k, x = wrap(i * 610 * k + 260 * k - scroll * .72, 3050 * k) - 140 * k; if (x > W + 60 * k) return; const nod = quiet ? 0 : Math.sin(t * 2 + i * 2) * .03; c.save(); c.translate(x, y + 1 * k); c.rotate(nod); c.drawImage(img, -size / 2, -size * .97, size, size * img.naturalHeight / img.naturalWidth); c.restore();});
+  FIELD.forEach(([name, big], i) => {const size = big * k, x = wrap(i * 610 * k + 260 * k + (quiet ? 0 : wandered(name, size, t)) - scroll * .72, 3050 * k) - 140 * k; if (x < W + 60 * k) cropling(c, name, x, y - 4 * k, size, {t, quiet});});
   // The fence keeps pace with the road.
   const gap = 58 * k; for (let i = -1; i < W / gap + 2; i++) {const x = i * gap - wrap(scroll * .86, gap), n = Math.floor(scroll * .86 / gap) + i; if (wrap(n, 14) > 8) continue; if (wrap(n, 14) < 8) for (const dy of [22, 11]) line(c, x, y + (4 - dy) * k, x + gap, y + (4 - dy) * k, 4.4 * k, '#8a5c34'); rr(c, x - 3.4 * k, y - 27 * k, 7 * k, 33 * k, 2 * k); paint(c, '#a8743f', 1.6 * k);}
   c.fillStyle = vertical(c, y - 4 * k, H, land.grass); c.fillRect(0, y - 2 * k, W, H - y + 4);

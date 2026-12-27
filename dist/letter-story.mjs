@@ -20,7 +20,7 @@ const bunting = (c, S, y) => {const n = Math.round(S.W / (46 * S.k)), sag = u =>
 const person = (c, id, x, y, h, a = 0) => {const img = painting('architect/villagers/'+id+'.png'); if (!img) return; const w = h * img.naturalWidth / img.naturalHeight; c.save(); c.translate(x, y); c.rotate(a); c.drawImage(img, -w / 2, -h, w, h); c.restore();};
 
 const INTRO = [
-  {sky:'dawn', next:'That’s a lot of mail!', text:'Tomorrow is the Royal Jubilee! The king has written a letter to every single person in the kingdom, and Leo is the royal courier.',
+  {sky:'dawn', next:'That’s a lot of mail!', text:'Tomorrow is the Royal Jubilee! The king has written a letter to everybody in the whole kingdom, and Leo is the royal courier.',
     draw(c, S, art) {
       const {W, H, k} = S, y = H * .93, wide = S.wide; art.sky(c, S); grass(c, S, .77); bunting(c, S, .09);
       const u = spot(S.u, .2, 1.8); heap(c, W * (wide ? .69 : .73), y + 2 * k, (wide ? 58 : 44) * k, wide ? 9 : 7, u); mailbox(c, W * (wide ? .93 : .93), y, (wide ? 120 : 84) * k, 1); drawParty(c, W * (wide ? .27 : .3), y, (wide ? 172 : 132) * k, {...rest(S), cheer:S.u > 1.6 ? .5 : 0});
