@@ -110,6 +110,8 @@ h2,h3,h1 {margin:0}
 .grade-chip {position:absolute;left:13px;top:12px;display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:4px;background:#101728ee;border:1px solid #ffffff38;font-size:.7rem;letter-spacing:.085em;line-height:1.15;font-weight:850;text-transform:uppercase;color:white}
 .grade-chip i {width:6px;height:6px;background:var(--color);transform:rotate(45deg)}
 .card-info {display:flex;align-items:center;justify-content:space-between;padding:15px 17px 17px;gap:10px}
+.game-area {display:block;margin-bottom:5px;color:var(--color,var(--gold));font-size:.73rem;line-height:1.3;font-weight:800;letter-spacing:.075em;text-transform:uppercase}
+button[data-action="exit"] + .game-area {display:inline-block;margin:0 0 0 12px;padding-left:12px;border-left:1px solid #505b70}
 .card-info h3,.record h3 {font:italic 900 clamp(1.5rem,2vw,1.9rem)/1.1 var(--display);letter-spacing:.003em}
 .card-info p {font-size:.9rem;color:#b2bbcd;margin:4px 0 0}
 .card-play,.record-play {display:grid;place-items:center;width:35px;height:35px;color:var(--gold);background:#2a2e35;border:1px solid #514c3a;border-radius:50%;flex:none}
@@ -223,6 +225,8 @@ dialog li::marker {color:var(--gold);font-weight:bold}
   .game-card:only-child {grid-column:1/-1}
   .game-card:only-child .game-cover {aspect-ratio:1.85}
   .card-info {padding:11px 10px 13px}
+  .game-area {font-size:.66rem;letter-spacing:.04em}
+  button[data-action="exit"] + .game-area {margin-left:7px;padding-left:7px}
   .card-info h3 {font-size:1.42rem}
   .card-info p {font-size:.79rem;line-height:1.35}
   .card-play {display:none}

@@ -4,12 +4,12 @@
 // it open, and its ingots are melted and poured into a mold to forge a piece of Leo's armor.
 import {svg, plural, launchShell} from './quest-shell.mjs';
 import {CHAPTERS, RANGE, check, solve, solved, describe, eqText, sideText, stepSymbol, options} from './forge-engine.mjs';
-import {loadHero, drawHero} from './climb-hero.mjs';
+import {loadHero, drawHero, contact} from './climb-hero.mjs';
 import {loadPainting, painting, frameMeter} from './painted-art.mjs';
 
 const armor = ['helm', 'gauntlets', 'breastplate', 'shield', 'crest'];
 const forgePieces = ['furnace', 'scale-base', 'scale-column', 'scale-head', 'scale-beam', 'pan-back', 'pan-front',
-  'crate', 'ingot', 'ingot-hot', 'charm', 'anvil', 'hammer', 'hook', 'mold', 'crucible', 'rack', 'bellows',
+  'crate', 'ingot', 'ingot-hot', 'charm', 'anvil', 'hammer', 'hook', 'mold', 'crucible', 'bellows',
   ...armor, ...armor.map(k => k + '-hot')];
 const path = name => 'forge/' + name + '.png';
 function stamp(c, name, x, y, w, h) {
@@ -83,9 +83,11 @@ function substituted(p, v) {
 function geometry(width) {
   const tall = width < 600, VW = tall ? 700 : 1000;
   const g = tall
-    ? {VH:640, pivot:{x:350, y:160}, arm:188, chain:150, PW:226, floor:610, leo:{x:98, h:194}, anvil:{x:230}, bellows:{x:600}, rack:{x:18, y:20, w:236, piece:38}, furnace:{x:466, w:198, top:322}}
-    : {VH:560, pivot:{x:625, y:142}, arm:232, chain:170, PW:252, floor:528, leo:{x:120, h:246}, anvil:{x:234}, bellows:{x:930}, rack:{x:34, y:30, w:290, piece:46}, furnace:{x:453, w:212, top:282}};
-  return {tall, VW, s:width / VW, ...g};
+    ? {VH:640, pivot:{x:350, y:160}, arm:188, chain:150, PW:226, floor:610, leo:{x:96, h:208}, bellows:{x:600}, stands:{x:12, y:6, scale:.72}, furnace:{x:466, w:198, top:322}}
+    : {VH:560, pivot:{x:625, y:142}, arm:232, chain:170, PW:252, floor:528, leo:{x:118, h:246}, bellows:{x:930}, stands:{x:20, y:17, scale:1}, furnace:{x:453, w:212, top:282}};
+  // The face of the hammer reaches 132 units ahead of Leo at contact.
+  const anvil = {x:g.leo.x + 132 * g.leo.h / 256 + 4, scale:g.leo.h / 246};
+  return {tall, VW, s:width / VW, anvil, ...g};
 }
 // Where each item sits on its pan: crates on the left of the pan, ingots stacked like bricks beside them,
 // and charms floating above on their threads. y is the bottom of a crate or ingot, or the middle of a charm.
@@ -204,22 +206,15 @@ function drawHook(c, x, y) {
   c.lineWidth = 3.5; c.strokeStyle = '#b9c2d2'; c.stroke();
   c.restore();
 }
-function drawHammer(c, x, y, rot, alpha = 1) {
-  c.save(); c.globalAlpha *= alpha; c.translate(x, y); c.rotate(rot);
-  if (painting(path('hammer'))) {
-    c.save(); c.rotate(.75); c.scale(1, -1);
-    stamp(c, 'hammer', -39, -18, 78, 131);
-    c.restore(); c.restore(); return;
-  }
-  c.save(); c.rotate(.75);
-  const h = c.createLinearGradient(-5, 0, 5, 0); h.addColorStop(0, '#6e4524'); h.addColorStop(1, '#a8743e');
-  c.fillStyle = h; rr(c, -5, -112, 10, 112, 4); c.fill();
-  c.restore();
-  const g = c.createLinearGradient(0, -17, 0, 17); g.addColorStop(0, '#9aa3b4'); g.addColorStop(1, '#3a3f4b');
-  c.fillStyle = g; rr(c, -32, -17, 64, 34, 5); c.fill();
-  c.strokeStyle = '#1b1e25'; c.lineWidth = 2.5; c.stroke();
-  c.fillStyle = '#d7dde7'; c.fillRect(-30, -15, 60, 4);
-  c.restore();
+// Local origin is the center of Leo's fist. The painted handle is just left of center.
+function smithHammer(c) {
+  if (stamp(c, 'hammer', -32, -76, 71, 99)) return;
+  c.strokeStyle = '#30172a'; c.lineWidth = 3;
+  rr(c, -5, -62, 10, 82, 4); c.fillStyle = '#9e5931'; c.fill(); c.stroke();
+  const metal = c.createLinearGradient(0, -74, 0, -46);
+  metal.addColorStop(0, '#fff1ae'); metal.addColorStop(.26, '#c98937'); metal.addColorStop(.32, '#734580'); metal.addColorStop(1, '#342048');
+  rr(c, -30, -74, 64, 28, 6); c.fillStyle = metal; c.fill(); c.stroke();
+  c.fillStyle = '#ffdb76'; c.fillRect(-4, -71, 8, 23);
 }
 // Armor pieces, drawn in a 1 × 1 box around (0, 0).
 function helm(c) {
@@ -331,18 +326,62 @@ function paintBackground(g, G, room) {
     g.fillStyle = '#35282a'; g.fillRect(cx - R - 16, floor - 26, 2 * R + 32, 26);
     g.fillStyle = '#5d494b'; g.fillRect(cx - R - 16, floor - 26, 2 * R + 32, 5);
   }
-  drawAnvil(g, G.anvil.x, floor);
-  // The armor rack.
-  const {x, y, w} = G.rack;
-  if (stamp(g, 'rack', x, y - 8, w, G.rack.piece + 50)) return;
-  g.fillStyle = '#5a3b26'; rr(g, x, y, w, 14, 4); g.fill();
-  g.fillStyle = '#80583a'; g.fillRect(x + 4, y + 2, w - 8, 3);
-  for (let i = 0; i < 5; i++) {
-    const px = rackSpot(G, i).x;
-    g.strokeStyle = '#c9a54a'; g.lineWidth = 3; g.beginPath(); g.moveTo(px, y + 12); g.lineTo(px, y + 22); g.arc(px + 4, y + 22, 4, Math.PI, 0, true); g.stroke();
-  }
+  g.save(); g.translate(G.anvil.x, floor); g.scale(1, G.anvil.scale);
+  drawAnvil(g, 0, 0); g.restore();
+  drawStands(g, G.stands);
 }
-const rackSpot = (G, i) => ({x:G.rack.x + 32 + i * (G.rack.w - 64) / 4, y:G.rack.y + 30 + G.rack.piece * .6});
+
+// Two wall niches. All sockets, including flight destinations, use the same local coordinates.
+const sockets = [[72, 43, 54], [72, 119, 39], [72, 98, 90], [202, 104, 91], [202, 43, 49]];
+function standSpot(G, i) {
+  const [x, y, size] = sockets[i], s = G.stands;
+  return {x:s.x + x * s.scale, y:s.y + y * s.scale, size:size * s.scale};
+}
+// The gauntlet painting supplies both hands. They separate as they approach the stand.
+function displayPiece(c, i, x, y, size, heat, scale, ghost = false) {
+  const gap = i === 1 ? 49 * scale : 0;
+  c.save(); c.translate(x - gap, y);
+  drawPiece(c, i, 0, 0, size, heat, ghost ? .85 : 1, ghost);
+  if (gap) {
+    c.translate(2 * gap, 0); c.scale(-1, 1);
+    drawPiece(c, i, 0, 0, size, heat, ghost ? .85 : 1, ghost);
+  }
+  c.restore();
+}
+function drawStands(c, {x, y, scale}) {
+  c.save(); c.translate(x, y); c.scale(scale, scale);
+  c.lineCap = c.lineJoin = 'round';
+  const brass = c.createLinearGradient(0, 0, 0, 179);
+  brass.addColorStop(0, '#ffdf8c'); brass.addColorStop(.36, '#995335'); brass.addColorStop(.85, '#be7142'); brass.addColorStop(1, '#ffe487');
+  for (const [cx, radius] of [[72, 69], [202, 56]]) {
+    c.save(); c.translate(cx, 0);
+    const velvet = c.createRadialGradient(0, 85, 4, 0, 85, 100);
+    velvet.addColorStop(0, '#713457'); velvet.addColorStop(1, '#190f27');
+    archPath(c, 0, 2, radius, 171); c.fillStyle = velvet; c.fill();
+    c.strokeStyle = '#1d1021'; c.lineWidth = 8; c.stroke();
+    c.strokeStyle = brass; c.lineWidth = 3; c.stroke();
+    archPath(c, 0, 9, radius - 7, 168); c.strokeStyle = '#e497585e'; c.lineWidth = 1.5; c.stroke();
+    const bar = (x, y, w, h, color) => {
+      rr(c, x, y, w, h, Math.min(4, h / 2)); c.fillStyle = color; c.fill();
+      c.lineWidth = 2; c.strokeStyle = '#281524'; c.stroke();
+    };
+    bar(-7, 38, 14, 126, '#935136');
+    c.fillStyle = '#e5a75e'; c.fillRect(-5, 42, 3, 113);
+    bar(-16, 34, 32, 11, brass);
+    bar(-11, 149, 22, 9, brass);
+    const arm = radius - 20;
+    c.beginPath(); c.moveTo(-arm, 89); c.quadraticCurveTo(0, 53, arm, 89);
+    for (const [w, color] of [[16,'#26101f'], [12,'#985132'], [5,brass]]) {
+      c.lineWidth = w; c.strokeStyle = color; c.stroke();
+    }
+    for (const side of [-1, 1]) bar(arm * side - 5, 81, 10, 20, brass);
+    bar(-31, 157, 62, 10, '#a5633c');
+    bar(-radius, 164, 2 * radius, 13, '#6d362a');
+    bar(-radius - 2, 163, 2 * radius + 4, 6, brass);
+    c.restore();
+  }
+  c.restore();
+}
 
 // ---------- One crate: a level ----------
 function mountForge(host, level, api) {
@@ -540,10 +579,9 @@ function mountForge(host, level, api) {
     }
     if (t === 'hammer') {
       const at = {x:G.pivot.x, y:G.pivot.y - 18};
-      props.push({t0:now, dur:fast(.9), draw(c, u) {hammerSwing(c, at, u, .4);}});
-      pose('attack', .85);
+      pose('forge', .36 / contact);
       later(fast(.36), () => {
-        strike(); sparks(at.x, at.y + 10, 18); beam.v += reduced ? 0 : .05;
+        strike(); ring(at.x, at.y, '#ffdb76'); sparks(at.x, at.y + 10, 18); beam.v += reduced ? 0 : .05;
         for (const s of SIDES) {
           const items = pans[s].items, keep = [];
           for (const type of ['crate', 'ingot', 'charm']) {
@@ -591,15 +629,6 @@ function mountForge(host, level, api) {
     });
     return fast(.95 + k * .07 + .25);
   }
-  function hammerSwing(c, at, u, hit) {
-    if (u < hit) {
-      const e = ease(u / hit) ** 1.4;
-      drawHammer(c, at.x + lerp(80, 0, e), at.y - lerp(170, 17, e), lerp(-1.25, 0, e));
-    } else {
-      const w = (u - hit) / (1 - hit);
-      drawHammer(c, at.x + w * 30, at.y - 17 - Math.sin(w * Math.PI * .6) * 70, -w * .5, 1 - ramp(w, .55, 1));
-    }
-  }
   // A tool that can't do what was asked: it clanks, the pan in the way flashes, and Leo shakes his head.
   function refuse(m, c) {
     busy = true; syncDisabled();
@@ -607,7 +636,6 @@ function mountForge(host, level, api) {
     if (m.only) {tipOneSide(m, c); return;}
     const P = toolPoint(s);
     if (m.tool === 'hammer') {
-      props.push({t0:now, dur:fast(.8), draw(cx, u) {hammerSwing(cx, {x:P.x, y:P.y}, u, .4);}});
       later(fast(.32), () => {clank(); sparks(P.x, P.y, 8, '#ff9a5a'); ring(P.x, P.y + 20); beam.v += reduced ? 0 : (s === 'L' ? -.4 : .4); nudge(s, .5);});
     } else if (m.tool === 'bellows') {
       bellows.t0 = now; sound.whoosh(); puff(G.bellows.x - 88, G.floor - 36, 10);
@@ -664,15 +692,13 @@ function mountForge(host, level, api) {
     phase = 'payoff'; syncDisabled();
     const s = state.L.x ? 'L' : 'R', crate = pans[s].items.find(it => it.type === 'crate');
     api.say('The crate stands alone! Leo’s hammer will crack it open…');
-    const top = () => {const p = where(s, crate); return {x:p.x, y:p.y - CRATE.h};};
-    props.push({t0:now, dur:fast(.9), draw(c, u) {hammerSwing(c, top(), u, .42);}});
-    pose('attack', .9);
+    pose('forge', .4 / contact);
     later(fast(.4), () => {
       const p = where(s, crate);
       // The hammer's clank, then the lid's creak and a shower of chimes; the drawn sounds if the recordings aren't ready.
       if (!sound.play('shield-block')) strike();
       if (!sound.play('treasure', {delay:.06})) clank();
-      sparks(p.x, p.y - CRATE.h, 20);
+      ring(p.x, p.y - CRATE.h, '#ffdb76', 46); sparks(p.x, p.y - CRATE.h, 20);
       if (!reduced) for (const dir of [-1, 1]) bits.push({kind:'half', x:p.x + dir * 12, y:p.y - CRATE.h / 2, vx:dir * (120 + Math.random() * 60), vy:-220, rot:0, vr:dir * 5, life:0, max:.9, dir});
       lift(s, [crate]);
       const fresh = [];
@@ -725,12 +751,12 @@ function mountForge(host, level, api) {
     api.say('Into the crucible! Leo is forging '+PIECES[index].name+'.');
     const T = reduced ? {pour:.1, strike:.2, fly:.3, done:.5} : {pour:1.15, strike:2.05, fly:3.0, done:3.6};
     later(T.pour, () => sound.tone(190, .7, 'sawtooth', .025, 140));
-    later(T.strike, () => {pose('attack', .8);});
-    later(T.strike + (reduced ? 0 : .37), () => {const m = mold(); if (!sound.play('shield-block')) strike(); sparks(m.x, m.y - 10, 22); puff(m.x, m.y - 10, 8, '#e9eef5');});
+    later(T.strike, () => {pose('forge', .37 / contact);});
+    later(T.strike + (reduced ? 0 : .37), () => {const m = mold(); if (!sound.play('shield-block')) strike(); sparks(m.x, m.y - 10, 22); puff(m.x, m.y - 10, 4, '#e9eef54d');});
     later(T.fly, () => sound.whoosh());
     later(T.done, () => {
       forged = true;
-      const spot = rackSpot(G, index);
+      const spot = standSpot(G, index);
       stars(spot.x, spot.y, 10);
       // The new piece's chime is this game's finishing sound, and Leo whoops when his outfit changes.
       const chimed = sound.play('armor-upgrade');
@@ -753,7 +779,7 @@ function mountForge(host, level, api) {
       again:moves > best ? 'It can be done in '+plural(best, 'move')+'. Can you match that with no mistakes?' : 'Can you solve it with no mistakes?'
     });
   }
-  const mold = () => ({x:G.anvil.x - 4, y:G.floor - 92});
+  const mold = () => ({x:G.anvil.x - 4, y:G.floor - 92 * G.anvil.scale});
   const crucible = () => ({x:G.anvil.x + 12, y:G.floor - (G.tall ? 200 : 205)});
 
   // ---------- Input ----------
@@ -869,11 +895,12 @@ function mountForge(host, level, api) {
     c.fillStyle = color; c.beginPath(); c.moveTo(x - w / 2, base);
     c.quadraticCurveTo(x - w / 2, base - h * .55, x + lean, base - h); c.quadraticCurveTo(x + w / 2, base - h * .55, x + w / 2, base); c.fill();
   }
-  function drawRack(c) {
-    for (let i = 0; i < 5; i++) {
-      const p = rackSpot(G, i), done = i < index || (i === index && forged);
-      if (done) drawPiece(c, i, p.x, p.y, G.rack.piece);
-      else drawPiece(c, i, p.x, p.y, G.rack.piece, 0, i === index ? .9 : .35, true);
+  function displayArmor(c) {
+    for (const i of [2, 0, 1, 3, 4]) {
+      if (i > index) continue;
+      const p = standSpot(G, i), next = i === index && !forged;
+      if (next && forge) continue;
+      displayPiece(c, i, p.x, p.y, p.size, 0, G.stands.scale, next);
     }
   }
   function drawScale(c) {
@@ -979,7 +1006,7 @@ function mountForge(host, level, api) {
     stamp(c, 'mold', -50, -46, 100, 92);
     c.save(); c.scale(60, 60); PIECES[index].draw(c); c.restore();
     c.fillStyle = '#21161a'; c.fill();
-    if (fillLevel > 0 && flight < .05) {
+    if (fillLevel > 0 && flight === 0) {
       c.save(); c.beginPath(); c.rect(-40, 30 - 60 * fillLevel, 80, 60 * fillLevel + 2); c.clip();
       drawPiece(c, index, 0, 0, 60, heat);
       c.restore();
@@ -1008,21 +1035,24 @@ function mountForge(host, level, api) {
         c.restore();
       }
     }
-    if (t > 2.05 && t < 3.0 && !R && Math.random() < .3) puff(M.x + (Math.random() - .5) * 50, M.y - 20, 1, '#e9eef5');
+    if (t > 2.05 && t < 3.0 && !R && Math.random() < .18) puff(M.x + (Math.random() - .5) * 50, M.y - 20, 1, '#e9eef54d');
     if (flight > 0 && !forged) {
-      const to = rackSpot(G, index), e = ease(flight);
-      const x = lerp(M.x, to.x, e), y = lerp(M.y - 40, to.y, e) - 140 * 4 * e * (1 - e);
-      drawPiece(c, index, x, y, lerp(60, G.rack.piece, e), heat);
+      const to = standSpot(G, index), e = ease(flight);
+      const x = lerp(M.x, to.x, e), y = lerp(M.y - 12, to.y, e) - 100 * 4 * e * (1 - e);
+      c.save(); c.translate(x, y); c.scale(1, lerp(.42, 1, ramp(flight, 0, .32)));
+      displayPiece(c, index, 0, 0, lerp(60, to.size, e), heat, G.stands.scale * e);
+      c.restore();
     }
   }
   function drawLeo(c) {
     const k = (now - leo.t0) / leo.dur, active = leo.move !== 'idle' && k < 1;
-    const options = {face:1, rank, move:active ? leo.move : 'idle', k:active ? k : 0, time:now, quiet:reduced, glint, flash, tint:'#ffd36a'};
+    const options = {face:1, weapon:smithHammer, rank, move:active ? leo.move : 'idle', k:active ? k : 0, time:now, quiet:reduced, glint, flash, tint:'#ffd36a'};
     if (drawHero(c, G.leo.x, G.floor + 4, G.leo.h, options)) return;
     // A simple stand-in until the paintings load.
     c.save(); c.translate(G.leo.x, G.floor);
     c.fillStyle = '#c98a3a'; rr(c, -30, -150, 60, 110, 20); c.fill();
     c.fillStyle = '#e0a85a'; c.beginPath(); c.arc(0, -180, 38, 0, 7); c.fill();
+    c.translate(29, -91); c.rotate(.9); smithHammer(c);
     c.restore();
   }
   function drawBellows(c) {
@@ -1097,7 +1127,7 @@ function mountForge(host, level, api) {
     c.setTransform(dpr * G.s, 0, 0, dpr * G.s, 0, 0);
     if (bg) c.drawImage(bg, 0, 0, G.VW, G.VH);
     drawFire(c);
-    drawRack(c);
+    displayArmor(c);
     drawScale(c);
     drawForge(c);
     drawLeo(c);

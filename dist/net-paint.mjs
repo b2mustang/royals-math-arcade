@@ -136,10 +136,15 @@ export function character({wear, where, fine = 20, face = null}) {
     return n;
   }
   // Paint the whole character. `stops` are things the game draws between the pieces: [{before: a piece, draw}], from back to
-  // front. images: one or two sheets. flash: [red, green, blue, strength], each 0 to 1.
+  // front. Set replace to skip the named piece after drawing its substitute. images: one or two sheets. flash: [red, green, blue, strength], each 0 to 1.
   function paint(c, look, p, M, images, stops = [], flash = [0, 0, 0, 0]) {
     const n = bend(look, M), layers = []; let from = 0;
-    for (const s of stops) {const part = n.parts.find(q => q.name === s.before) || {start:n.index.length}; layers.push({start:from, end:part.start, then:s.draw}); from = part.start;}
+    for (const s of stops) {
+      const part = n.parts.find(q => q.name === s.before);
+      const start = part?.start ?? n.index.length;
+      layers.push({start:from, end:start, then:s.draw});
+      from = s.replace && part ? part.end : start;
+    }
     layers.push({start:from, end:n.index.length});
     if (!plain && c.getTransform && c.canvas) {if (card === undefined) card = start(); if (card && byCard(card, c, p, n, face, layers, images, flash)) return true;}
     return byCells(c, p, n, face, M, layers, images, flash);

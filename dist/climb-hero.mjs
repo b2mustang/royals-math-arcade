@@ -45,7 +45,7 @@ export function rig(options = {}) {
   let {move = 'idle', k = 0, time = 0, phase = 0, run = 0, quiet = false, rank = 0, target = 0, stun = false} = options;
   if (quiet) {
     time = phase = run = 0; k = .5;
-    if (move === 'attack') k = contact;
+    if (move === 'attack' || move === 'forge') k = contact;
     if (move === 'guard' || move === 'hurt') k = shieldContact;
     if (move === 'fall' || move === 'rise') k = 1;
   }
@@ -152,6 +152,13 @@ function extras(c, p, M, options) {
     if (early) shield(c, p, paw.x + 2, paw.y - 4, options);
   }});
   if (guarding && !early) list.push({before:'sleeveN', draw:() => shield(c, p, paw.x + 3, paw.y - 6, options)});
+  // Follow the blended grip and wrist, leaving the near fist in front of the handle.
+  if (options.weapon) list.push({before:'sword', replace:true, draw:() => {
+    const grip = along(M, 0), tip = along(M, 1);
+    c.save(); c.translate(grip.x, grip.y); c.rotate(Math.atan2(tip.x - grip.x, grip.y - tip.y));
+    options.weapon(c, p);
+    c.restore();
+  }});
   return list;
 }
 // Each Leo on a canvas keeps his own last pose and his own swinging cape. A lion of nearly the same height, a moment
@@ -170,7 +177,7 @@ export function drawHero(c, x, y, height, options = {}, given = null) {
   c.save(); c.translate(x, y); c.scale((options.face || 1) * scale, scale); c.lineCap = c.lineJoin = 'round'; c.imageSmoothingQuality = 'high';
   if (!options.airborne) {const high = clamp(-Math.max(p.feet[0].y, p.feet[1].y) / 60 - .2); oval(c, p.hipX * .5 + 2, 0, 62 * (1 - high * .35), 11 * (1 - high * .35), '#120e2759');}
   // The sweep of the blade passes behind him, so it never hides his face.
-  if (!options.still) trail(c, p, options);
+  if (!options.still && !options.weapon) trail(c, p, options);
   const flash = !p.quiet && options.flash > 0 ? Math.min(.85, options.flash * .9) * .8 : 0, tint = options.tint || '#ff5954';
   paint(c, p, M, [sheet, lion], extras(c, p, M, options), [...[1, 3, 5].map(i => parseInt(tint.slice(i, i + 2), 16) / 255), flash]);
   if (!p.quiet && options.glint > 0) {

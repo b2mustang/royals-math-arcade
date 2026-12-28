@@ -42,6 +42,7 @@ export const FEELINGS = Object.fromEntries(Object.entries({
 // ---------- What he feels, when ----------
 // Each move is a line of feelings and the moment he has fully reached each one.
 const STORY = {
+  forge:[[0, 'focus'], [.26, 'focus'], [.41, 'grit'], [.52, 'grit'], [.68, 'huff'], [.84, 'smirk'], [1, 'grin']],
   attack:[[0, 'focus'], [.13, 'grit'], [.33, 'grit'], [.42, 'roar'], [.66, 'roar'], [.78, 'smirk'], [.92, 'smirk'], [1, 'grin']],
   guard:[[0, 'focus'], [.18, 'grit'], [.36, 'grit'], [.43, 'ouch'], [.54, 'ouch'], [.68, 'huff'], [.86, 'smirk'], [1, 'grin']],
   equip:[[0, 'curious'], [.24, 'wonder'], [.42, 'wonder'], [.58, 'friendly'], [.84, 'proud'], [1, 'grin']],

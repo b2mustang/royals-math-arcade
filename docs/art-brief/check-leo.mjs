@@ -84,7 +84,7 @@ const tumbled = new Set(['fall','rise','hurt']);
 function footed(p, move, label) {
   if (!tumbled.has(move)) for (const f of p.feet) assert.ok(f.tilt>-.08, label+': his toes point up '+(-f.tilt*degrees).toFixed(0)+' degrees');
 }
-const every = ['idle','wait','watch','shop','victory','aim','ready','sad','slide','run','attack','guard','equip','recover','hurt','fall','rise','throw','cheer','jump','open','arrive','chest','unlock','collect','reveal','tide','bridge','curse','no','defeat','cast'];
+const every = ['idle','wait','watch','shop','victory','aim','ready','sad','slide','run','attack','forge','guard','equip','recover','hurt','fall','rise','throw','cheer','jump','open','arrive','chest','unlock','collect','reveal','tide','bridge','curse','no','defeat','cast'];
 for (const move of every) for (let i=0;i<=120;i++) {
   const k=i/120, p=rig({move,k,time:k*3,rank:3,...(move==='run'?{run:1,phase:k*Math.PI*2}:{})});
   sound(p,move+' at '+k.toFixed(2));
@@ -188,6 +188,21 @@ function render(opts) {
   assert.equal(depth,0);
   calls++;
   return drawn.filter(x=>/\/shield(\.png)?$/.test(x)).length;
+}
+// Forge replaces exactly the sword layer. The hammer grip follows the wrist in every outfit.
+for (let rank=0;rank<4;rank++) for (const quiet of [false,true]) {
+  const opts={move:'forge',k:contact,rank,quiet}, pose=rig(opts);
+  const center=along(frame(pose),60);
+  assert.ok(Math.abs(center.x-132)<3 && Math.abs(center.y+135)<3, 'hammer missed the mold');
+  render(opts);
+  const normal=drawn.length;
+  let hammers=0;
+  render({...opts, weapon(){
+    hammers++;
+    assert.ok(Math.hypot(translation.x-pose.hand.x,translation.y-pose.hand.y)<.1);
+  }});
+  assert.equal(hammers,1);
+  assert.ok(drawn.length<normal,'the sword was still drawn');
 }
 // Cover every timed encounter plus the player-controlled poses, HUD and overlays.
 const events = {

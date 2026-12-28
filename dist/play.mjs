@@ -47,7 +47,7 @@ export function launchQuest(container,quest,{onExit,onComplete}) {
   }
   function scene() {
     const cover = ['treasure-trail','ratio-rush','function-summit'].includes(quest.id) ? 'assets/covers/'+quest.id+'.webp' : quest.mascot;
-    return '<aside class="play-scene"><img src="'+cover+'" alt=""><div class="play-scene-caption"><small>Grades '+quest.grades+'</small><h1>'+quest.title+'</h1><p>'+objectives[quest.id]+'</p></div></aside>';
+    return '<aside class="play-scene"><img src="'+cover+'" alt=""><div class="play-scene-caption"><small>'+quest.area+' · Grades '+quest.grades+'</small><h1>'+quest.title+'</h1><p>'+objectives[quest.id]+'</p></div></aside>';
   }
   function task() {
     const q=round[step], answered=answers.length>step, correct=answers[step]===q.answer;

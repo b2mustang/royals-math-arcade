@@ -76,6 +76,14 @@ const seat = {hx:-10, hy:70, ln:.04, hd:.24, nx:66, nt:-.5, fx:78, ft:-.55, tl:-
 const aimed = {hy:2, ln:.13, hd:-.04, fx:32, nx:-28, ...arm(-6, 54, 102), fa:52, fe:99};
 const reached = {hx:18, hy:12, ln:.34, hd:-.12, nx:-46, ny:-3, nt:.34, fx:36, ...arm(-14, 66, 112), fa:34, fe:106};
 const MOVES = {
+  // Keep both boots planted. Lift the hammer, drive its flat face into the mold, then catch the rebound.
+  forge:[at(0), at(.20, 'out/io', {hx:-4, ln:-.09, hd:.14, tw:.12, tl:9, ...arm(78, 46, 164), fa:-12, fe:44}),
+    at(.25, 'io', {hx:-4, ln:-.09, hd:.14, tw:.14, tl:12, ...arm(81, 48, 168), fa:-14, fe:48}),
+    at(.46, 'io', {hx:9, hy:7, ln:.18, hd:.08, tw:.58, cp:.25, tl:16, ...arm(79, 31, 104), fa:-30, fe:56}),
+    at(.51, 'out', {hx:9, hy:7, ln:.18, hd:.1, tw:.58, cp:.26, tl:14, ...arm(79, 31, 104), fa:-30, fe:56}),
+    at(.63, 'out', {hx:5, hy:3, ln:.12, hd:.08, tw:.32, tl:8, ...arm(62, 44, 124), fa:-14, fe:48}),
+    at(1, 'io')],
+
   // Sword straight up, a breath, then a lunge that lands on the blow.
   attack:[at(0), at(.17, 'out/io', {hx:-9, hy:8, ln:-.17, hd:.12, nx:-31, fx:29, fy:-9, tw:-.25, tl:10, bd:-.18, ...arm(146, 36, 158), fa:62, fe:40}),
     at(.31, 'io', {hx:-13, hy:10, ln:-.23, hd:.15, nx:-31, fx:35, fy:-13, tw:-.35, tl:16, bd:-.18, ...arm(178, 26, 156), fa:68, fe:38}),
