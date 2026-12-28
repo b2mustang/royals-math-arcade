@@ -5,6 +5,7 @@ const paths = {
   bolt: '<path d="m14 2-10 12h7l-1 8 10-13h-7z" fill="currentColor" stroke="none"/>',
   star: '<path d="m12 2 2.8 6.4 7 .6-5.3 4.6 1.6 6.9-6.1-3.7-6.1 3.7 1.6-6.9L2.2 9l7-.6Z" fill="currentColor" stroke="none"/>',
   crown: '<path d="m3 7 5 4 4-7 4 7 5-4-3 11H6Zm4 14h10"/>',
+  pause: '<path d="M8 5v14M16 5v14" stroke-width="4"/>',
   play: '<path d="M7 3.5 21 12 7 20.5z" fill="currentColor" stroke="none"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4 2c-1.2.7-1.6 1.3-1.6 2.7"/><path d="M12 16.7h.01"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
@@ -71,15 +72,23 @@ const quests = [
 const fullGame = {id:'full-games', name:'Full Game', icon:'crown'};
 const miniGame = {id:'mini-games', name:'Mini Game', icon:'bolt'};
 const gameType = q => q.full ? fullGame : miniGame;
-// Featured quests rotate within the open subject tab.
-const featuredQuests = () => quests.filter(q => q.hero && q.subject === subject.id);
-const groups = ['All games','Elementary','Middle school','High school'];
+const gameTypes = [fullGame, miniGame];
+const grades = ['Elementary','Middle school','High school'];
+// Keep each subject's choices while the player switches tabs or plays a game.
+const filters = new Map(subjects.map(s=>[s.id,{type:'all', grade:'all'}]));
+function matchingGames() {
+  const {type,grade}=filters.get(subject.id);
+  return quests.filter(q=>q.subject===subject.id &&
+    (type==='all'||gameType(q).id===type) && (grade==='all'||q.level===grade));
+}
 const main = document.querySelector('main');
 const modal = document.querySelector('#help');
 const key = 'kh-royals-arcade-progress-v1';
-let filter = 'All games';
 let subject = subjects[0];
-let featured = 0;
+const rotationDelay = 5000;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let rotationPaused;
+let stopCarousel;
 let activeQuest = null;
 let player = null;
 let visit = '';
@@ -120,16 +129,81 @@ function coverArt(q, featured = false) {
 function areaLabel(area) {
   return '<span class="game-area">'+area+'</span>';
 }
-function renderFeature() {
-  const list=featuredQuests();
-  if(featured>=list.length) featured=0;
-  const q=list[featured], type=gameType(q);
-  const [first,...rest]=q.title.split(' ');
+function featureSlide(q,i) {
+  // Break at the space nearest the middle so long titles fit in two lines.
+  const words=q.title.split(' ');
+  const distance=n=>Math.abs(words.slice(0,n).join(' ').length-q.title.length/2);
+  let split=1;
+  for(let i=2;i<words.length;i++) if(distance(i)<distance(split)) split=i;
+  const type=gameType(q);
+  return `<div class="feature-slide"${i?' inert':''}>
+    <div class="feature-image feature-art">${coverArt(q,i===0)}</div>
+    <div class="feature-shade"></div><div class="halftone"></div><div class="speed speed-one"></div><div class="speed speed-two"></div>
+    <div class="feature-copy">
+      <div class="feature-label">${icon(type.icon)}${type.name} · ${q.area}</div>
+      <h1>${words.slice(0,split).join(' ')} <span>${words.slice(split).join(' ')}</span></h1>
+      <p>${q.hero||q.topic}</p>
+      <div class="feature-actions"><a class="button gold" href="#play/${q.id}">${icon('play')}Play quest</a>
+        <span class="feature-grade">${icon('book')}Grades ${q.grades}</span></div>
+    </div>
+  </div>`;
+}
+function renderFeature(games) {
+  stopCarousel?.();
   const feature=main.querySelector('.feature');
-  const pager=list.length>1?'<div class="pager" role="group" aria-label="Featured quests">'+list.map((item,i)=>'<button aria-label="Feature '+item.title+'" aria-pressed="'+(featured===i)+'" data-slide="'+i+'"><span></span></button>').join('')+'</div>':'';
-  feature.innerHTML = '<div class="feature-image feature-art">'+coverArt(q,true)+'</div><div class="feature-shade"></div><div class="halftone"></div><div class="speed speed-one"></div><div class="speed speed-two"></div><div class="feature-copy"><div class="feature-label">'+icon(type.icon)+type.name+' · '+q.area+'</div><h1>'+first+' <span>'+rest.join(' ')+'</span></h1><p>'+q.hero+'</p><div class="feature-actions"><a class="button gold" href="#play/'+q.id+'">'+icon('play')+'Play quest</a><span class="feature-grade">'+icon('book')+'Grades '+q.grades+'</span></div></div>'+pager;
+  feature.hidden=!games.length;
+  if (!games.length) {feature.replaceChildren();return;}
+  const stories=games.filter(q=>q.hero);
+  const list=stories.length?stories:games;
+  const pager=list.length>1?`<div class="pager" role="group" aria-label="Featured quests">
+    <button type="button" data-rotate></button>
+    ${list.map((q,i)=>`<button type="button" aria-label="Feature ${q.title}" aria-pressed="${i===0}" data-slide="${i}"><span></span></button>`).join('')}
+  </div>`:'';
+  feature.innerHTML=pager+list.map(featureSlide).join('');
+  if (list.length>1) stopCarousel=startCarousel(feature);
+}
+function startCarousel(feature) {
+  const slides=feature.querySelectorAll('.feature-slide'), dots=feature.querySelectorAll('[data-slide]');
+  const toggle=feature.querySelector('[data-rotate]');
+  const events=new AbortController(), options={signal:events.signal};
+  let current=0, timer;
+  function schedule() {
+    clearTimeout(timer);
+    if (paused() || document.hidden || modal?.open || feature.querySelector('.feature-actions a:is(:hover,:focus)')) return;
+    timer=setTimeout(()=>{
+      if (!modal?.open) show((current+1)%slides.length);
+    },rotationDelay);
+  }
+  function show(index) {
+    slides[current].inert=true;
+    dots[current].setAttribute('aria-pressed','false');
+    current=index;
+    slides[current].inert=false;
+    dots[current].setAttribute('aria-pressed','true');
+    schedule();
+  }
+  // Respect reduced motion by default, with an explicit play or pause choice for this visit.
+  function paused() {return rotationPaused ?? reducedMotion.matches;}
+  function updateToggle() {
+    toggle.innerHTML=icon(paused()?'play':'pause');
+    toggle.title=paused()?'Resume featured quests':'Pause featured quests';
+    toggle.setAttribute('aria-label',toggle.title);
+    schedule();
+  }
+  toggle.addEventListener('click',()=>{rotationPaused=!paused();updateToggle();},options);
+  dots.forEach((dot,i)=>dot.addEventListener('click',()=>show(i),options));
+  // Never swap the destination under someone about to play.
+  for (const link of feature.querySelectorAll('.feature-actions a')) {
+    for (const event of ['pointerenter','pointerleave','focus','blur']) link.addEventListener(event,schedule,options);
+  }
+  document.addEventListener('visibilitychange',schedule,options);
+  reducedMotion.addEventListener('change',()=>{rotationPaused=undefined;updateToggle();},options);
+  modal?.addEventListener('close',schedule,options);
+  updateToggle();
+  return ()=>{clearTimeout(timer);events.abort();stopCarousel=null;};
 }
 function renderSoonFeature() {
+  stopCarousel?.();
   const s=subject;
   main.querySelector('.feature').innerHTML = '<div class="feature-image" style="background-image:url('+s.mascot+')"></div><div class="feature-shade"></div><div class="halftone"></div><div class="speed speed-one"></div><div class="speed speed-two"></div><div class="feature-copy"><div class="feature-label">'+icon('lock')+' Coming soon</div><h1>'+s.name+' <span>Quests</span></h1><p>'+s.blurb+'</p><div class="feature-actions"><span class="feature-grade">'+icon(s.icon)+s.soon.length+' quests in the works</span></div></div>';
 }
@@ -153,21 +227,41 @@ function gameSection(type, games) {
 function drawCards() {
   const results=main.querySelector('.library-results');
   if(subject.soon) {drawSoonCards(results);return;}
-  const filtered=quests.filter(q=>q.subject===subject.id&&(filter==='All games'||q.level===filter));
-  results.innerHTML=[fullGame,miniGame].map(type=>gameSection(type,filtered.filter(q=>gameType(q)===type))).join('');
+  const filtered=matchingGames();
+  renderFeature(filtered);
+  const selection=filters.get(subject.id);
+  results.innerHTML=filtered.length
+    ? gameTypes.map(type=>gameSection(type,filtered.filter(q=>gameType(q)===type))).join('')
+    : `<div class="filter-empty"><p>No ${selection.type===fullGame.id?'Full Games':'Mini Games'} match these filters in ${subject.name}.</p>
+         <button class="button gold" data-clear-filters>Clear filters</button></div>`;
   main.querySelector('.result-count').textContent=filtered.length+(filtered.length===1?' game':' games');
-  main.querySelectorAll('[data-filter]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.filter===filter)));
+  main.querySelectorAll('[data-filter]').forEach(button=>{
+    const {filter,value}=button.dataset;
+    button.setAttribute('aria-pressed',String(selection[filter]===value));
+  });
+}
+function filterGroup(key,label,options) {
+  return `<div class="filters" role="group" aria-label="${label}">${options.map(([value,text,mark])=>
+    `<button type="button" data-filter="${key}" data-value="${value}">${mark?icon(mark):''}${text}</button>`
+  ).join('')}</div>`;
+}
+function libraryFilters() {
+  if (subject.soon) return '';
+  const levels=new Set(quests.filter(q=>q.subject===subject.id).map(q=>q.level));
+  const types=filterGroup('type','Game type',[
+    ['all','All Games','grid'], ...gameTypes.map(t=>[t.id,t.name+'s',t.icon])
+  ]);
+  const grade=levels.size<2?'':filterGroup('grade','School level',[
+    ['all','All grades'], ...grades.filter(g=>levels.has(g)).map(g=>[g,g])
+  ]);
+  return `<div class="library-filters">${types}${grade}</div>`;
 }
 function subjectTabs() {
   return '<nav class="subjects" aria-label="Subjects">'+subjects.map(s=>'<a href="#library/'+s.id+'" style="--color:'+s.color+'"'+(s===subject?' aria-current="page"':'')+'>'+icon(s.icon)+'<span>'+s.name+'</span></a>').join('')+'</nav>';
 }
 function library() {
-  // Grade filters only help when a subject has games for more than one school level.
-  const levels=new Set(quests.filter(q=>q.subject===subject.id).map(q=>q.level));
-  if(levels.size<2) filter='All games';
-  const filters=subject.soon||levels.size<2?'':'<div class="filters" role="group" aria-label="School level">'+groups.map((g,i)=>'<button data-filter="'+g+'">'+(i===0?icon('grid'):'')+g+'</button>').join('')+'</div>';
-  main.innerHTML=subjectTabs()+'<div class="subject-page" style="--accent:'+subject.color+'"><section class="feature" aria-label="'+(subject.soon?subject.name+' coming soon':'Featured quest')+'"></section><section class="library" aria-labelledby="library-title"><div class="library-heading"><div class="heading-group"><i class="gold-slash"></i><h2 id="library-title">'+subject.name+' games</h2><span class="result-count" aria-live="polite"></span></div>'+filters+'</div><div class="library-results'+(subject.soon?' game-grid':'')+'"></div></section></div>';
-  if(subject.soon) renderSoonFeature(); else renderFeature();
+  main.innerHTML=subjectTabs()+'<div class="subject-page" style="--accent:'+subject.color+'"><section class="feature" aria-label="'+(subject.soon?subject.name+' coming soon':'Featured quest')+'"></section><section class="library" aria-labelledby="library-title"><div class="library-heading"><div class="heading-group"><i class="gold-slash"></i><h2 id="library-title">'+subject.name+' games</h2><span class="result-count" aria-live="polite"></span></div>'+libraryFilters()+'</div><div class="library-results'+(subject.soon?' game-grid':'')+'"></div></section></div>';
+  if(subject.soon) renderSoonFeature();
   drawCards();
 }
 function progressView() {
@@ -205,6 +299,7 @@ async function route() {
   const tab=hash.startsWith('library/')&&subjects.find(s=>'library/'+s.id===hash);
   if(tab) subject=tab;
   else if(page==='library'&&hash!=='library') subject=subjects[0];
+  stopCarousel?.();
   player?.destroy?.();
   // Each game has its own theme; the library and progress pages share the arcade's.
   setGameSound(true);
@@ -263,10 +358,15 @@ document.querySelector('.mast').addEventListener('click',event=>{
   player.requestExit(()=>{location.hash=link.hash;});
 });
 main.addEventListener('click',event=>{
-  const slide=event.target.closest('[data-slide]');
-  if(slide){featured=Number(slide.dataset.slide);renderFeature();main.querySelector('[data-slide="'+featured+'"]').focus({preventScroll:true});}
-  const tab=event.target.closest('[data-filter]');
-  if(tab){filter=tab.dataset.filter;drawCards();}
+  const choice=event.target.closest('[data-filter]');
+  const clear=event.target.closest('[data-clear-filters]');
+  if(choice||clear){
+    const selection=filters.get(subject.id);
+    if(clear) {selection.type='all';selection.grade='all';}
+    else selection[choice.dataset.filter]=choice.dataset.value;
+    drawCards();
+    if(clear) main.querySelector('[data-filter="type"]').focus();
+  }
 });
 const generalHelp = modal.querySelector('ol').innerHTML;
 const crownHelp = [

@@ -53,6 +53,10 @@ main {outline:none}
 .subject-page .feature-grade .icon {color:var(--accent,var(--gold))}
 /* Clip the oversized speed stripes without creating a scrollable banner when the pager takes focus. */
 .feature {position:relative;isolation:isolate;overflow:clip;margin-top:29px;min-height:345px;display:flex;align-items:center;border-radius:15px;border:1px solid #34436b;background:linear-gradient(110deg,#1b2752,#202f5e 36%,#264c82 62%,#2771ae)}
+/* All slides share one grid cell. Let the longest copy size it, even at large text settings. */
+.feature:has(.feature-slide) {display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;min-height:clamp(26rem,32vw,27rem)}
+.feature-slide {grid-area:1/1;position:relative;isolation:isolate;display:flex;align-items:center;min-width:0;transition:opacity .32s ease}
+.feature-slide[inert] {opacity:0;pointer-events:none}
 .feature-image {position:absolute;z-index:-4;inset:0 0 0 35%;background-size:cover;background-position:50% 6%;background-repeat:no-repeat}
 .feature-shade {position:absolute;z-index:-3;inset:0;background:linear-gradient(92deg,#182447 1%,rgba(23,37,74,.99) 29%,rgba(25,42,81,.94) 38%,rgba(26,46,88,.75) 44%,rgba(20,36,70,.23) 55%,transparent 64%),linear-gradient(0deg,rgba(7,13,28,.38),transparent 26%)}
 .halftone {position:absolute;z-index:-2;inset:0 43% 0 0;pointer-events:none;opacity:.26;background-image:radial-gradient(circle at center,#6387ce 1.1px,transparent 1.3px);background-size:6px 6px;mask-image:linear-gradient(28deg,#000 0%,transparent 45%,transparent 64%,#000 98%)}
@@ -63,6 +67,10 @@ main {outline:none}
 .feature-label .icon {width:13px;height:13px}
 .feature h1 {margin:14px 0 10px;text-transform:uppercase;font:italic 900 clamp(4.35rem,6.5vw,6.05rem)/.83 var(--display);letter-spacing:-.02em;text-shadow:2px 3px 0 #111a30}
 .feature h1 span {color:var(--gold);display:block}
+.feature-slide .feature-copy {display:flex;flex-direction:column;align-self:stretch;align-items:flex-start;width:100%}
+.feature-slide h1 {margin-bottom:0;font-size:clamp(3rem,6.25vw,5.35rem);overflow-wrap:anywhere}
+.feature-slide .feature-actions {margin-top:auto}
+.feature-slide .feature-copy p {max-width:27rem}
 .feature p {margin:14px 0 18px;color:#e3e8f4;font-size:1rem;line-height:1.5;max-width:350px}
 .feature-actions {display:flex;align-items:center;gap:18px}
 .button {display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:7px;min-height:43px;padding:10px 21px;font-size:.96rem;font-weight:800}
@@ -71,10 +79,12 @@ main {outline:none}
 .gold .icon {width:16px;height:16px}
 .feature-grade {font-size:.875rem;color:#d9e2f5;display:inline-flex;align-items:center;gap:7px;font-weight:600}
 .feature-grade .icon {width:16px}
-.pager {position:absolute;bottom:14px;right:19px;display:flex;align-items:center;gap:2px;background:rgba(12,21,43,.72);border:1px solid #ffffff35;border-radius:30px;padding:0 7px}
-.pager button {display:grid;align-items:center;height:22px;background:none;border:none;padding:0 2px}
-.pager button span {display:block;height:5px;width:10px;border-radius:8px;background:#c0c9df}
-.pager button[aria-pressed=true] span {width:23px;background:var(--gold)}
+.pager {position:absolute;z-index:1;bottom:14px;right:18px;display:flex;align-items:center;background:#0c152be6;border:1px solid #ffffff45;border-radius:30px;padding:2px 7px 2px 3px}
+.pager button {display:grid;place-items:center;width:24px;height:32px;padding:0;background:none;border-radius:20px}
+.pager [data-rotate] {width:32px;margin-right:4px;color:var(--accent)}
+.pager button:hover {background:#ffffff21}
+.pager button span {display:block;height:6px;width:10px;border-radius:8px;background:#c0c9df;transition:width .2s}
+.pager button[aria-pressed=true] span {width:20px;background:var(--accent)}
 .library {padding-top:34px}
 .library-heading,.heading-group {display:flex;align-items:center}
 .library-heading {justify-content:space-between;gap:18px;margin-bottom:19px;flex-wrap:wrap}
@@ -83,10 +93,13 @@ h1,h2,h3,.card-info h4 {margin:0}
 .library h2,.progress-view h1,.progress-view h2,dialog h2 {font:italic 900 clamp(2.2rem,3.1vw,2.9rem)/1 var(--display);text-transform:uppercase;letter-spacing:-.015em}
 .gold-slash {width:6px;height:27px;display:block;border-radius:1px;transform:skewX(-13deg);background:var(--gold);margin:2px 2px 0 3px}
 .result-count {font-size:.81rem;color:#a9b3c9;white-space:nowrap;margin-left:4px;padding-top:5px}
+.library-filters {display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;max-width:100%}
+.filter-empty {padding:28px 16px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.filter-empty p {margin:0 0 16px}
 .filters {display:flex;align-items:center;gap:3px;border:1px solid #303749;border-radius:9px;padding:4px;background:#151b29}
 .filters button {background:none;color:#bac1d1;font-size:.86rem;font-weight:650;border-radius:5px;padding:8px 13px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .filters .icon {width:14px;height:14px}
-.filters button[aria-pressed=true] {color:#161b23;background:var(--gold)}
+.filters button[aria-pressed=true] {color:#161b23;background:var(--accent,var(--gold))}
 .filters button:hover:not([aria-pressed=true]) {background:#262e40;color:white}
 .game-section + .game-section {margin-top:32px}
 .section-heading,.section-heading h3 {display:flex;align-items:center;gap:9px}
@@ -169,9 +182,10 @@ dialog li::marker {color:var(--gold);font-weight:bold}
   .frame {width:calc(100% - 48px)}
   .mast-inner {gap:35px}
   .feature-copy {max-width:54%}
+  .feature-slide h1 {font-size:6.9vw}
   .game-grid {gap:15px}
   .filters button {padding-inline:10px}
-  .result-count {display:none}
+  .library-heading {gap:14px}
   .card-info {padding:13px}
 }
 @media(max-width:740px) {
@@ -185,6 +199,7 @@ dialog li::marker {color:var(--gold);font-weight:bold}
   .brand strong {font-size:1.45rem}
   .brand small {font-size:.57rem}
   .feature {margin-top:20px;min-height:320px}
+  .feature-slide h1 {font-size:7.25vw}
   .feature-copy {padding:26px 25px;max-width:60%}
   .feature-image {left:28%;background-position:55% 5%}
   .feature-shade {background:linear-gradient(90deg,#172446 2%,rgba(23,37,74,.97) 28%,rgba(23,37,74,.85) 40%,rgba(23,37,74,.35) 58%,transparent 76%)}
@@ -192,7 +207,7 @@ dialog li::marker {color:var(--gold);font-weight:bold}
   .library {padding-top:27px}
   .library-heading {align-items:flex-start;gap:15px}
   .game-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .result-count {display:inline}
+  .library-filters {gap:8px}
   .game-cover {aspect-ratio:1.85}
 }
 @media(max-width:570px) {
@@ -215,22 +230,24 @@ dialog li::marker {color:var(--gold);font-weight:bold}
   .feature-image {inset:0 0 0 14%;background-position:58% 8%}
   .feature-art {inset:0 0 auto;height:clamp(166px,52vw,262px)}
   .feature-art + .feature-shade {background:linear-gradient(transparent 0,transparent clamp(88px,30vw,150px),#172446 clamp(166px,52vw,262px),#152141)}
-  .feature:has(.feature-art) {padding-top:clamp(105px,35vw,192px)}
+  .feature:has(.feature-slide) {min-height:max(34rem,calc(24.5rem + 35vw))}
+  .feature-slide {padding-top:clamp(105px,35vw,192px)}
   .feature-shade {background:linear-gradient(0deg,#152141 4%,rgba(22,35,68,.94) 21%,rgba(22,35,68,.66) 43%,transparent 68%),linear-gradient(90deg,#1c294d 0%,rgba(23,37,74,.78) 22%,rgba(23,37,74,.2) 53%,transparent 75%)}
   .feature-copy {max-width:100%;padding:22px}
-  .feature-copy:has(+ .pager) {padding-bottom:42px}
+  .feature-slide .feature-copy {padding:18px 18px 60px}
+  .feature-slide .feature-copy h1 {font-size:min(12.4vw,4.15rem)}
+  .feature-slide .feature-copy p {max-width:100%}
   .feature h1 {font-size:min(14vw,4.15rem)}
   .feature p {max-width:280px;font-size:.93rem;margin:12px 0 15px}
   .feature-label {font-size:.68rem}
   .feature-grade {font-size:.79rem}
   .feature-actions {gap:12px}
-  .pager {right:10px;bottom:10px;padding:0 4px}
-  .pager button {height:20px}
+  .pager {right:12px;bottom:10px}
   .library-heading {display:block;margin-bottom:14px}
-  .filters {margin-top:14px;width:fit-content;max-width:100%;gap:0;overflow-x:auto;scrollbar-width:none}
-  .filters::-webkit-scrollbar {display:none}
-  .filters button {font-size:.75rem;padding:8px 5px}
-  .filters .icon {width:12px}
+  .library-filters {margin-top:14px}
+  .filters {width:100%;gap:0}
+  .filters button {flex:1 1 auto;font-size:.75rem;padding:10px 3px;gap:4px}
+  .filters .icon {width:12px;height:12px}
   .game-section + .game-section {margin-top:24px}
   .game-grid {gap:12px}
   .game-card:only-child {grid-column:1/-1}
@@ -256,10 +273,14 @@ dialog li::marker {color:var(--gold);font-weight:bold}
   .record h3 {font-size:1.26rem}
   .record-play {width:29px;height:29px;margin:0}
 }
-@media(max-width:370px){.filters button {padding-inline:5px}.game-grid {grid-template-columns:1fr}.game-cover {aspect-ratio:2.3}}
+@media(max-width:400px) {
+  .filters:has([data-filter="grade"]) {display:grid;grid-template-columns:1fr 1fr}
+  .filters .icon {display:none}
+}
+@media(max-width:370px){.game-grid {grid-template-columns:1fr}.game-cover {aspect-ratio:2.3}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.game-card,.subjects a,.game-card .cover-art{transition:none}.game-card:is(:hover,:focus-visible) .cover-art{scale:1}}
 
 :where(a,button,[role="button"]):focus-visible {outline:3px solid #ffdf84;outline-offset:3px}
 @media (prefers-reduced-motion:reduce) {
-  .game-card, .game-card img, .game-card::before, .game-card::after {animation:none!important;transition:none!important}
+  .feature-slide, .pager button span, .game-card, .game-card img, .game-card::before, .game-card::after {animation:none!important;transition:none!important}
 }
