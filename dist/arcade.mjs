@@ -59,15 +59,18 @@ const quests = [
   {id:'clockwork-workshop',area:'Event handling',subject:'coding',title:'The Clockwork Workshop',topic:'Events & timing',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffa94d',hero:'Plates, bells, lamps and gates! Write “when this happens, do that” rules, press Start, and watch Dot walk safely home through your machine.'},
   {id:'equation-forge',area:'Algebra',subject:'math',title:'Equation Forge',topic:'Equations on a balance scale',grades:'2–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#ff9870',hero:'Leo’s forge scale is an equation. Keep it level as you open the crates, find x and forge Leo a full set of armor.'},
   // The Great Goose Chase, the next two, and Leo's Letter Run have no songs of their own yet, so they play the arcade's theme.
-  {id:'goose-chase',area:'Early math',theme:'royals-arcade',subject:'math',title:'The Great Goose Chase',topic:'Place value, equations, comparing & time',grades:'1–4',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffb84a',hero:'It’s the morning before the Harvest Fair, and Marigold, who runs it, is missing! Pop balloons, mill flour, climb the beanstalk and shoot the clock bridges to find four clues. Then it’s after that fox!'},
-  {id:'cloud-isles',area:'Number sense',theme:'royals-arcade',subject:'math',title:'The Cloud Isles',topic:'Negatives, fractions, estimating & order',grades:'4–7',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#8fd8ff',hero:'A great storm blew out the Beacon of Kingdom Heights. Fly the royal airship to four floating isles, win back the colored flames, then face the storm itself.'},
-  {id:'sleeping-city',area:'Pre-algebra',theme:'royals-arcade',subject:'math',title:'The Sleeping City',topic:'Missing numbers, factors, ratios & patterns',grades:'4–7',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#f2c879',hero:'A golden city vanished one night and left four enormous holes behind. Cross the desert, wake its four sleeping machines, and find out where it has been all along.'},
+  {id:'goose-chase',full:true,area:'Early math',theme:'royals-arcade',subject:'math',title:'The Great Goose Chase',topic:'Place value, equations, comparing & time',grades:'1–4',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffb84a',hero:'It’s the morning before the Harvest Fair, and Marigold, who runs it, is missing! Pop balloons, mill flour, climb the beanstalk and shoot the clock bridges to find four clues. Then it’s after that fox!'},
+  {id:'cloud-isles',full:true,area:'Number sense',theme:'royals-arcade',subject:'math',title:'The Cloud Isles',topic:'Negatives, fractions, estimating & order',grades:'4–7',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#8fd8ff',hero:'A great storm blew out the Beacon of Kingdom Heights. Fly the royal airship to four floating isles, win back the colored flames, then face the storm itself.'},
+  {id:'sleeping-city',full:true,area:'Pre-algebra',theme:'royals-arcade',subject:'math',title:'The Sleeping City',topic:'Missing numbers, factors, ratios & patterns',grades:'4–7',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#f2c879',hero:'A golden city vanished one night and left four enormous holes behind. Cross the desert, wake its four sleeping machines, and find out where it has been all along.'},
   {id:'treasure-trail',area:'Fractions',subject:'math',title:'Treasure Trail',topic:'Equivalent fractions, sums & differences',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af'},
   {id:'ratio-rush',area:'Ratios',subject:'math',title:'Ratio Rush',topic:'Unit rates, proportions & map scales',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#7bb7ff'},
-  {id:'keys-of-the-kingdom',area:'Typing',subject:'typing',title:'Keys of the Kingdom',topic:'Type the story of Leo’s rise',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9bd2',hero:'Type to tell Leo’s story, from farm cub to Kingdom Heights knight. Every correct key moves the adventure forward.'},
-  {id:'letter-run',area:'Touch typing',theme:'royals-arcade',subject:'typing',title:'Leo’s Letter Run',topic:'From individual keys to sentences',grades:'1–6',level:'Elementary',mascot:'assets/leo-champion.jpg',color:'#c3a5ff',hero:'The Great Blot has gobbled up the king’s mail! Your typing makes Leo run, leap and slash his way through four delivery routes. Then find out what the Blot really wants.'},
+  {id:'keys-of-the-kingdom',full:true,area:'Typing',subject:'typing',title:'Keys of the Kingdom',topic:'Type the story of Leo’s rise',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9bd2',hero:'Type to tell Leo’s story, from farm cub to Kingdom Heights knight. Every correct key moves the adventure forward.'},
+  {id:'letter-run',full:true,area:'Touch typing',theme:'royals-arcade',subject:'typing',title:'Leo’s Letter Run',topic:'From individual keys to sentences',grades:'1–6',level:'Elementary',mascot:'assets/leo-champion.jpg',color:'#c3a5ff',hero:'The Great Blot has gobbled up the king’s mail! Your typing makes Leo run, leap and slash his way through four delivery routes. Then find out what the Blot really wants.'},
   {id:'function-summit',area:'Algebra',subject:'math',title:'Function Summit',topic:'Functions & quadratics',grades:'9–12',level:'High school',mascot:'assets/leo-champion.jpg',color:'#c8a4ff'}
 ];
+const fullGame = {id:'full-games', name:'Full Game', icon:'crown'};
+const miniGame = {id:'mini-games', name:'Mini Game', icon:'bolt'};
+const gameType = q => q.full ? fullGame : miniGame;
 // Featured quests rotate within the open subject tab.
 const featuredQuests = () => quests.filter(q => q.hero && q.subject === subject.id);
 const groups = ['All games','Elementary','Middle school','High school'];
@@ -120,26 +123,38 @@ function areaLabel(area) {
 function renderFeature() {
   const list=featuredQuests();
   if(featured>=list.length) featured=0;
-  const q=list[featured];
+  const q=list[featured], type=gameType(q);
   const [first,...rest]=q.title.split(' ');
   const feature=main.querySelector('.feature');
   const pager=list.length>1?'<div class="pager" role="group" aria-label="Featured quests">'+list.map((item,i)=>'<button aria-label="Feature '+item.title+'" aria-pressed="'+(featured===i)+'" data-slide="'+i+'"><span></span></button>').join('')+'</div>':'';
-  feature.innerHTML = '<div class="feature-image feature-art">'+coverArt(q,true)+'</div><div class="feature-shade"></div><div class="halftone"></div><div class="speed speed-one"></div><div class="speed speed-two"></div><div class="feature-copy"><div class="feature-label">'+icon('star')+' Featured quest · '+q.area+'</div><h1>'+first+' <span>'+rest.join(' ')+'</span></h1><p>'+q.hero+'</p><div class="feature-actions"><a class="button gold" href="#play/'+q.id+'">'+icon('play')+'Play quest</a><span class="feature-grade">'+icon('book')+'Grades '+q.grades+'</span></div></div>'+pager;
+  feature.innerHTML = '<div class="feature-image feature-art">'+coverArt(q,true)+'</div><div class="feature-shade"></div><div class="halftone"></div><div class="speed speed-one"></div><div class="speed speed-two"></div><div class="feature-copy"><div class="feature-label">'+icon(type.icon)+type.name+' · '+q.area+'</div><h1>'+first+' <span>'+rest.join(' ')+'</span></h1><p>'+q.hero+'</p><div class="feature-actions"><a class="button gold" href="#play/'+q.id+'">'+icon('play')+'Play quest</a><span class="feature-grade">'+icon('book')+'Grades '+q.grades+'</span></div></div>'+pager;
 }
 function renderSoonFeature() {
   const s=subject;
   main.querySelector('.feature').innerHTML = '<div class="feature-image" style="background-image:url('+s.mascot+')"></div><div class="feature-shade"></div><div class="halftone"></div><div class="speed speed-one"></div><div class="speed speed-two"></div><div class="feature-copy"><div class="feature-label">'+icon('lock')+' Coming soon</div><h1>'+s.name+' <span>Quests</span></h1><p>'+s.blurb+'</p><div class="feature-actions"><span class="feature-grade">'+icon(s.icon)+s.soon.length+' quests in the works</span></div></div>';
 }
-function drawSoonCards() {
-  const grid=main.querySelector('.game-grid');
+function drawSoonCards(grid) {
   grid.innerHTML=subject.soon.map(([title,topic])=>'<div class="game-card soon-card" style="--color:'+subject.color+'" role="group" aria-label="'+title+', '+subject.name+', '+topic+', coming soon"><div class="game-cover soon-cover"><span class="grade-chip"><i></i>Coming soon</span><span class="soon-mark">'+icon(subject.icon)+'</span></div><div class="card-info"><div>'+areaLabel(subject.name)+'<h3>'+title+'</h3><p>'+topic+'</p></div><span class="card-lock">'+icon('lock')+'</span></div></div>').join('');
   main.querySelector('.result-count').textContent=subject.soon.length+' coming soon';
 }
+function gameCard(q) {
+  return `<a class="game-card" href="#play/${q.id}" style="--color:${q.color}" aria-label="Play ${q.title}, ${gameType(q).name}, ${q.area}, ${q.topic}, grades ${q.grades}">
+    <div class="game-cover">${coverArt(q)}<span class="grade-chip"><i></i>Grades ${q.grades}</span></div>
+    <div class="card-info"><div>${areaLabel(q.area)}<h4>${q.title}</h4><p>${q.topic}</p></div><span class="card-play">${icon('play')}</span></div>
+  </a>`;
+}
+function gameSection(type, games) {
+  if (!games.length) return '';
+  return `<section class="game-section" aria-labelledby="${type.id}">
+    <div class="section-heading"><h3 id="${type.id}">${icon(type.icon)}${type.name}s</h3><span>${games.length}</span></div>
+    <div class="game-grid">${games.map(gameCard).join('')}</div>
+  </section>`;
+}
 function drawCards() {
-  if(subject.soon) {drawSoonCards();return;}
-  const grid=main.querySelector('.game-grid');
+  const results=main.querySelector('.library-results');
+  if(subject.soon) {drawSoonCards(results);return;}
   const filtered=quests.filter(q=>q.subject===subject.id&&(filter==='All games'||q.level===filter));
-  grid.innerHTML=filtered.map(q=>'<a class="game-card" href="#play/'+q.id+'" style="--color:'+q.color+'" aria-label="Play '+q.title+', '+q.area+', '+q.topic+', grades '+q.grades+'"><div class="game-cover">'+coverArt(q)+'<span class="grade-chip"><i></i>Grades '+q.grades+'</span></div><div class="card-info"><div>'+areaLabel(q.area)+'<h3>'+q.title+'</h3><p>'+q.topic+'</p></div><span class="card-play">'+icon('play')+'</span></div></a>').join('');
+  results.innerHTML=[fullGame,miniGame].map(type=>gameSection(type,filtered.filter(q=>gameType(q)===type))).join('');
   main.querySelector('.result-count').textContent=filtered.length+(filtered.length===1?' game':' games');
   main.querySelectorAll('[data-filter]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.filter===filter)));
 }
@@ -151,7 +166,7 @@ function library() {
   const levels=new Set(quests.filter(q=>q.subject===subject.id).map(q=>q.level));
   if(levels.size<2) filter='All games';
   const filters=subject.soon||levels.size<2?'':'<div class="filters" role="group" aria-label="School level">'+groups.map((g,i)=>'<button data-filter="'+g+'">'+(i===0?icon('grid'):'')+g+'</button>').join('')+'</div>';
-  main.innerHTML=subjectTabs()+'<div class="subject-page" style="--accent:'+subject.color+'"><section class="feature" aria-label="'+(subject.soon?subject.name+' coming soon':'Featured quest')+'"></section><section class="library" aria-labelledby="library-title"><div class="library-heading"><div class="heading-group"><i class="gold-slash"></i><h2 id="library-title">'+subject.name+' games</h2><span class="result-count" aria-live="polite"></span></div>'+filters+'</div><div class="game-grid"></div></section></div>';
+  main.innerHTML=subjectTabs()+'<div class="subject-page" style="--accent:'+subject.color+'"><section class="feature" aria-label="'+(subject.soon?subject.name+' coming soon':'Featured quest')+'"></section><section class="library" aria-labelledby="library-title"><div class="library-heading"><div class="heading-group"><i class="gold-slash"></i><h2 id="library-title">'+subject.name+' games</h2><span class="result-count" aria-live="polite"></span></div>'+filters+'</div><div class="library-results'+(subject.soon?' game-grid':'')+'"></div></section></div>';
   if(subject.soon) renderSoonFeature(); else renderFeature();
   drawCards();
 }
