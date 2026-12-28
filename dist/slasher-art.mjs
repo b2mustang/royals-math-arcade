@@ -327,6 +327,17 @@ export function drawField(c, s, {scale, layers, trail, now, shake, quiet}) {
   drawSplats(c, s);
   drawItems(c, s);
   drawHalves(c, s);
+  // Only the first half owns the flash. Keep it on the cut, even as the pieces fall.
+  if (!quiet) for (const half of s.halves) {
+    if (half.side < 0 || half.life >= .16) continue;
+    const f = half.life / .16, radius = half.r * 1.34;
+    c.save(); c.translate(half.hitX, half.hitY); c.rotate(half.angle);
+    c.globalAlpha = 1 - f*f;
+    c.beginPath(); c.moveTo(-radius + f * radius, 0);
+    c.lineTo(0, -4 * (1 - f)); c.lineTo(radius * (1 + .28*f), 0);
+    c.lineTo(0, 4 * (1 - f)); c.closePath();
+    c.fillStyle = '#fff8d0'; c.fill(); c.restore();
+  }
   c.setTransform(1, 0, 0, 1, 0, 0);
   if (layers) c.drawImage(layers.front, (pan - overscan) * scale, canvas.height - layers.front.height);
   c.setTransform(scale, 0, 0, scale, shake.x * scale, shake.y * scale);

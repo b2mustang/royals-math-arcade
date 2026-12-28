@@ -700,14 +700,14 @@
       "priority": "P2",
       "game": "Castle Climb",
       "group": "Props",
-      "name": "The lamb's cage",
-      "where": "Every castle (beside the boss)",
+      "name": "Retired tower-room prop",
+      "where": "Retired. Keep the live tower room.",
       "file": "assets/climb/props/cage.png",
       "size": "384x512",
       "background": "transparent",
       "facing": "front",
-      "description": "An empty golden cage: a gold top rim and bottom rim joined by five upright gold bars, the space between the bars fully transparent. The game draws the lamb inside it.",
-      "prompt": "An empty golden cage: a gold top rim and bottom rim joined by five upright gold bars, the space between the bars fully transparent. The game draws the lamb inside it. Three-quarter view from slightly above, to sit on isometric stone platforms. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
+      "description": "Retired. Preserve this number for older builds. Dot waits in a locked tower room. Draw her with the live companion rig.",
+      "prompt": "Retired. Do not generate. This slot is retained for historical compatibility."
     },
     {
       "number": 48,
@@ -1885,14 +1885,14 @@
       "priority": "P5",
       "game": "Keys of the Kingdom",
       "group": "Chapter 1 characters and props",
-      "name": "Leo cub carrying the lamb",
+      "name": "Leo cub carrying Dot",
       "where": "Chapter 1",
       "file": "assets/keys/leo-cub-carry.png",
       "size": "420x606",
       "background": "transparent",
       "facing": "right",
-      "description": "Leo cub walking to the right carrying the little white lamb (same as lamb-stand.png) safely in both arms. Exact filename required: the game already looks for it.",
-      "prompt": "Leo cub walking to the right carrying the little white lamb (same as lamb-stand.png) safely in both arms. Facing RIGHT. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Match the attached Keys of the Kingdom pictures (Leo cub, the lamb, Barnabas, the parents and the farm at dawn) in style, colours and line weight. Original design that does not copy any existing film or game. No text."
+      "description": "Young Leo walking right, holding Dot safely in both arms. Dot is an upright sheep pupil with a blue tunic and satchel. Use the live cub and companion rigs. The historical filename remains reserved.",
+      "prompt": "Young Leo walking right, holding Dot safely in both arms. Dot is an upright sheep pupil with a blue tunic and satchel. Use the live cub and companion rigs. Facing RIGHT. Single character or object, centred, transparent background (PNG with alpha), no ground, no cast shadow, no frame, base or feet near the bottom edge with a little padding. Match the attached Keys of the Kingdom pictures (Leo cub, the lamb, Barnabas, the parents and the farm at dawn) in style, colours and line weight. Original design that does not copy any existing film or game. No text."
     },
     {
       "number": 127,
@@ -1981,8 +1981,8 @@
       "size": "2240x1068",
       "background": "opaque",
       "facing": "n/a",
-      "description": "The Castle Climb menu card: adult Leo the lion knight (as in the reference) on a glowing ring at the bottom left of isometric stone platforms joined by stairs, with a goblin, a potion, a treasure chest and the crowned Ogre King beside a golden cage at the top right. Leave the top and right corners clear for number badges the game draws.",
-      "prompt": "The Castle Climb menu card: adult Leo the lion knight (as in the reference) on a glowing ring at the bottom left of isometric stone platforms joined by stairs, with a goblin, a potion, a treasure chest and the crowned Ogre King beside a golden cage at the top right. Leave the top and right corners clear for number badges the game draws. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
+      "description": "The Castle Climb menu card: adult Leo the lion knight (as in the reference) on a glowing ring at the bottom left of isometric stone platforms joined by stairs, with a goblin, a potion, a treasure chest and the crowned Ogre King beside a locked tower door at the top right. Leave the top and right corners clear for number badges the game draws.",
+      "prompt": "The Castle Climb menu card: adult Leo the lion knight (as in the reference) on a glowing ring at the bottom left of isometric stone platforms joined by stairs, with a goblin, a potion, a treasure chest and the crowned Ogre King beside a locked tower door at the top right. Leave the top and right corners clear for number badges the game draws. Bold, bright cartoon fantasy game art in the style of the attached Leo knight picture: clean thick dark navy-purple outlines (#1c1630), 2–3 tone cel shading, soft highlights, saturated colours, light from the upper left. Kid-friendly (ages 6–10): mischievous, never gory or truly scary. Original design that does not copy or imitate any existing game, film or brand. No text, letters or numbers anywhere in the image."
     },
     {
       "number": 133,

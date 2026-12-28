@@ -36,7 +36,7 @@ export const SPRITES = {
 // them all with the same joints, each in a tunic of another color.
 export const PUPILS = {dot:'', clover:'green', sunny:'gold', plum:'plum'};
 for (const [who, dress] of Object.entries(PUPILS)) for (const mood of ['stand', 'scared', 'cheer']) {
-  const h = who === 'dot' ? 88 : 98; SPRITES[who + '-' + mood] = {h, face:1, frame:h, live:true, draw:(c, t, m) => drawDot(c, mood, 0, 0, h, {t, run:m ? 1 : 0, face:1, dress, who})};
+  const h = who === 'dot' ? 88 : 98; SPRITES[who + '-' + mood] = {h, face:1, frame:h, live:true, draw:(c, t, m, quiet) => drawDot(c, mood, 0, 0, h, {t, quiet, run:m ? 1 : 0, face:1, dress, who})};
 }
 for (const [name, s] of Object.entries(SPRITES)) s.file = name + '.png';
 
@@ -195,16 +195,16 @@ export function drawBackground(ctx, name, store, labels) {
 
 // Young Leo, Dot and the other pupils move at their joints. Everyone else is a still picture.
 export const hasJoints = name => name.startsWith('leo-cub-') || Boolean(SPRITES[name]?.live);
-function jointed(ctx, name, t, moving) {
-  if (name.startsWith('leo-cub-')) return drawCub(ctx, name.slice(8), SPRITES['leo-cub-idle'].h, {t, moving});
+function jointed(ctx, name, t, moving, reach, quiet) {
+  if (name.startsWith('leo-cub-')) return drawCub(ctx, name.slice(8), SPRITES['leo-cub-idle'].h, {t, moving, reach, quiet});
   return false;
 }
 
 // Draws one character or prop with its feet at the origin, facing right.
-export function drawSprite(ctx, name, store, {t = 0, moving = false, labels = false} = {}) {
+export function drawSprite(ctx, name, store, {t = 0, moving = false, labels = false, reach = 0, quiet} = {}) {
   const shown = shownSprite(name, store), img = store.get(shown);
-  if (img && !labels && jointed(ctx, name, t, moving)) return;
-  if (!img && SPRITES[name].painted?.(ctx, store, t, moving)) return;
+  if (img && !labels && jointed(ctx, name, t, moving, reach, quiet)) return;
+  if (SPRITES[name].painted?.(ctx, store, quiet ? 0 : t, moving && !quiet)) return;
   if (img) {
     const spec = SPRITES[shown];
     const h = spec.h, w = h * img.width / img.height;
@@ -219,7 +219,7 @@ export function drawSprite(ctx, name, store, {t = 0, moving = false, labels = fa
   ctx.save();
   ctx.scale(s, s);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  spec.draw(ctx, t, moving);
+  spec.draw(ctx, t, moving, quiet);
   ctx.restore();
   if (labels) tag(ctx, spec.file, 0, 22, 'center');
 }
@@ -502,7 +502,14 @@ function inFur(img, fur) {
 }
 function paintedKnights(ctx, store, t, moving) {
   const img = store.get('barnabas-stand'); if (!img) return false;
-  for (const [x, h, fur, flag] of [[-190, 158, 'cream', 0], [-124, 164, 'dark', 1], [-52, 160, 'gold', 0], [20, 168, 'grey', 1], [128, 212, '', 0]]) {
+  // Keep Sir Barnabas in front of the smaller recruits, directly under his speech anchor.
+  const recruits = store.get('knights-marching');
+  if (recruits) {
+    const rise = moving ? Math.abs(Math.sin(t * 5.4 - .55)) * 4 : 0;
+    ctx.drawImage(recruits, -248, -168 - rise, 325, 166);
+  }
+  const formation = recruits ? [[128, 212, '', 0]] : [[-190, 158, 'cream', 0], [-124, 164, 'dark', 1], [-52, 160, 'gold', 0], [20, 168, 'grey', 1], [128, 212, '', 0]];
+  for (const [x, h, fur, flag] of formation) {
     const beat = t * 5.4 + x * .05, w = h * img.width / img.height; ctx.save(); ctx.translate(x, moving ? -Math.abs(Math.sin(beat)) * h * .035 : 0); ctx.rotate(moving ? Math.sin(beat) * .035 : 0); if (!moving) ctx.scale(1, 1 + .008 * Math.sin(t * 2.2 + x));
     if (flag) {ctx.save(); ctx.translate(w * .34, -h * .5); ctx.rotate(.06); ctx.scale(1.9, -1.9); bannerItem(ctx, t + x); ctx.restore();}
     ctx.scale(-1, 1); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(inFur(img, fur), -w / 2, -h, w, h); ctx.restore();

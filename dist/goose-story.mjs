@@ -1,6 +1,7 @@
 // The story of the Great Goose Chase, told in moving pictures: an empty cottage and a trail of paw prints, and what Fennel
 // was really up to. The map shows the beginning, and the last dash of the chase leads into the ending.
 import {TAU, INK, clamp, lerp, ell, paint, line, vertical, rr, poly, text, glow, makeFarm, drawFarm, driftLeaves, drawParty, feather, drawDot, tally, fennel, marigold, gosling, pawprint, egg, nest, clue, CLUES, acorns, barn, cottage, stall, bunting, basket, autumnTree, folk, loadFolk} from './goose-art.mjs';
+import {painting} from './painted-art.mjs';
 import {leo} from './letter-art.mjs';
 import {ease, out} from './isles-kit.mjs';
 import {playStory} from './story-player.mjs';
@@ -32,7 +33,9 @@ function bed(c, S, x, y, w, eggs) {
 const INTRO = [
   {sky:'dawn', next:'Who took her?', text:'It’s the morning before the Harvest Fair, and Marigold, who runs it, is gone! Her front door is wide open, and there’s nothing on the path but one golden feather.',
     draw(c, S, art) {
-      const {W, H, k} = S, y = H * .8; land(c, S, art, .56); autumnTree(c, art, W * .93, H * .66, 1.5 * k, 1, 'red'); cottage(c, W * (S.wide ? .66 : .67), y - 6 * k, size(S, 250, 172), {...rest(S), open:1}); for (let i = 0; i < 4; i++) {const u = i / 4, q = size(S, 34, 24) * (.7 + u * .4); ell(c, W * (S.wide ? .66 : .67) - u * W * .1, y + 6 * k + u * (H * .95 - y), q, q * .28); paint(c, '#d9c3a0', 1.6 * k, '#8a6a4a');} const f = spot(S.u, .5, 1.6), x = W * (S.wide ? .5 : .46); glow(c, x, y + 8 * k, 52 * k, '#ffe27a', .9); c.save(); c.translate(x + (S.quiet ? 0 : Math.sin(S.u * 3) * 26 * k * (1 - f)), lerp(H * .2, y + 20 * k, f)); c.rotate(.5 + (S.quiet ? 0 : Math.sin(S.u * 3) * .5 * (1 - f))); feather(c, size(S, 54, 40), ['#fff0a0', '#f0a82c', '#c47a14']); c.restore();
+      const {W, H, k} = S, y = H * .8; land(c, S, art, .56); autumnTree(c, art, W * .93, H * .66, 1.5 * k, 1, 'red'); cottage(c, W * (S.wide ? .66 : .67), y - 6 * k, size(S, 250, 172), {...rest(S), open:1}); for (let i = 0; i < 4; i++) {const u = i / 4, q = size(S, 34, 24) * (.7 + u * .4); ell(c, W * (S.wide ? .66 : .67) - u * W * .1, y + 6 * k + u * (H * .95 - y), q, q * .28); paint(c, '#d9c3a0', 1.6 * k, '#8a6a4a');} const f = spot(S.u, .5, 1.6), x = W * (S.wide ? .5 : .46); glow(c, x, y + 8 * k, 52 * k, '#ffe27a', .9); c.save(); c.translate(x + (S.quiet ? 0 : Math.sin(S.u * 3) * 26 * k * (1 - f)), lerp(H * .2, y + 20 * k, f)); c.rotate(.5 + (S.quiet ? 0 : Math.sin(S.u * 3) * .5 * (1 - f))); const plume = painting('goose/feather.png'), h = size(S, 54, 40);
+      if (plume) c.drawImage(plume, -h*.23, -h, h*.46, h);
+      else feather(c, h, ['#fff0a0', '#f0a82c', '#c47a14']); c.restore();
       fence(c, W * (S.wide ? .34 : .3), W * 1.02, H * .97, size(S, 50, 36), [W * (S.wide ? .44 : .4), W * (S.wide ? .62 : .68)]); drawParty(c, W * (S.wide ? .2 : .25), H * .95, size(S, 148, 106), {...rest(S), sad:true});
     }},
   {sky:'morning', next:'After that fox!', text:'There are paw prints by the gate, too. Everybody knows those paws. They belong to Fennel, the shy fox from the edge of the woods!', sounds:[[.5, 'tick'], [.75, 'tick'], [1, 'tick'], [1.25, 'tick']],

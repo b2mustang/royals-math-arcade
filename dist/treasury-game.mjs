@@ -1,3 +1,4 @@
+import {dressBoard} from './board-art.mjs';
 import {launchShell, svg, plural} from './quest-shell.mjs';
 import {CHAPTERS, CHESTS, run, lineText, itemText, sameState} from './treasury-engine.mjs';
 
@@ -10,9 +11,17 @@ const COIN = '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h4a1.5 1.5 0
 const LOOP = '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>';
 const pace = api => api.reduced ? 160 : 620;
 
+// Silhouettes identify the chests even when their colors look alike.
+const CLASP = {
+  gold:'<circle cx="10" cy="10" r="8"/>',
+  gems:'<path d="M2 7l4-5h8l4 5-8 11z"/>',
+  keys:'<path d="M9 11a5 5 0 1 1 2-2l7 7-2 2-2-2-2 2-2-2 2-2z"/>',
+  spare:'<rect x="3" y="3" width="14" height="14" rx="2"/>'
+};
 // ---------- Shared pieces ----------
 function chestsHTML(ids, values = {}, wanted = null) {
-  return '<div class="tt-chests">'+ids.map(id => '<div class="tt-chest" data-chest="'+id+'" style="--c:'+CHESTS[id].color+'">'+CHEST_ICON+
+  return '<div class="tt-chests">'+ids.map(id => '<div class="tt-chest" data-chest="'+id+'" style="--c:'+CHESTS[id].color+'">'+CHEST_ICON+'<img class="board-art chest-gold-art tt-chest-art" alt="" src="assets/treasury/chest-gold.png">'+
+    '<svg class="tt-clasp" viewBox="0 0 20 20" aria-hidden="true">'+CLASP[id]+'</svg>'+
     '<span class="tt-chest-name">'+CHESTS[id].name+'</span><b class="tt-chest-val" data-val="'+id+'">'+(values[id] ?? '?')+'</b>'+
     (wanted ? '<span class="tt-want">'+(wanted[id] === undefined ? 'any' : 'wants <b>'+wanted[id]+'</b>')+'</span>' : '')+'</div>').join('')+'</div>';
 }
@@ -30,20 +39,29 @@ function animate(host, steps, api, done, before = {}) {
     const s = steps[i++], line = host.querySelector('[data-path="'+s.path.join(',')+'"]');
     line?.classList.add('tt-on');
     const box = host.querySelector('[data-val="'+s.chest+'"]'), chest = box?.closest('.tt-chest');
-    if (box) {
-      const old = shown[s.chest], diff = old === undefined ? null : s.value - old;
-      box.textContent = s.value; shown[s.chest] = s.value;
-      chest.classList.remove('tt-bump'); void chest.offsetWidth; chest.classList.add('tt-bump');
-      const fly = document.createElement('span');
-      fly.className = 'tt-fly'+(diff !== null && diff < 0 ? ' tt-down' : '');
-      fly.textContent = diff === null || diff === 0 ? '= '+s.value : (diff > 0 ? '+' : '−')+Math.abs(diff);
-      chest.append(fly); setTimeout(() => fly.remove(), 900);
+    const delay = api.reduced ? 0 : 170;
+    chest?.classList.add('tt-receiving');
+    timer = setTimeout(assign, delay);
+    function assign() {
+      chest?.classList.remove('tt-receiving');
+      if (box) {
+        const old = shown[s.chest], diff = old === undefined ? null : s.value - old;
+        box.textContent = s.value; shown[s.chest] = s.value;
+        chest.classList.remove('tt-bump'); void chest.offsetWidth; chest.classList.add('tt-bump');
+        const fly = document.createElement('span');
+        fly.className = 'tt-fly'+(diff !== null && diff < 0 ? ' tt-down' : '');
+        fly.textContent = diff === null || diff === 0 ? '= '+s.value : (diff > 0 ? '+' : '−')+Math.abs(diff);
+        chest.append(fly); setTimeout(() => fly.remove(), 900);
+      }
+      api.say((s.pass ? 'Pass '+s.pass+': ' : '')+lineText(s.line)+'. Now '+CHESTS[s.chest].name+' holds <b>'+s.value+'</b>.');
+      stepSound(api, s); timer = setTimeout(tick, pace(api) - delay);
     }
-    api.say((s.pass ? 'Pass '+s.pass+': ' : '')+lineText(s.line)+'. Now '+CHESTS[s.chest].name+' holds <b>'+s.value+'</b>.');
-    stepSound(api, s); timer = setTimeout(tick, pace(api));
   };
   tick();
-  return () => clearTimeout(timer);
+  return () => {
+    clearTimeout(timer);
+    host.querySelector('.tt-receiving')?.classList.remove('tt-receiving');
+  };
 }
 function stepSound(api, s) {s.value % 2 ? api.sound.tone(880 + s.value * 8, .08, 'triangle', .05) : api.sound.place();}
 function numberPad(okLabel = 'OK') {
@@ -216,4 +234,7 @@ const GAME = {
   crownRule:'Get a puzzle right first time, or write orders in the crown number of lines, to earn a crown and 10 XP.',
   mount(host, level, api) {return level.kind === 'trace' ? mountTrace(host, level, api) : mountBuild(host, level, api);}
 };
-export function launchQuest(container, quest, callbacks) {return launchShell(container, quest, callbacks, GAME);}
+export function launchQuest(container, quest, callbacks) {
+  dressBoard(container, ["treasury/chest-gold"]);
+  return launchShell(container, quest, callbacks, GAME);
+}

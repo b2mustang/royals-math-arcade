@@ -158,6 +158,10 @@ export function drawLion(c, x, y, s, o = {}) {
   // Legs: folded when he lies down, and swinging when he walks.
   const leg = (at, far, n) => {
     const swing = rise > .9 && walk ? Math.sin(walk * .05 + n * Math.PI) * 34 * s : 0, up = rise > .9 && walk ? Math.max(0, Math.cos(walk * .05 + n * Math.PI)) * 16 * s : 0, fx = x + at * s + swing, fy = y - up, fill = far ? dim : skin;
+    if (rise > .9 && walk) {
+      ell(c, fx, y, 43 * s - up * .65, 6 * s);
+      c.fillStyle = '#160e3566'; c.fill();
+    }
     if (rise < .25) {rr(c, x + (at - 40) * s, y - 44 * s, 130 * s, 44 * s, 22 * s); paint(c, fill, w); for (let i = 0; i < 3; i++) line(c, x + (at + 62 + i * 9) * s, y - 14 * s, x + (at + 62 + i * 9) * s, y - 4 * s, w * .7, INK); return;}
     c.beginPath(); c.moveTo(x + (at - 44) * s, by + 30 * s); c.quadraticCurveTo(x + (at - 40) * s, (by + fy) / 2 + 20 * s, fx - 30 * s, fy - 26 * s); c.lineTo(fx + 30 * s, fy - 26 * s); c.quadraticCurveTo(x + (at + 42) * s, (by + fy) / 2 + 10 * s, x + (at + 48) * s, by + 30 * s); if (far) {c.closePath(); paint(c, fill, w);} else {c.fillStyle = fill; c.fill(); c.lineWidth = w; c.strokeStyle = INK; c.stroke(); c.beginPath(); c.arc(x + (at + 2) * s, by + 30 * s, 46 * s, Math.PI, 0); c.fill(); c.lineWidth = w * .8; c.strokeStyle = '#7a4a1caa'; c.stroke();} rr(c, fx - 40 * s, fy - 38 * s, 92 * s, 38 * s, 18 * s); paint(c, fill, w); for (let i = 0; i < 2; i++) line(c, fx + (18 + i * 14) * s, fy - 13 * s, fx + (18 + i * 14) * s, fy - 3 * s, w * .7, INK);
   };

@@ -2,6 +2,7 @@
 // Tally and Dot are after Fennel the fox. Played inside the quest shell. Each place on the map is its own game about one
 // kind of math: the Balloon Fair is place value, the Sum Mill is true equations, the Beanstalk is comparing and
 // rounding, and Tick-Tock River is telling time. The chase mixes all four, with the most of what this player misses.
+import {loadPainting} from './painted-art.mjs';
 import {svg, launchShell} from './quest-shell.mjs';
 import {STALLS} from './fair-engine.mjs';
 import {mountFair} from './fair-game.mjs';
@@ -96,6 +97,7 @@ export const GAME = {
   mount:(host, level, api) => level.mount(host, level, api)
 };
 export function launchQuest(container, quest, callbacks) {
+  for (const file of ["goose/blanket","goose/corn","goose/straw","goose/lantern","goose/acorns","goose/feather"]) loadPainting(file + '.png');
   const shell = launchShell(container, quest, callbacks, GAME), quiet = readAloud(container);
   return {...shell, destroy() {quiet(); shell.destroy();}};
 }

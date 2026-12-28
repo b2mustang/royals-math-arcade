@@ -727,7 +727,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     const n = nightLayout(W, H), a = anim?.type === 'bolt' ? anim : null;
     const bolt = a ? {angle:a.angle, d:n.R * .16 + (reach(n, a.angle) - n.R * .16) * Math.min(1, a.t / a.dur)} : null;
     drawNight(c, n, {aim, readout:chapterCfg().night.readout, target:night.target, herd:night.herd, eyes:night.eyes, miss:night.miss, guide:night.guide,
-      bolt, recoil:night.recoil}, t);
+      bolt, recoil:night.recoil, cheer:anim?.type === 'flee'}, t);
     if (night.guide !== null && night.guide !== undefined) {
       const p = toward(n, night.guide, n.pr), q = toward(n, night.guide, n.pr * 1.12);
       c.save(); c.strokeStyle = '#7cf0a8'; c.lineWidth = 5; c.shadowColor = '#7cf0a8'; c.shadowBlur = 10;

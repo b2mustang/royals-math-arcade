@@ -31,6 +31,7 @@ function wing(c, x, y, angle, size, [light, deep]) {
 }
 function body(c, o) {
   const t = o.quiet ? 0 : o.t, coat = COATS[o.coat || 'young'], {mood} = o, afraid = mood === 'scared', low = mood === 'sad', glad = mood === 'happy', fly = o.fly;
+  const curious = mood === 'curious', listen = curious && !o.quiet ? Math.max(0, Math.sin(t * 2.1)) ** 3 : 0;
   const breath = Math.sin(t * (afraid ? 7 : 2.2)) * (afraid ? 1 : 1.6), skin = vertical(c, -178, 0, [coat.light, coat.mid, coat.deep]);
   const flap = fly ? Math.sin(t * 7) * .55 : glad ? Math.sin(t * 5) * .25 : low || afraid ? .42 : Math.sin(t * 1.6) * .06;
   c.lineJoin = c.lineCap = 'round';
@@ -38,14 +39,14 @@ function body(c, o) {
   const sway = Math.sin(t * 1.8) * 7, tail = fly ? curve([-24, -34], [-80, -10], [-104, -4 + sway], [-150, -30 + sway * 2]) : curve([-20, -24], [-92, 6], [-128, -18], [-112 + sway * .4, -74 + sway]);
   tube(c, tail, u => lerp(21, 6, u), coat.mid);
   const [tx, ty] = tail(1); puffs(c, [[tx - 9, ty, 11], [tx + 9, ty - 2, 11], [tx, ty - 13, 12]], coat.mane);
-  wing(c, 14, -92, .5 + flap * .8, .82, [coat.wing[1], coat.wing[1]]); wing(c, -20, -88, -.02 + flap, 1, coat.wing);
+  wing(c, 14, -92, .5 + flap * .8 + (o.quiet ? 0 : .05 * Math.sin(t * 2.2 - .55)), .82, [coat.wing[1], coat.wing[1]]); wing(c, -20, -88, -.02 + flap, 1, coat.wing);
   // Feet, body and the banded belly.
   for (const [fx, fy, dx] of fly ? [[-24, -8, -8], [18, -4, -6]] : [[-24, -11, 0], [26, -11, 0]]) {ell(c, fx + dx, fy, 23, 14, fly ? .5 : 0); paint(c, coat.mid, 3); for (const n of [-8, 0, 8]) {ell(c, fx + dx + 10 + n * .9, fy + 5, 3.6, 4.4); paint(c, '#fff3cf', 1.6);}}
   ell(c, 0, -60, 45 + breath * .5, 54 + breath * .4); paint(c, skin, 3);
   c.save(); ell(c, 9, -54, 30, 45); c.clip(); c.fillStyle = vertical(c, -96, -10, coat.belly); c.fillRect(-30, -104, 80, 100); c.strokeStyle = '#c99a6680'; c.lineWidth = 2.4;
   for (let i = 0; i < 5; i++) {c.beginPath(); c.moveTo(-24, -86 + i * 17); c.quadraticCurveTo(9, -76 + i * 17, 42, -86 + i * 17); c.stroke();} c.restore();
   // The head, big and round, with ear fins, stubby horns and a mane of cloud.
-  const hx = 14 + (o.look || 0) * 6, hy = -136 + breath + (low ? 8 : 0), nod = low ? .12 : Math.sin(t * 1.3) * .025;
+  const hx = 14 + (o.look || 0) * 6, hy = -136 + breath + (low ? 8 : 0) - 4 * listen, nod = low ? .12 : Math.sin(t * 1.3) * .025 - .09 * listen;
   c.save(); c.translate(hx, hy); c.rotate(nod);
   puffs(c, [[-38, 26, 13], [-48, 6, 15], [-46, -16, 14]], coat.mane);
   const droop = low || afraid ? .75 : glad ? -.1 : .15;

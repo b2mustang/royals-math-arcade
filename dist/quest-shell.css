@@ -106,3 +106,9 @@
  .qs-rules{margin:6px 0 10px;gap:5px}.qs-rules li{font-size:.8rem;gap:8px}.qs-rule-mark{min-width:0}.qs-mini{min-width:24px;height:24px}.qs-mini svg{width:14px;height:14px}
 }
 @media(pointer:coarse){.qs-key-guide{display:none}}
+
+.board-art {display:none}
+.has-house .house-art,.has-alarm .alarm-art,.has-gatehouse .gatehouse-art,
+.has-chest-gold .chest-gold-art,.has-chest-closed .chest-closed-art {display:block}
+.has-house .house-sketch,.has-alarm .alarm-sketch,.has-gatehouse .gatehouse-sketch,
+.has-chest-gold svg.tt-chest-art,.has-chest-closed svg.pd-chest-art {display:none}

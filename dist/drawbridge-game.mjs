@@ -1,3 +1,4 @@
+import {dressBoard} from './board-art.mjs';
 import {launchShell, svg, plural} from './quest-shell.mjs';
 import {CHAPTERS, SENSORS, OUTPUTS, CHOICES, evaluate, settings, truth, sockets, meets, layout} from './drawbridge-engine.mjs';
 
@@ -45,8 +46,8 @@ function gateShape(type, len, wid) {
 // A sign's picture in its own 96 x 64 box. The lamp and bell are centred at x 44.
 function signArt(kind, on) {
   if (kind === 'lamp') return '<circle cx="44" cy="26" r="21" class="db-lamp"/><path d="M35 49h18v9h-18z" class="db-base"/>';
-  if (kind === 'alarm') return '<g class="db-bell"><path class="db-bell-body" d="M26 44v-16a18 18 0 0 1 36 0v16l6 6H20z"/><circle class="db-base" cx="44" cy="54" r="5"/></g>';
-  return '<rect class="db-moat" x="40" y="58" width="52" height="8" rx="3"/><path class="db-tower" d="M8 64V6h7v-6h7v6h6v-6h7v6h6V64z"/><path class="db-arch" d="M16 64V34a8 8 0 0 1 16 0V64z"/>'+
+  if (kind === 'alarm') return '<g class="db-bell"><image class="board-art alarm-art" href="assets/drawbridge/alarm.png" x="16" y="0" width="56" height="58"/><g class="alarm-sketch"><path class="db-bell-body" d="M26 44v-16a18 18 0 0 1 36 0v16l6 6H20z"/><circle class="db-base" cx="44" cy="54" r="5"/></g></g>';
+  return '<rect class="db-moat" x="40" y="58" width="52" height="8" rx="3"/><image class="board-art gatehouse-art" href="assets/drawbridge/gatehouse.png" x="0" y="6" width="43" height="58" preserveAspectRatio="none"/><g class="gatehouse-sketch"><path class="db-tower" d="M8 64V6h7v-6h7v6h6v-6h7v6h6V64z"/><path class="db-arch" d="M16 64V34a8 8 0 0 1 16 0V64z"/></g>'+
     '<path class="db-chain" d="M38 12L'+(on ? '86 60' : '46 10')+'"/><rect class="db-plank" x="40" y="56" width="50" height="7" rx="2"/>';
 }
 // view = {setting, fill, power (show power?), depthShown (columns lit so far), levers/sockets (can tap?), wants, check}
@@ -261,4 +262,7 @@ const GAME = {
   crownRule:'Get a puzzle right on the first test to earn a crown and 10 XP.',
   mount(host, level, api) {return (level.kind === 'levers' ? mountLevers : level.kind === 'sockets' ? mountSockets : mountTable)(host, level, api);}
 };
-export function launchQuest(container, quest, callbacks) {return launchShell(container, quest, callbacks, GAME);}
+export function launchQuest(container, quest, callbacks) {
+  dressBoard(container, ["drawbridge/gatehouse","drawbridge/alarm"]);
+  return launchShell(container, quest, callbacks, GAME);
+}

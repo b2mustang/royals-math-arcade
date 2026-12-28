@@ -137,6 +137,9 @@ function mountLight(stage, level, api) {
   function updateLights() {
     for (const lamp of stage.querySelectorAll('[data-lamp]')) {
       const on = Boolean(lit[Number(lamp.dataset.lamp)]);
+      if (!api.reduced && lamp.classList.contains('cb-lit') !== on) {
+        lamp.animate?.([{filter:'brightness(1.65)'},{filter:'brightness(1)'}], {duration:250});
+      }
       lamp.classList.toggle('cb-lit', on);
       lamp.setAttribute('aria-pressed', String(on));
     }
@@ -249,7 +252,15 @@ function mountScroll(stage, level, api) {
   }
   draw();
   stage.addEventListener('click', e => {
-    const t = e.target.closest('[data-turn]'); if (t) {k = (k + Number(t.dataset.turn) + 26) % 26; api.sound.tick(); draw(); return;}
+    const t = e.target.closest('[data-turn]'); if (t) {
+      const turn = Number(t.dataset.turn);
+      k = (k + turn + 26) % 26; api.sound.tick(); draw();
+      const ring = stage.querySelector('.cb-w-inner');
+      if (!api.reduced) ring.animate?.([k-turn,k+.06*turn,k].map(i => ({transform:'rotate('+(-i*360/26)+'deg)'})),
+        {duration:160, easing:'ease-out'});
+      stage.querySelector('[data-turn="'+turn+'"]')?.focus({preventScroll:true});
+      return;
+    }
     const s = e.target.closest('[data-slot]'); if (s) {at = Number(s.dataset.slot); api.sound.click(); draw(); return;}
     const l = e.target.closest('[data-letter]'); if (l) {l.dataset.letter === 'back' ? back() : put(l.dataset.letter); return;}
     if (e.target.closest('[data-cb="seal"]')) check();

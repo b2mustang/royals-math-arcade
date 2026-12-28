@@ -1,6 +1,7 @@
 // The Cloud Isles' drawings: the royal airship and its crew, the sky above the cloud tops and the storm world under
 // them, ring gates in walls of cloud, gusts, storm stones, lift balloons and the storm front. Everything is drawn in
 // code. Leo and Dot use the arcade's paintings once they load.
+import {painting} from './painted-art.mjs';
 import {drawDot, drawTally, loadCompanions} from './companions.mjs';
 import {loadKnight, drawHero} from './climb-hero.mjs';
 
@@ -405,6 +406,15 @@ export function drawShip(c, art, x, y, s, o) {
   for (let i = 6; i >= 1; i--) c.lineTo(-34 - i * 7, -116 - i * 1.1 + Math.sin((o.quiet ? 0 : t * 9) - i * .9) * i * .7);
   c.lineTo(-34, -115); c.closePath(); paint(c, '#ff5a63', 1.8);
   c.drawImage(art.body, -150, -126, 300, 240);
+  // The silk canopy banks a fraction behind the keel. All deck coordinates stay fixed.
+  const silk = painting('isles/airship.png');
+  if (silk) {
+    c.save(); c.translate(0, -62);
+    c.beginPath(); c.ellipse(-3, 0, 98, 42, 0, 0, TAU); c.clip();
+    c.rotate(o.quiet ? 0 : -(o.tilt || 0) * .21 + .012 * Math.sin(t * 2));
+    c.drawImage(silk, .17 * silk.width, 0, .79 * silk.width, .8 * silk.height, -108, -48, 216, 99);
+    c.restore();
+  }
   // The crew stand behind the gold rail.
   if (o.crew !== false) {c.save(); c.beginPath(); c.rect(-140, -130, 300, 130 + SHIP.deck + 1); c.clip();
   const hop = o.cheer > 0 && !o.quiet ? Math.abs(Math.sin(o.cheer * Math.PI * 2)) * 9 : 0;

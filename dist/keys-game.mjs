@@ -311,7 +311,16 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     if (rec?.ready) c.target = 1;
     if (c.pos < 1) return;
     if (++filmAt < chapter.film.length) {playFilm(scene, chapter.film[filmAt]); wantClips(0);}
-    else endFilm();
+    else if (chapter.id === 1 && !reducedMotion.matches) {
+      // Bridge the last surviving film into the live classroom cast. Space still skips.
+      beginBeat(scene, chapter.beats[0]);
+      scene.cam.x = 500;
+      scene.cam.zoom = 1.36;
+      scene.goal.x = 720;
+      scene.goal.zoom = 1;
+      mode = 'arrival'; timer = 1.25;
+      wantClips(0);
+    } else endFilm();
   }
   function endFilm() {
     filmAt = chapter.film?.length || 0;
@@ -333,7 +342,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   }
   function completeBeat() {
     const beat = chapter.beats[beatIndex];
-    finishBeat(scene);
+    finishBeat(scene, reducedMotion.matches);
     sound.play('chime');
     // A beat with a clip waits for the clip to finish playing.
     mode = 'hold'; timer = Math.max(beat.hold ?? 1, clipTimeLeft(scene) + .25);
@@ -365,6 +374,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   }
 
   function typeKey(key) {
+    if (mode === 'arrival') {if (key === ' ' || key === 'Enter') startBeat(0); return;}
     if (mode === 'film') {if (key === ' ' || key === 'Enter') endFilm(); return;}
     if (mode !== 'typing' || !line) return;
     if (key === 'Enter' && line.text === ' ') key = ' ';
@@ -506,7 +516,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     }
   }
   window.addEventListener('keydown', keyDown, listen);
-  function onBlur() {if (!overlay && (mode === 'typing' || mode === 'hold' || mode === 'title' || mode === 'film')) pause();}
+  function onBlur() {if (!overlay && (mode === 'typing' || mode === 'hold' || mode === 'title' || mode === 'film' || mode === 'arrival')) pause();}
   window.addEventListener('blur', onBlur, listen);
   document.addEventListener('visibilitychange', () => {if (document.hidden) onBlur();}, listen);
   document.querySelector('#help')?.addEventListener('close', () => {if (!overlay) stage.focus({preventScroll:true});}, listen);
@@ -533,6 +543,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       else nextBeat();
     }
     if (running && mode === 'film') runFilm();
+    if (running && mode === 'arrival' && (timer -= dt) <= 0) startBeat(0);
     for (const e of scene.events.splice(0)) if (e.type === 'sound') sound.play(e.name);
     draw();
     frameId = requestAnimationFrame(tick);

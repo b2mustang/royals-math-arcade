@@ -1,3 +1,4 @@
+import {dressBoard} from './board-art.mjs';
 import {launchShell, svg, plural} from './quest-shell.mjs';
 import {CHAPTERS, inversions, isSorted, bubbleSwaps, learn, knows, stillPossible, nextLine} from './parade-engine.mjs';
 
@@ -118,8 +119,8 @@ function mountFind(host, level, api) {
     host.innerHTML = '<div class="pd"><p class="pd-rule"><span>Find the chest holding <b class="pd-goal">'+level.target+'</b>. The numbers go up from left to right.</span><b>Peeks '+opened.length+'</b><small>'+crownLine('peek', level.par)+'</small></p>'+
       '<div class="pd-chests" style="--cols:'+(n <= 10 ? n : Math.ceil(n / 2))+'">'+v.map((x, i) => {
         const isOpen = opened.includes(i), out = !isOpen && (i < lo || i > hi);
-        return '<button type="button" class="pd-chest'+(isOpen ? ' pd-open' : '')+(out ? ' pd-out' : '')+(isOpen && x === level.target ? ' pd-found' : '')+(i === cursor && !done ? ' pd-cur' : '')+'" data-chest="'+i+'"'+(done || isOpen ? ' disabled' : '')+' aria-label="Chest '+(i + 1)+(isOpen ? ', holds '+x : out ? ', ruled out' : ', closed')+'">'+
-          (isOpen ? '<b class="pd-num">'+x+'</b>' : CHEST)+'<small>'+(i + 1)+'</small></button>';
+        return '<button type="button" class="pd-chest'+(isOpen ? ' pd-open' + (opened.at(-1) === i ? ' pd-peek' : '') : '')+(out ? ' pd-out' : '')+(isOpen && x === level.target ? ' pd-found' : '')+(i === cursor && !done ? ' pd-cur' : '')+'" data-chest="'+i+'"'+(done || isOpen ? ' disabled' : '')+' aria-label="Chest '+(i + 1)+(isOpen ? ', holds '+x : out ? ', ruled out' : ', closed')+'">'+
+          (isOpen ? '<b class="pd-num">'+x+'</b>' : CHEST+'<img class="board-art chest-closed-art pd-chest-art" src="assets/parade/chest-closed.png" alt="">')+'<small>'+(i + 1)+'</small></button>';
       }).join('')+'</div>'+
       (level.absentButton ? '<div class="qs-go"><button type="button" class="qs-secondary" data-pd="absent"'+(done ? ' disabled' : '')+'>Not in any chest</button></div>' : '')+'</div>';
     if (focus !== undefined) host.querySelector('[data-chest="'+focus+'"]')?.focus();
@@ -245,4 +246,7 @@ const GAME = {
   crownRule:'Finish within the crown number to earn a crown and 10 XP.',
   mount(host, level, api) {return (level.kind === 'find' ? mountFind : level.kind === 'merge' ? mountMerge : mountLine)(host, level, api);}
 };
-export function launchQuest(container, quest, callbacks) {return launchShell(container, quest, callbacks, GAME);}
+export function launchQuest(container, quest, callbacks) {
+  dressBoard(container, ["parade/chest-closed"]);
+  return launchShell(container, quest, callbacks, GAME);
+}

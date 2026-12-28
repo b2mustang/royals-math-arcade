@@ -243,3 +243,8 @@ dialog li::marker {color:var(--gold);font-weight:bold}
 }
 @media(max-width:370px){.filters button {padding-inline:5px}.game-grid {grid-template-columns:1fr}.game-cover {aspect-ratio:2.3}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.game-card,.subjects a,.game-card .cover-art{transition:none}.game-card:is(:hover,:focus-visible) .cover-art{scale:1}}
+
+:where(a,button,[role="button"]):focus-visible {outline:3px solid #ffdf84;outline-offset:3px}
+@media (prefers-reduced-motion:reduce) {
+  .game-card, .game-card img, .game-card::before, .game-card::after {animation:none!important;transition:none!important}
+}

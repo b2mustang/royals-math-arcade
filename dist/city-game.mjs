@@ -2,6 +2,7 @@
 // played inside the quest shell. Each district is its own game about one kind of math, chosen from a map: the Scarab
 // Falls are missing numbers, Lantern Lanes are factors, multiples and primes, the Gear Tower is ratios, and Toymaker's
 // Row is patterns and rules. The Great Heart mixes all four, with the most of whatever this player missed most.
+import {loadPainting} from './painted-art.mjs';
 import {svg, launchShell} from './quest-shell.mjs';
 import {CHANNELS} from './falls-engine.mjs';
 import {mountFalls} from './falls-game.mjs';
@@ -93,4 +94,7 @@ export const GAME = {
   rules:n => DISTRICTS[n].rules,
   mount:(host, level, api) => level.mount(host, level, api)
 };
-export function launchQuest(container, quest, callbacks) {return launchShell(container, quest, callbacks, GAME);}
+export function launchQuest(container, quest, callbacks) {
+  for (const file of ["city/skyline-asleep","city/skyline-awake"]) loadPainting(file + '.png');
+  return launchShell(container, quest, callbacks, GAME);
+}

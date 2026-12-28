@@ -5,6 +5,19 @@
 import {svg, plural, launchShell} from './quest-shell.mjs';
 import {CHAPTERS, RANGE, check, solve, solved, describe, eqText, sideText, stepSymbol, options} from './forge-engine.mjs';
 import {loadHero, drawHero} from './climb-hero.mjs';
+import {loadPainting, painting, frameMeter} from './painted-art.mjs';
+
+const armor = ['helm', 'gauntlets', 'breastplate', 'shield', 'crest'];
+const forgePieces = ['furnace', 'scale-base', 'scale-column', 'scale-head', 'scale-beam', 'pan-back', 'pan-front',
+  'crate', 'ingot', 'ingot-hot', 'charm', 'anvil', 'hammer', 'hook', 'mold', 'crucible', 'rack', 'bellows',
+  ...armor, ...armor.map(k => k + '-hot')];
+const path = name => 'forge/' + name + '.png';
+function stamp(c, name, x, y, w, h) {
+  const img = painting(path(name));
+  if (!img) return false;
+  c.drawImage(img, x, y, w, h);
+  return true;
+}
 
 const ICON = {
   take:'<path d="M10 3.5H7.5L11 12l-3.5 9M14 3.5h2.5L13 12l3.5 9"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',
@@ -70,8 +83,8 @@ function substituted(p, v) {
 function geometry(width) {
   const tall = width < 600, VW = tall ? 700 : 1000;
   const g = tall
-    ? {VH:640, pivot:{x:350, y:160}, arm:188, chain:150, PW:226, floor:610, leo:{x:98, h:194}, anvil:{x:230}, bellows:{x:600}, rack:{x:18, y:20, w:236, piece:38}, furnace:{x:350, w:240, top:200}}
-    : {VH:560, pivot:{x:625, y:142}, arm:232, chain:170, PW:252, floor:528, leo:{x:120, h:246}, anvil:{x:234}, bellows:{x:930}, rack:{x:34, y:30, w:290, piece:46}, furnace:{x:625, w:300, top:205}};
+    ? {VH:640, pivot:{x:350, y:160}, arm:188, chain:150, PW:226, floor:610, leo:{x:98, h:194}, anvil:{x:230}, bellows:{x:600}, rack:{x:18, y:20, w:236, piece:38}, furnace:{x:466, w:198, top:322}}
+    : {VH:560, pivot:{x:625, y:142}, arm:232, chain:170, PW:252, floor:528, leo:{x:120, h:246}, anvil:{x:234}, bellows:{x:930}, rack:{x:34, y:30, w:290, piece:46}, furnace:{x:453, w:212, top:282}};
   return {tall, VW, s:width / VW, ...g};
 }
 // Where each item sits on its pan: crates on the left of the pan, ingots stacked like bricks beside them,
@@ -111,22 +124,31 @@ function drawCrate(c, x, y, glow = 0) {
   const {w, h} = CRATE;
   c.save(); c.translate(x, y - h);
   if (glow) {c.shadowColor = '#ffc24a'; c.shadowBlur = 24 * glow;}
-  const g = c.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, '#b47a40'); g.addColorStop(1, '#7c4d26');
-  c.fillStyle = g; rr(c, -w / 2, 0, w, h, 4); c.fill();
-  c.shadowBlur = 0;
-  c.strokeStyle = '#4e2e16'; c.lineWidth = 2; c.stroke();
-  c.beginPath(); c.moveTo(-w / 2 + 2, h / 3); c.lineTo(w / 2 - 2, h / 3); c.moveTo(-w / 2 + 2, 2 * h / 3); c.lineTo(w / 2 - 2, 2 * h / 3);
-  c.strokeStyle = '#5e381b88'; c.lineWidth = 1.5; c.stroke();
-  c.fillStyle = '#3a3f4b';
-  for (const [sx, sy] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) {c.fillRect(sx < 0 ? -w / 2 : w / 2 - 9, sy ? h - 9 : 0, 9, 9);}
-  c.fillStyle = '#f6e7c8'; c.font = 'italic 700 30px Georgia, "Times New Roman", serif';
+  if (stamp(c, 'crate', -w / 2, 0, w, h)) {
+    c.shadowBlur = 0;
+    c.fillStyle = '#291932cc'; rr(c, -13, h / 2 - 13, 26, 26, 7); c.fill();
+  } else {
+    const g = c.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#b47a40'); g.addColorStop(1, '#7c4d26');
+    c.fillStyle = g; rr(c, -w / 2, 0, w, h, 4); c.fill();
+    c.shadowBlur = 0;
+    c.strokeStyle = '#4e2e16'; c.lineWidth = 2; c.stroke();
+    c.beginPath(); c.moveTo(-w / 2 + 2, h / 3); c.lineTo(w / 2 - 2, h / 3); c.moveTo(-w / 2 + 2, 2 * h / 3); c.lineTo(w / 2 - 2, 2 * h / 3);
+    c.strokeStyle = '#5e381b88'; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = '#3a3f4b';
+    for (const [sx, sy] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) {c.fillRect(sx < 0 ? -w / 2 : w / 2 - 9, sy ? h - 9 : 0, 9, 9);}
+  }
+  c.fillStyle = '#fff6d6'; c.font = 'italic 700 30px Georgia, "Times New Roman", serif';
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('x', 0, h / 2 + 1);
   c.restore();
 }
 function drawIngot(c, x, y, heat = 0, alpha = 1) {
   const {w, h} = INGOT;
   c.save(); c.globalAlpha *= alpha; c.translate(x, y);
+  if (stamp(c, 'ingot', -w / 2, -h, w, h)) {
+    if (heat) {c.globalAlpha *= heat; stamp(c, 'ingot-hot', -w / 2, -h, w, h);}
+    c.restore(); return;
+  }
   c.beginPath(); c.moveTo(-w / 2, 0); c.lineTo(w / 2, 0); c.lineTo(w / 2 - 5, -h); c.lineTo(-w / 2 + 5, -h); c.closePath();
   const g = c.createLinearGradient(0, -h, 0, 0);
   g.addColorStop(0, heat ? mix('#c9d3df', '#ffd27a', heat) : '#c9d3df'); g.addColorStop(1, heat ? mix('#5f6b80', '#ff6a1f', heat) : '#5f6b80');
@@ -138,17 +160,20 @@ function drawIngot(c, x, y, heat = 0, alpha = 1) {
 }
 function drawCharm(c, x, y, t, alpha = 1) {
   c.save(); c.globalAlpha *= alpha; c.translate(x, y);
-  const flap = Math.sin(t * 9) * .35;
-  c.fillStyle = '#f2ecff';
-  for (const dir of [-1, 1]) {
-    c.save(); c.scale(dir, 1); c.rotate(-.5 + flap);
-    c.beginPath(); c.ellipse(16, -4, 10, 5, -.3, 0, 7); c.fill(); c.restore();
+  if (!stamp(c, 'charm', -25, -16, 50, 32)) {
+    const flap = Math.sin(t * 9) * .35;
+    c.fillStyle = '#f2ecff';
+    for (const dir of [-1, 1]) {
+      c.save(); c.scale(dir, 1); c.rotate(-.5 + flap);
+      c.beginPath(); c.ellipse(16, -4, 10, 5, -.3, 0, 7); c.fill(); c.restore();
+    }
+    const g = c.createRadialGradient(-4, -4, 2, 0, 0, 13);
+    g.addColorStop(0, '#f1e8ff'); g.addColorStop(.45, '#a57bff'); g.addColorStop(1, '#4b2aa8');
+    c.shadowColor = '#b48cff'; c.shadowBlur = 14;
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, 12, 0, 7); c.fill();
+    c.shadowBlur = 0;
   }
-  const g = c.createRadialGradient(-4, -4, 2, 0, 0, 13);
-  g.addColorStop(0, '#f1e8ff'); g.addColorStop(.45, '#a57bff'); g.addColorStop(1, '#4b2aa8');
-  c.shadowColor = '#b48cff'; c.shadowBlur = 14;
-  c.fillStyle = g; c.beginPath(); c.arc(0, 0, 12, 0, 7); c.fill();
-  c.shadowBlur = 0;
+  c.strokeStyle = '#39124b'; c.lineWidth = 6; c.beginPath(); c.moveTo(-6, 0); c.lineTo(6, 0); c.stroke();
   c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.beginPath(); c.moveTo(-5, 0); c.lineTo(5, 0); c.stroke();
   c.restore();
 }
@@ -159,18 +184,21 @@ function drawItem(c, type, x, y, now, alpha = 1, heat = 0) {
 }
 function drawTongs(c, x, y, open) {
   c.save(); c.translate(x, y); c.lineCap = 'round'; c.lineJoin = 'round';
+  // Draw the jaws around a shared brass hinge to keep both tips on the load.
   for (const [w, color] of [[7, '#1f232b'], [3.5, '#8e97a8']]) {
     c.lineWidth = w; c.strokeStyle = color;
     c.beginPath(); c.moveTo(-4 - 8 * open, 0); c.lineTo(5, -42); c.lineTo(-12, -104); c.stroke();
     c.beginPath(); c.moveTo(4 + 8 * open, 0); c.lineTo(-5, -42); c.lineTo(12, -104); c.stroke();
   }
   c.fillStyle = '#c9a54a'; c.beginPath(); c.arc(0, -42, 4, 0, 7); c.fill();
+  stamp(c, 'scale-head', -7, -49, 14, 14);
   c.restore();
 }
 function drawHook(c, x, y) {
   c.save(); c.lineCap = 'round';
   c.setLineDash([8, 4]); c.lineWidth = 5; c.strokeStyle = '#2a2e38'; c.beginPath(); c.moveTo(x, -10); c.lineTo(x, y - 26); c.stroke();
   c.lineWidth = 2.5; c.strokeStyle = '#9aa3b4'; c.stroke(); c.setLineDash([]);
+  if (stamp(c, 'hook', x - 14, y - 32, 22, 32)) {c.restore(); return;}
   c.translate(x, y - 26);
   c.lineWidth = 7; c.strokeStyle = '#2a2e38'; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 10); c.arc(-9, 10, 9, 0, Math.PI * .95); c.stroke();
   c.lineWidth = 3.5; c.strokeStyle = '#b9c2d2'; c.stroke();
@@ -178,6 +206,11 @@ function drawHook(c, x, y) {
 }
 function drawHammer(c, x, y, rot, alpha = 1) {
   c.save(); c.globalAlpha *= alpha; c.translate(x, y); c.rotate(rot);
+  if (painting(path('hammer'))) {
+    c.save(); c.rotate(.75); c.scale(1, -1);
+    stamp(c, 'hammer', -39, -18, 78, 131);
+    c.restore(); c.restore(); return;
+  }
   c.save(); c.rotate(.75);
   const h = c.createLinearGradient(-5, 0, 5, 0); h.addColorStop(0, '#6e4524'); h.addColorStop(1, '#a8743e');
   c.fillStyle = h; rr(c, -5, -112, 10, 112, 4); c.fill();
@@ -214,6 +247,16 @@ function crest(c) {
 function drawPiece(c, index, x, y, size, heat = 0, alpha = 1, ghost = false) {
   const piece = PIECES[index];
   c.save(); c.globalAlpha *= alpha; c.translate(x, y); c.scale(size, size);
+  const finished = painting(path(armor[index]));
+  if (finished && !ghost) {
+    if (heat > .05) {c.shadowBlur = 25 * heat; c.shadowColor = '#ff7321';}
+    c.drawImage(finished, -.5, -.5, 1, 1);
+    if (heat > .05) {
+      c.globalAlpha *= heat;
+      stamp(c, armor[index] + '-hot', -.5, -.5, 1, 1);
+    }
+    c.restore(); return;
+  }
   piece.draw(c);
   if (ghost) {
     c.setLineDash([.08, .06]); c.lineWidth = .04; c.strokeStyle = '#ffd9a688'; c.stroke();
@@ -236,6 +279,7 @@ function drawAnvil(g, x, floor) {
   g.fillStyle = '#5a3b26'; rr(g, x - 42, floor - 48, 84, 50, 8); g.fill();
   g.fillStyle = '#7a5434'; g.beginPath(); g.ellipse(x, floor - 48, 42, 8, 0, 0, 7); g.fill();
   g.strokeStyle = '#3b2616'; g.lineWidth = 2; for (const dx of [-20, 6, 26]) {g.beginPath(); g.moveTo(x + dx, floor - 38); g.lineTo(x + dx + 2, floor); g.stroke();}
+  if (stamp(g, 'anvil', x - 64, floor - 98, 148, 56)) return;
   const grad = g.createLinearGradient(0, floor - 96, 0, floor - 48);
   grad.addColorStop(0, '#727a8b'); grad.addColorStop(1, '#2a2e38');
   g.fillStyle = grad; g.beginPath();
@@ -246,7 +290,7 @@ function drawAnvil(g, x, floor) {
   g.fillStyle = '#b3bccb'; g.fillRect(x - 52, floor - 92, 90, 4);
 }
 // Everything that never moves, painted once for each scene size.
-function paintBackground(g, G) {
+function paintBackground(g, G, room) {
   const {VW, VH, floor} = G, F = G.furnace;
   let seed = 11;
   const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -263,25 +307,34 @@ function paintBackground(g, G) {
   g.strokeStyle = '#00000059'; g.lineWidth = 2;
   for (let x = 40; x < VW; x += 130) {g.beginPath(); g.moveTo(x, floor); g.lineTo(x + (x - VW / 2) * .16, VH); g.stroke();}
   g.fillStyle = '#ffb27a26'; g.fillRect(0, floor, VW, 3);
+  if (room) {
+    g.drawImage(room, 0, 0, VW, VH);
+    const shade = g.createLinearGradient(0, 0, 0, floor);
+    shade.addColorStop(0, '#100b23ba'); shade.addColorStop(.63, '#1e102576'); shade.addColorStop(1, '#1c0c1866');
+    g.fillStyle = shade; g.fillRect(0, 0, VW, VH);
+  }
   // The furnace: a hood, then a stone arch with a hearth.
   const R = F.w / 2, cx = F.x, top = F.top;
-  const hood = g.createLinearGradient(0, 0, 0, top);
-  hood.addColorStop(0, '#1d1820'); hood.addColorStop(1, '#3a2e34');
-  g.fillStyle = hood; g.beginPath(); g.moveTo(cx - R - 34, top + 12); g.lineTo(cx - R * .5, 0); g.lineTo(cx + R * .5, 0); g.lineTo(cx + R + 34, top + 12); g.closePath(); g.fill();
-  g.strokeStyle = '#54444c'; g.lineWidth = 3; g.stroke();
-  g.fillStyle = '#7a666e';
-  for (let i = 0; i < 8; i++) {g.beginPath(); g.arc(cx - R - 16 + i * (2 * R + 32) / 7, top + 3, 3.5, 0, 7); g.fill();}
-  archPath(g, cx, top, R, floor); g.fillStyle = '#4a393b'; g.fill(); g.strokeStyle = '#231a1e'; g.lineWidth = 3; g.stroke();
-  for (let i = 0; i <= 10; i++) {
-    const a = Math.PI + i * Math.PI / 10;
-    g.beginPath(); g.moveTo(cx + Math.cos(a) * (R - 30), top + R + Math.sin(a) * (R - 30)); g.lineTo(cx + Math.cos(a) * R, top + R + Math.sin(a) * R); g.stroke();
+  if (!stamp(g, 'furnace', cx-R-30, top-62, 2*R+60, floor-top+68)) {
+    const hood = g.createLinearGradient(0, 0, 0, top);
+    hood.addColorStop(0, '#1d1820'); hood.addColorStop(1, '#3a2e34');
+    g.fillStyle = hood; g.beginPath(); g.moveTo(cx - R - 34, top + 12); g.lineTo(cx - R * .5, 0); g.lineTo(cx + R * .5, 0); g.lineTo(cx + R + 34, top + 12); g.closePath(); g.fill();
+    g.strokeStyle = '#54444c'; g.lineWidth = 3; g.stroke();
+    g.fillStyle = '#7a666e';
+    for (let i = 0; i < 8; i++) {g.beginPath(); g.arc(cx - R - 16 + i * (2 * R + 32) / 7, top + 3, 3.5, 0, 7); g.fill();}
+    archPath(g, cx, top, R, floor); g.fillStyle = '#4a393b'; g.fill(); g.strokeStyle = '#231a1e'; g.lineWidth = 3; g.stroke();
+    for (let i = 0; i <= 10; i++) {
+      const a = Math.PI + i * Math.PI / 10;
+      g.beginPath(); g.moveTo(cx + Math.cos(a) * (R - 30), top + R + Math.sin(a) * (R - 30)); g.lineTo(cx + Math.cos(a) * R, top + R + Math.sin(a) * R); g.stroke();
+    }
+    for (let y = top + R + 30; y < floor - 20; y += 40) for (const side of [-1, 1]) {g.beginPath(); g.moveTo(cx + side * (R - 30), y); g.lineTo(cx + side * R, y); g.stroke();}
+    g.fillStyle = '#35282a'; g.fillRect(cx - R - 16, floor - 26, 2 * R + 32, 26);
+    g.fillStyle = '#5d494b'; g.fillRect(cx - R - 16, floor - 26, 2 * R + 32, 5);
   }
-  for (let y = top + R + 30; y < floor - 20; y += 40) for (const side of [-1, 1]) {g.beginPath(); g.moveTo(cx + side * (R - 30), y); g.lineTo(cx + side * R, y); g.stroke();}
-  g.fillStyle = '#35282a'; g.fillRect(cx - R - 16, floor - 26, 2 * R + 32, 26);
-  g.fillStyle = '#5d494b'; g.fillRect(cx - R - 16, floor - 26, 2 * R + 32, 5);
   drawAnvil(g, G.anvil.x, floor);
   // The armor rack.
   const {x, y, w} = G.rack;
+  if (stamp(g, 'rack', x, y - 8, w, G.rack.piece + 50)) return;
   g.fillStyle = '#5a3b26'; rr(g, x, y, w, 14, 4); g.fill();
   g.fillStyle = '#80583a'; g.fillRect(x + 4, y + 2, w - 8, 3);
   for (let i = 0; i < 5; i++) {
@@ -311,6 +364,8 @@ function mountForge(host, level, api) {
   const el = s => host.querySelector(s);
   const canvas = el('canvas'), ctx = canvas.getContext('2d'), sceneBox = el('.fg-scene');
   canvas.setAttribute('role', 'img');
+  const meter = frameMeter(canvas);
+  let room;
   let G = geometry(600), dpr = 1, bg = null, now = performance.now() / 1000, last = 0, frame = 0;
   const queue = [], flyers = [], props = [], bits = [], labels = [];
   const beam = {a:0, v:0}, sway = {L:{a:0, v:0}, R:{a:0, v:0}};
@@ -783,14 +838,18 @@ function mountForge(host, level, api) {
     glint = Math.max(0, glint - dt * .8); flash = Math.max(0, flash - dt * .9);
   }
   function drawFire(c) {
-    const F = G.furnace, R = F.w / 2 - 30, cx = F.x, top = F.top + 30, bottom = G.floor - 26, t = reduced ? 1 : now;
+    const F = G.furnace, cx = F.x, t = reduced ? 1 : now, painted = painting(path('furnace'));
+    const R = painted ? (F.w+60)*.105 : F.w/2-30;
+    const top = painted ? F.top-62+(G.floor-F.top+68)*.68 : F.top+30;
+    const bottom = painted ? G.floor-(G.floor-F.top+68)*.135 : G.floor-26;
     c.save(); archPath(c, cx, top, R, bottom); c.clip();
     const g = c.createLinearGradient(0, top, 0, bottom);
     g.addColorStop(0, '#120708'); g.addColorStop(.65, '#3a1008'); g.addColorStop(1, '#8a2a0c');
     c.fillStyle = g; c.fillRect(cx - R, top, 2 * R, bottom - top);
     c.globalCompositeOperation = 'lighter';
+    if (painted) { c.translate(cx,bottom); c.scale(R/100,(bottom-top)/158); c.translate(-cx,-bottom); }
     for (let i = 0; i < 9; i++) {
-      const x = cx - R + 16 + i * (2 * R - 32) / 8, h = 80 + 40 * Math.sin(t * 3.1 + i * 1.7) + 22 * Math.sin(t * 7.3 + i), lean = Math.sin(t * 2.3 + i) * 10;
+      const x = cx + (i-4) * ((painted ? 100 : R)-16) / 4, h = 80 + 40 * Math.sin(t * 3.1 + i * 1.7) + 22 * Math.sin(t * 7.3 + i), lean = Math.sin(t * 2.3 + i) * 10;
       flame(c, x, bottom, 40, h, lean, i % 2 ? 'rgba(255,90,30,.55)' : 'rgba(255,140,40,.5)');
       flame(c, x + 4, bottom, 22, h * .6, lean * .6, 'rgba(255,215,110,.55)');
     }
@@ -822,11 +881,15 @@ function mountForge(host, level, api) {
       const g = c.createLinearGradient(x0, 0, x1, 0);
       g.addColorStop(0, '#7a5016'); g.addColorStop(.45, '#f2c766'); g.addColorStop(1, '#7a5016'); return g;
     };
-    c.fillStyle = '#2f2118'; rr(c, pivot.x - 78, floor - 22, 156, 24, 7); c.fill();
-    c.fillStyle = brass(pivot.x - 50, pivot.x + 50); rr(c, pivot.x - 50, floor - 42, 100, 22, 7); c.fill();
-    c.fillStyle = brass(pivot.x - 13, pivot.x + 13); c.fillRect(pivot.x - 13, pivot.y, 26, floor - 42 - pivot.y);
-    c.fillStyle = '#c9973a';
-    for (let y = pivot.y + 90; y < floor - 70; y += 95) {rr(c, pivot.x - 18, y, 36, 10, 4); c.fill();}
+    if (!stamp(c,'scale-base',pivot.x-83,floor-45,166,50)) {
+      c.fillStyle = '#2f2118'; rr(c, pivot.x - 78, floor - 22, 156, 24, 7); c.fill();
+      c.fillStyle = brass(pivot.x - 50, pivot.x + 50); rr(c, pivot.x - 50, floor - 42, 100, 22, 7); c.fill();
+    }
+    if (!stamp(c, 'scale-column', pivot.x-16, pivot.y, 32, floor-36-pivot.y)) {
+      c.fillStyle = brass(pivot.x - 13, pivot.x + 13); c.fillRect(pivot.x - 13, pivot.y, 26, floor - 42 - pivot.y);
+      c.fillStyle = '#c9973a';
+      for (let y = pivot.y + 90; y < floor - 70; y += 95) {rr(c, pivot.x - 18, y, 36, 10, 4); c.fill();}
+    }
     // The dial: its needle hangs from the beam, and the middle mark glows green when the scale is level.
     const level = Math.abs(beam.a) < .012;
     c.fillStyle = '#24180f'; c.beginPath(); c.arc(pivot.x, pivot.y + 4, 58, 0, Math.PI); c.closePath(); c.fill();
@@ -842,14 +905,17 @@ function mountForge(host, level, api) {
     c.beginPath(); c.moveTo(pivot.x, pivot.y); c.lineTo(pivot.x - Math.sin(beam.a) * 46, pivot.y + Math.cos(beam.a) * 46); c.stroke();
     // The beam.
     c.save(); c.translate(pivot.x, pivot.y); c.rotate(beam.a);
-    const bg2 = c.createLinearGradient(0, -9, 0, 9); bg2.addColorStop(0, '#ffe08a'); bg2.addColorStop(.5, '#d39a32'); bg2.addColorStop(1, '#6e4614');
-    c.fillStyle = bg2; rr(c, -G.arm - 12, -8, 2 * G.arm + 24, 16, 8); c.fill();
-    c.strokeStyle = '#4a2e0c'; c.lineWidth = 2; c.stroke();
+    if (!stamp(c,'scale-beam',-G.arm-8,-10,2*G.arm+16,20)) {
+      const bg2 = c.createLinearGradient(0, -9, 0, 9); bg2.addColorStop(0, '#ffe08a'); bg2.addColorStop(.5, '#d39a32'); bg2.addColorStop(1, '#6e4614');
+      c.fillStyle = bg2; rr(c, -G.arm - 12, -8, 2 * G.arm + 24, 16, 8); c.fill();
+      c.strokeStyle = '#4a2e0c'; c.lineWidth = 2; c.stroke();
+    }
     for (const dir of [-1, 1]) {c.fillStyle = '#f2c766'; c.beginPath(); c.arc(dir * G.arm, 0, 12, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#4a2e0c'; c.beginPath(); c.arc(dir * G.arm, 0, 4, 0, 7); c.fill();}
     c.restore();
     c.fillStyle = '#f2c766'; c.beginPath(); c.arc(pivot.x, pivot.y, 20, 0, 7); c.fill(); c.strokeStyle = '#4a2e0c'; c.lineWidth = 2.5; c.stroke();
     c.fillStyle = '#ff9870'; c.beginPath(); c.arc(pivot.x, pivot.y, 8, 0, 7); c.fill();
     c.fillStyle = '#f2c766'; c.beginPath(); c.moveTo(pivot.x - 12, pivot.y - 18); c.lineTo(pivot.x, pivot.y - 44); c.lineTo(pivot.x + 12, pivot.y - 18); c.fill(); c.stroke();
+    stamp(c,'scale-head',pivot.x-23,pivot.y-23,46,46);
     for (const s of SIDES) drawPan(c, s);
   }
   function drawPan(c, s) {
@@ -861,7 +927,9 @@ function mountForge(host, level, api) {
       for (const [dx, dy] of rim) {c.beginPath(); c.moveTo(P.ex, P.ey); c.lineTo(P.x + dx, P.y + dy); c.stroke();}
     }
     c.setLineDash([]);
-    c.fillStyle = '#5a3c14'; c.beginPath(); c.ellipse(P.x, P.y, half, 10, 0, 0, 7); c.fill();
+    if (!stamp(c, 'pan-back', P.x-half, P.y-11, G.PW, 18)) {
+        c.fillStyle = '#5a3c14'; c.beginPath(); c.ellipse(P.x, P.y, half, 10, 0, 0, 7); c.fill();
+    }
     const items = pans[s].items.filter(it => !it.flying).sort((a, b) => (a.type === 'charm') - (b.type === 'charm') || b.pos.y - a.pos.y);
     for (const it of items) {
       const x = P.x + it.pos.x, y = P.y + 4 + it.pos.y, alpha = it.alpha * (it.ghost ? .4 : 1);
@@ -872,10 +940,12 @@ function mountForge(host, level, api) {
       } else if (it.type === 'crate') {c.save(); c.globalAlpha *= alpha; drawCrate(c, x, y, phase === 'payoff' ? .8 + .2 * Math.sin(now * 8) : 0); c.restore();}
       else drawIngot(c, x, y, it.hot || 0, alpha);
     }
-    const bowl = c.createLinearGradient(0, P.y, 0, P.y + 26);
-    bowl.addColorStop(0, '#f6cf6e'); bowl.addColorStop(1, '#8a5a18');
-    c.fillStyle = bowl; c.beginPath(); c.moveTo(P.x - half, P.y); c.quadraticCurveTo(P.x, P.y + 48, P.x + half, P.y); c.ellipse(P.x, P.y, half, 10, 0, 0, Math.PI); c.fill();
-    c.strokeStyle = '#ffe9b0'; c.lineWidth = 2.5; c.beginPath(); c.ellipse(P.x, P.y, half, 10, 0, 0, Math.PI); c.stroke();
+    if (!stamp(c,'pan-front',P.x-half,P.y+2,G.PW,25)) {
+      const bowl = c.createLinearGradient(0, P.y, 0, P.y + 26);
+      bowl.addColorStop(0, '#f6cf6e'); bowl.addColorStop(1, '#8a5a18');
+      c.fillStyle = bowl; c.beginPath(); c.moveTo(P.x - half, P.y); c.quadraticCurveTo(P.x, P.y + 48, P.x + half, P.y); c.ellipse(P.x, P.y, half, 10, 0, 0, Math.PI); c.fill();
+      c.strokeStyle = '#ffe9b0'; c.lineWidth = 2.5; c.beginPath(); c.ellipse(P.x, P.y, half, 10, 0, 0, Math.PI); c.stroke();
+    }
     if (plaques) {
       const text = sideText(state[s]), y = P.y + 44;
       c.font = 'italic 800 30px "Barlow Condensed", "Arial Narrow", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -906,6 +976,7 @@ function mountForge(host, level, api) {
     c.scale(1, .42);
     c.fillStyle = '#6b564c'; rr(c, -50, -46, 100, 92, 12); c.fill();
     c.strokeStyle = '#2a1e1a'; c.lineWidth = 3; c.stroke();
+    stamp(c, 'mold', -50, -46, 100, 92);
     c.save(); c.scale(60, 60); PIECES[index].draw(c); c.restore();
     c.fillStyle = '#21161a'; c.fill();
     if (fillLevel > 0 && flight < .05) {
@@ -922,8 +993,11 @@ function mountForge(host, level, api) {
       c.save(); c.globalAlpha = show; c.translate(C.x, C.y); c.rotate(-tilt);
       c.fillStyle = '#2a2e38'; c.beginPath(); c.moveTo(-26, -22); c.lineTo(26, -22); c.lineTo(19, 20); c.lineTo(-19, 20); c.closePath(); c.fill();
       c.strokeStyle = '#626a7a'; c.lineWidth = 3; c.stroke();
+      stamp(c, 'crucible', -34, -35, 68, 58);
       if (glow) {c.fillStyle = 'rgba(255,'+Math.round(lerp(90, 190, glow))+',40,'+glow+')'; c.beginPath(); c.ellipse(0, -20, 23, 6, 0, 0, 7); c.fill();}
-      c.strokeStyle = '#8a92a2'; c.lineWidth = 3; c.beginPath(); c.arc(0, -24, 30, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
+      if (!painting(path('crucible'))) {
+        c.strokeStyle = '#8a92a2'; c.lineWidth = 3; c.beginPath(); c.arc(0, -24, 30, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
+      }
       c.restore();
       if (t > 1.2 && t < 1.95) {
         const lip = {x:C.x - Math.cos(tilt) * 26 - Math.sin(tilt) * 22 * -1, y:C.y + Math.sin(tilt) * 26 - Math.cos(tilt) * 22};
@@ -954,6 +1028,22 @@ function mountForge(host, level, api) {
   function drawBellows(c) {
     const u = (now - bellows.t0) / .55, sq = u >= 0 && u < 1 ? Math.sin(Math.PI * u) : 0;
     c.save(); c.translate(G.bellows.x, G.floor - 30);
+    const leather = painting(path('bellows'));
+    if (leather) {
+      // Keep the nozzle on the pipe. Only the leather and its wooden handle compress.
+      const h = 60 - 27 * sq, w = leather.width, H = leather.height;
+      c.drawImage(leather, 0, 0, w*.56, H, -90, -42, 84, 60);
+      c.drawImage(leather, w*.56, 0, w*.44, H, -6, 18-h, 66, h);
+      if (sq > .05 && !reduced) {
+        c.globalAlpha = sq * .7;
+        c.strokeStyle = '#fff2c6'; c.lineWidth = 2;
+        for (const a of [-1,0,1]) {
+          c.beginPath(); c.moveTo(-88, -28);
+          c.quadraticCurveTo(-100, -28 + a*4, -100 - 26*sq, -28 + a*10); c.stroke();
+        }
+      }
+      c.restore(); return;
+    }
     c.fillStyle = '#a8843e'; c.beginPath(); c.moveTo(-52, -6); c.lineTo(-90, -3); c.lineTo(-90, 3); c.lineTo(-52, 6); c.closePath(); c.fill();
     c.fillStyle = '#6a4526'; rr(c, -56, 8, 116, 13, 6); c.fill();
     const h = 40 - 26 * sq;
@@ -1019,12 +1109,14 @@ function mountForge(host, level, api) {
   }
   function tick(ms) {
     if (dead) return;
+    const start = meter && performance.now();
     now = ms / 1000;
     const dt = last ? Math.min(.05, now - last) : 0;
     last = now;
     queue.sort((a, b) => a.at - b.at);
     while (queue.length && queue[0].at <= now) queue.shift().fn();
     step(dt); draw();
+    meter?.(ms, start);
     frame = requestAnimationFrame(tick);
   }
   let fitted = 0;
@@ -1040,7 +1132,7 @@ function mountForge(host, level, api) {
     const changed = g.tall !== G.tall || !bg;
     G = g;
     bg = document.createElement('canvas'); bg.width = canvas.width; bg.height = canvas.height;
-    const b = bg.getContext('2d'); b.setTransform(dpr * G.s, 0, 0, dpr * G.s, 0, 0); paintBackground(b, G);
+    const b = bg.getContext('2d'); b.setTransform(dpr * G.s, 0, 0, dpr * G.s, 0, 0); paintBackground(b, G, room);
     if (changed) for (const s of SIDES) for (const it of pans[s].items) {const slot = layout(pans[s].items, G.PW).get(it.id); if (slot) it.pos = {...slot};}
     draw();
   }
@@ -1053,6 +1145,10 @@ function mountForge(host, level, api) {
   showEquation(eqText(state, true));
   renderControls();
   loadHero().catch(() => {});
+  Promise.all([loadPainting('forge/wall.jpg'), ...forgePieces.map(k => loadPainting(path(k)))]).then(([wall]) => {
+    if (dead) return;
+    room = wall; fitted = 0; fit();
+  });
   document.fonts?.load('italic 900 40px "Barlow Condensed"').catch(() => {});
   frame = requestAnimationFrame(tick);
 

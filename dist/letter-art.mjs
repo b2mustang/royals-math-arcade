@@ -115,6 +115,11 @@ export function drawBlot(c, x, y, s, {t = 0, quiet = false, mood = 'grin', mail 
   };
   if (quill) {c.save(); c.translate(s * .26, -s * 1.3); c.rotate(.42 + q * Math.sin(t * 1.9) * .05); feather(c, s * .92); c.restore();}
   body(); const g = c.createRadialGradient(-s * .36, -s * 1.05, s * .08, 0, -s * .6, s * 1.3); g.addColorStop(0, skin[0]); g.addColorStop(.5, skin[1]); g.addColorStop(1, skin[2]); paint(c, g, e);
+  // A rim catches the light behind the moving expression, including during the blue transition.
+  c.save(); body(); c.clip();
+  const shine = c.createLinearGradient(0, -1.42*s, 0, -.6*s);
+  shine.addColorStop(0, '#ffffff66'); shine.addColorStop(.43, '#ffffff12'); shine.addColorStop(1, '#ffffff00');
+  c.fillStyle = shine; c.fillRect(-s, -1.45*s, 2*s, s); c.restore();
   // Letters, floating in his tummy.
   if (mail > 0) {
     c.save(); body(); c.clip(); const n = Math.round(mail * 9);
@@ -170,6 +175,12 @@ export function inkWave(c, x, y, H, k, t, quiet, near) {
     c.quadraticCurveTo(hx + r * .92, y - 4 * k, x + 16 * k, y + 2 * k); c.quadraticCurveTo(x + 30 * k, y + 10 * k, x + 8 * k, y + 14 * k); c.lineTo(x - 6 * k, H + 10); c.closePath();
   };
   edge(); const g = c.createRadialGradient(hx - r * .2, hy - r * .5, r * .1, hx, hy, r * 2.6); g.addColorStop(0, '#8a66e0'); g.addColorStop(.35, '#4c30a6'); g.addColorStop(1, '#190e42'); paint(c, g, 3.4 * k);
+  const foam = painting('letter/ink-wave.png');
+  if (foam) {
+    c.save(); edge(); c.clip(); c.globalAlpha *= .42;
+    c.drawImage(foam, hx - r * (2.5 + .07 * Math.sin(t * q * 3)), hy - r * 1.1, 3.9*r, 3*r);
+    c.restore();
+  }
   ell(c, hx - r * .3, hy - r * .62, r * .12, r * .24, .8); c.fillStyle = '#ffffff70'; c.fill(); for (let i = 0; i < 4; i++) {const px = hx - r * 1.3 - i * 46 * k; if (px > -20) {ell(c, px, back((px - hx + r * .66) / (180 * k)) + 16 * k, 13 * k, 4 * k, -.2); c.fillStyle = '#ffffff38'; c.fill();}}
   const quill = () => {c.save(); c.translate(hx - r * .3, hy - r * .9); c.rotate(-.5 + q * Math.sin(t * 7) * .07); feather(c, r * .9); c.restore();}; quill();
   const fx = hx + r * .28, fy = hy - r * .1, w = Math.max(1.8, r * .036);

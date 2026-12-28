@@ -241,3 +241,13 @@
 .ro-jester .ro-changes{margin-left:auto}
 .ro-jester .ro-par{order:4}
 .ro-c-run{--c:#ffd044}
+
+.ro-jester .ro-card.ro-bad {box-shadow:0 0 0 5px #390e28,0 0 20px #ff627588}
+@media (prefers-reduced-motion:no-preference) {
+  .ro-running .ro-card.ro-on {animation:ro-plant .22s ease-out}
+  .ro-jester:has(.ro-card.ro-bad) .ro-job img {transform-origin:50% 90%;animation:ro-double-take .6s ease}
+  .ro-jester:has(.ro-final) .ro-job img {animation:ro-delight .45s ease-out}
+}
+@keyframes ro-plant {35% {transform:translateY(-3px)} 75% {transform:translateY(1px)}}
+@keyframes ro-double-take {30% {transform:rotate(6deg) translateY(2px)} 66% {transform:rotate(-4deg) translateY(-2px)}}
+@keyframes ro-delight {40% {transform:translateY(-7px) rotate(-3deg)}}

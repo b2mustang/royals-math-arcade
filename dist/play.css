@@ -74,3 +74,13 @@
   .play-choices {margin-top:16px}
 }
 @media(max-width:400px) {.play-choice {padding:9px;gap:7px}.play-panel {padding:16px}.play-top {gap:8px}}
+
+.lesson {display:block;width:min(100%,420px);margin:12px auto 0;background:#211e36;border-radius:12px;font:600 17px system-ui,sans-serif}
+@media (prefers-reduced-motion:no-preference) {
+  .lesson-enter {animation:lesson-in .28s ease-out var(--wait) both}
+  .lesson-trace {stroke-dasharray:1;animation:lesson-draw .38s ease-in both}
+  .lesson-raft {animation:lesson-sail .55s ease-in-out both}
+}
+@keyframes lesson-in {from {opacity:0;transform:translateY(3px)}}
+@keyframes lesson-draw {from {stroke-dashoffset:1} to {stroke-dashoffset:0}}
+@keyframes lesson-sail {from {transform:translateX(var(--dx))}}

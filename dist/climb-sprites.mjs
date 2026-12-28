@@ -54,6 +54,13 @@ export function prepareSprites(tower) {
 }
 
 // Positions use continuous time, with a phase per platform so identical monsters don't move in sync.
+// Each boss shifts its weight before a movement. The foot anchor and collision tile stay fixed.
+// cadence, lean, compression and lift
+const tells = {
+  skeleton:[1.2,-.08,.04,0], ogre:[.7,.07,.075,0], dragon:[.83,-.052,.045,.064],
+  golem:[.62,.023,.082,0], guardian:[.85,-.06,.024,0], yeti:[.75,-.048,.072,.034],
+  kraken:[1,.081,.036,.027], clock:[1.45,-.043,.029,0]
+};
 // A planted monster breathes from its feet. A jumper loads its weight before a ballistic hop.
 function pose(room, t, quiet) {
   const kind = room.monster, phase = quiet ? 0 : room.id * 2.39996;
@@ -83,6 +90,14 @@ function pose(room, t, quiet) {
     lift = .014 * (1 - Math.cos(beat * 4));
   } else if (kind === 'vine' || kind === 'worm' || kind === 'kraken') {
     lean = .065 * Math.sin(beat);
+  }
+  if (!quiet && room.kind === 'boss' && tells[kind]) {
+    const [rate, turn, load, rise] = tells[kind], cycle = beat * rate;
+    const wind = Math.max(0, Math.sin(cycle)) ** 5;
+    const release = Math.max(0, Math.sin(cycle - .86)) ** 7;
+    lean += turn * (wind - .45 * release);
+    stretch += load * (.7 * release - wind);
+    lift += rise * release;
   }
   return {lift, lean, stretch};
 }

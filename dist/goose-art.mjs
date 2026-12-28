@@ -102,6 +102,19 @@ export const CLUES = {
 export function clue(c, kind, x, y, q, a = 0, empty = false) {
   c.save(); c.translate(x, y); c.rotate(a); c.lineJoin = c.lineCap = 'round'; const w = Math.max(1.1, q * .05), s = q * .5;
   if (empty) {c.globalAlpha *= .8; rr(c, -s, -s, q, q, q * .18); c.fillStyle = '#3a2540aa'; c.fill(); c.setLineDash([q * .13, q * .1]); c.lineWidth = w; c.strokeStyle = '#ffe2a8'; c.stroke(); c.setLineDash([]); text(c, '?', 0, 1, q * .6, '#ffe2a8', null); c.restore(); return;}
+  const art = painting('goose/' + kind + '.png');
+  if (art) {
+    if (kind === 'lantern') glow(c, 0, 0, q, '#ffb84a', .85);
+    if (kind === 'blanket') {
+      rr(c, -s, -s * .7, q, q * .7, s * .26); paint(c, '#f9bb76', w);
+      c.clip(); c.drawImage(art, -s, -s * .71, q, q * .72);
+      line(c, -s, -s * .27, s, -s * .27, w, '#f9bb76');
+    } else {
+      const width = kind === 'lantern' ? q * .69 : q;
+      c.drawImage(art, -width / 2, -s, width, q);
+    }
+    c.restore(); return;
+  }
   if (kind === 'blanket') {
     rr(c, -s * .95, -s * .5, s * 1.9, s * 1.15, s * .24); paint(c, vertical(c, -s * .5, s * .65, ['#ff6a78', '#c22843']), w); c.save(); rr(c, -s * .95, -s * .5, s * 1.9, s * 1.15, s * .24); c.clip(); c.lineWidth = s * .13; for (const u of [-.55, 0, .55]) {c.strokeStyle = '#ffd9a0aa'; c.beginPath(); c.moveTo(u * s, -s); c.lineTo(u * s, s); c.stroke();} for (const v of [-.18, .3]) {c.strokeStyle = '#7a1730aa'; c.beginPath(); c.moveTo(-s, v * s); c.lineTo(s, v * s); c.stroke();} c.restore(); rr(c, -s * .95, -s * .78, s * 1.9, s * .42, s * .2); paint(c, '#ff8a94', w); for (let i = 0; i < 7; i++) line(c, (-.8 + i * .27) * s, s * .66, (-.8 + i * .27) * s, s * .84, w * 1.3, '#ffd9a0');
   } else if (kind === 'corn') {
@@ -116,7 +129,10 @@ export function clue(c, kind, x, y, q, a = 0, empty = false) {
 }
 export function acorn(c, x, y, s, a = 0) {c.save(); c.translate(x, y); c.rotate(a); const w = Math.max(1, s * .07); c.beginPath(); c.moveTo(-s * .32, -s * .5); c.bezierCurveTo(-s * .4, -s * .1, -s * .12, 0, 0, s * .06); c.bezierCurveTo(s * .12, 0, s * .4, -s * .1, s * .32, -s * .5); c.closePath(); paint(c, vertical(c, -s * .5, 0, ['#e6a552', '#a8662a']), w); c.beginPath(); c.arc(0, -s * .5, s * .4, Math.PI, 0); c.closePath(); paint(c, '#7a4a2f', w); line(c, 0, -s * .88, s * .06, -s * 1.04, w * 1.6, '#7a4a2f'); c.restore();}
 // Acorns left behind in a neat little pile, as if to pay.
-export function acorns(c, x, y, s) {for (const [dx, dy, a] of [[-.55, 0, -.2], [.55, 0, .2], [0, 0, 0], [-.28, -.62, .1], [.28, -.62, -.1], [0, -1.2, 0]]) acorn(c, x + dx * s, y + dy * s, s * .8, a);}
+export function acorns(c, x, y, s) {
+  const pile = painting('goose/acorns.png');
+  if (pile) {c.drawImage(pile, x - s, y - s, 2 * s, s * 1.6); return;}
+  for (const [dx, dy, a] of [[-.55, 0, -.2], [.55, 0, .2], [0, 0, 0], [-.28, -.62, .1], [.28, -.62, -.1], [0, -1.2, 0]]) acorn(c, x + dx * s, y + dy * s, s * .8, a);}
 
 // ---------- Things to count ----------
 // A basket of 1, 10, 100 or 1,000 apples with its foot at (x, y). `s` is the size of a basket of ten.

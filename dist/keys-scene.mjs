@@ -161,6 +161,8 @@ export function beginBeat(scene, beat) {
   const now = lightNow(scene);
   scene.light = {from:now, to:now, f:1, dur:0, time:0};
   scene.beat = beat;
+  scene.grab = null;
+  scene.progress = 0;
   // A pause beat has nothing to type along with, so its clip plays on its own.
   scene.clip = beat.clip ? {name:beat.clip, pos:0, target:beat.type === ' ' ? 1 : 0, duration:5} : null;
   runAll(scene, beat.start);
@@ -177,6 +179,7 @@ export function beginBeat(scene, beat) {
 export function setProgress(scene, p) {
   const beat = scene.beat;
   if (!beat) return;
+  scene.progress = p;
   for (const [id, [from, to]] of Object.entries(beat.path || {})) actorOf(scene, id).goalX = lerp(from, to, p);
   if (beat.cam) {scene.follow = null; scene.goal.x = lerp(beat.cam[0], beat.cam[1], p);}
   if (beat.zoom) scene.goal.zoom = lerp(beat.zoom[0], beat.zoom[1], p);
@@ -198,8 +201,19 @@ export function playFilm(scene, name) {
 export function keyEffects(scene) {
   runAll(scene, scene.beat?.key);
 }
-export function finishBeat(scene) {
+export function finishBeat(scene, reduced = false) {
   setProgress(scene, 1);
+  // Let the last reach land before the rig takes over Dot. Never paint two Dots.
+  const leo = scene.actors.get('leo'), dot = scene.actors.get('dot');
+  if (leo?.sprite === 'leo-cub-reach' && dot && scene.beat?.done?.includes('pose leo leo-cub-carry')) {
+    if (reduced) {
+      dot.alpha = dot.alphaGoal = 0;
+      runAll(scene, scene.beat.done);
+      return;
+    }
+    scene.grab = {time:0, done:scene.beat.done, x:dot.x, y:dot.y};
+    return;
+  }
   runAll(scene, scene.beat?.done);
 }
 
@@ -232,6 +246,19 @@ export function updateScene(scene, dt) {
     if (a.hopY === 0) a.hopV = Math.min(a.hopV, 0);
     a.alpha += (a.alphaGoal - a.alpha) * ease(6);
     a.wobble = Math.max(0, a.wobble - dt * 2.5);
+  }
+  if (scene.grab) {
+    const grip = scene.grab, dot = scene.actors.get('dot'), leo = scene.actors.get('leo');
+    grip.time += dt;
+    const u = clamp((grip.time - .12) / .33);
+    const pull = u*u*(3 - 2*u);
+    dot.x = dot.goalX = lerp(grip.x, leo.x + 42, pull);
+    dot.y = grip.y - 12*pull - 9*Math.sin(u*Math.PI);
+    if (u >= 1) {
+      dot.alpha = dot.alphaGoal = 0;
+      runAll(scene, grip.done);
+      scene.grab = null;
+    }
   }
   if (scene.follow) {
     const a = scene.actors.get(scene.follow);
@@ -332,7 +359,7 @@ export function drawScene(ctx, scene, store, view) {
       ctx.beginPath(); ctx.ellipse(a.x, a.y + 2, Math.min(120, hh * .24) * lift, Math.min(16, hh * .045), 0, 0, Math.PI * 2); ctx.fill();
     }
     for (const f of scene.flags) drawFlagpole(ctx, f, t);
-    for (const a of actors) drawActor(ctx, a, store, t, view);
+    for (const a of actors) drawActor(ctx, a, store, t, view, scene);
     for (const p of scene.particles) if (p.kind === 'dust' || p.kind === 'rock') drawParticle(ctx, p);
   }
   // Lighting.
@@ -390,18 +417,19 @@ function drawClip(ctx, clip, video, w, h, sx, sy) {
   ctx.drawImage(video, (w - dw) / 2 + sx, (h - dh) * .65 + sy, dw, dh);
 }
 
-function drawActor(ctx, a, store, t, view) {
+function drawActor(ctx, a, store, t, view, scene) {
   a.shown = shownSprite(a.sprite, store);
   const h = heightOf(a), img = store.get(a.shown);
   ctx.save();
   ctx.globalAlpha = a.alpha;
   ctx.translate(a.x, a.y + a.hopY);
   // Pictures get life from breathing and a running bounce; stand-ins animate their own limbs.
-  const joints = hasJoints(a.sprite), breathe = joints ? 1 : 1 + Math.sin(t * 2.3 + a.phase) * .012;
-  if (img && a.moving && !joints) {ctx.translate(0, -Math.abs(Math.sin(t * 12 + a.phase)) * h * .035); ctx.rotate(a.face * .05);}
-  if (a.wobble > 0) ctx.rotate(Math.sin(t * 34) * a.wobble * .14);
+  const joints = hasJoints(a.sprite) || a.sprite === 'knights-marching', breathe = joints || view.reduced ? 1 : 1 + Math.sin(t * 2.3 + a.phase) * .012;
+  if (!view.reduced && img && a.moving && !joints) {ctx.translate(0, -Math.abs(Math.sin(t * 12 + a.phase)) * h * .035); ctx.rotate(a.face * .05);}
+  if (!view.reduced && a.wobble > 0) ctx.rotate(Math.sin(t * 34) * a.wobble * .14);
   ctx.scale(a.face / breathe, breathe);
-  drawSprite(ctx, a.sprite, store, {t:t + a.phase, moving:a.moving, labels:view.labels});
+  drawSprite(ctx, a.sprite, store, {t:t + a.phase, moving:a.moving, labels:view.labels,
+    reach:a.sprite === 'leo-cub-reach' ? scene.progress : 0, quiet:view.reduced});
   ctx.restore();
 }
 

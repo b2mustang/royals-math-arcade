@@ -43,7 +43,7 @@ function treasure(i) {
     const scaled=2*d;
     return question('Which numerator makes these two fractions equal?',a+'/'+d+' = ?/'+scaled,2*a,
       'Doubling the denominator splits each piece in two. Double the numerator too: '+a+'/'+d+' = '+(2*a)+'/'+scaled+'.',
-      numbers(2*a));
+      numbers(2*a),{kind:'trail',op:'split',a,d});
   }
   if(i%3===1) return question('What fraction of the treasure map is shaded?', '',a+'/'+d,
     'The map has '+d+' equal parts. The '+a+' shaded parts represent '+a+'/'+d+'.',
@@ -52,16 +52,16 @@ function treasure(i) {
   return question(subtract?'Remove part of the marked trail. What fraction remains?':'Join the two marked sections. What fraction of the trail do they cover?',
     n+'/'+d+(subtract?' − ':' + ')+b+'/'+d+' = ?',result+'/'+d,
     'Each piece is 1/'+d+' of the trail. '+(subtract?'Subtract':'Add')+' the numerators and keep the denominator: '+result+'/'+d+'.',
-    [result+1,result+2,result+3,Math.max(0,result-1)].map(v=>v+'/'+d));
+    [result+1,result+2,result+3,Math.max(0,result-1)].map(v=>v+'/'+d),{kind:'trail',op:subtract?'remove':'join',a:n,b,d});
 }
 function ratio(i) {
   const a=integer(2,7), b=integer(2,9), k=integer(2,6);
   if(i%3===0) return question('A raft travels '+(a*b)+' meters in '+a+' seconds. At that speed, how many meters does it travel in one second?',
-    (a*b)+' m ÷ '+a+' s',b,'Divide the distance by the time. '+(a*b)+' ÷ '+a+' = '+b+' meters per second.',numbers(b));
+    (a*b)+' m ÷ '+a+' s',b,'Divide the distance by the time. '+(a*b)+' ÷ '+a+' = '+b+' meters per second.',numbers(b),{kind:'scale',op:'raft',a,b});
   if(i%3===1) return question('For every '+a+' gold flags, the bridge has '+b+' blue flags. How many blue flags go with '+(a*k)+' gold flags?',
-    a+' : '+b+' = '+(a*k)+' : ?',b*k,'Multiply both sides of the ratio by '+k+'. That gives '+(a*k)+' gold flags and '+(b*k)+' blue flags.',numbers(b*k));
+    a+' : '+b+' = '+(a*k)+' : ?',b*k,'Multiply both sides of the ratio by '+k+'. That gives '+(a*k)+' gold flags and '+(b*k)+' blue flags.',numbers(b*k),{kind:'scale',op:'flags',a,b,k});
   return question('A map uses '+a+' kilometers for each centimeter. How far apart are two bridges that are '+k+' centimeters apart on the map?',
-    '1 cm = '+a+' km',a*k,'Each of '+k+' centimeters represents '+a+' kilometers. Multiply '+k+' × '+a+' to get '+(a*k)+' kilometers.',numbers(a*k));
+    '1 cm = '+a+' km',a*k,'Each of '+k+' centimeters represents '+a+' kilometers. Multiply '+k+' × '+a+' to get '+(a*k)+' kilometers.',numbers(a*k),{kind:'scale',op:'map',a,k});
 }
 function forge(i) {
   const a=integer(2,8), x=integer(-5,10), b=integer(2,12);
@@ -72,11 +72,11 @@ function forge(i) {
 function summit(i) {
   const a=integer(2,6), x=integer(2,7), b=integer(1,9);
   if(i%3===0) return question('Evaluate the function at x = '+x+'.','f(x) = '+a+'x + '+b,a*x+b,
-    'Substitute '+x+' for x. Multiply '+a+' × '+x+', then add '+b+' to get '+(a*x+b)+'.',numbers(a*x+b));
+    'Substitute '+x+' for x. Multiply '+a+' × '+x+', then add '+b+' to get '+(a*x+b)+'.',numbers(a*x+b),{kind:'summit',op:'line',a,x,b});
   if(i%3===1) return question('At what value of x does this parabola reach its lowest point?','f(x) = (x − '+a+')² + '+b,a,
-    'The square is smallest when x − '+a+' = 0. The vertex is ('+a+', '+b+'), so x = '+a+'.',numbers(a));
+    'The square is smallest when x − '+a+' = 0. The vertex is ('+a+', '+b+'), so x = '+a+'.',numbers(a),{kind:'summit',op:'vertex',a,x:a,b});
   return question('The path follows a parabola. What is f('+x+')?','f(x) = x² − '+b,x*x-b,
-    'Square '+x+' first to get '+x*x+'. Subtract '+b+' to get '+(x*x-b)+'.',[x*x-b-2,x*x-b-1,x*x-b+1,x*x-b+2]);
+    'Square '+x+' first to get '+x*x+'. Subtract '+b+' to get '+(x*x-b)+'.',[x*x-b-2,x*x-b-1,x*x-b+1,x*x-b+2],{kind:'summit',op:'square',x,b});
 }
 const generators={'crown-count':count,'castle-climb':climb,'treasure-trail':treasure,'ratio-rush':ratio,'equation-forge':forge,'function-summit':summit};
 export function makeRound(id) {

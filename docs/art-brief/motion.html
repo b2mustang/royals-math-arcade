@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><base href="../../dist/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Royals · Motion review</title>
+<link rel="stylesheet" href="arcade.css"><link rel="stylesheet" href="quest-shell.css">
+<link rel="stylesheet" href="forge.css"><link rel="stylesheet" href="play.css">
+<style>
+body{margin:auto;padding:16px;max-width:960px;background:#10111d;color:#fff3d9;font:16px/1.5 system-ui}
+nav,.line{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:12px}
+button,select{font:inherit;color:inherit;background:#282c43;padding:.42em .76em;border-radius:9px;border:1px solid #76758a;cursor:pointer}
+nav button[aria-pressed=true]{color:#191323;background:#ffcf68}
+small{color:#deb989} output{display:block;color:#9ee4c1;margin:8px 0;font:14px/1.5 monospace}
+#stage.narrow{width:360px;max-width:100%}#reel{width:100%;border-radius:12px}
+.examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px}
+article{background:#242639;padding:12px;border-radius:12px}article p{font-size:15px}
+</style></head>
+<body><nav><small>ROYALS / ART REVIEW</small>
+<button data-page="Forge">Forge</button><button data-page="Keys">Keys rescue</button><button data-page="Lessons">Lessons</button>
+<label><input id="narrow" type="checkbox"> 360 px</label><label><input id="quiet" type="checkbox"> Reduced motion</label></nav>
+<div id="tools" class="line"></div><div id="stage" class="qs"></div><output></output>
+<script type="module">
+import {GAME} from './forge-game.mjs';
+import {createArtStore} from './keys-art.mjs';
+import {createScene, beginBeat, setProgress, updateScene, finishBeat, drawScene} from './keys-scene.mjs';
+import {CHAPTERS} from './keys-story.mjs';
+import {makeRound} from './questions.mjs';
+import {lesson} from './lesson.mjs';
+const $ = q => document.querySelector(q), stage = $('#stage'), tools = $('#tools'), status = $('output');
+let dispose, page = 'Forge', chapter = 0;
+$('#quiet').checked = matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('#narrow').onchange = () => stage.classList.toggle('narrow', $('#narrow').checked);
+$('#quiet').onchange = () => render(page);
+for (const b of document.querySelectorAll('nav button')) b.onclick = () => render(b.dataset.page);
+function render(name) {
+  dispose?.(); dispose = null; page = name;
+  for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed',b.dataset.page===name);
+  status.textContent = ''; stage.replaceChildren(); tools.replaceChildren();
+  const reduced = $('#quiet').checked;
+  if (page === 'Forge') {
+    tools.innerHTML = '<select aria-label="Chapter">'+GAME.chapters.map((c,i)=>'<option value="'+i+'">'+c.name+'</option>').join('')+'</select><button id="demo">Show solution</button><button id="reset">Reset</button><small></small>';
+    const select = $('select'); select.value = chapter;
+    select.onchange = () => {chapter = +select.value; render(page);};
+    $('#reset').onclick = () => render(page);
+    const sound = new Proxy({}, {get:()=>()=>false});
+    const say = message => {status.innerHTML = message;};
+    const mounted = GAME.mount(stage,GAME.chapters[chapter].make(Math.random)[chapter],{
+      sound,reduced,say,busy:()=>false,tries:()=>0,touch(){},miss:say,win:r=>say(r.praise)
+    });
+    $('#demo').onclick = () => {$('#demo').disabled=true; mounted.show();};
+    const stats = $('#tools small'), timer = setInterval(()=>{
+      const d = $('canvas').dataset;
+      if (d.frameGaps) stats.textContent = d.frameStats+' / '+JSON.parse(d.frameGaps).p95.toFixed(1)+' ms frame gap p95';
+    },500);
+    dispose = () => {clearInterval(timer);mounted.destroy();};
+  } else if (page === 'Lessons') {
+    stage.innerHTML = '<div class="examples"></div>';
+    for (const id of ['treasure-trail','ratio-rush','function-summit']) {
+      const seen = new Set();
+      for (const q of makeRound(id)) {
+        if (!q.model?.op || seen.has(q.model.op)) continue;
+        seen.add(q.model.op);
+        $('.examples').insertAdjacentHTML('beforeend','<article><small>'+id+'</small><p>'+q.prompt+' '+q.visual+'</p>'+lesson(q.model)+'<p>'+q.explanation+'</p></article>');
+      }
+    }
+    tools.innerHTML='<button>New examples</button>'; $('#tools button').onclick=()=>render(page);
+  } else {
+    const {art,beats} = CHAPTERS[0], store = createArtStore(), scene = createScene();
+    store.load(art);
+    const target = beats.findIndex(b=>b.start?.includes('pose leo leo-cub-reach'));
+    const advance = n => {for(let i=0;i<n;i++) updateScene(scene,1/60);};
+    for(let i=0;i<target;i++){beginBeat(scene,beats[i]);finishBeat(scene,reduced);advance(120);}
+    beginBeat(scene,beats[target]); advance(60);
+    stage.innerHTML='<canvas id="reel" width="1200" height="675"></canvas>';
+    tools.innerHTML='<button id="step">Reach</button><button id="reset">Replay</button>';
+    $('#reset').onclick = () => render(page);
+    const ctx = $('#reel').getContext('2d');
+    let n=0, frame, last=performance.now();
+    $('#step').onclick = () => {
+      n++;setProgress(scene,n/4);
+      if(n===4){finishBeat(scene,reduced);$('#step').disabled=true;}
+    };
+    function tick(now) {
+      updateScene(scene,Math.min(.05,(now-last)/1000)); last=now;
+      drawScene(ctx,scene,store,{w:1200,h:675,labels:false,reduced});
+      status.textContent = n===4&&!scene.grab ? 'Dot is safe.' : 'Reach for Dot · '+n+'/4';
+      frame=requestAnimationFrame(tick);
+    }
+    tick(last); dispose=()=>cancelAnimationFrame(frame);
+  }
+}
+window.addEventListener('error',e=>{status.textContent=e.message;});
+render(page);
+</script></body></html>

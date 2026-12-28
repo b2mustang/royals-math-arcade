@@ -1,12 +1,29 @@
 // The story of the Sleeping City, told in moving pictures: how it vanished, and where it had been all along. The map
 // shows the beginning, and the Great Heart's last beat leads into the ending.
+import {painting} from './painted-art.mjs';
 import {TAU, clamp, lerp, ell, paint, line, vertical, rr, poly, SKIES, ROOFS, makeCityArt, drawNight, makeCity, house, gear, glow, townsfolk, drawFace, drawLion, drawParty, drawLeo, windingKey, text} from './city-art.mjs';
 import {ease, out} from './isles-kit.mjs';
 import {playStory} from './story-player.mjs';
 
 const night = (c, S, art, ground, more = {}) => drawNight(c, art, {W:S.W, H:S.H, k:S.k, t:S.t, quiet:S.quiet, ground:S.H * ground, ...more});
 const spot = (u, a, long = 1) => ease(clamp((u - a) / long));
-const cityOf = (S, name, stone, lit) => {S.city ||= {}; return S.city[name] ||= makeCity(420, 170, stone, lit, S.dpr);};
+const cityOf = (S, name, stone, lit) => {
+  const image = painting(lit ? 'city/skyline-awake.png' : 'city/skyline-asleep.png');
+  if (image) return image;
+  S.city ||= {};
+  return S.city[name] ||= makeCity(420, 170, stone, lit, S.dpr);
+};
+// Light the skyline from the west while the lion rises. The masks share one baseline.
+function wakeCity(c, S, x, y, w, h, rise) {
+  const lit = cityOf(S, 'day', SKIES.dawn.stone, 1);
+  if (S.quiet || rise >= 1) {c.drawImage(lit, x, y, w, h); return;}
+  c.drawImage(cityOf(S, 'blue', SKIES.dawn.stone, 0), x, y, w, h);
+  for (let i = 0; i < 6; i++) {
+    c.save(); c.globalAlpha *= clamp(rise * 7 - i);
+    c.beginPath(); c.rect(x + w*i/6, y, w/6 + .5, h); c.clip();
+    c.drawImage(lit, x, y, w, h); c.restore();
+  }
+}
 const put = (c, S, img, x, y, s) => c.drawImage(img, x - 210 * s, y - 170 * s, 420 * s, 170 * s);
 // The castle of Kingdom Heights, on its own hill. (x, y) is its foot.
 function castle(c, x, y, s, stone, lit = 1) {
@@ -69,7 +86,7 @@ const ENDING = [
     }},
   {sky:'dawn', next:'So why did he leave?', text:'The city was never lost at all. It was built on the back of a giant golden lion, and those four holes were his paw prints!', sounds:[[.3, 'victory']],
     draw(c, S, art) {
-      const rise = spot(S.u, .5, 2.2), s = (S.wide ? S.W / 1060 : S.W / 800), x = S.W * .46, y = S.H * .94; night(c, S, art, .7); const L = drawLion(c, x, y, s, {...rest(S), rise, open:1, smile:1, cap:rise < .7, wag:rise === 1}), w = (L.right - L.left), k2 = w / 420; c.drawImage(cityOf(S, 'day', SKIES.dawn.stone, 1), L.left, L.back - 170 * k2 + 5 * s, w, 170 * k2);
+      const rise = spot(S.u, .5, 2.2), s = (S.wide ? S.W / 1060 : S.W / 800), x = S.W * .46, y = S.H * .94; night(c, S, art, .7); const L = drawLion(c, x, y, s, {...rest(S), rise, open:1, smile:1, cap:rise < .7, wag:rise === 1}), w = (L.right - L.left), k2 = w / 420; wakeCity(c, S, L.left, L.back - 170 * k2 + 5 * s, w, 170 * k2, rise);
       if (!S.quiet && rise < 1 && rise > 0) for (let i = 0; i < 34; i++) {const v = (S.t * .9 + i * .173) % 1; ell(c, lerp(L.left - 60 * s, L.right + 130 * s, i * 37 % 100 / 100), L.back + v * 200 * s, 4 * S.k, 7 * S.k); c.fillStyle = '#ffe0a0'; c.fill();}
     }},
   {sky:'day', next:'Take us home!', text:'He only lay down for a little nap. That was a thousand years ago! Now it’s time to carry everyone home.',

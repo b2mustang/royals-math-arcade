@@ -61,14 +61,14 @@ export function fennel(c, x, y, s, {t = 0, quiet = false, run = 0, phase = 0, fa
   const M = foxStep({run, phase, air:p.air, sink:p.sink + bob * 9 * (1 - Math.abs(wave(5))), lean:p.lean + .012 * wave(1.5) * still, bend:worry * .05 * still + bob * .03 * wave(5, 1), breath:.009 * wave(2.2) * still, squash:give(it, rise + run * Math.abs(Math.sin(phase + .6)) * 21), shrug:worry * still * 6, back:p.back,
     near:mix(p.near + .03 * wave(2), -.05 + .85 * swing, run), nearFold:mix(p.nearFold + .04 * wave(2, -.8), -1.25 - .3 * swing, run), nearHand:.1 * wave(2, -1.4) * still,
     far:mix(mix(p.far + .03 * wave(2, .5) + wag * .14, .1 + .8 * swing, run), .74 + .06 * Math.sin(phase * 2) * run, hold), farFold:mix(mix(p.farFold + late * .34, 1.35 - .25 * swing, run), .62, hold), farHand:late * .2 * (1 - hold),
-    nod:p.nod + .025 * wave(1.2, .6) * still + run * .05 * Math.sin(phase * 2 - 1) + glad * still * .05 * wave(5, .4) + glance * .04, neck:p.sink * .4 + 1.6 * wave(2.2, -.7) * still, glance:[glance * 4 + run * 2, worry * 2]});
+    nod:p.nod + .025 * wave(1.2, .6) * still + run * .05 * Math.sin(phase * 2 - 1) + glad * still * .05 * wave(5, .4) + glance * .04, neck:p.sink * .4 + 1.6 * wave(2.2, -.7) * still, glance:[glance * 4 + run * 2 - 6 * p.back, worry * 2 + 2 * p.back]});
   const tail = quiet ? 0 : 1; chain(F, M, it, ['tail0', 'tail1', 'tail2'], i => .05 + tail * (glad * still * .2 * Math.sin(t * 9 - i * .9) + (1 - glad) * .07 * Math.sin(t * 2 - i * .8) + run * (.05 + .17 * Math.sin(phase * 2 - .8 - i * .9))) - worry * still * [.42, .2, .16][i] + p.air * .12);
   const flick = quiet ? 0 : .22 * Math.max(0, Math.sin(t * 15)) * clamp(Math.sin(t * .8 + 2) * 9 - 8), ears = worry * .34;
   follow(F, M, it, [{bone:'earN', on:'skull', end:[-103, -632], k:.34, drag:.62, wind:.35, most:.6, push:-ears - flick}, {bone:'earF', on:'skull', end:[82, -632], k:.34, drag:.62, wind:.35, most:.6, push:ears * .8}, {bone:'scarf', on:'chest', end:[29, -247], k:.17, drag:.76, wind:.9, most:1.2, hang:.8, push:.05 * wave(1.8)}], {t, wind:run * 1.2, rise, quiet});
   Object.assign(p, {glance, shut:blinks(t, quiet), shiver:p.smile < -.3 && p.mouth > .12 ? wave(7) : 0});
   c.save(); c.translate(x, y - lift); c.scale(face * u, u); c.imageSmoothingQuality = 'high'; c.lineCap = c.lineJoin = 'round'; const stops = [], front = p.hands >= .5;
   if (carry && hold > .5) {
-    const paw = spot(M[F.ID.handF], 75, -174), turned = .1 * wave(3) + run * .16 * Math.sin(phase * 2);
+    const paw = spot(M[F.ID.handF], 75, -174), turned = quiet ? 0 : .09 * wave(3, -.4) + run * .2 * Math.sin(phase * 2 - .73);
     stops.push({before:front ? 'armN' : 'footF', draw:() => {c.save(); c.translate(paw.x, paw.y); c.rotate(turned); c.scale(1 / u, 1 / u); carry(c, s); c.restore();}});
   }
   if (medal) stops.push({before:'head', draw:() => {c.save(); c.transform(...M[F.ID.chest]); c.translate(-405, -671); prize(c, .05 * wave(2.4)); c.restore();}});

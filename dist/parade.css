@@ -21,8 +21,8 @@
 .pd-plate{min-width:30px;padding:2px 6px;border-radius:6px;background:#f6ead0;color:#3a2510;font:italic 900 1rem/1.1 var(--display);text-align:center;box-shadow:inset 0 0 0 2px #c9a86a}
 .pd-from-r{animation:pd-from-r .35s ease-out}
 .pd-from-l{animation:pd-from-l .35s ease-out}
-@keyframes pd-from-r{from{transform:translateX(100%)}}
-@keyframes pd-from-l{from{transform:translateX(-100%)}}
+@keyframes pd-from-r{from{transform:translateX(100%)} 48%{transform:translate(48%, -12px)}}
+@keyframes pd-from-l{from{transform:translateX(-100%)} 48%{transform:translate(-48%, 6px)}}
 .pd-tall .pd-knight{transform:translateY(-10px);transition:transform .2s}
 .pd-short .pd-knight{transform:translateY(6px);transition:transform .2s}
 .pd-tag{position:absolute;top:-4px;padding:2px 7px;border-radius:999px;background:#ffd044;color:#201c11;font:800 .72rem/1.2 var(--body,sans-serif);font-style:normal}
@@ -83,3 +83,9 @@
  .pd-row-knights{min-height:60px;gap:2px}
 }
 @media(prefers-reduced-motion:reduce){.pd-from-r,.pd-from-l,.pd-done,.pd-pop,.pd-chest.pd-found,.pd-row.pd-bad{animation:none}}
+
+.pd-chest-art {object-fit:contain}
+@media (prefers-reduced-motion:no-preference) {
+  .pd-chest.pd-peek .pd-num {animation:pd-lift .25s ease-out}
+}
+@keyframes pd-lift {from {opacity:.3;transform:translateY(5px) scale(.92)}}

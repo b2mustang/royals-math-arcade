@@ -2,6 +2,7 @@
 // game about one kind of math, chosen from a map: Windrider Pass is negative numbers, the Potion Locks are fractions,
 // decimals and percents, Serpent Bay is estimating, and the Rune Vault is the order of operations. The Storm Dragon
 // mixes all four, with the most of whatever this player missed most.
+import {loadPainting} from './painted-art.mjs';
 import {svg, launchShell} from './quest-shell.mjs';
 import {FLIGHTS} from './wind-engine.mjs';
 import {mountWind} from './wind-game.mjs';
@@ -95,4 +96,7 @@ export const GAME = {
   rules:n => ISLES[n].rules,
   mount:(host, level, api) => level.mount(host, level, api)
 };
-export function launchQuest(container, quest, callbacks) {return launchShell(container, quest, callbacks, GAME);}
+export function launchQuest(container, quest, callbacks) {
+  loadPainting('isles/airship.png');
+  return launchShell(container, quest, callbacks, GAME);
+}

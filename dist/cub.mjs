@@ -30,20 +30,21 @@ const FEELINGS = {
 const still = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : {matches:false};
 
 // Draws him h tall with his feet at the origin, facing right. mood is one of POSES or 'run'; moving sets his legs going.
-export function drawCub(c, mood, h, {t = 0, moving = false, quiet = still.matches} = {}) {
+export function drawCub(c, mood, h, {t = 0, moving = false, quiet = still.matches, reach = 0} = {}) {
   const img = painting(FILE); if (!img) return false;
   const pose = POSES[mood] ? mood : 'idle', feel = pose === 'idle' && (moving || mood === 'run') ? 'run' : pose, it = memory(c, 'cub'), p = settle(it, {...POSES[pose], ...FEELINGS[feel], run:+moving, busy:+(mood === 'carry')}, t, quiet), {lie, busy} = p, run = quiet ? 0 : p.run * (1 - lie), rest = (1 - run) * (1 - lie), u = h / TALL;
   const phase = t * 12.5, wave = (speed, off = 0) => quiet ? 0 : Math.sin(t * speed + off), swing = run * Math.sin(phase), arms = run * (1 - busy), hi = pose === 'wave' ? 1 - run : 0, strain = pose === 'reach' ? 1 : 0, wow = pose === 'awe' ? 1 - run : 0;
   const glance = quiet || pose !== 'idle' ? 0 : clamp(Math.sin(t * .6) * 4 - 2.7) * rest;
+  const extend = strain * clamp(reach);
   const M = stride({run, phase, air:lie * (.35 + .12 * wave(7)), sink:p.sink + hi * 4 * (1 - Math.abs(wave(4.6))), lean:p.lean + .012 * wave(1.6) * rest, bend:hi * .03 * wave(4.6, 1) - lie * .06, breath:.009 * wave(2.3) * rest, squash:give(it, run * Math.abs(Math.sin(phase + .6)) * 18),
-    near:mix(p.near + .035 * wave(2.1) + strain * .12 * wave(5), -.05 + .8 * swing, arms), nearFold:mix(p.nearFold + .04 * wave(2.1, -.8), -1.3 - .25 * swing, arms), nearHand:.08 * wave(2.1, -1.4) * rest + strain * .2 * wave(5, -.8),
-    far:mix(p.far + .035 * wave(2.1, .5) + strain * .12 * wave(5, 1) - wow * .05 * wave(2.4), .1 + .75 * swing, arms), farFold:mix(p.farFold + hi * .42 * wave(9), 1.45 - .2 * swing, arms), farHand:hi * .3 * wave(9, -1) + strain * .2 * wave(5, .2),
-    nod:p.nod + .022 * wave(1.4, .7) * rest + run * .045 * Math.sin(phase * 2 - 1) + glance * .04, neck:1.6 * wave(2.3, -.7) * rest, glance:[glance * 5 + run * 2 + busy * 3, busy * 3 - wow * 3]});
+    near:mix(p.near + .035 * wave(2.1) + strain * .12 * wave(5) * (1 - extend) - .13 * extend, -.05 + .8 * swing, arms), nearFold:mix(p.nearFold + .04 * wave(2.1, -.8), -1.3 - .25 * swing, arms), nearHand:.08 * wave(2.1, -1.4) * rest + strain * .2 * wave(5, -.8) * (1 - extend),
+    far:mix(p.far + .035 * wave(2.1, .5) + strain * .12 * wave(5, 1) * (1 - extend) - .08 * extend - wow * .05 * wave(2.4), .1 + .75 * swing, arms), farFold:mix(p.farFold + hi * .42 * wave(9), 1.45 - .2 * swing, arms), farHand:hi * .3 * wave(9, -1) + strain * .2 * wave(5, .2),
+    nod:p.nod + .022 * wave(1.4, .7) * rest + run * .045 * Math.sin(phase * 2 - 1) + glance * .04, neck:1.6 * wave(2.3, -.7) * rest, glance:[glance * 5 + run * 2 + busy * 3, busy * 3 - wow * 3 + extend * 3]});
   chain(B, M, it, ['tail0', 'tail1', 'tail2'], i => quiet ? 0 : (hi ? .2 : .08) * Math.sin(t * (hi ? 8 : 2.2) - i * .9) + run * (.1 + .2 * Math.sin(phase * 2 - .8 - i * .9)));
   const flick = quiet ? 0 : .25 * Math.max(0, Math.sin(t * 15)) * clamp(Math.sin(t * .8 + 2) * 9 - 8), ears = p.worry * .3 - p.high * .1;
   follow(B, M, it, [{bone:'earN', on:'skull', end:[-94, -523], k:.34, drag:.62, wind:.3, most:.5, push:-ears - flick}, {bone:'earF', on:'skull', end:[130, -521], k:.34, drag:.62, wind:.3, most:.5, push:ears}, {bone:'tuft', on:'skull', end:[54, -593], k:.26, drag:.7, wind:.45, most:.35},
     {bone:'knot', on:'chest', end:[78, -282], k:.18, drag:.74, wind:.8, most:1, hang:.8}, {bone:'rope', on:'body', end:[85, -148], k:.15, drag:.78, wind:.7, most:.8, hang:.9}], {t, wind:run * 1.1, rise:run * Math.abs(Math.sin(phase + .6)) * 4, quiet});
-  Object.assign(p, {glance:glance + busy * .5, down:busy * .8 - wow * .7, shut:+(!quiet && t % 3.9 < .13)});
+  Object.assign(p, {glance:glance + busy * .5 + strain * .7, down:busy * .8 - wow * .7 + extend * .46, shut:+(!quiet && t % 3.9 < .13)});
   c.save(); c.scale(u, u); c.imageSmoothingQuality = 'high'; c.lineCap = c.lineJoin = 'round'; if (lie) {c.translate(-285 * lie, -132 * lie); c.rotate(1.46 * lie);}
   body.paint(c, lie > .5 ? 'lying' : mood === 'carry' ? 'holding' : 'up', p, M, [img]);
   // Dot rides in his arms, between his chest and his near arm.

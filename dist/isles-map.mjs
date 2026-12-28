@@ -4,6 +4,7 @@
 import {TAU, clamp, lerp, ell, star, SHIP, FLAMES, makeArt, loadCrew, island, blades, wrap, drawSky, drawShip, drawFlame} from './isles-art.mjs';
 import {drawBeacon, drawBeams, drawDragon, holder} from './dragon-art.mjs';
 import {mountStory} from './isles-story.mjs';
+import {loadPainting, painting} from './painted-art.mjs';
 import {ease} from './isles-kit.mjs';
 
 export const SPOTS = [
@@ -18,6 +19,8 @@ export const flamesWon = best => SPOTS.map((s, i) => i < DRAGON && best[i] !== n
 export const stormOpen = best => flamesWon(best).filter(Boolean).length === DRAGON;
 
 export function mountMap(panel, {chapter, best, chapters, reduced, sound, arrived}) {
+  const pictures = ['windmill', 'locks', 'bay', 'vault'].map(id => 'isles/isle-' + id + '.png');
+  pictures.forEach(loadPainting);
   const won = flamesWon(best), open = stormOpen(best), count = won.filter(Boolean).length, done = best[DRAGON] !== null && best[DRAGON] !== undefined;
   const crown = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 5 4 4-7 4 7 5-4-3 11H6z" fill="currentColor"/></svg>';
   const lead = done ? 'The Beacon burns again. Fly anywhere you like!' : open ? 'All four flames burn. The storm is opening!' :
@@ -75,11 +78,12 @@ export function mountMap(panel, {chapter, best, chapters, reduced, sound, arrive
     drawStormSpot(); drawTower();
     SPOTS.forEach((spot, i) => {
       if (i === DRAGON) return;
-      const p = place(i), q = (wide ? .62 : .44) * k, lift = Math.sin(t * .8 + i * 1.7) * 3 * k, hot = buttons[i].matches(':hover,:focus-visible') && !buttons[i].disabled, y = p.y - 100 * q + lift, x = p.x - 130 * q;
+      const p = place(i), q = (wide ? .62 : .44) * k, lift = reduced ? 0 : Math.sin(t * .8 + i * 1.7) * 3 * k, hot = buttons[i].matches(':hover,:focus-visible') && !buttons[i].disabled, y = p.y - 100 * q + lift, x = p.x - 130 * q;
       if (hot || at === i) {const g = c.createRadialGradient(p.x, p.y - 20 * q, 10 * q, p.x, p.y - 20 * q, 170 * q); g.addColorStop(0, hot ? '#fff3b0a0' : '#fff3b050'); g.addColorStop(1, '#fff3b000'); c.fillStyle = g; c.fillRect(p.x - 180 * q, p.y - 190 * q, 360 * q, 340 * q);}
       if (!chapters[i]) c.globalAlpha = .5;
-      c.drawImage(isles[i], x, y - 62 * q, 260 * q, 270 * q);
-      if (spot.kind === 'mill') blades(c, x + 130 * q, y - 12 * q, q, reduced ? 0 : now + i);
+      const image = painting(pictures[i]);
+      c.drawImage(image || isles[i], x, y - 62 * q, 260 * q, 270 * q);
+      if (spot.kind === 'mill') blades(c, x + 130 * q, y - (image ? 31 : 12) * q, q, reduced ? 0 : now + i);
       if (!chapters[i]) {c.globalAlpha = .92; for (let n = 0; n < 4; n++) c.drawImage(art.walls[n % 3], x + n * 46 * q - 20 * q, y - 30 * q + (n % 2) * 40 * q, 170 * q, 170 * q); c.globalAlpha = 1;}
       else if (!won[i]) drawFlame(c, p.x + (spot.kind === 'mill' ? 58 : 0) * q, y - 74 * q + (spot.kind === 'mill' ? 66 * q : 0), 13 * q, t + i, spot.flame);
     });

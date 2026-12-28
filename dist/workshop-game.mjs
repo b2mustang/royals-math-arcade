@@ -1,5 +1,6 @@
-import {launchShell, svg, plural} from './quest-shell.mjs';
 import {loadPainting} from './painted-art.mjs';
+import {dressBoard} from './board-art.mjs';
+import {launchShell, svg, plural} from './quest-shell.mjs';
 import {drawDot, loadDot} from './companions.mjs';
 import {CHAPTERS, GATES, EVENT, CHECK, PARTS, actionText, waitText, run, rulesFor, chosen} from './workshop-engine.mjs';
 
@@ -20,7 +21,7 @@ const WOLF = '<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M8 34c6 2 10 
 function tileArt(item, i, last) {
   const ground = '<rect y="66" width="80" height="14" class="'+(item?.type === 'bridge' ? 'ws-water' : 'ws-ground')+'"/>';
   if (i === 0) return ground+'<path d="M12 66V14" class="ws-post"/><path d="M13 15l25 8-25 9z" class="ws-pennant"/>';
-  if (i === last) return ground+'<path d="M56 24V8h9v23" class="ws-chimney"/><path d="M9 66V34h62v32z" class="ws-house"/><path d="M2 37 40 8l38 29-7 3-31-22L9 40z" class="ws-roof"/><path d="M28 66V44a12 11 0 0 1 24 0v22z" class="ws-door"/><circle cx="47" cy="54" r="1.8" class="ws-knob"/><path d="M13 44h10v10H13zM57 44h10v10H57z" class="ws-window"/>';
+  if (i === last) return ground+'<image class="board-art house-art" href="assets/workshop/house.png" x="4" y="-3" width="72" height="72"/><g class="house-sketch"><path d="M56 24V8h9v23" class="ws-chimney"/><path d="M9 66V34h62v32z" class="ws-house"/><path d="M2 37 40 8l38 29-7 3-31-22L9 40z" class="ws-roof"/><path d="M28 66V44a12 11 0 0 1 24 0v22z" class="ws-door"/><circle cx="47" cy="54" r="1.8" class="ws-knob"/><path d="M13 44h10v10H13zM57 44h10v10H57z" class="ws-window"/></g>';
   if (!item) return ground;
   const c = GATES[item.id] || '#ffd044';
   if (item.type === 'plate') return ground+'<rect x="16" y="60" width="48" height="8" rx="4" class="ws-plate"/><circle cx="40" cy="30" r="12" class="ws-sign"/><path d="M40 42v18" class="ws-post"/><text x="40" y="35" class="ws-num">'+item.id+'</text>';
@@ -266,4 +267,7 @@ const GAME = {
   crownRule:'Get Dot home on the first Start to earn a crown and 10 XP.',
   mount:mountMachine
 };
-export function launchQuest(container, quest, callbacks) {return launchShell(container, quest, callbacks, GAME);}
+export function launchQuest(container, quest, callbacks) {
+  dressBoard(container, ["workshop/house"]);
+  return launchShell(container, quest, callbacks, GAME);
+}

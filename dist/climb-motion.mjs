@@ -178,6 +178,16 @@ export function sample({move = 'idle', k = 0, run = 0, phase = 0, target = 0, st
     if (acting) {const own = Math.min(1, Math.min(k, 1 - k) / .1); for (const n of names) p[n] = upper.includes(n) ? mix(mix(STAND[n], r[n], run), p[n], own) : mix(p[n], r[n], run);}
     else for (const n of names) p[n] = mix(p[n], r[n], run);
   }
+  // Follow-through on the shoulders and head. Leave the weapon's contact frame and feet intact.
+  if (move === 'attack') {
+    const follow = pulse(k,.52,.62,.68,.9);
+    p.hd += .065 * follow; p.cp += .12 * follow;
+  } else if (move === 'guard' || move === 'hurt') {
+    const brace = move === 'guard' ? pulse(k,.26,.36,.42,.68) : pulse(k,.13,.23,.34,.59);
+    p.hy += 3 * brace; p.hd -= .045 * brace;
+  } else if (move === 'rise' || move === 'recover') {
+    p.hy += 3 * pulse(k,.68,.78,.82,1);
+  }
   if (target && move === 'attack') {const c = pulse(k, .36, .46, .66, .9); p.sa -= target * 28 * c; p.sw -= target * 16 * c; p.se += Math.abs(target) * 16 * c;}
   return p;
 }

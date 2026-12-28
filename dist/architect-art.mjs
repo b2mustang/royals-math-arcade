@@ -20,10 +20,13 @@ const dayFiles = [
   'tile-bakery.jpg', 'tile-cucumber.jpg', 'tile-cloth.jpg', 'tile-fruit.jpg', 'tile-pottery.jpg',
   'tile-sand.jpg', 'tile-flowers.jpg', 'tile-pen.jpg',
   'ware-bread.png', 'ware-cucumbers.png', 'ware-cloth.png', 'ware-apples.png', 'ware-pots.png',
-  'fountain.png'
+  'fountain.png', 'dummy.png'
 ];
 export async function preload() {
   prepareSprites({rooms:monsters.values()});
+  loadPainting('architect/night/ballista.png').then(image => {
+    if (image) art.set('ballista', image);
+  });
   const field = !art.has('field') && loadPainting('architect/night/field.jpg').then(image => {
     if (image) art.set('field', image);
   });
@@ -501,17 +504,22 @@ function wedge(c, n, aim) {
 function ballista(c, n, aim, t, recoil = 0) {
   const {px, py, R} = n, s = R * .16, lw = Math.max(2, s * .05), rad = -aim * Math.PI / 180;
   c.save(); c.translate(px, py); c.rotate(rad); c.translate(-recoil * s * .25, 0);
+  const bow = art.get('ballista');
+  if (bow) {
+    c.drawImage(bow, -.8*s, -.88*s, 1.76*s, 1.76*s);
+  } else {
   rr(c, -s * .5, -s * .1, s * 1.25, s * .2, s * .06); paint(c, '#8a5a32', lw);
   c.beginPath(); c.moveTo(s * .45, -s * .62); c.quadraticCurveTo(s * .2, 0, s * .45, s * .62); ink(c, s * .12 + lw); c.stroke(); c.strokeStyle = '#c98a4a'; c.lineWidth = s * .12; c.stroke();
   c.beginPath(); c.moveTo(s * .45, -s * .62); c.lineTo(recoil ? s * .4 : -s * .15, 0); c.lineTo(s * .45, s * .62); c.strokeStyle = '#efe3c6'; c.lineWidth = Math.max(1, lw * .6); c.stroke();
+  }
   if (!recoil) {c.beginPath(); c.moveTo(-s * .15, 0); c.lineTo(s * .95, 0); ink(c, lw * 2.2); c.stroke(); c.strokeStyle = '#d5dde8'; c.lineWidth = lw; c.stroke();
     c.beginPath(); c.moveTo(s * .95, -s * .07); c.lineTo(s * 1.12, 0); c.lineTo(s * .95, s * .07); c.closePath(); paint(c, '#e3ecf7', lw * .6);}
   c.restore();
   ell(c, px, py, s * .18, s * .18); paint(c, '#ffd044', lw);
 }
 // Tally the owl, the night lookout, perched on the wall.
-export function owl(c, x, y, s, t) {
-  if (drawTally(c, x, y, s, {t})) return;
+export function owl(c, x, y, s, t, reaction = {}) {
+  if (drawTally(c, x, y, s, {t, ...reaction})) return;
   const lw = Math.max(1.5, s * .045), bob = Math.sin(t * 2.2) * s * .02, blink = (t % 3.7) < .14;
   for (const side of [-1, 1]) {c.beginPath(); c.moveTo(x + side * s * .12, y - s * .62 + bob); c.lineTo(x + side * s * .24, y - s * .8 + bob); c.lineTo(x + side * s * .26, y - s * .56 + bob); c.closePath(); paint(c, '#7a4f2b', lw * .8);}
   ell(c, x, y - s * .38 + bob, s * .3, s * .38); paint(c, '#9c6a3c', lw);
@@ -572,8 +580,9 @@ export function drawNight(c, n, s, t) {
   }
   // Tally on the wall to the left, and Leo's reading of the angle when this chapter shows it.
   const owlSize = Math.max(34, n.R * .2), beside = n.px - n.pr - owlSize * .9;
-  if (beside > owlSize) owl(c, Math.min(beside, n.px - n.R * .62), n.py + 4, owlSize, t);
-  else owl(c, n.W * .14, n.H - 6, owlSize, t);
+  const reaction = {alarm:Boolean(s.miss || s.bolt), happy:Boolean(s.cheer)};
+  if (beside > owlSize) owl(c, Math.min(beside, n.px - n.R * .62), n.py + 4, owlSize, t, reaction);
+  else owl(c, n.W * .14, n.H - 6, owlSize, t, reaction);
   const kind = kindOf(s.aim), size = Math.max(15, Math.min(26, n.R * .085));
   const words = s.readout ? s.aim+'° · '+angleWord(s.aim) : angleWord(s.aim);
   tag(c, words, n.px + n.R * .52, n.py + (n.H - n.py) * .45, size, ANGLE_COLORS[kind]);

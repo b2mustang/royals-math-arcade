@@ -1,3 +1,4 @@
+import {lesson} from './lesson.mjs';
 import {makeRound} from './questions.mjs';
 
 const models = {
@@ -10,7 +11,7 @@ function crownGroup(n, crossed=false) {
   return '<span class="play-crowns'+(crossed?' crossed':'')+'">'+'<span>♛</span>'.repeat(n)+'</span>';
 }
 function modelView(q) {
-  if(!q.model) return '';
+  if(!q.model || !models[q.model.kind]) return '';
   const {kind,left,right}=q.model;
   const labels={crowns:left+' crowns plus '+right+' more',takeaway:(left+right)+' crowns, '+right+' crossed out',array:left+' rows of '+right+' flags',fraction:left+' of '+right+' equal parts shaded'};
   return '<div class="play-model" role="img" aria-label="'+labels[kind]+'">'+models[kind](q.model)+'</div>';
@@ -45,7 +46,8 @@ export function launchQuest(container,quest,{onExit,onComplete}) {
     }).join('')+'</ol>';
   }
   function scene() {
-    return '<aside class="play-scene"><img src="'+quest.mascot+'" alt="Leo, the KH Royals lion knight"><div class="play-scene-caption"><small>Grades '+quest.grades+'</small><h1>'+quest.title+'</h1><p>'+objectives[quest.id]+'</p></div></aside>';
+    const cover = ['treasure-trail','ratio-rush','function-summit'].includes(quest.id) ? 'assets/covers/'+quest.id+'.webp' : quest.mascot;
+    return '<aside class="play-scene"><img src="'+cover+'" alt=""><div class="play-scene-caption"><small>Grades '+quest.grades+'</small><h1>'+quest.title+'</h1><p>'+objectives[quest.id]+'</p></div></aside>';
   }
   function task() {
     const q=round[step], answered=answers.length>step, correct=answers[step]===q.answer;
@@ -54,7 +56,7 @@ export function launchQuest(container,quest,{onExit,onComplete}) {
       const marker=answered?(v===q.answer?'✓':v===answers[step]?'×':''):'';
       return '<button class="play-choice'+status+'" data-choice="'+i+'" '+(answered?'disabled':'')+'><small aria-hidden="true">'+String.fromCharCode(65+i)+'</small><b>'+v+'</b><span aria-hidden="true">'+marker+'</span></button>';
     }).join('');
-    const feedback=answered?'<div class="play-feedback '+(correct?'positive':'')+'" tabindex="-1"><strong>'+(correct?'Correct! +10 XP':'The answer is '+q.answer+'.')+'</strong><p>'+q.explanation+'</p></div><button class="button gold play-next" data-act="next">'+(step===4?'See results':'Next challenge')+'</button>':'';
+    const feedback=answered?'<div class="play-feedback '+(correct?'positive':'')+'" tabindex="-1"><strong>'+(correct?'Correct! +10 XP':'The answer is '+q.answer+'.')+'</strong><p>'+q.explanation+'</p>'+lesson(q.model)+'</div><button class="button gold play-next" data-act="next">'+(step===4?'See results':'Next challenge')+'</button>':'';
     return '<div class="play-status"><span>Challenge '+(step+1)+' of 5</span><span class="play-points">'+crown+' '+score()*10+' XP</span></div>'+trail()+'<h2 class="play-prompt" tabindex="-1">'+q.prompt+'</h2>'+(q.visual?'<div class="play-formula">'+q.visual+'</div>':'')+modelView(q)+'<div class="play-choices" aria-label="Answer choices">'+choices+'</div>'+feedback;
   }
   function result() {

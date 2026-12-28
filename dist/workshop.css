@@ -91,3 +91,11 @@
 }
 @media(hover:none){.ws-blank i{display:none}}
 @media(prefers-reduced-motion:reduce){.ws-mover,.ws-bars,.ws-plank{transition:none}.ws-bell.ws-ring svg,.ws-card.ws-fire,.ws-tile.ws-stuck svg{animation:none}}
+
+.ws-pressed .ws-plate {stroke:#fff0a8;stroke-width:2}
+@media (prefers-reduced-motion:no-preference) {
+  .ws-pressed .ws-plate {filter:drop-shadow(0 0 4px #ffd85a)}
+  .ws-open .ws-bars {transition:transform .21s cubic-bezier(.18,.8,.2,1.22) .08s}
+  .ws-spring.ws-open .ws-coil {animation:ws-release .33s ease-out;transform-box:fill-box;transform-origin:center bottom}
+}
+@keyframes ws-release {30% {transform:scaleY(.55)} 64% {transform:scaleY(1.15)}}

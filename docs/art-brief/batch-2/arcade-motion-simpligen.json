@@ -1,0 +1,752 @@
+{
+  "project": "royals-math-arcade",
+  "backend": "local",
+  "notes": "Files are relative to dist. Empty file lists identify unused takes. Color variants and registered layers share their original job ID.",
+  "jobs": [
+    {
+      "source": "2026-12-27_00001_.png",
+      "jobId": "63da2023-4ebe-4fd2-8ba2-d4448cd3c761",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "Empty medieval castle smithy interior game backdrop, flat facing a broad dark plum brickwork wall, iron straps and rivets, timber posts on far left and right, subtle copper glints, warm amber firelight from below center, narrow slate flagstone floor, dark corners, straight on side scrolling environment, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00002_.png",
+      "jobId": "28568345-7464-482d-9e5e-b887b0b04957",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "Medieval stone furnace, isolated wide round arch made of chunky purple basalt blocks, glowing orange interior and smoldering coals, iron rivets, thick stone hearth, straight-on elevation, simple symmetric hearth, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/furnace.png",
+          "sha256": "d0dc809ea1e138544b21d79378e55a1ae648ddb297f22e1f56c79951d351ef86"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00003_.png",
+      "jobId": "1c24a754-5ac9-4316-b306-dfb525de1289",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "Single wooden cube shipping crate, front view square wooden box, thick golden plank frame, riveted dark steel corner guards, empty flat walnut panel in center, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/crate.png",
+          "sha256": "e08d83db02fada184b235b673b5bf4171f2e4784e72be7c13f6fb02f2dcc8dc9"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00004_.png",
+      "jobId": "b2204821-739b-4823-8374-1c9893942aac",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "One long horizontal dark silver iron ingot, trapezoid metal bar in slight perspective with bevels and cool blue highlights, flat bottom, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00005_.png",
+      "jobId": "46e18c8e-8b02-48e5-9b2a-c106e2e07efd",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "Single purple glowing faceted magic crystal with gold filigree wings spread sideways, empty violet jewel at center, symmetrical, front view, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/charm.png",
+          "sha256": "6c8b08bf6139a7552b207e0e93ff67f414bdf25909daf8ca82eea2475650bc2a"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00006_.png",
+      "jobId": "e93f5618-9797-431e-aaa6-de6fe75e21c7",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "Single round ornate brass mechanical pivot wheel, concentric beveled gold rings, one circular glowing coral red jewel in center, symmetrical front view, simple gear rim, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/scale-head.png",
+          "sha256": "c7121ad3bdc2ea9d7e990106112bcd9f901752d5f699c51e3f193d624c301dd6"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00007_.png",
+      "jobId": "c9eff41c-e0d8-4a3f-83bc-b2628c89d6fb",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "Single heavy blacksmith anvil, deep blue gunmetal steel with light bevel, golden edges, long pointed horn on left, broad foot, horizontal side view, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00008_.png",
+      "jobId": "140325f2-e7d4-4495-a0b3-750ecad56c5b",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "Small shining silver medieval closed knight helmet with blue plume, gold trim, proud frontal view, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/helm.png",
+          "sha256": "d2288bfd4b05eb50b3ac3492b7a617d4c505a32f3390db11aaf9ef31b11304c3"
+        },
+        {
+          "file": "assets/forge/helm-hot.png",
+          "sha256": "957d97658d8090b76e430570ef9bb1afc9957029a431621d129e7f4430185e23"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00009_.png",
+      "jobId": "51ddc57d-9280-4a47-a12b-4c388d6acf9d",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "Pair of silver armored knight gauntlets with gold trim, clenched fists, symmetrical side by side, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00010_.png",
+      "jobId": "c1d67af5-e292-434b-a6ba-5af7131b9e69",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "Polished silver knight breastplate armor with gold trim, simple symmetrical front view, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/breastplate.png",
+          "sha256": "dbbf37e9540b236f93359219a8db9b32a0599c5498af0c961b8b0b96c4aa2e2b"
+        },
+        {
+          "file": "assets/forge/breastplate-hot.png",
+          "sha256": "b5c2363b2f7a23ffa505525383fa3d290840eb649131d480fe887db6130b51a9"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00011_.png",
+      "jobId": "4fe1d257-e535-40ff-9526-036b97631e2a",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "Single royal blue kite shield with silver beveled frame and embossed golden crown icon, symmetrical frontal, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/shield.png",
+          "sha256": "42b6918681f083bb784fe39b2051aab469d8b7c5d24f3f5949d0c951dd2c8a8f"
+        },
+        {
+          "file": "assets/forge/shield-hot.png",
+          "sha256": "ff51e793e0fd53e6d71a05e5e0b6c8c03b131a6619b605b9ea418f02df7578f2"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00012_.png",
+      "jobId": "d740865e-8038-48b1-8c6a-e7471a4cbfed",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "Ornate royal golden crest, a golden crown above a radiant blue sapphire surrounded by gold laurel leaves, frontal symmetric, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00013_.png",
+      "jobId": "6059fed2-b347-4717-b420-3d7902c1f6c4",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "wide stepped plinth of an ornate brass column, dark granite slab pedestal with gold bands on stepped base, horizontal side view flat bottom, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/scale-base.png",
+          "sha256": "f5c612e55219ac9227824d15e6acc3b7d1fc914960162425db57897ba6523ac7"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00014_.png",
+      "jobId": "3594db9e-4b3f-47f2-99f6-2fd36432ba72",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "a polished ornate golden brass pipe segment with ring bands on the ends, straight vertical cylindrical, brass plumbing, front view, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/scale-column.png",
+          "sha256": "e4354b6268c7237152a8448dff0733593475ba66be498b12b478417f88f7b0e2"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00015_.png",
+      "jobId": "b556f2ce-514d-4e2b-bc23-605a64f011a3",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "Single long horizontal polished golden brass rod, ends with decorative brass caps and filigree horizontal engraved band, straight metal bar, side view, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/scale-beam.png",
+          "sha256": "0acdf1dcb11f49957cb0832ecdf1821aaea33b6a6df8fd305aa5a98f2d372cf1"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00016_.png",
+      "jobId": "c774cfb3-939d-472c-957a-beaaadff330a",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "Very wide shallow polished golden brass dish, dark bronze inside, curved bowl of weighing scale, seen from slightly above horizontal rim, front elevation, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00017_.png",
+      "jobId": "286c056c-d213-43e6-be1f-be502c363f6b",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "heavy dwarven iron forging mallet with square polished steel head, brass bands and straight wooden handle pointing diagonally up towards top right, profile, striking face lower left, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00018_.png",
+      "jobId": "fd494fbb-36b6-46e2-9dec-da6edc53a999",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "single thick steel crane hook steel J shape shiny steel with brass collar at top, heavy metal lifting hook, side view, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/hook.png",
+          "sha256": "584f82f22a00fc5877a1537c715e600235c0d658a5e09dad3f893d4fe8d29ca0"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00019_.png",
+      "jobId": "e2a865fa-0352-4e74-9a49-e1fc7cc2caa2",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "medieval forge fireplace bellows viewed from the side, long horizontal red accordion pleated leather held between hinged brown wooden boards with brass nozzle facing left, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00020_.png",
+      "jobId": "e9843dd7-065a-4968-90c7-c827ea94fbaa",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "Blacksmith's iron casting crucible, small dark steel tapered bucket with riveted brass band, empty, open top, side view, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/crucible.png",
+          "sha256": "f67326d819568b16f66aa857351ffeac4e12d507b000ca86ba2cf4ab2b7e72c7"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00021_.png",
+      "jobId": "828eefa7-9d53-4a95-8255-f80037247e61",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "a flat rectangular thick beveled smooth terracotta clay slab with rounded edges, seen from slightly above, horizontal, solid blank, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/mold.png",
+          "sha256": "014d7d3606065d296b4c10dd2cec2a73364611cacc2529717da129f24ae9a68b"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00022_.png",
+      "jobId": "f4897664-34c4-427a-9b3f-b912d337c802",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "a long horizontal dark oak shelf with gold end caps with brass rivets, single thick wooden plank front view, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/rack.png",
+          "sha256": "a93f731dbfd42aba75b3b8c66b09ee1e8d3f51fa265b6f713565cfe80c4fe3b3"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00023_.png",
+      "jobId": "30d65481-2754-4dec-bdd7-8cf126c81fac",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "Pair of steel blacksmith tongs pointing downwards, separated curved black metal pincers with a gold pivot rivet, long vertical handles, facing front, symmetric, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00024_.png",
+      "jobId": "2b9089b5-c2e0-41f6-9cc0-e85b44ec4318",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "single royal fantasy airship, empty wooden boat gondola suspended underneath enormous blue zeppelin balloon with golden straps, scarlet tail fins on left, golden crown emblem, profile flying to right, white backdrop, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/isles/airship.png",
+          "sha256": "3a76797ace25262c179feb9f2278943c42e555185bf8c5cede23635c6bc1b585"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00025_.png",
+      "jobId": "b5b85c08-f440-47ae-a785-2d22b51f091c",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "little shy storm dragon, violet scales and pale lavender belly, round head with expressive golden eyes, two tiny curved horns, lavender folded wings, sitting, facing left, sweet baby dragon mascot, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00026_.png",
+      "jobId": "5171bfb8-8331-4864-b235-bf0d25a3b51e",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "single smooth shiny round plump liquid ink drop with a curl on top, deep dark violet indigo color, blank glossy round body, cute silhouette, simple, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00027_.png",
+      "jobId": "8c9e8acb-d9a2-429e-997a-9164010eb510",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "A dynamic cresting ocean wave made of glossy midnight purple ink liquid, curved dark violet tsunami splashing toward the right, game sprite, side view, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/letter/ink-wave.png",
+          "sha256": "8544b12fb442235c59bf299151ba61321e19ef86cec716ea3b451ea004fd04f3"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00028_.png",
+      "jobId": "f39b5b33-29d2-42cc-9ded-79552cd7f43b",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "fantasy city skyline on a single flat stone terrace, sandstone palace with many golden domes, turquoise and violet tiled roofs, narrow minarets, wide panorama, side elevation, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/city/skyline-asleep.png",
+          "sha256": "9a8cda59f812a7cb97151ec990bab2a86a2f7e5083aeb4baced5fb194b86ed9f"
+        },
+        {
+          "file": "assets/city/skyline-awake.png",
+          "sha256": "b2e1491c56987a8a3ba3c738b8f154930fd57996aee7150d717bda5565adb29b"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00029_.png",
+      "jobId": "7bbc4890-0c58-46f2-8cf2-5ad757e884c2",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "one folded bright scarlet woolen blanket with tiny gold embroidery, warm plaid folds, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/goose/blanket.png",
+          "sha256": "7f0db411e4fe7b83602da95ecc87ac4357f9e529fe6da212ebec2e76e3f8ed9b"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00030_.png",
+      "jobId": "78a624d9-17b8-440b-82a4-a26f75f1dc0d",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "a single plump burlap sack overflowing with yellow corn kernels, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/goose/corn.png",
+          "sha256": "608ad7ad84568004bfe6d73e0d9bdc11292ec5998c4b19f1ab3dfbd661597933"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00031_.png",
+      "jobId": "7059bd00-60fe-4e25-846a-6fe81aaaf2e4",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "small tied bundle of dry golden straw with red twine, diagonal, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/goose/straw.png",
+          "sha256": "59a2a1e3aaf77b7afc7128bc6c819db23c61a13f5f0111ee78e25267e6aa302c"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00032_.png",
+      "jobId": "8ad22841-e02a-4cfe-a89f-21ea82aaf887",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "A single rectangular solid polished silver bullion bar, precious metal silver brick with beveled edges, very simple unmarked plain steel, slightly from above, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/ingot.png",
+          "sha256": "8b7a481251ec940bf4002e15bd1d153e44cbf903412ad194d037397e7b1c11cf"
+        },
+        {
+          "file": "assets/forge/ingot-hot.png",
+          "sha256": "c5e56357a8103eec385c218e9224cc8d194a98c66aeb24c12a426beaab5db4b5"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00033_.png",
+      "jobId": "f151eb37-9c63-4b3e-bff5-3b55674852db",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "cute single glowing yellow oil lantern with dark bronze frame and circular handle on top, harvest fair clue, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00034_.png",
+      "jobId": "fea9ba7a-578c-4f23-8b47-9dbba97af50c",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "traditional black iron anvil for blacksmith, broad flat top, heavy iron base, bright steel edges, realistic proportions, side view, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/anvil.png",
+          "sha256": "2698c7d4136e5d56340a809b6d81107e866725c99fd033806996abd25b35589c"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00035_.png",
+      "jobId": "cf101963-8bd1-49eb-bb1e-1d55d4404590",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "small pile of glossy oak acorns with vivid green oak leaf, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/goose/acorns.png",
+          "sha256": "2b38a2dae0a437e800a1a8c6634d8cfc262d1006c4d759e28bdeef28a192750d"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00036_.png",
+      "jobId": "e12801f8-8537-41bf-b814-774ce495728d",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "Empty rustic stone blacksmith workshop at night, panoramic flat wall of dark purple charcoal bricks filling frame, warm amber light from the floor, timber columns at both edges, side view orthographic game environment, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/wall.jpg",
+          "sha256": "e6cf83536cd3661ae2e5e7f4b17cf5dedd1d6884ab82f2db3180399ada5a53a1"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00037_.png",
+      "jobId": "966c530a-a853-4f7b-9c8e-c2080d7eec1f",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "one luminous golden yellow goose feather, soft filaments, diagonal, whole feather, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/goose/feather.png",
+          "sha256": "a6849a395d7cf5339f01a26f926238805c73f7d8b08c22075742dda58a8f211c"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00038_.png",
+      "jobId": "b67b5c2e-29ac-431b-95b3-27aedf2c218b",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "archery practice target, red and ivory concentric round target mounted on upright wooden post bound in straw, medieval training yard, simple cartoon, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/architect/day/dummy.png",
+          "sha256": "b4ccd5464ab5e19f545ca1e37696e6d7b27d8d704b0b39cf987b14553663ad99"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00039_.png",
+      "jobId": "a31b9eb2-bc7f-4c04-a599-02ee2037d799",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "medieval wooden ballista crossbow, seen directly from overhead facing straight up, bow string, symmetric horizontal steel arms, golden rivets, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/architect/night/ballista.png",
+          "sha256": "261e5095759f2e845df2b1a4422049d29e45f049419af5e3680eba9992c56235"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00040_.png",
+      "jobId": "9ac03f58-b036-437e-bab7-49021144b934",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "single cozy medieval cottage, steep orange tiled roof, warm yellow windows, arched blue front door, cream plaster walls, stone chimney and timber frame, full front view, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/workshop/house.png",
+          "sha256": "85eade288f55fe2e66341f2a0c65e67e5217878f9eedc376604dbb0ddb3eb1b5"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00041_.png",
+      "jobId": "e674b404-ab39-4766-9d2a-7c3d5546b6a2",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "single grey stone castle gatehouse with two crenellated towers, blue flags, open dark round arch entrance at center, straight from front, medieval fortress, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00042_.png",
+      "jobId": "90647e9a-f4c5-4025-aa9a-e9187fbea0a5",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "single shining golden brass alarm bell with a clapper and hanging loop, front view, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/drawbridge/alarm.png",
+          "sha256": "52d6f597067cbf9ce7333646a25bb04044801a5504508e6fa665bc74eb835205"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00043_.png",
+      "jobId": "6cd0433f-849a-4f9f-948c-ce28963fa72b",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "single closed royal treasure chest with gold bands, warm walnut wood and a front gold clasp, straight on front view, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/treasury/chest-gold.png",
+          "sha256": "9956c7d5b565d24679d889ca01b17e0dff6841e06800f105a81e1c8cb22c11ac"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00044_.png",
+      "jobId": "f21f4db7-8679-4eaa-977a-cb9d8bb803bd",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "single closed small red domed treasure chest, gold trim, golden lock in center, facing forward, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00045_.png",
+      "jobId": "3be15ddd-8590-433c-b17a-f530278790ce",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "An adventurous river journey in a magical green valley, one wooden log raft floating fast on turquoise whitewater rapids on the right, two red and gold flag buoys marking the route, distant stone bridge and castle, warm sunset, epic wide painted fantasy game cover, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00046_.png",
+      "jobId": "47852197-45d1-4b63-9a2c-cdf88600b552",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "storm over cozy hilltop medieval farm, dramatic dark purple thunderclouds, slanted silver rain, windswept emerald grass, rustic thatched cottage on left, red barn and fences on right, dirt path leading to distant glowing castle on a hill, fantasy storybook panorama, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/keys/ch1-farm-storm.jpg",
+          "sha256": "4d7cc4f62024342c0d148f8437e7d6a2bb1743d802e23378fceb6a3852277dc0"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00047_.png",
+      "jobId": "9692cdbf-6207-4ae9-96f0-e6e4b44fba52",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "big kindly brown bear knight kneeling on one knee, wearing shining silver armor, blue royal cape, friendly concerned face looking to left, one open paw held out to a little friend, full body, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00048_.png",
+      "jobId": "a5e91e14-de6c-41e0-8111-52b462ae2473",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "small band of marching animal knights in shining silver armor blue tunics, upright walking bears and foxes, side view facing left with a blue and gold banner, full body, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/keys/knights-marching.png",
+          "sha256": "cc382ccfcdee9cf3c861fb72b8bf02990642e94ad18cf471b0a7f22fc573eeea"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00049_.png",
+      "jobId": "f9741efb-7c18-4c83-b7b6-0bab634da80b",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "single shallow wide empty brass weighing scale bowl, low round dish, gold rim, side view, no stand, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/pan-back.png",
+          "sha256": "1d6bd41c7d802d06673527a4b56f71d5b451494fcbc9aeb7d06c3fbfdbeca280"
+        },
+        {
+          "file": "assets/forge/pan-front.png",
+          "sha256": "a2218442951cd20d9cea3d3ed064fdb254fb75ee224fad2301b147ee5c70a891"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00050_.png",
+      "jobId": "07da596a-1867-458a-b283-ec7729eba52b",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "One single large rectangular gold and iron blacksmith sledgehammer head on a straight wooden handle pointing down, symmetrical, front view icon, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/hammer.png",
+          "sha256": "f73c9521dddadb5b0518d4f46299469b1c91fa62adc0365bb0ac8734cb274358"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00051_.png",
+      "jobId": "5c66f574-28a2-4eed-9957-3c750028613b",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "a single silver armor glove clenched fist, blue leather cuff gold trim, RPG item inventory icon, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/gauntlets.png",
+          "sha256": "734dde3b5f3506c9eded8ea3b871bfce2cb977b3e0be01c730b59e91d011344f"
+        },
+        {
+          "file": "assets/forge/gauntlets-hot.png",
+          "sha256": "dce1561d7f668acd0a28e9e46dab231419a856bcc655d91ceb306dbbd1e89bbe"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00052_.png",
+      "jobId": "196457cf-0ab8-4865-b921-2d1610b4f297",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "a single antique red leather accordion fireplace bellows lying horizontally, wooden handles on right, brass nozzle on left, side view, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/bellows.png",
+          "sha256": "16b517ca81b5b6a10f2d61345f3c31c4ced568e39e69dc34727fb33464402e99"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00053_.png",
+      "jobId": "f4342114-e4be-4db8-9e43-68b1fd4efd39",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "One small golden laurel wreath around a central cut purple gemstone crest, simple royal golden badge item icon, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/forge/crest.png",
+          "sha256": "30addf18585ff1bcdfac6835b272efd1c4f230ca5e4139efa19c7170c70f6144"
+        },
+        {
+          "file": "assets/forge/crest-hot.png",
+          "sha256": "8c2abb857d7bf94803f02ef50e9ce187edbb7cd0e5c5c37a6c08eab4cc4c0c03"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00054_.png",
+      "jobId": "455dbb69-93c3-42a8-a66c-9f4893aa1cab",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "Adventurous close-up of a wooden log raft with a tall red triangular pennant racing over foamy whitewater rapids, two red and white buoys, big splashes, distant golden fantasy castle, sunbeams, turquoise river, dynamic diagonals, full bleed game cover landscape, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/covers/ratio-rush.webp",
+          "sha256": "23f87910a7da84001101a0de2930acdbaa8f35627adeed9b04d6d7ea38f4d6b1"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00055_.png",
+      "jobId": "3a71be63-fc27-4637-9213-b3332063bcc6",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "Just one solitary kind brown bear knight, kneeling on one knee in shiny silver plate armor with a blue cape, holding a rolled up parchment scroll with a red wax seal, looking down toward the left, side view, gentle smile, child friendly storybook, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00056_.png",
+      "jobId": "4d424456-21ae-4298-a6ed-76647e78515d",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "a single lit golden camping oil lantern, plum metal frame and ring handle, small warm yellow flame, simple vector inventory icon, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/goose/lantern.png",
+          "sha256": "d02f7c54dc884f76b781048ef092563afd81dbc2587ba288d7d1bca3350bfd35"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00057_.png",
+      "jobId": "328a855a-624f-458f-8b09-c2ce4f86b184",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "a single long narrow blacksmith iron tongs tool, long handles pointing up, two tiny pincers pointing down, sharp simple silhouette, pliers, game inventory icon, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00058_.png",
+      "jobId": "f9bea065-4b04-41e6-8c5b-8602dac078b7",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "one single brown grizzly bear wearing shiny silver knight armour, on bended knee to the left, blue cape, both paws holding a rolled parchment scroll tied by a red ribbon, full body character design, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00059_.png",
+      "jobId": "9f3ea1c2-9aba-48a6-b9ae-0822d6c9fba5",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "black iron antique fireplace tongs X shape long two handles at top short gripping pincers at bottom, simple game icon, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00060_.png",
+      "jobId": "a7f515e4-6e55-4fe5-8e36-c40ec0e4d244",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "Single red leather blacksmith fireplace bellows in side elevation, triangular red and brown accordion with golden metal tip pointing left, puffer, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00061_.png",
+      "jobId": "b097deca-5210-4d5a-a78f-7ac920f8ea07",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "charming tiny floating green grass island with one large wooden windmill and four white cloth sails, side view, chunky overhanging rock below, toy diorama, simple silhouette, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/isles/isle-windmill.png",
+          "sha256": "d43589b2fca3504345ffa4138475cdc3b2a20260a3094e8e8c4bc7231f203515"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00062_.png",
+      "jobId": "62726a42-0c30-470d-a4b2-d95e3b2530eb",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "tiny floating green rocky island with two large interlocking round brass cogwheels and a small canal gate, chunky overhanging rock below, toy diorama, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/isles/isle-locks.png",
+          "sha256": "8674b19bbfc37cc4fb6ed0db229e65ca90a3f092d44887014134b3057f2ff910"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00063_.png",
+      "jobId": "dad4c495-eefd-4318-a104-e34c2ede0ed9",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "a single tiny tropical island with a sand beach and two palm trees hovering on a chunk of rock, toy diorama, turquoise water, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/isles/isle-bay.png",
+          "sha256": "99196fc9d1bb064cda168abfbfbea9eecbf7574636b8190c39a293531427be97"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00064_.png",
+      "jobId": "1a443896-86e3-49fd-963d-045bfdc32a5c",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "a single floating rocky island with an ancient purple stone temple bearing a huge golden gemstone in the entrance, toy diorama, centered isolated on pure white background, complete silhouette with margin, polished hand painted storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm golden highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/isles/isle-vault.png",
+          "sha256": "80e1953ae1dd2556c3b6ff4b59435dc922a9e6ffe15f3fd1d735ffb0a04ccc77"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00065_.png",
+      "jobId": "c9a110d9-9109-40c8-b65d-56da54354429",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "A lone friendly brown grizzly bear knight kneeling on one knee. Silver plate armor, blue tabard with a golden crown emblem, blue cape. Empty paws, looking left, head uncovered. Side view. Centered isolated on pure white background, entire silhouette visible. Polished storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/keys/barnabas-kneel.png",
+          "sha256": "fc731ed637f8fd15236e2aef9c12fbfa6cf1bfbd8eb4a06f5667e6c15c3dae76"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00066_.png",
+      "jobId": "af276b04-1160-4cf4-8bfd-d7d9709eb6a6",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "Single friendly brown bear knight with silver pauldrons, bright blue coat and gold crown emblem on chest, kneeling and offering a sealed scroll to the left. Noble kind face. Full body. Centered isolated on pure white background, entire silhouette visible. Polished storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00067_.png",
+      "jobId": "3becd2b4-48a0-4a31-af44-f00858363efc",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "One simple black iron fireplace tongs, closed narrow scissors X silhouette, a round brass rivet where the straight steel arms cross in the center, curved claw tips facing down. Clean inventory icon. Centered isolated on pure white background, entire silhouette visible. Polished storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm highlights, soft bevels, light upper left.",
+      "files": []
+    },
+    {
+      "source": "2026-12-27_00068_.png",
+      "jobId": "3cbec598-c0c8-4c0c-a9e8-31367921c957",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "Single medieval stone tower with round blue conical roof, gold flag and dark arched wooden door, crenellations and torches. Icon. Front elevation. Centered isolated on pure white background, entire silhouette visible. Polished storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/drawbridge/gatehouse.png",
+          "sha256": "40e9f4ed90aec0424b585360bdf411672f6b3e03f7651dd5d06c31f21f84bcf0"
+        }
+      ]
+    },
+    {
+      "source": "2026-12-27_00069_.png",
+      "jobId": "d05b6982-8cd0-4b80-b104-aa615631f880",
+      "preset": "local-core-pack:sdxl-refiner",
+      "prompt": "One small red and gold closed treasure chest with a domed lid, brass feet and a single large gold lock plate. Front view. Simple game icon. Centered isolated on pure white background, entire silhouette visible. Polished storybook fantasy game art, saturated colors, dark plum outlines, cel shading, warm highlights, soft bevels, light upper left.",
+      "files": [
+        {
+          "file": "assets/parade/chest-closed.png",
+          "sha256": "56db8df2061feb4f701df4e3aa8d9f2c5616b6572e26df665602d740f0068ae4"
+        }
+      ]
+    }
+  ]
+}

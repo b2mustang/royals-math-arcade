@@ -1,6 +1,7 @@
 // Leo's Letter Run: a typing game played inside the quest shell. The Great Blot has gobbled up the king's mail, and Leo
 // runs four routes to win it back: single keys on Meadow Road, words over the Rooftops, sentences down the Crystal Mine
 // and addresses along Market Street. Then he faces the Blot himself, who only ever wanted a letter of his own.
+import {loadPainting} from './painted-art.mjs';
 import {svg, launchShell} from './quest-shell.mjs';
 import {ROUTES, makeMile, troubleWith} from './letter-engine.mjs';
 import {readLog} from './letter-kit.mjs';
@@ -39,4 +40,7 @@ export const GAME = {
   rules:n => WORDS[n].rules,
   mount:(host, mile, api) => MOUNTS[mile.route](host, mile, api)
 };
-export function launchQuest(container, quest, callbacks) {return launchShell(container, quest, callbacks, GAME);}
+export function launchQuest(container, quest, callbacks) {
+  loadPainting('letter/ink-wave.png');
+  return launchShell(container, quest, callbacks, GAME);
+}

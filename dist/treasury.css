@@ -94,3 +94,11 @@
  .tt-card{padding:5px 8px 5px 5px;gap:7px;font-size:1rem}.tt-card i{width:22px;height:22px}
 }
 @media(prefers-reduced-motion:reduce){.tt-bump,.tt-fly{animation:none}.tt-fly{display:none}}
+
+.tt-chest[data-chest] .tt-chest-art {object-fit:contain;filter:drop-shadow(0 2px 2px #11182a)}
+.tt-chest[data-chest="gems"] .tt-chest-art {filter:hue-rotate(232deg)}
+.tt-chest[data-chest="keys"] .tt-chest-art {filter:hue-rotate(170deg)}
+.tt-chest[data-chest="spare"] .tt-chest-art {filter:sepia(.85)}
+.tt-clasp {position:absolute;left:50%;top:34px;width:16px;height:16px;transform:translate(-50%,-50%);fill:var(--c);stroke:#21152a;stroke-width:2.5;pointer-events:none}
+@media(max-width:640px){.tt-clasp{top:27px;width:13px;height:13px}}
+.tt-chest.tt-receiving {outline:2px solid var(--c);outline-offset:2px}

@@ -163,7 +163,7 @@ function cut(s, it, angle) {
   const nx = -Math.sin(angle), ny = Math.cos(angle), tilt = itemTilt(it, s.clock);
   s.items = s.items.filter(i => i !== it);
   for (const side of [-1, 1]) s.halves.push({
-    value:it.value, rim:it.rim, r:it.r, x:it.x, y:it.y, angle, tilt, side, rot:0, life:0,
+    value:it.value, rim:it.rim, r:it.r, x:it.x, y:it.y, hitX:it.x, hitY:it.y, angle, tilt, side, rot:0, life:0,
     vx:it.vx * .4 + nx * side * 150, vy:Math.min(it.vy, 0) * .3 + ny * side * 150 - 140, spin:side * between(2, 4)
   });
   burst(s, it.x, it.y, 24, ['#ffd044','#fff4c2','#ffe27c','#ffffff'], 330);
@@ -240,7 +240,7 @@ function effects(s, dt) {
     if (p.ring) continue;
     p.vy += (p.confetti ? 60 : g * .7) * dt; p.x += p.vx * dt; p.y += p.vy * dt;
   }
-  s.sparks = s.sparks.filter(p => p.life > 0);
+  s.sparks = s.sparks.filter(p => p.life > 0).slice(-128);
   for (const p of s.splats) p.life -= dt;
   s.splats = s.splats.filter(p => p.life > 0);
   for (const p of s.popups) {p.life -= dt; p.y -= 42 * dt;}

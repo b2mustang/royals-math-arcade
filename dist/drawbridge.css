@@ -84,3 +84,10 @@
  .qs .db-main .db-circuit.db-down{width:min(84%,calc(var(--w) * .84px))}
 }
 @media(prefers-reduced-motion:reduce){.db-plank,.db-knob{transition:none}.db-o-alarm.db-on .db-bell{animation:none}}
+
+.db-o-alarm.db-on image {filter:drop-shadow(0 0 5px #ff504f)}
+@media (prefers-reduced-motion:no-preference) {
+  .db-o-alarm.db-on .db-bell {animation:db-ring .44s ease-in-out 1}
+  .db-wire.db-on {animation:db-flow .32s ease-out}
+}
+@keyframes db-flow {from {stroke-dasharray:4 6;stroke-dashoffset:30} 96% {stroke-dasharray:4 6;stroke-dashoffset:0}}
