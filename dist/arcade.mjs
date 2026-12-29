@@ -36,12 +36,8 @@ const subjects = [
   {id:'typing',name:'Typing',icon:'keyboard',color:'#ff9bd2'},
   {id:'coding',name:'Coding',icon:'code',color:'#9be36b'},
   {id:'grammar',name:'Grammar',icon:'quill',color:'#81e6af'},
-  {id:'latin',name:'Latin',icon:'column',color:'#c8a4ff',mascot:'assets/leo-royal.jpg',
-    blurb:'Salve! Leo is studying the language of ancient Rome. Quests about Latin words, noun endings and verbs are coming soon.',
-    soon:[['Vocabulary','Latin words and what they mean'],['Noun Endings','Declensions and cases'],['Verb Forms','Conjugations and tenses']]},
-  {id:'history',name:'History',icon:'hourglass',color:'#ff9870',mascot:'assets/leo-knight.jpg',
-    blurb:'Leo is opening the royal archives. Quests about famous people, great events and timelines are coming soon.',
-    soon:[['Famous People','Leaders, explorers and inventors'],['Great Events','Moments that changed the world'],['Timelines','Putting history in order']]},
+  {id:'latin',name:'Latin',icon:'column',color:'#c8a4ff'},
+  {id:'history',name:'History',icon:'hourglass',color:'#ff9870'},
   {id:'geography',name:'Geography',icon:'globe',color:'#71dbff'}
 ];
 const quests = [
@@ -74,6 +70,12 @@ const quests = [
   {id:'royal-atlas',area:'Map skills',theme:'royals-arcade',subject:'geography',title:'Royal Atlas',topic:'Compass directions & map keys',grades:'1–3',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#71dbff',hero:'Turn the map and sail supplies to the docks of the Royal Isles.'},
   {id:'keys-of-the-kingdom',full:true,area:'Typing',subject:'typing',title:'Keys of the Kingdom',topic:'Type the story of Leo’s rise',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9bd2',hero:'Type to tell Leo’s story, from farm cub to Kingdom Heights knight. Every correct key moves the adventure forward.'},
   {id:'letter-run',full:true,area:'Touch typing',theme:'royals-arcade',subject:'typing',title:'Leo’s Letter Run',topic:'From individual keys to sentences',grades:'1–6',level:'Elementary',mascot:'assets/leo-champion.jpg',color:'#c3a5ff',hero:'The Great Blot has gobbled up the king’s mail! Your typing makes Leo run, leap and slash his way through four delivery routes. Then find out what the Blot really wants.'},
+  {id:'salve-market',area:'Vocabulary',theme:'royals-arcade',subject:'latin',title:'Salvē, Market Day!',topic:'Market vocabulary and numbers',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#c8a4ff',hero:'Roll a loaded cart through the market and fill Dot’s orders in Latin.'},
+  {id:'archive-midnight',area:'Timelines',theme:'royals-arcade',subject:'history',title:'The Archive After Midnight',topic:'Chronology and timelines',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9870',hero:'Wind the clock to see how towns grow and when history happened.'},
+  {id:'who-chased-whom',area:'Noun cases',theme:'royals-arcade',subject:'latin',title:'Who Chased Whom?',topic:'Subjects and direct objects',grades:'4–7',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#c8a4ff',hero:'Direct a garden chase by changing Latin name endings.'},
+  {id:'museum-mystery',area:'Artifacts',theme:'royals-arcade',subject:'history',title:'Mystery at the Museum',topic:'Artifacts and inference',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9870',hero:'Roll a replica seal through clay to reconstruct a damaged impression.'},
+  {id:'one-and-many',area:'Word endings',theme:'royals-arcade',subject:'latin',title:'The Gate of One and Many',topic:'Singular and plural nouns',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#c8a4ff',hero:'Split a festival convoy and fit each gate with the right Latin label.'},
+  {id:'invention-relay',area:'Clockmaking',theme:'royals-arcade',subject:'history',title:'The Invention Relay',topic:'Innovation over time',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9870',hero:'Fit working gears and build a clock with a swinging pendulum.'},
   {id:'function-summit',area:'Algebra',subject:'math',title:'Function Summit',topic:'Functions & quadratics',grades:'9–12',level:'High school',mascot:'assets/leo-champion.jpg',color:'#c8a4ff'}
 ];
 const fullGame = {id:'full-games', name:'Full Game', icon:'crown'};
@@ -278,6 +280,12 @@ function progressView() {
   main.innerHTML='<section class="progress-view"><div class="heading-group"><i class="gold-slash"></i><h1>My progress</h1></div><p class="progress-note">Your quest scores on this device.</p><div class="stats">'+stats.map(([i,label,v])=>'<div class="stat">'+icon(i)+'<strong>'+v+'</strong><span>'+label+'</span></div>').join('')+'</div><h2>Quest records</h2><div class="records">'+quests.map(q=>{const r=progress[q.id];return '<div class="record"><div class="record-art">'+coverArt(q)+'</div><div class="record-name"><h3>'+q.title+'</h3><small>'+q.area+' · Grades '+q.grades+'</small></div><span class="record-score">'+(r?'Best <b>'+r.best+' / 5</b>':'Unplayed')+'</span><a class="record-play" href="#play/'+q.id+'" aria-label="Play '+q.title+'">'+icon('play')+'</a></div>';}).join('')+'</div></section>';
 }
 const gameModules = {
+  'one-and-many':()=>import('./gate-game.mjs'),
+  'invention-relay':()=>import('./invention-game.mjs'),
+  'who-chased-whom':()=>import('./chase-latin-game.mjs'),
+  'museum-mystery':()=>import('./museum-game.mjs'),
+  'salve-market':()=>import('./market-game.mjs'),
+  'archive-midnight':()=>import('./archive-game.mjs'),
   'royal-atlas':()=>import('./atlas-game.mjs'),
   'cropling-crates':()=>import('./crates-game.mjs'),
   'runaway-stage':()=>import('./stage-game.mjs'),
@@ -561,6 +569,12 @@ const winchHelp = [
   'Earn a crown and 10 XP for each stop you solve on your own. Finish all five to save your score.'
 ];
 const questHelp = {
+  'one-and-many':["Turn a brass wheel to change a label from one to many.","Slide the divider to share the wagons between two gates."],
+  'invention-relay':["Slide the axles to close each gap and turn the crank.","Fit new parts and watch the blue wheel change direction and speed."],
+  'who-chased-whom':["Turn the name rings. Give one actor –a and the other –am.","Swap their words and watch who follows whom."],
+  'museum-mystery':["Turn the cylinder and set the height of the stamp.","Roll it across the clay. Match every surviving mark."],
+  'salve-market':["Drag or tap a stall to load the cart.","Read each order and count baskets. Tap a different cart to change customers."],
+  'archive-midnight':["Move the markers to put each event in its year.","Use View to rewind. Play the timeline and restore the records."],
   'royal-atlas':["Turn north toward the top, then read the map key.","Move the boat one square per direction."],
 
   'cropling-crates':["Pick the matching creatures and press Pack.","Look at the shapes to find what comes next."],

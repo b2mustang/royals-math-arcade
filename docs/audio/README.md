@@ -8,7 +8,9 @@ The collection in `dist/assets/audio/` contains 17 music tracks (one per game an
 
 ## Narration
 
-The 29 playable games use the female narrator chosen for Word Winch, recorded with OpenAI Sound. The arcade loads MP3s from [voices](../../dist/assets/audio/voices) as needed. No browser text-to-speech service, microphone or account is needed to play them.
+The first six [expansion games](../ARCADE-EXPANSION.md) use English welcomes and replayable instruction clips indexed in `dist/narration-lines.mjs`. They share the arcade theme. Latin vocabulary is printed. Have a teacher review the language and pronunciation before adding spoken Latin.
+
+The playable games use the female narrator chosen for Word Winch, recorded with OpenAI Sound. The arcade loads MP3s from [voices](../../dist/assets/audio/voices) as needed. No browser text-to-speech service, microphone or account is needed to play them.
 
 The **Narrator** book button stores the player's preference independently of Music. On compact layouts it moves next to the game controls. The game sound button mutes speech too. Word Winch and Keys of the Kingdom keep their dedicated controls.
 

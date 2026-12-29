@@ -1,6 +1,8 @@
 # Kingdom Heights arcade build queue
 
-**Current task** · Implementation complete through 09. Continue with device and classroom review below. Check the [Pages deployment history](https://github.com/b2mustang/royals-math-arcade/actions/workflows/pages.yml) for the live revision.
+**Continue development in the [complete arcade expansion plan](../ARCADE-EXPANSION.md).** Its 53 additional games start with Latin and History. This page records the original nine builds.
+
+**Original queue** · Implementation complete through 09. Continue with device and classroom review below. Check the [Pages deployment history](https://github.com/b2mustang/royals-math-arcade/actions/workflows/pages.yml) for the live revision.
 
 This is the shared handoff. Work in numbered order, including the two optional extensions from the original [design](PLAN.md). Continue with the earliest unfinished row. Record progress here when a playable slice, test or blocker changes the next action. Do not infer publishing from a working local preview.
 

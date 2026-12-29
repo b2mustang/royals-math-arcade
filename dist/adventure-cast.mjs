@@ -23,7 +23,7 @@ export function animateCast(root,quiet){
         const params={t,quiet,face:1,run,phase:t*12};
         if(name==='Leo')drawHero(c,103,210,192,{...params,time:t,weapon(){}});
         if(name==='Dot')drawDot(c,mood,112,210,187,params);
-        if(name==='Tally')drawTally(c,112,210,160,params);
+        if(name==='Tally')drawTally(c,112,210,160,{...params,fly:run>0});
         if(name==='Fennel')fennel(c,107,210,183,params);
         if(name==='Goose')marigold(c,106,208,160,params);
         if(!quiet&&t<1.3)requestAnimationFrame(draw);

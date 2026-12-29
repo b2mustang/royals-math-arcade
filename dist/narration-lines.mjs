@@ -348,5 +348,49 @@ export const recordings = {
     "find": [14.905, 4.01],
     "sail": [19.125, 5.255],
     "home": [24.59, 5.395]
+  },
+  "salve-market": {
+    "salve-market": [0.18, 6.225],
+    "load": [6.615, 6.535],
+    "send": [13.36, 4.32],
+    "pair": [17.89, 5.79],
+    "trade": [23.89, 6.415],
+    "last": [30.515, 5.075]
+  },
+  "archive-midnight": {
+    "archive-midnight": [0.18, 6.52],
+    "set": [6.91, 5.67],
+    "watch": [12.79, 3.315],
+    "gap": [16.315, 6.44],
+    "range": [22.965, 4.87],
+    "record": [28.045, 5.815]
+  },
+  "who-chased-whom": {
+    "who-chased-whom": [0.18, 7.37],
+    "case": [7.76, 6.25],
+    "move": [14.22, 6.24],
+    "reverse": [20.67, 4.2],
+    "try": [25.08, 4.28]
+  },
+  "museum-mystery": {
+    "museum-mystery": [0.18, 6.32],
+    "turn": [6.71, 3.875],
+    "depth": [10.795, 4.23],
+    "proof": [15.235, 4.51],
+    "last": [19.955, 3.84]
+  },
+  "one-and-many": {
+    "one-and-many": [0.18, 6.155],
+    "first": [6.545, 5.59],
+    "second": [12.345, 5.415],
+    "split": [17.97, 4.34],
+    "both": [22.52, 3.18]
+  },
+  "invention-relay": {
+    "invention-relay": [0.18, 5.27],
+    "fit": [5.66, 3.35],
+    "turn": [9.22, 6.165],
+    "speed": [15.595, 4.68],
+    "repair": [20.485, 7.16]
   }
 };

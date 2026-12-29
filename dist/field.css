@@ -1,0 +1,110 @@
+.qs-stage:has(.field){padding:0}
+.qs-host.field{display:block;align-self:center;justify-items:stretch;max-width:100%;background:#121d36}
+.field button{cursor:pointer;min-height:44px;color:#fff;font-weight:bold;font-size:.95rem;border:1px solid #7689b0;border-radius:12px;padding:6px 14px;background:#2c4063}
+.field button:hover{filter:brightness(1.16)}
+.field button:disabled{opacity:.55;cursor:default}
+.field button:focus-visible,.field input:focus-visible{outline:3px solid #84ffdb;outline-offset:2px}
+.fk-world{position:relative;overflow:hidden;isolation:isolate;text-align:center;min-width:0;background-position:center;background-size:cover;padding:16px 10px}
+.fk-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:13px 6px}
+.fk-actions button[data-fk=check]{background:#ffcf58;color:#22203e;border-color:#ffe1a1}
+.field .fk-carry{position:fixed;pointer-events:none;z-index:12;width:76px;transform:translate(-50%,-50%);filter:drop-shadow(0 7px 3px #14213477)}
+.fk-sign,.sm-sign{display:inline-flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:10px 18px;background:#fff3d1;border:2px solid #e4ab55;box-shadow:0 4px #8f4c27;border-radius:14px;color:#3c201f;font:bold clamp(1.04rem,2.35vw,1.48rem)/1.3 Georgia,serif}
+.sm-world{background-image:linear-gradient(#1a133a41,#180e2988),url(assets/covers/salve-market.webp)}
+.sm-sign img{width:44px}
+.sm-sign span+span{border-left:2px solid #b08254;padding-left:12px}
+.sm-stalls,.sm-yard{display:flex;justify-content:center;gap:14px;align-items:end}
+.sm-stalls{margin:15px 0 4px}
+.field button.sm-stock{position:relative;background:linear-gradient(transparent 35%,#522c20df 75%);border:0;box-shadow:0 4px 0 #bd743e;width:clamp(74px,23vw,156px);padding:2px 6px 4px;touch-action:none;user-select:none}
+.sm-stock img{display:block;margin:auto;width:100%;max-height:115px;object-fit:contain;filter:drop-shadow(1px 4px 4px #26133d88);pointer-events:none}
+.sm-stock i{position:absolute;top:0;left:1px;background:#1c2045;color:#fff;border-radius:100%;font:700 .8rem/24px system-ui;width:24px;z-index:1}
+.sm-stock b{display:block;font:700 clamp(1.05rem,2vw,1.4rem) Georgia}
+.sm-stock small{display:block;color:#ffdd98}
+.field .sm-stock:not(:has(img)){padding:28px 4px 14px;background:#53291e}
+.sm-stock:not(:has(img)) b{font-size:clamp(.91rem,3.7vw,1.35rem);white-space:nowrap}
+.field [data-cart]{display:flex;align-items:end;justify-content:center;background:#17132d66;border:2px dashed #fff7;max-width:47%;padding:3px 5px 25px;position:relative}
+.field [data-cart]:only-child{max-width:100%}
+.field [data-cart][aria-pressed=true]{border:2px solid #74fed9;background:#18183899}
+.sm-yard{margin-top:14px}
+.sm-wagon{background:linear-gradient(#c28a47,#9a5031);box-shadow:0 3px #572624;position:relative;width:clamp(125px,25vw,254px);border:3px solid #532c27;border-radius:6px;min-width:0}
+.sm-wagon:before,.sm-wagon:after{position:absolute;content:'';bottom:-21px;left:12%;width:23px;height:23px;background:radial-gradient(#ffe092 18%,#764124 20% 50%,#1f1525 52%);border-radius:50%}
+.sm-wagon:after{left:auto;right:12%}
+.sm-wagon b{display:block;position:relative;background:#69331e;color:#ffebbd;line-height:1.35}
+.sm-load{display:flex;height:clamp(38px,5vw,60px);justify-content:center;align-items:end}
+.sm-load img{width:24%;object-fit:contain;max-height:115%;filter:drop-shadow(1px 3px 1px #3b1412aa)}
+.sm-sample{position:absolute;top:0;left:40%;width:24%;pointer-events:none;opacity:.63}
+.sm-sample img{display:block;width:100%}
+@media(max-width:680px){
+.field button{font-size:.87rem;padding:5px 9px}.fk-actions{gap:5px}.fk-world{padding:12px 5px}.sm-sign{gap:4px;padding:7px 8px}.sm-sign img{width:30px}.sm-sign span{flex-basis:100%}.sm-sign span+span{border:none;padding:0}.sm-yard,.sm-stalls{gap:6px}.sm-yard:has([data-cart]+[data-cart]) button{flex-direction:column;align-items:center;flex:1}.sm-yard .ad-actor{width:63px}.field .sm-wagon{width:clamp(99px,32vw,174px)}.sm-yard button:only-child .sm-wagon{width:46vw}.sm-load img{width:25%}
+}
+
+.ar-world{background-image:linear-gradient(#08132844,#12183555),url(assets/covers/archive-midnight.webp)}
+.ar-clue{max-width:740px;margin:auto;background:#fff1d8;color:#2c1936;border-radius:12px;border:2px solid #d3a85a;padding:8px 14px;line-height:1.35;font-weight:600}
+.ar-clue b{display:block;color:#744725;font-size:.86rem;letter-spacing:.025em}
+.ar-clue a{color:#145279}
+.ar-village{display:flex;justify-content:center;gap:8px;margin:10px auto}
+.ar-village figure{margin:0;flex:1;max-width:200px}
+.ar-village img{height:clamp(70px,10vw,122px);width:100%;max-width:155px;object-fit:contain;filter:grayscale(1);opacity:.36;transform-origin:bottom}
+.ar-village .ar-on img{filter:drop-shadow(0 4px 6px #180b27bb);opacity:1}
+.ar-village figcaption{background:#101934e8;color:#bbc9e8;padding:4px;border-radius:8px;font-weight:700;font-size:.88rem}
+.ar-village .ar-on figcaption{color:#ffda83}
+.ar-panel{display:flex;align-items:center;justify-content:center;gap:15px}
+.ar-rail{width:min(550px,100%);padding:4px 14px;border:1px solid #989bb1;background:#0f1931f5;border-radius:16px}
+.ar-rail label{display:grid;align-items:center;grid-template-columns:95px minmax(0,1fr) 50px;gap:10px;text-align:left;font-weight:650}
+.ar-rail input{width:100%;accent-color:#ffd26a;cursor:grab;min-height:36px;margin:0}
+.ar-rail output{text-align:right;font-variant-numeric:tabular-nums}
+.ar-rail label:last-child{border-top:1px solid #6d7493;color:#88f5dc}
+.ar-rail label:last-child input{accent-color:#67efd0}
+@media(max-width:550px){.ar-panel .ad-actor{display:none}.ar-clue{font-size:.9rem;padding:6px}.ar-rail{padding:4px 9px}.ar-rail label{grid-template-columns:72px minmax(0,1fr) 36px;font-size:.84rem;gap:6px}.ar-village figcaption{font-size:.76rem}.ar-village{gap:4px}}
+
+.lc-garden{background-image:linear-gradient(#1021343d,#18214455),url(assets/covers/who-chased-whom.webp)}
+.lc-track{position:relative;margin:12px auto 18px;max-width:670px;width:80%;height:clamp(130px,17vw,195px)}
+.lc-runner{position:absolute;display:grid;justify-items:center;bottom:0;transform:translateX(-50%);text-shadow:0 2px 3px #211638}
+@media(prefers-reduced-motion:no-preference){.lc-runner{transition:left .54s ease-in-out}}
+.lc-runner b,.lc-runner small{background:#1b2040ed;padding:2px 10px;border-radius:7px;color:white}
+.lc-runner small{color:#93ffe7;font-weight:bold}
+.lc-ribbon{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 2px;background:#261938cf;border-radius:16px;max-width:600px;margin:auto;font:700 clamp(1rem,3vw,1.6rem) Georgia}
+.lc-ribbon small{display:block;font:.86rem system-ui}
+.field .lc-ribbon button{background:#ffedc5;color:#241830;padding:4px 7px;font:inherit}
+.lc-ribbon strong{display:inline-block;color:#fff7b3;background:#814820;border:3px solid #e1a651;border-radius:50%;min-width:2em;line-height:1.9}
+.lc-key{width:fit-content;max-width:100%;margin:6px auto 0;border-radius:9px;background:#151531f2;color:#ffe9c4;padding:7px 12px}
+.mu-room{background-image:linear-gradient(#110f3177,#20102ec9),url(assets/covers/museum-mystery.webp)}
+.mu-room .ar-rail{margin:auto}
+.mu-trays{display:flex;justify-content:center;gap:15px;padding:18px 0;font-weight:bold}
+.mu-trays section{width:min(46%,380px);text-shadow:0 2px 4px #10082a}
+.mu-clay{height:clamp(110px,15vw,160px);position:relative;background:linear-gradient(140deg,#ffd08e,#bb6b47);border:5px ridge #b87043;border-radius:16px;box-shadow:0 5px #563023;margin:6px auto;text-shadow:0 2px 1px #ffe2a3}
+.mu-line{position:absolute;inset-inline:6%;height:34%;display:flex;align-items:center;justify-content:space-between;color:#64331a;font-size:clamp(1.15rem,3vw,2rem)}
+.mu-line b{width:12.5%;font-family:Georgia,serif}
+.mu-line .worn{background:#9057323b;border-radius:60%}
+.mu-line.inked{background:#85492132}
+.mu-line .off{color:#840728;text-decoration:underline}
+.mu-roll{position:absolute;left:0;height:38%;width:11%;transform:translateX(-52%);display:grid;place-items:center;border-radius:10px;border:2px solid #e4bc7b;background:linear-gradient(90deg,#182746,#36868a,#193854);color:#ffeb94;text-shadow:none}
+@media(max-width:670px){.mu-trays{display:grid;gap:3px;padding:6px}.mu-trays section{width:min(76vw,340px);font-size:.88rem}.mu-clay{height:95px}.lc-ribbon{gap:4px}.field .lc-ribbon button{padding:2px 3px}.lc-key{font-size:.85rem}}
+
+/* Festival sidings */
+.gt-road{background-image:linear-gradient(#180e3444,#1e17377a),url(assets/covers/one-and-many.webp)}
+.gt-yard{display:flex;max-width:860px;margin:19px auto 12px;gap:10px;justify-content:center}
+.gt-yard section{flex:1;min-width:0;max-width:420px;border-radius:16px;background:#191934d9;border:2px solid #bf9162;padding:11px 0}
+.gt-yard strong,.gt-yard small{display:block;font-weight:700;font-size:clamp(.84rem,2vw,1.1rem)}
+.gt-yard small{color:#a9f7ed;margin-top:6px}
+.gt-lane{position:relative;overflow:hidden;margin:8px 0 15px;height:clamp(97px,14vw,160px);border-bottom:8px ridge #af6943;background:linear-gradient(transparent,#96674688)}
+.gt-lane i{position:absolute;right:6%;bottom:0;background:repeating-linear-gradient(90deg,#8a5834 0 4px,#e3ae4f 4px 7px);width:10%;height:84%;border-radius:7px 7px 0 0;box-shadow:0 0 0 3px #51291c}
+.gt-train{display:flex;position:absolute;bottom:13%;width:78%;justify-content:end;gap:3%}
+.gt-train span{width:30%;position:relative;background:linear-gradient(transparent 76%,#804529 76%,#d7873f);border-bottom:4px solid #703326}
+.gt-train span:before,.gt-train span:after{content:"";position:absolute;bottom:-21%;left:5%;width:27%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#ffe9a3 20%,#562a22 26% 60%,#b17952 65%)}
+.gt-train span:after{left:67%}
+.gt-train img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+.field .gt-yard button{background:#fee9b9;color:#341e30;font:bold clamp(1rem,2.2vw,1.5rem) Georgia;padding:2px 7px 2px 10px}
+.gt-yard button b{display:inline-grid;place-items:center;min-width:39px;height:39px;border:3px ridge #ffcf5a;border-radius:50%;color:#ffe9ad;background:#623518}
+.gt-road .ar-rail{margin:auto}
+.gt-road .ar-rail label{border:none}
+@media(max-width:500px){.gt-yard{gap:4px}.gt-yard strong,.gt-yard small{font-size:.78rem}.gt-yard section{padding:8px 2px}}
+
+.ir-shop{background-image:linear-gradient(#1b164655,#201b3a70),url(assets/covers/invention-relay.webp)}
+.ir-bench{max-width:715px;background:radial-gradient(#373356,#101b2eee);margin:12px auto;border:4px ridge #dd9753;border-radius:15px;padding:4px 0 8px;box-shadow:0 6px 14px #120e2d77}
+.field .ir-bench svg{display:block;width:100%;height:auto;aspect-ratio:205/61;overflow:visible;stroke:none;fill:none}
+.ir-result{font-weight:700;color:#9ef7f0;font-size:clamp(.81rem,2vw,1.1rem)}
+.ir-shop .ar-rail{margin:auto}
+.ir-shop label[hidden]{display:none}
+.ir-tools{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.ir-tools button{background:#593425;border:2px solid #dba967;margin-top:8px}
+@media(max-width:550px){.ir-shop .ar-rail label{grid-template-columns:50px minmax(0,1fr) 49px}.ir-tools button{font-size:.8rem;padding:4px 6px}}
