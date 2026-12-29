@@ -1,3 +1,4 @@
+import {feedback, stopNarration} from './narration.mjs';
 import {TOWERS, CASTLES, START, makeTower, newSeed, strike, split, mathText, roomName, openGround, region, reachable, route, aboutRange, fits} from './climb-engine.mjs';
 import {H, layout, edgeSpot, centerSpot, occupantSpot, cellSpot, leoHeight, monsterSize, reachOf, roomBox, badgeSize, paintBackdrop, dropBackdrop,
   drawOccupant, drawRing, drawWisp, drawLeo, drawCell, drawTorches, drawAmbient, drawVeil, badge, badgeFor, badgeWidth, highlight, reachGlow,
@@ -1019,6 +1020,9 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       '<li><b class="cl-chip cl-chip-boss">'+icon('crown')+'</b><span>Climb the stairs to the boss at the top, then let Dot out.</span></li></ul>';
   }
   function changeOverlay(mode, focusSelector, info = {}) {
+    if (mode === 'exit' || mode === 'pause' || !mode) stopNarration();
+    if (mode === 'tower') feedback('clear');
+    if (mode === 'lost') feedback('retry');
     if (!mode && (overlay==='tower' || overlay==='intro')) react('arrive',.46);
     overlay = mode;
     if (mode) {aiming = null; lighting = false;}

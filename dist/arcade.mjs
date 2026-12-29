@@ -1,3 +1,4 @@
+import {openNarration, welcome, feedback, narrationEnabled, setNarration} from './narration.mjs';
 import {setTheme, setGameSound, musicEnabled, setMusic} from './sound.mjs';
 const paths = {
   gamepad: '<path d="M7.5 6h9c2.4 0 3.7 1.4 4.4 4.1l1 5.3c.7 3.8-2.5 4.6-4.5 2.5l-1.8-2h-7l-1.9 2c-2.1 2.1-5.2 1.3-4.5-2.5l1-5.3C3.9 7.4 5.1 6 7.5 6Z"/><path d="M6 10.8h4m-2-2v4"/><circle cx="16.5" cy="10" r=".7"/><circle cx="18.6" cy="12" r=".7"/>',
@@ -31,20 +32,17 @@ document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = icon(el.da
 // Each subject is a library tab. Subjects without games yet show their planned topics as coming-soon cards.
 const subjects = [
   {id:'math',name:'Math',icon:'math',color:'#ffd044'},
+  {id:'reading',name:'Reading',icon:'book',color:'#6ae5d1'},
   {id:'typing',name:'Typing',icon:'keyboard',color:'#ff9bd2'},
   {id:'coding',name:'Coding',icon:'code',color:'#9be36b'},
-  {id:'grammar',name:'Grammar',icon:'quill',color:'#81e6af',mascot:'assets/leo-knight.jpg',
-    blurb:'Leo is sharpening his quill. Quests about parts of speech, sentences and punctuation are coming soon.',
-    soon:[['Parts of Speech','Nouns, verbs, adjectives and adverbs'],['Sentences','Subjects, predicates and sentence types'],['Punctuation','Commas, quotation marks and end marks']]},
+  {id:'grammar',name:'Grammar',icon:'quill',color:'#81e6af'},
   {id:'latin',name:'Latin',icon:'column',color:'#c8a4ff',mascot:'assets/leo-royal.jpg',
     blurb:'Salve! Leo is studying the language of ancient Rome. Quests about Latin words, noun endings and verbs are coming soon.',
     soon:[['Vocabulary','Latin words and what they mean'],['Noun Endings','Declensions and cases'],['Verb Forms','Conjugations and tenses']]},
   {id:'history',name:'History',icon:'hourglass',color:'#ff9870',mascot:'assets/leo-knight.jpg',
     blurb:'Leo is opening the royal archives. Quests about famous people, great events and timelines are coming soon.',
     soon:[['Famous People','Leaders, explorers and inventors'],['Great Events','Moments that changed the world'],['Timelines','Putting history in order']]},
-  {id:'geography',name:'Geography',icon:'globe',color:'#71dbff',mascot:'assets/leo-champion.jpg',
-    blurb:'Leo is unrolling the royal maps. Quests about continents, countries and map skills are coming soon.',
-    soon:[['Continents & Oceans','The seven continents and five oceans'],['Countries & Capitals','Nations and their capital cities'],['Map Skills','Compass directions, scales and map keys']]}
+  {id:'geography',name:'Geography',icon:'globe',color:'#71dbff'}
 ];
 const quests = [
   {id:'crown-count',area:'Arithmetic',subject:'math',title:'Crown Count',topic:'Addition & subtraction',grades:'K–2',level:'Elementary',mascot:'assets/leo-royal.jpg',color:'#71dbff',hero:'Jump for the number that solves each equation. Collect five crown upgrades to blast through the castle gate.'},
@@ -65,6 +63,15 @@ const quests = [
   {id:'sleeping-city',full:true,area:'Pre-algebra',theme:'royals-arcade',subject:'math',title:'The Sleeping City',topic:'Missing numbers, factors, ratios & patterns',grades:'4–7',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#f2c879',hero:'A golden city vanished one night and left four enormous holes behind. Cross the desert, wake its four sleeping machines, and find out where it has been all along.'},
   {id:'treasure-trail',area:'Fractions',subject:'math',title:'Treasure Trail',topic:'Equivalent fractions, sums & differences',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af'},
   {id:'ratio-rush',area:'Ratios',subject:'math',title:'Ratio Rush',topic:'Unit rates, proportions & map scales',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#7bb7ff'},
+  {id:'word-winch',area:'Word building',theme:'royals-arcade',subject:'reading',title:'Word Winch',topic:'Phonics & short sentences',grades:'K–2',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#6ae5d1',hero:'One letter can turn a mat into a map! Help Leo wind the cable, send Dot across the valley and light all five lanterns.'},
+  {id:'sound-garden',area:'Listening',theme:'royals-arcade',subject:'reading',title:'Sound Garden',topic:'Beginning sounds',grades:'Pre-K–K',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#6ae5d1',hero:'Listen for two words that start alike. Water the pair and watch your meadow fill with flowers!'},
+  {id:'lantern-line',full:true,area:'Phonics',theme:'royals-arcade',subject:'reading',title:'Dot and the Lantern Line',topic:'Short vowels, digraphs & directions',grades:'K–1',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#6ae5d1',hero:'Help Dot bring the Harvest Fair lanterns home. Read parcel labels, repair words and send the cable car across the mountains.'},
+  {id:'two-true-clues',area:'Inference',theme:'royals-arcade',subject:'reading',title:'Two True Clues',topic:'Evidence & deduction',grades:'1–3',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#6ae5d1',hero:'Pin the clues that tell you who sent each parcel.'},
+  {id:'bell-mystery',full:true,area:'Comprehension',theme:'royals-arcade',subject:'reading',title:'The Bell That Rang Twice',topic:'Sequence & inference',grades:'1–3',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#6ae5d1',hero:'Two witnesses heard two rings. Why did the keeper pull just once?'},
+  {id:'pause-for-applause',area:'Punctuation',theme:'royals-arcade',subject:'grammar',title:'Pause for Applause',topic:'End marks & expression',grades:'1–3',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af',hero:'Give each line the right voice before the curtain falls.'},
+  {id:'runaway-stage',full:true,area:'Sentences',theme:'royals-arcade',subject:'grammar',title:'The Runaway Stage',topic:'Subjects, verbs & description',grades:'2–4',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af',hero:'Direct a traveling theater that follows your sentences word for word.'},
+  {id:'cropling-crates',area:'Patterns',theme:'royals-arcade',subject:'math',title:'Cropling Crates',topic:'Sorting, counting & patterns',grades:'Pre-K–1',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffd044',hero:'Pack the harvest by matching friends and finding the pattern.'},
+  {id:'royal-atlas',area:'Map skills',theme:'royals-arcade',subject:'geography',title:'Royal Atlas',topic:'Compass directions & map keys',grades:'1–3',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#71dbff',hero:'Turn the map and sail supplies to the docks of the Royal Isles.'},
   {id:'keys-of-the-kingdom',full:true,area:'Typing',subject:'typing',title:'Keys of the Kingdom',topic:'Type the story of Leo’s rise',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9bd2',hero:'Type to tell Leo’s story, from farm cub to Kingdom Heights knight. Every correct key moves the adventure forward.'},
   {id:'letter-run',full:true,area:'Touch typing',theme:'royals-arcade',subject:'typing',title:'Leo’s Letter Run',topic:'From individual keys to sentences',grades:'1–6',level:'Elementary',mascot:'assets/leo-champion.jpg',color:'#c3a5ff',hero:'The Great Blot has gobbled up the king’s mail! Your typing makes Leo run, leap and slash his way through four delivery routes. Then find out what the Blot really wants.'},
   {id:'function-summit',area:'Algebra',subject:'math',title:'Function Summit',topic:'Functions & quadratics',grades:'9–12',level:'High school',mascot:'assets/leo-champion.jpg',color:'#c8a4ff'}
@@ -271,6 +278,14 @@ function progressView() {
   main.innerHTML='<section class="progress-view"><div class="heading-group"><i class="gold-slash"></i><h1>My progress</h1></div><p class="progress-note">Your quest scores on this device.</p><div class="stats">'+stats.map(([i,label,v])=>'<div class="stat">'+icon(i)+'<strong>'+v+'</strong><span>'+label+'</span></div>').join('')+'</div><h2>Quest records</h2><div class="records">'+quests.map(q=>{const r=progress[q.id];return '<div class="record"><div class="record-art">'+coverArt(q)+'</div><div class="record-name"><h3>'+q.title+'</h3><small>'+q.area+' · Grades '+q.grades+'</small></div><span class="record-score">'+(r?'Best <b>'+r.best+' / 5</b>':'Unplayed')+'</span><a class="record-play" href="#play/'+q.id+'" aria-label="Play '+q.title+'">'+icon('play')+'</a></div>';}).join('')+'</div></section>';
 }
 const gameModules = {
+  'royal-atlas':()=>import('./atlas-game.mjs'),
+  'cropling-crates':()=>import('./crates-game.mjs'),
+  'runaway-stage':()=>import('./stage-game.mjs'),
+  'pause-for-applause':()=>import('./applause-game.mjs'),
+  'bell-mystery':()=>import('./bell-game.mjs'),
+  'two-true-clues':()=>import('./clues-game.mjs'),
+  'lantern-line':()=>import('./lantern-game.mjs'),
+  'sound-garden':()=>import('./garden-game.mjs'),
   'crown-count':()=>import('./crown-game.mjs'),
   'number-slasher':()=>import('./slasher-game.mjs'),
   'keys-of-the-kingdom':()=>import('./keys-game.mjs'),
@@ -286,6 +301,7 @@ const gameModules = {
   'equation-forge':()=>import('./forge-game.mjs'),
   'cloud-isles':()=>import('./isles-game.mjs'),
   'sleeping-city':()=>import('./city-game.mjs'),
+  'word-winch':()=>import('./winch-game.mjs'),
   'letter-run':()=>import('./letter-game.mjs'),
   'goose-chase':()=>import('./goose-game.mjs')
 };
@@ -300,7 +316,9 @@ async function route() {
   if(tab) subject=tab;
   else if(page==='library'&&hash!=='library') subject=subjects[0];
   stopCarousel?.();
+  musicButton.before(narratorButton);
   player?.destroy?.();
+  narratorButton.hidden = !openNarration(q?.id);
   // Each game has its own theme; the library and progress pages share the arcade's.
   setGameSound(true);
   setTheme(q?null:'royals-arcade');
@@ -319,7 +337,7 @@ async function route() {
     if(version!==routeVersion) return;
     player=launchQuest(main,q,{
       onExit:()=>{location.hash='library/'+q.subject;},
-      onComplete:score=>saveScore(q.id,score)
+      onComplete:score=>{saveScore(q.id,score); feedback('victory');}
     });
     // Custom game headings share a back button followed by the title. The quiz games
     // redraw their own captions on each question.
@@ -331,14 +349,34 @@ async function route() {
       main.querySelector('h1')?.before(label);
     }
     // After launch, so a game whose own sound is off never starts its theme.
+    positionNarrator();
     setTheme(q.theme||q.id);
+    welcome();
   }
   else if(page==='library') library();
   else progressView();
   window.scrollTo(0,0);
 }
 // The music button in the top bar turns every theme on or off, and stays as it was set on this device.
+const narratorButton=document.querySelector('[data-narrator]');
+function showNarration() {
+  const on=narrationEnabled();
+  narratorButton.innerHTML=icon('book');
+  narratorButton.setAttribute('aria-pressed',String(on));
+  narratorButton.title=on?'Narrator on':'Narrator off';
+}
+narratorButton.addEventListener('click',()=>{setNarration(!narrationEnabled());showNarration();});
+showNarration();
 const musicButton=document.querySelector('[data-music]');
+// On short screens some games hide the arcade header. Keep the same
+// toggle and keyboard focus order by placing it beside the game controls.
+function positionNarrator() {
+  if (narratorButton.hidden) return;
+  const control = main.querySelector('[data-action="sound"], .cc-pause');
+  const target = control && !musicButton.closest('.mast').offsetHeight ? control : musicButton;
+  if (narratorButton.nextElementSibling !== target) target.before(narratorButton);
+}
+window.addEventListener('resize',positionNarrator);
 function showMusic() {
   const on=musicEnabled();
   musicButton.innerHTML=icon(on?'music':'musicOff');
@@ -489,7 +527,7 @@ const gooseHelp = [
   'Tick-Tock River: the short hand is the hour. The long hand counts minutes by fives, so on the 3 it means 15. Bumping a log only gets you wet.',
   'After That Fox: each right answer is a leap. The last dash is from the place that gave you the most trouble.',
   'In Stroll, everything waits for you. In Trot and Downpour a rain cloud comes while you think.',
-  'Turn on “Read to me” at the top to hear the questions and the story out loud.',
+  'Use the book button to turn narration on or off. Press “Read to me” to replay a story page or question.',
   'Keys: number keys answer, or use the arrow keys and Enter. Each place lists its own keys under the game.'
 ];
 const cityHelp = [
@@ -515,7 +553,29 @@ const letterHelp = [
   'The Post Book on the map keeps your best for every mile, and shows which keys to practice. Those keys turn up more often.',
   'No keyboard? Tap the keys on the screen.'
 ];
-const questHelp = {'goose-chase':gooseHelp,'letter-run':letterHelp,'sleeping-city':cityHelp,'cloud-isles':islesHelp,'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp,'castle-climb':climbHelp,'royal-architect':architectHelp,'royal-orders':ordersHelp,'jesters-mixup':jesterHelp,'royal-codebreaker':codebreakerHelp,'tallys-treasury':treasuryHelp,'drawbridge-logic':drawbridgeHelp,'royal-parade':paradeHelp,'clockwork-workshop':workshopHelp,'equation-forge':forgeHelp};
+const winchHelp = [
+  'Help Dot cross the valley. At each stop, make two words and follow one short direction.',
+  'Look at the picture or press Hear word. Change the outlined letter by picking a tile, then press Lift. Press the same tile again to undo.',
+  'Read the ticket and choose the picture it asks for. Read to me will say the ticket aloud.',
+  'Try again as often as you like. Hints, a missed answer or hearing the ticket make this a practice stop. Hearing a target word is always free.',
+  'Earn a crown and 10 XP for each stop you solve on your own. Finish all five to save your score.'
+];
+const questHelp = {
+  'royal-atlas':["Turn north toward the top, then read the map key.","Move the boat one square per direction."],
+
+  'cropling-crates':["Pick the matching creatures and press Pack.","Look at the shapes to find what comes next."],
+
+  'runaway-stage':["Try Free rehearsal to experiment.","Set each cue to match the direction and watch the show."],
+
+  'pause-for-applause':["Pick a mark and listen to the line.","Choose Perform when the actor matches the direction."],
+
+  'bell-mystery':["Read both accounts.","Order events, then try an echo and pin your evidence."],
+
+  'two-true-clues':["Pin two different clues.","Choose a neighbor and press Solve. Unpin a clue to see who else is possible."],
+
+  'lantern-line':["Choose a station. Light all four to open Last Light.","Listen for the word or read Dot’s note. Choose the cargo and press Send.","Complete five deliveries at each stop. Help still lights a station."],
+  'sound-garden':["Listen to all three picture names. Tap an ear to hear just one.","Choose the two words with the same beginning sound, then tap Water.","Grow five flowers. Use Hint or turn off sound to practice with pictures."],
+  'word-winch':winchHelp,'goose-chase':gooseHelp,'letter-run':letterHelp,'sleeping-city':cityHelp,'cloud-isles':islesHelp,'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp,'castle-climb':climbHelp,'royal-architect':architectHelp,'royal-orders':ordersHelp,'jesters-mixup':jesterHelp,'royal-codebreaker':codebreakerHelp,'tallys-treasury':treasuryHelp,'drawbridge-logic':drawbridgeHelp,'royal-parade':paradeHelp,'clockwork-workshop':workshopHelp,'equation-forge':forgeHelp};
 document.querySelectorAll('.help-icon,.help-link').forEach(button=>button.addEventListener('click',()=>{
   const lines = questHelp[activeQuest?.id];
   modal.querySelector('ol').innerHTML = lines ? lines.map(line=>'<li>'+line+'</li>').join('') : generalHelp;

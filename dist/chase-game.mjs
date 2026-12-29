@@ -1,3 +1,4 @@
+import {chaseWords} from './goose-voice.mjs';
 // After That Fox!: five dashes over the fields, each made of three quick questions from one place. Get one right and Leo
 // clears whatever is in the way and gains on Fennel. Get one wrong and he lands in the hay. The last dash ends at the
 // old barn, and the ending of the story.
@@ -28,7 +29,7 @@ export function mountChase(host, level, api) {
 
   // ---------- Questions ----------
   function nextQuestion(first) {
-    s = makeQuestion(r, kind, stage, st.coach.step, all); all.push(s); slips = 0; tried = new Set(); phase = 'choose'; swing = st.reduced ? 1 : 0; api.fresh?.(); st.calm(patience(api.option(), s, st.coach.step)); st.lamps(hits);
+    s = makeQuestion(r, kind, stage, st.coach.step, all); all.push(s); api.question?.(chaseWords(s)); slips = 0; tried = new Set(); phase = 'choose'; swing = st.reduced ? 1 : 0; api.fresh?.(); st.calm(patience(api.option(), s, st.coach.step)); st.lamps(hits);
     tray.innerHTML = s.items.map((it, i) => '<button type="button" class="sd-chip gx-chip '+kind+(it.label.length > 8 ? ' long' : '')+'" data-chip="'+i+'" data-key="'+(i + 1)+'" aria-label="'+it.say+'">'+it.label.replace('<', '&lt;').replace('▢', '<i class="wp-slot"></i>')+'</button>').join(''); buttons = [...tray.children]; show(); sync(); if (!first) {api.say(ask(s)+(api.tries() >= 2 ? ' '+tip(s) : '')); if (document.activeElement === document.body) buttons[0].focus({preventScroll:true});}
   }
   function show(done) {sum.innerHTML = '<small>'+(done ? YES[hits - 1] : 'Leap '+(Math.min(hits, LEAPS - 1) + 1)+' of '+LEAPS)+'</small>'+(done ? solved(s) : kind === 'mill' ? 'Which number makes it true?' : ask(s)); sum.classList.toggle('gc-long', sum.textContent.length > 30); if (!done && shows(s)) sum.insertAdjacentHTML('beforeend', '<span class="sr-only"> '+shows(s)+'</span>'); sum.classList.toggle('done', Boolean(done));}

@@ -1,3 +1,4 @@
+import {bridgeWords} from './goose-voice.mjs';
 // Tick-Tock River: a raft ride. Every bridge has three arches with a clock over each, and only the one that shows the
 // time on the sign is open. On the way there are logs to dodge and feathers to catch, just for fun.
 import {BRIDGES, BENDS, makeBridge, makeRows, digital, label, spoken, ask, sign, wrong, tip, solved, patience} from './river-engine.mjs';
@@ -32,7 +33,7 @@ export function mountRiver(host, level, api) {
 
   // ---------- Bridges ----------
   function nextBridge(first) {
-    q = makeBridge(r, bend.kind, st.coach.step, all); all.push(q); slips = 0; tried = new Set(); shut = [0, 0, 0]; phase = 'drift'; api.fresh?.(); st.lamps(index); st.calm(0); lay();
+    q = makeBridge(r, bend.kind, st.coach.step, all); all.push(q); api.question?.(bridgeWords(q)); slips = 0; tried = new Set(); shut = [0, 0, 0]; phase = 'drift'; api.fresh?.(); st.lamps(index); st.calm(0); lay();
     rows = st.reduced ? [] : makeRows(r, first ? 1 : 2).map((row, i) => ({row, z:.82 + i * .62, done:false})); z = st.reduced ? HOLD : (rows.at(-1).z + .62); st.box.innerHTML = q.items.map((_, i) => '<button type="button" class="gr-arch" data-arch="'+i+'" data-key="'+(i + 1)+'" aria-label="'+spoken(q, i)+'"></button>').join(''); buttons = [...st.box.children]; show(); place(); sync(); if (!first) api.say(ask(q)+(api.tries() >= 2 ? ' '+tip(q) : '')); if (st.reduced) arrive();
   }
   function arrive() {z = HOLD; phase = 'choose'; st.calm(patience(api.option(), q, st.coach.step)); place(); sync(); if (st.auto) autoPlay(); else if (host.classList.contains('wp-keys')) buttons[lane + 1].focus({preventScroll:true});}

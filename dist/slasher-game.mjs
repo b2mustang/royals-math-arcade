@@ -1,3 +1,4 @@
+import {feedback, stopNarration} from './narration.mjs';
 import {FIELD_HEIGHT, LEVELS, ROUND_LENGTH, START_LIVES, BASE_POINTS, MAX_BONUS, createRound, update, slash, slashValue, currentQuestion, notify, timeLeft} from './slasher-engine.mjs';
 import {paintStage, dropStage, drawField, TRAIL_LIFE} from './slasher-art.mjs';
 import {frameMeter} from './painted-art.mjs';
@@ -245,6 +246,8 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       (s.times.length ? '<p class="ns-fastest">'+icon('clock')+' Fastest slash '+fastest.toFixed(1)+' seconds</p>' : '');
   }
   function changeOverlay(mode, focusSelector) {
+    if (mode === 'exit' || mode === 'pause' || !mode) stopNarration();
+    if (mode === 'lost') feedback('retry');
     strokes.clear();
     overlay = mode;
     cover.hidden = !mode;

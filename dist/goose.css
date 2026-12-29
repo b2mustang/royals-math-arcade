@@ -6,7 +6,6 @@
 .qs-goose-chase .wp-wind span{color:#ffe9c2}
 .qs-goose-chase .wp-sum small{color:#ffd9a0}
 .qs-goose-chase .wp{grid-template-columns:minmax(0,1fr)}
-.gc-voice[aria-pressed=true]{background:#ffd044;color:#231a35;border-color:#ffe9a8}
 .gc-voice span{margin-left:6px}
 .gc-log{gap:22px}
 .wp-sum.gc-long{font-size:clamp(1.2rem,3.4vw,1.75rem)}

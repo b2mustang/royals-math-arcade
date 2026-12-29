@@ -8,7 +8,7 @@ const EFFECTS = ['correct', 'try-again', 'coin', 'treasure', 'menu-select', 'arm
   'jump', 'land', 'run', 'sword-swing', 'steel-swing', 'shield-block', 'shield-break', 'unshielded', 'key-turn', 'gear-snap', 'owl'];
 const FANFARES = ['floor-clear', 'victory'];
 // The copies in assets/audio are already level-matched; these set the mix. Music sits well under the effects,
-// and lower still where the browser reads the story aloud.
+// and lower still during narration.
 const MIX = {music:.3, effects:.55, duck:.3, speech:.35};
 const THEME_LEVEL = {'keys-of-the-kingdom':.6};
 const KIND = Object.fromEntries([...EFFECTS.map(n => [n, 'effects']), ...FANFARES.map(n => [n, 'fanfares'])]);
@@ -22,6 +22,7 @@ const ready = new Map(), loading = new Map(), themes = [];
 
 function context() {
   if (ctx) return ctx;
+  if (typeof window === 'undefined') return null;
   const Context = window.AudioContext || window.webkitAudioContext;
   if (!Context) return null;
   try {ctx = new Context();} catch {return null;}
@@ -102,8 +103,66 @@ function duck(start, length) {
   g.linearRampToValueAtTime(MIX.music, start + length + .8);
 }
 
-// Lowers the music while the browser reads aloud (Keys of the Kingdom's narration).
-export function speaking(on) {
+// A single recording contains short lines and isolated words. Schedule them
+// on the arcade clock so music ducking, tab suspension and mute stay in sync.
+let stopVoice;
+export function recordedVoice(path, lines) {
+  let load, active;
+  function stop() {
+    if (!active) return;
+    if (stopVoice === stop) stopVoice = null;
+    const {sources, gain} = active;
+    active = null;
+    if (!gain) return;
+    const t = ctx.currentTime;
+    gain.gain.setTargetAtTime(0,t,.005);
+    for (const source of sources) source.stop(t+.025);
+    speaking(false);
+  }
+  function preload() {
+    if (!context()) return;
+    load ??= fetch(BASE + path)
+      .then(response => response.ok ? response.arrayBuffer() : Promise.reject())
+      .then(decode).catch(() => null);
+    return load;
+  }
+  function play(keys, unavailable = () => {}, {gap = .55, ended} = {}) {
+    if (!gameSound || !context() || !keys.length || !keys.every(key=>Object.hasOwn(lines,key))) return false;
+    stopVoice?.();
+    stopVoice = stop;
+    const request = active = {sources:[]};
+    preload().then(buffer => {
+      if (request !== active || !gameSound) return;
+      if (!buffer) {
+        load = active = stopVoice = null;
+        unavailable();
+        return;
+      }
+      const gain = request.gain = ctx.createGain();
+      gain.connect(ctx.destination);
+      speaking(true);
+      let when = ctx.currentTime+.07;
+      for (const key of keys) {
+        const [offset,duration] = lines[key];
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(gain);
+        source.start(when,offset,duration);
+        request.sources.push(source);
+        when += duration+gap;
+      }
+      request.sources.at(-1).onended = () => {
+        gain.disconnect();
+        if (request === active) {active = stopVoice = null; speaking(false); ended?.();}
+      };
+    });
+    return true;
+  }
+  return {preload,play,stop};
+}
+
+// Lower the music under recorded speech.
+function speaking(on) {
   talking = Boolean(on);
   if (!speechDip) return;
   const g = speechDip.gain, now = ctx.currentTime;
@@ -113,7 +172,11 @@ export function speaking(on) {
 // The theme for the page: a game's id, 'royals-arcade' for the library, or null for none.
 export function setTheme(id) {wanted = id || null; sync();}
 // A game's own sound button: off silences its theme too.
-export function setGameSound(on) {gameSound = on !== false; sync();}
+export function setGameSound(on) {
+  gameSound = on !== false;
+  if (!gameSound) stopVoice?.();
+  sync();
+}
 export function musicEnabled() {return musicOn;}
 export function setMusic(on) {
   musicOn = Boolean(on);

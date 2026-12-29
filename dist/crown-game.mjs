@@ -1,3 +1,4 @@
+import {stopNarration} from './narration.mjs';
 import {createLevel, stepWorld, GATE_IMPACT_PHASE, GATE_BLAST_SECONDS, GATE_WINDUP_SECONDS} from './crown-engine.mjs';
 import {drawWorld} from './crown-art.mjs';
 
@@ -161,6 +162,7 @@ export function launchQuest(container,quest,{onComplete,onExit}) {
     if(el('#cc-world').textContent!==accessible)el('#cc-world').textContent=accessible;
   }
   function changeOverlay(mode) {
+    if (mode === 'exit' || mode === 'pause' || !mode) stopNarration();
     clearInput();
     overlay=mode;
     cover.hidden=!mode;

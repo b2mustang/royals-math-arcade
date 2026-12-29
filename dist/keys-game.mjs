@@ -3,7 +3,8 @@ import {KEY_ROWS, SPECIAL_KEYS, KEYBOARD_WIDTH, keyFor, fingerName, createLine, 
 import {CHAPTERS, typeFor} from './keys-story.mjs';
 import {createScene, beginBeat, playFilm, setProgress, keyEffects, finishBeat, showTitle, updateScene, drawScene, clipTimeLeft} from './keys-scene.mjs';
 import {createArtStore} from './keys-art.mjs';
-import {cue, setGameSound, speaking} from './sound.mjs';
+import {recordings} from './narration-lines.mjs';
+import {cue, setGameSound, recordedVoice} from './sound.mjs';
 
 const RECORDS_KEY = 'kh-royals-keys-records-v1';
 const SETTINGS_KEY = 'kh-royals-keys-settings-v1';
@@ -104,32 +105,16 @@ function createSound() {
   };
 }
 
-// Reads narration aloud with the browser's built-in voice.
+// Match the displayed beat exactly, even when the two typing levels use different keys.
 function createVoice() {
-  const synth = window.speechSynthesis;
-  let voice = null;
-  function pick() {
-    const voices = synth?.getVoices?.() || [];
-    const english = voices.filter(v => /^en(-|_|$)/i.test(v.lang));
-    voice = english.find(v => /samantha|google us english|aria|jenny/i.test(v.name)) || english.find(v => /en-US/i.test(v.lang) && v.localService) || english[0] || null;
-  }
-  pick();
-  synth?.addEventListener?.('voiceschanged', pick);
+  const story = recordedVoice('voices/keys.mp3', recordings.keys);
+  const intro = recordedVoice('voices/keys-of-the-kingdom.mp3', recordings['keys-of-the-kingdom']);
+  const stop = () => {story.stop(); intro.stop();};
   return {
-    supported:Boolean(synth && window.SpeechSynthesisUtterance),
-    speak(text) {
-      if (!synth) return;
-      synth.cancel();
-      const line = new SpeechSynthesisUtterance(text.replace(/[“”]/g, '"'));
-      if (voice) line.voice = voice;
-      line.rate = .95; line.pitch = 1.05;
-      // The music dips while the line is read.
-      line.onstart = () => speaking(true);
-      line.onend = line.onerror = () => speaking(false);
-      synth.speak(line);
-    },
-    stop() {synth?.cancel(); speaking(false);},
-    close() {synth?.cancel(); speaking(false); synth?.removeEventListener?.('voiceschanged', pick);}
+    supported:Boolean(window.AudioContext || window.webkitAudioContext),
+    welcome:() => intro.play(['keys-of-the-kingdom']),
+    speak:text => story.play([text]),
+    stop, close:stop
   };
 }
 
@@ -145,6 +130,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
   const art = createArtStore();
   const sound = createSound();
   const voice = createVoice();
+  if (voiceOn) voice.welcome();
   const labels = new URLSearchParams(location.search).has('art-labels');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const events = new AbortController();
@@ -472,6 +458,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     if (pick) {
       level = pick.dataset.level;
       voiceOn = level === 'page';
+      if (!voiceOn) voice.stop();
       saveSettings(); showTools();
       changeOverlay('intro', '[data-level="' + level + '"]');
       return;
@@ -479,7 +466,7 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
     const action = event.target.closest('[data-action]')?.dataset.action;
     switch (action) {
       case 'exit': requestExit(); break;
-      case 'begin': case 'again': case 'restart': sound.unlock(); changeOverlay(''); startChapter(); break;
+      case 'begin': case 'again': case 'restart': voice.stop(); sound.unlock(); changeOverlay(''); startChapter(); break;
       case 'resume': changeOverlay(''); break;
       case 'menu': mode = 'intro'; voice.stop(); changeOverlay('intro'); break;
       case 'stay': {exitCallback = null; const back = modeBeforeOverlay; changeOverlay(back === 'pause' ? 'pause' : back === 'intro' ? 'intro' : ''); break;}
@@ -488,14 +475,14 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       case 'sound': sound.toggle(); showTools(); stage.focus({preventScroll:true}); break;
       case 'voice':
         voiceOn = !voiceOn; saveSettings(); showTools();
-        if (!voiceOn) voice.stop(); else if (mode === 'typing') voice.speak(chapter.beats[beatIndex].say);
+        if (!voiceOn) voice.stop(); else if (mode === 'typing') voice.speak(chapter.beats[beatIndex].say); else if (mode === 'intro') voice.welcome();
         stage.focus({preventScroll:true});
         break;
       case 'replay': if (chapter.beats?.[beatIndex]) voice.speak(chapter.beats[beatIndex].say); stage.focus({preventScroll:true}); break;
     }
   }, listen);
   root.addEventListener('change', event => {
-    if (event.target.matches('[data-voice-check]')) {voiceOn = event.target.checked; saveSettings(); showTools();}
+    if (event.target.matches('[data-voice-check]')) {voiceOn = event.target.checked; if (!voiceOn) voice.stop(); else voice.welcome(); saveSettings(); showTools();}
   }, listen);
 
   function keyDown(event) {

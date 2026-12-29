@@ -100,7 +100,7 @@ Opens when all four clues are on the board. Leo chases Fennel over the fields in
 
 - **The math keeps up.** Three clean answers in a row step it up and two misses step it down. Each place remembers its own step.
 - **Speed is a separate choice:** Stroll (everything waits), Trot, or Downpour, with a rain cloud coming.
-- **Read to me** speaks the questions and the story aloud, using the voice built into the browser. It starts switched off.
+- The **Narrator** book button controls recorded story pages, place introductions and questions. **Read to me** repeats the current prompt. The setting starts on and respects a saved preference.
 - **No lives and no game over.** A tip after two misses and **Show me** after three.
 - **Works on a phone or with a keyboard**, with less motion for anyone whose device asks for it.
 
@@ -130,7 +130,7 @@ Built on the quest shell, the map screen, the speed choice, and the scene and co
 
 ## Where it stands
 
-Built and played through on December 26, 2026: the opening story, all four places, the chase, the ending, the map with its case board, the cover and the library card. A separate player that reads only the page finished every level in all five places. Each place was also tried at phone size, by keyboard, with reduced motion, in the rain and with **Show me**. No child has played it yet, so the speeds and the step from easy to hard are still a guess. **Read to me** was checked by the words it sends to the browser's voice, not by ear.
+Built and played through on December 26, 2026: the opening story, all four places, the chase, the ending, the map with its case board, the cover and the library card. A separate player that reads only the page finished every level in all five places. Each place was also tried at phone size, by keyboard, with reduced motion, in the rain and with **Show me**. No child has played it yet, so the speeds and the step from easy to hard are still a guess. The original browser voice has since been replaced with recorded narration. See [Arcade audio](../audio/README.md).
 
 All the art is drawn in code, so nothing is waiting on painted art. What could be painted later is in [Batch 2 of the art brief](../art-brief/batch-2/ART-BRIEF-BATCH-2.md), numbers 455–531, with a short guide in [ART.md](ART.md).
 

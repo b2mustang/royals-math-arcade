@@ -1,3 +1,4 @@
+import {feedback, stopNarration} from './narration.mjs';
 import {CHAPTERS, COLS, ROWS, DIRS, run, count, parse, freshState, snap, walk, tokens, changes} from './orders-engine.mjs';
 import {preload, boardView, paintRoom, dropRoom, torchesOf, drawRoom, drawEffects, feet, facingAngle} from './orders-art.mjs';
 
@@ -746,6 +747,8 @@ export function launchOrders(container, quest, {onComplete, onExit}, setup) {
       '<li><span class="ro-rule-cards"><b class="ro-mini ro-c-crown">'+icon('crown')+'</b></span><span>Rescue Dot using the crown number of cards or fewer to earn a crown and 10 XP.</span></li></ul>';
   }
   function changeOverlay(mode, focusSelector) {
+    if (mode === 'exit' || mode === 'pause' || !mode) stopNarration();
+    if (mode === 'room') feedback('clear');
     overlay = mode;
     cover.hidden = !mode;
     syncTools();

@@ -40,7 +40,7 @@ Chosen on the title screen and changeable anytime.
 
 ### Read-aloud
 
-Narration can be read aloud with the browser's built-in voice, so younger readers can follow the story. A button replays the current line.
+Recorded narration helps younger readers follow the story. A button replays the current line.
 
 ### Scoring
 
@@ -239,7 +239,7 @@ Every beat of Chapter 1 has a short animated clip in place of its drawn scene. T
   - The design sheets live in `docs/keys-of-the-kingdom/sheets/` as references for new art. They are not loaded by the game.
   - Add `?art-labels` to the address (for example `index.html?art-labels#play/keys-of-the-kingdom`) to label every stand-in with the file name it is waiting for.
 - **Input:** the game uses `KeyboardEvent.key`. Letters are case-sensitive from Chapter 4. Space and `'` are captured so they don't scroll the page or open the browser's find bar.
-- **Read-aloud:** uses the browser's `speechSynthesis`.
+- **Read-aloud** plays the recorded arcade narrator for each story beat.
 - **Saving:** chapter progress, stars and best words per minute are saved on the device. Arcade XP goes through `onComplete(score)`.
 
 ## Build order

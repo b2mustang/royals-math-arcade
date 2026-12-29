@@ -1,3 +1,4 @@
+import {leapWords} from './goose-voice.mjs';
 // The Beanstalk: Leo climbs with a number on a sign, and at every turn there are three gaps in the leaves. The gap his
 // number fits lets him through. The others snap shut, and a number line shows why. Dewdrops change his number.
 import {LEAPS, VINES, makeLeap, fits, choices, spoken, ask, wrong, tip, solved, signed, fmt, lineFor, patience} from './stalk-engine.mjs';
@@ -28,7 +29,7 @@ export function mountStalk(host, level, api) {
 
   // ---------- Leaps ----------
   function nextLeap(first) {
-    q = makeLeap(r, vine.kind, st.coach.step, all); all.push(q); slips = 0; tried = new Set(); open = [1, 1, 1]; gate = 1; card = null; drop = null; number = q.from ?? q.n; phase = first ? 'choose' : 'climb'; enter = first ? 1 : 0; api.fresh?.(); st.lamps(index); st.calm(patience(api.option(), q, st.coach.step));
+    q = makeLeap(r, vine.kind, st.coach.step, all); all.push(q); api.question?.(leapWords(q)); slips = 0; tried = new Set(); open = [1, 1, 1]; gate = 1; card = null; drop = null; number = q.from ?? q.n; phase = first ? 'choose' : 'climb'; enter = first ? 1 : 0; api.fresh?.(); st.lamps(index); st.calm(patience(api.option(), q, st.coach.step));
     const names = choices(q); st.box.innerHTML = names.map((n, i) => '<button type="button" class="wp-pick gs-gate '+q.kind+(n.length > (st.wide ? 13 : 8) ? ' long' : '')+'" data-gate="'+i+'" data-key="'+(i + 1)+'" aria-label="'+spoken(q, i)+'"><span>'+n.replace('<', '&lt;').replace('▢', '<i class="wp-slot"></i>')+'</span></button>').join(''); buttons = [...st.box.children]; show(); place(); sync();
     if (first) begin(); else api.say(ask(q)+(api.tries() >= 2 ? ' '+tip(q) : ''));
   }

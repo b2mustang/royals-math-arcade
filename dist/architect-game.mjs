@@ -1,3 +1,4 @@
+import {feedback, stopNarration} from './narration.mjs';
 import {DAYS, SHOTS, COLS, ROWS, CHAPTERS, makeDay, newSeed, check, counts, area, perimeter, answerFor, free, cellsOf, roomFor, kindOf, aimResult} from './architect-engine.mjs';
 import {preload, plotView, screenRect, cellAt, spanOf, shown, drawGround, drawProp, lookOf, drawBuilding, drawSelection, drawTotal, drawArchitect,
   edgesOf, tilesOf, nightLayout, reach, toward, angleAt, drawNight, drawDusk, drawEffects, angleWord} from './architect-art.mjs';
@@ -501,6 +502,8 @@ export function launchQuest(container, quest, {onComplete, onExit}) {
       line(icon('crown'), 'crown', 'Finish a day with no mistakes for 10 XP. There are '+DAYS+' days in each chapter.')+'</ul>';
   }
   function changeOverlay(mode, focusSelector, info = {}) {
+    if (mode === 'exit' || mode === 'pause' || !mode) stopNarration();
+    if (mode === 'day') feedback('clear');
     overlay = mode;
     cover.hidden = !mode;
     if (!mode) {panel.replaceChildren(); syncHud(); stage.focus({preventScroll:true}); return;}

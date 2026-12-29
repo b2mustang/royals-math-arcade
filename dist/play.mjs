@@ -1,3 +1,4 @@
+import {feedback, stopNarration, welcome} from './narration.mjs';
 import {lesson} from './lesson.mjs';
 import {makeRound} from './questions.mjs';
 
@@ -70,6 +71,7 @@ export function launchQuest(container,quest,{onExit,onComplete}) {
   function requestExit(callback=onExit) {
     if(!answers.length || answers.length===round.length){callback();return;}
     if(pendingExit) return;
+    stopNarration();
     pendingExit=callback;
     const dialog=document.createElement('dialog');
     dialog.className='play-leave';
@@ -92,16 +94,17 @@ export function launchQuest(container,quest,{onExit,onComplete}) {
     if(button.hasAttribute('data-choice') && step===answers.length) {
       answers.push(round[step].choices[Number(button.dataset.choice)]);
       if(answers.length===round.length) onComplete(score());
+      else feedback(answers[step]===round[step].answer?'clear':'retry');
       render();
       return;
     }
     switch(button.dataset.act) {
       case 'next':
         if(step===round.length-1) showingResults=true;
-        else step++;
+        else {stopNarration(); step++;}
         render();
         break;
-      case 'replay': reset(); break;
+      case 'replay': stopNarration(); reset(); welcome(); break;
       case 'exit': requestExit(); break;
     }
   }

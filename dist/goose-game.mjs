@@ -15,7 +15,7 @@ import {mountRiver} from './river-game.mjs';
 import {planDashes} from './chase-engine.mjs';
 import {mountChase} from './chase-game.mjs';
 import {createLog} from './isles-log.mjs';
-import {readAloud} from './goose-kit.mjs';
+import {replayNarration} from './narration.mjs';
 import {mountMap} from './goose-map.mjs';
 
 export const {readLog, counting} = createLog('kh-royals-goose-chase-misses-v1', 4);
@@ -98,6 +98,13 @@ export const GAME = {
 };
 export function launchQuest(container, quest, callbacks) {
   for (const file of ["goose/blanket","goose/corn","goose/straw","goose/lantern","goose/acorns","goose/feather"]) loadPainting(file + '.png');
-  const shell = launchShell(container, quest, callbacks, GAME), quiet = readAloud(container);
-  return {...shell, destroy() {quiet(); shell.destroy();}};
+  const shell = launchShell(container, quest, callbacks, GAME);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'qs-tool gc-voice';
+  button.innerHTML = svg('<path d="M4 5.5C7 4.5 10 5 12 7c2-2 5-2.5 8-1.5V18c-3-1-6-.5-8 1.5-2-2-5-2.5-8-1.5zM12 7v12.5"/>')+'<span>Read to me</span>';
+  button.setAttribute('aria-label','Read to me');
+  button.addEventListener('click', replayNarration);
+  container.querySelector('.qs-tools').prepend(button);
+  return shell;
 }

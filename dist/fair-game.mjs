@@ -1,3 +1,4 @@
+import {ticketWords} from './goose-voice.mjs';
 // The Balloon Fair: apples float away under balloons, in baskets of 1, 10, 100 and 1,000. Tap balloons and the baskets
 // drop into Dot's wagon, each kind in its own part. Ten of a kind tie up into one of the next. Ring the bell when
 // the load matches the ticket. After the last ticket, there is a flurry of balloons to pop just for fun.
@@ -37,7 +38,7 @@ export function mountFair(host, level, api) {
 
   // ---------- Tickets ----------
   function newTicket(first) {
-    q = makeTicket(r, booth.kind, st.coach.step, all); all.push(q); slips = 0; load = {...q.start}; shown = {...load}; history = []; drops = []; shots = []; phase = first ? 'play' : 'come'; api.fresh?.(); lay(); build(); st.calm(patience(api.option(), q)); st.lamps(index); roll = first ? 0 : 1; if (!first) {st.run(.8, u => {roll = 1 - out(u);}, () => {phase = 'play'; sync();}); api.say(ask());} show(); sync();
+    q = makeTicket(r, booth.kind, st.coach.step, all); all.push(q); api.question?.(ticketWords(q)); slips = 0; load = {...q.start}; shown = {...load}; history = []; drops = []; shots = []; phase = first ? 'play' : 'come'; api.fresh?.(); lay(); build(); st.calm(patience(api.option(), q)); st.lamps(index); roll = first ? 0 : 1; if (!first) {st.run(.8, u => {roll = 1 - out(u);}, () => {phase = 'play'; sync();}); api.say(ask());} show(); sync();
   }
   function build() {
     floats = q.kinds.flatMap(kind => kind === q.sold ? [] : Array.from({length:P?.rows || (st.wide ? 3 : 2)}, (_, row) => ({kind, row, in:0, gone:false}))); floats.forEach((f, i) => st.run(.6, u => {f.in = u;}, null, i * .05));

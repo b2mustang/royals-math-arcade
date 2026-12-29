@@ -33,6 +33,21 @@ nav a[aria-current]::after {content:"";position:absolute;bottom:-1px;left:0;righ
 .utilities {margin-left:auto;display:flex;align-items:center;gap:18px}
 .help-icon,.music-icon,.dialog-x {display:grid;place-items:center;background:transparent;color:#b5c0d3;width:36px;height:38px;border-radius:8px}
 .help-icon .icon,.music-icon .icon {width:22px;height:22px}
+main button[data-narrator] {display:inline-grid;place-items:center;min-width:36px;height:40px;background:#273249;border:1px solid #57637b;border-radius:8px}
+main button[data-narrator]:hover {background:#34445e}
+[data-narrator][aria-pressed="true"] {color:var(--gold)}
+.mast-inner:has([data-narrator]:not([hidden])) .utilities {gap:clamp(3px,1vw,12px)}
+@media(max-width:880px) {
+  .mast-inner:has([data-narrator]:not([hidden])) {gap:10px}
+  .utilities:has([data-narrator]:not([hidden])) .xp {padding:0 7px}
+  .utilities:has([data-narrator]:not([hidden])) .xp .icon {display:none}
+}
+@media(max-width:380px) {
+  .utilities:has([data-narrator]:not([hidden])) .xp {display:none}
+}
+@media(max-width:620px) {
+  .mast-inner:has([data-narrator]:not([hidden])) {gap:0}
+}
 .music-icon[aria-pressed="false"] {color:#6f7a90}
 .help-icon:hover,.music-icon:hover,.dialog-x:hover {background:#293047;color:white}
 .xp {display:flex;align-items:center;justify-content:center;gap:6px;min-height:35px;padding:0 14px;border:1px solid #605026;background:#302a1d;border-radius:7px;color:var(--gold);font-size:.875rem;font-weight:800}
@@ -211,7 +226,7 @@ dialog li::marker {color:var(--gold);font-weight:bold}
   .game-cover {aspect-ratio:1.85}
 }
 @media(max-width:570px) {
-  .subjects {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:12px;height:auto}
+  .subjects {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:12px;height:auto}
   .subject-page .heading-group {flex-wrap:wrap;row-gap:4px}
   .subject-page .library h2 {font-size:1.85rem;white-space:nowrap}
   .subjects a {flex-direction:column;gap:5px;padding:9px 2px 10px;font-size:.8rem;letter-spacing:0}

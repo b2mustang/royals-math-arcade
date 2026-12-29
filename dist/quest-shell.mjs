@@ -12,6 +12,7 @@
 // map = {mount(panel, {chapter, best, chapters, reduced, sound, arrived}) -> {fly(n, done), destroy}} is a screen to choose
 // chapters from, shown at the start and after each chapter in place of the chapter picker. Its buttons use data-pick.
 // `arrived` is the chapter just finished for the first time, if there is one.
+import {feedback, promptLine, placeIntro, readMath, stopNarration, welcome} from './narration.mjs';
 import {cue, setGameSound} from './sound.mjs';
 export const LEVELS = 5;
 const ICONS = {
@@ -144,6 +145,7 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
   const stage = el('[data-stage]'), cover = el('.qs-overlay'), panel = el('.qs-panel'), message = el('[data-message]'), soundButton = el('[data-action="sound"]');
   const slots = [...root.querySelectorAll('.qs-slots i')];
   const chapterCfg = () => game.chapters[chapter];
+  const bestThisVisit = keep.bestScores();
 
   function say(text, tone = '') {
     message.innerHTML = text;
@@ -156,7 +158,12 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
     soundButton.setAttribute('aria-pressed', String(!sound.on));
   }
   // ---------- Levels ----------
+  let question = null;
   const api = {
+    question(words) {
+      if (question && !overlay && started) readMath(words);
+      question = words;
+    },
     say, sound, reduced,
     tries:() => misses,
     showed:() => showed,
@@ -168,6 +175,7 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
     miss(text, tip = '') {
       if (won) return;
       misses++; stuck++; touched = true; sound.nope();
+      if (stuck === 1 && !game.ownFeedback && game.id !== 'word-winch') feedback('retry', question);
       say(text+(stuck >= 2 && tip && !shownPart ? ' '+tip : ''), 'wrong');
       el('[data-action="show"]').hidden = stuck < 3 || shownPart || !controller?.show;
     },
@@ -179,11 +187,12 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
       last = {...result, crown};
       if (result.fanfare !== false) sound.fanfare();
       say(result.praise || 'Well done!', 'right');
-      setTimeout(() => {if (!finished && overlay === '' && started) changeOverlay('level');}, result.delay ?? 700);
+      setTimeout(() => {if (!events.signal.aborted && !finished && overlay === '' && started) changeOverlay('level');}, result.delay ?? 700);
     }
   };
   function openLevel(i) {
     controller?.destroy?.();
+    question = null;
     index = i; misses = 0; showed = false; stuck = 0; shownPart = false; last = null; won = false;
     el('[data-action="show"]').hidden = true;
     // Each level gets a fresh box, so its listeners go away with it when the next level opens.
@@ -194,7 +203,11 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
     el('[data-guide]').innerHTML = controller.guide || game.guide || '';
     syncHud();
   }
-  function beginLevel() {say(levels[index].intro || '');}
+  function beginLevel() {
+    const intro = levels[index].intro || '';
+    say(intro);
+    placeIntro(intro, () => {if (question && !overlay && !won) readMath(question);});
+  }
   function newRun(n = chapter) {
     chapter = n; results = []; finished = false; newBest = false; touched = false;
     levels = chapterCfg().make(rng(Date.now() + n * 7919));
@@ -227,6 +240,9 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
       '<li><span class="qs-rule-mark"><b class="qs-mini qs-crown">'+icon('crown')+'</b></span><span>'+(own('crownRule') || 'Solve a puzzle with no mistakes to earn a crown and 10 XP.')+'</span></li></ul>';
   }
   function changeOverlay(mode, focus) {
+    if (mode === 'exit' || mode === 'map' || (!mode && (overlay !== 'intro' || game.map))) stopNarration();
+    if (!mode && overlay === 'exit' && question) readMath(question);
+    if (mode === 'level' && !game.ownFeedback && game.id !== 'word-winch') feedback(index % 2 ? 'next' : 'clear');
     overlay = mode;
     cover.hidden = !mode;
     controller?.lock?.(Boolean(mode));
@@ -234,7 +250,8 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
     if (!mode) {panel.replaceChildren(); syncHud(); if (root.contains(document.activeElement) || document.activeElement === document.body) stage.focus({preventScroll:true}); return;}
     if (mode === 'map') {
       panel.replaceChildren();
-      mapView = game.map.mount(panel, {chapter, best:keep.bestScores(), chapters:game.chapters, reduced, sound, arrived});
+      mapView = game.map.mount(panel, {chapter, best:bestThisVisit.slice(), chapters:game.chapters, reduced, sound, arrived});
+      welcome();
       arrived = null;
       (panel.querySelector(focus || '[data-pick="'+chapter+'"]:not(:disabled)') || panel.querySelector('button:not(:disabled)'))?.focus({preventScroll:true});
       syncHud(); return;
@@ -242,6 +259,8 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
     let title, body, actions;
     const crowns = results.filter(r => r === 'crown').length;
     if (mode === 'intro') {
+      if (game.map) promptLine('chapter'+chapter);
+      placeIntro(chapterCfg().blurb);
       title = game.map ? chapterCfg().name : game.intro.title;
       body = '<p>'+chapterCfg().blurb+'</p>'+rules()+picker()+options();
       actions = '<button class="button gold" data-action="start">'+icon('play')+' Start</button>'+(game.map ? '<button class="qs-secondary" data-action="map">Back to the map</button>' : '');
@@ -254,7 +273,7 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
         (s.crown || showed ? '' : '<button class="qs-secondary" data-action="again">Try for the crown</button>');
     } else if (mode === 'chapter') {
       title = chapterCfg().name+' done!';
-      const best = keep.bestScores()[chapter];
+      const best = bestThisVisit[chapter];
       body = '<div class="qs-final"><small>Crowns</small><b>'+crowns+' / '+LEVELS+'</b>'+(newBest ? '<em>New best!</em>' : best !== null ? '<span>Best '+best+' / '+LEVELS+'</span>' : '')+'</div>'+
         '<p>'+(own('chapterDone') || place+' complete.')+' '+crowns * 10+' XP</p>';
       const nextName = game.map ? 'Back to the map' : chapter === game.chapters.length - 1 ? 'Play again' : 'Go to '+game.chapters[chapter + 1].name;
@@ -273,6 +292,7 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
     const score = results.filter(r => r === 'crown').length;
     finished = true;
     if (game.map && keep.bestScores()[chapter] === null) arrived = chapter;
+    bestThisVisit[chapter] = Math.max(bestThisVisit[chapter] ?? 0,score);
     newBest = keep.rememberBest(chapter, score);
     onComplete(score);
     sound.victory();
@@ -281,7 +301,7 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
   function requestExit(callback = onExit) {
     if (finished || !started || (index === 0 && !touched && !results.length)) {callback(); return;}
     if (overlay === 'exit') return;
-    before = overlay; exitCallback = callback;
+    before = won && !overlay ? 'level' : overlay; exitCallback = callback;
     changeOverlay('exit');
   }
   // On a phone, bring the play area and the message onto the screen together.
@@ -318,10 +338,10 @@ export function launchShell(container, quest, {onComplete, onExit}, game) {
       case 'start': started = true; sound.unlock(); changeOverlay(''); beginLevel(); fitPlay(); break;
       case 'show': if (!overlay && !won && controller?.show) {showed = shownPart = true; el('[data-action="show"]').hidden = true; controller.show(); say(controller.shown || 'Here is the answer. Look at how it works, then carry on. (No crown for this one.)');} break;
       case 'next': nextLevel(); break;
-      case 'again': changeOverlay(''); levels[index] = chapterCfg().make(rng(Date.now() + 17))[index]; openLevel(index); say('Here’s a fresh one. '+(levels[index].intro || '')); break;
+      case 'again': changeOverlay(''); levels[index] = chapterCfg().make(rng(Date.now() + 17))[index]; openLevel(index); beginLevel(); say('Here’s a fresh one. '+(levels[index].intro || '')); break;
       case 'map': changeOverlay('map'); break;
       case 'advance': if (game.map) {newRun(chapter); changeOverlay('map'); break;} {const n = chapter === game.chapters.length - 1 ? chapter : chapter + 1; keep.rememberChapter(n); newRun(n); changeOverlay('intro'); break;}
-      case 'sound': sound.toggle(); showSound(); break;
+      case 'sound': sound.toggle(); showSound(); controller?.soundChanged?.(); break;
       case 'stay': changeOverlay(before); break;
       case 'leave': {const go = exitCallback; exitCallback = null; changeOverlay(''); go?.(); break;}
     }
