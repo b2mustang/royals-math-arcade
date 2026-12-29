@@ -2,7 +2,7 @@
 
 [Complete development plan](../ARCADE-EXPANSION.md) · [Artwork](ART.md)
 
-Use production numbers here and in the queue. The subject catalog numbers in the design section are local to each subject. The first six activities each have five working challenges. These notes distinguish follow-up art from the first playable builds. The remaining entries describe the work to build. Keep new games out of the library until the player can complete a round.
+Use production numbers here and in the queue. The subject catalog numbers in the design section are local to each subject. Check the queue for which activities have five working challenges. These notes distinguish follow-up art from the first playable builds. The remaining entries describe the work to build. Keep new games out of the library until the player can complete a round.
 
 ## 01 · Salvē, Market Day!
 
@@ -63,6 +63,17 @@ Mesh axles, insert a middle gear, replace the output wheel and hang a pendulum. 
 **Regression check** · A gap stops every downstream wheel. A small wheel makes two turns for one crank turn. A missing pendulum leaves the final build incomplete.
 
 **Follow-up work** · Add a side-by-side playback of two runs. Keep the gear example labeled as a simplified teaching model.
+
+## Implementation notes for 07–10
+
+These four mini games run on the shared field controls. Each has five challenges. The following modules are under `dist/`.
+
+| # | Module | Specific check when making changes |
+|---|---|---|
+| 07 | `mosaic-game.mjs` | Turn the disk by dragging or by keyboard. Ensure an incorrect second tile leaves the first repair intact. |
+| 08 | `map-beneath-game.mjs`, `chart-art.mjs` | Compare the house as well as the star and tower. Trace from either end. Keep the fictional surveys and Boston teaching diagrams labeled separately. |
+| 09 | `courier-game.mjs` | The first two jobs lock one lever. In the finale the second parcel must be independently addressable. |
+| 10 | `footsteps-game.mjs` | Drag a model to a place, undo it, then tap to replace it. Use Review to read each record without a time limit. The fourth challenge is assembled backward and played in chronological order. |
 
 ## 07 · The Mosaic of Many Colors
 

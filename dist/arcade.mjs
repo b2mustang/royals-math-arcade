@@ -76,6 +76,10 @@ const quests = [
   {id:'museum-mystery',area:'Artifacts',theme:'royals-arcade',subject:'history',title:'Mystery at the Museum',topic:'Artifacts and inference',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9870',hero:'Roll a replica seal through clay to reconstruct a damaged impression.'},
   {id:'one-and-many',area:'Word endings',theme:'royals-arcade',subject:'latin',title:'The Gate of One and Many',topic:'Singular and plural nouns',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#c8a4ff',hero:'Split a festival convoy and fit each gate with the right Latin label.'},
   {id:'invention-relay',area:'Clockmaking',theme:'royals-arcade',subject:'history',title:'The Invention Relay',topic:'Innovation over time',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9870',hero:'Fit working gears and build a clock with a swinging pendulum.'},
+  {id:'mosaic-colors',area:'Adjectives',theme:'royals-arcade',subject:'latin',title:'The Mosaic of Many Colors',topic:'Adjective agreement',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#c8a4ff',hero:'Turn the sun and carve Latin color words to restore a broken mosaic.'},
+  {id:'map-beneath',area:'Historical maps',theme:'royals-arcade',subject:'history',title:'The Map Beneath the Map',topic:'Change over time',grades:'4–8',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9870',hero:'Match old surveys, trace a lost road and see Boston’s Back Bay change.'},
+  {id:'courier-cases',area:'Latin cases',theme:'royals-arcade',subject:'latin',title:'The Courier’s Cases',topic:'Possession and recipients',grades:'4–7',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#c8a4ff',hero:'Route parcels by reading the owner and recipient on a Latin tag.'},
+  {id:'whose-footsteps',area:'Biography',theme:'royals-arcade',subject:'history',title:'Whose Footsteps?',topic:'Historical biography',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9870',hero:'Unpack a traveling trunk and follow the Wright brothers from gliders to powered flight.'},
   {id:'function-summit',area:'Algebra',subject:'math',title:'Function Summit',topic:'Functions & quadratics',grades:'9–12',level:'High school',mascot:'assets/leo-champion.jpg',color:'#c8a4ff'}
 ];
 const fullGame = {id:'full-games', name:'Full Game', icon:'crown'};
@@ -280,6 +284,10 @@ function progressView() {
   main.innerHTML='<section class="progress-view"><div class="heading-group"><i class="gold-slash"></i><h1>My progress</h1></div><p class="progress-note">Your quest scores on this device.</p><div class="stats">'+stats.map(([i,label,v])=>'<div class="stat">'+icon(i)+'<strong>'+v+'</strong><span>'+label+'</span></div>').join('')+'</div><h2>Quest records</h2><div class="records">'+quests.map(q=>{const r=progress[q.id];return '<div class="record"><div class="record-art">'+coverArt(q)+'</div><div class="record-name"><h3>'+q.title+'</h3><small>'+q.area+' · Grades '+q.grades+'</small></div><span class="record-score">'+(r?'Best <b>'+r.best+' / 5</b>':'Unplayed')+'</span><a class="record-play" href="#play/'+q.id+'" aria-label="Play '+q.title+'">'+icon('play')+'</a></div>';}).join('')+'</div></section>';
 }
 const gameModules = {
+  'courier-cases':()=>import('./courier-game.mjs'),
+  'whose-footsteps':()=>import('./footsteps-game.mjs'),
+  'mosaic-colors':()=>import('./mosaic-game.mjs'),
+  'map-beneath':()=>import('./map-beneath-game.mjs'),
   'one-and-many':()=>import('./gate-game.mjs'),
   'invention-relay':()=>import('./invention-game.mjs'),
   'who-chased-whom':()=>import('./chase-latin-game.mjs'),
@@ -569,6 +577,10 @@ const winchHelp = [
   'Earn a crown and 10 XP for each stop you solve on your own. Finish all five to save your score.'
 ];
 const questHelp = {
+  'courier-cases':["Slide the wax seal to the owner and the chute to the recipient.","Read the endings even when the names switch places."],
+  'whose-footsteps':["Drag exhibits to the event map in date order.","One trail runs backward. Play the tour to see events in order."],
+  'mosaic-colors':["Line the marked gap up with the top arrow.","Carve a matching adjective ending and slide in the tile."],
+  'map-beneath':["Match the star, tower and house on two surveys.","Trace the old road and stamp dated evidence in Boston."],
   'one-and-many':["Turn a brass wheel to change a label from one to many.","Slide the divider to share the wagons between two gates."],
   'invention-relay':["Slide the axles to close each gap and turn the crank.","Fit new parts and watch the blue wheel change direction and speed."],
   'who-chased-whom':["Turn the name rings. Give one actor –a and the other –am.","Swap their words and watch who follows whom."],

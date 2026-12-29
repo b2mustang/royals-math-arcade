@@ -112,7 +112,9 @@ test('each field activity has a launch module, cover, welcome and local audio',a
   const arcade=readFileSync(new URL('arcade.mjs',dist),'utf8');
   for(const [id,file] of Object.entries({
     'salve-market':'market','archive-midnight':'archive','who-chased-whom':'chase-latin',
-    'museum-mystery':'museum','one-and-many':'gate','invention-relay':'invention'
+    'museum-mystery':'museum','one-and-many':'gate','invention-relay':'invention',
+    'mosaic-colors':'mosaic','map-beneath':'map-beneath',
+    'courier-cases':'courier','whose-footsteps':'footsteps'
   })){
     const path='./'+file+'-game.mjs';
     assert.ok(arcade.includes("id:'"+id+"'"));
@@ -122,4 +124,101 @@ test('each field activity has a launch module, cover, welcome and local audio',a
     assert.ok(existsSync(new URL('assets/audio/voices/'+id+'.mp3',dist)));
     assert.ok(recordings[id][id]);
   }
+});
+
+import {round as mosaic,aligned,ending,tileText} from '../../dist/mosaic-game.mjs';
+import {round as maps,project,misaligned,tracePin,canStamp} from '../../dist/map-beneath-game.mjs';
+import {landmarks,road} from '../../dist/chart-art.mjs';
+
+test('every mosaic repair has one fitting angle and one valid adjective form',()=>{
+  const expected={rosa:'a',rosae:'ae',rosam:'am',rosās:'ās',liber:'us',librī:'ī',librum:'um',librōs:'ōs',dōna:'a'};
+  const seen=new Set();
+  check('mosaic-colors',mosaic,(l,index)=>{
+    assert.equal(l.tiles.length,index===4?2:1);
+    assert.equal(new Set(l.tiles.map(t=>t.slot)).size,l.tiles.length);
+    for(const t of l.tiles){
+      const {word}=tileText(t);
+      seen.add(word);
+      assert.equal(ending(t),expected[word]);
+      assert.notEqual(t.choices[t.initial],ending(t));
+      assert.equal(t.choices.filter(e=>e===ending(t)).length,1);
+      assert.equal(Array.from({length:8},(_,i)=>i).filter(i=>aligned(t,i)).length,1);
+      assert.ok(aligned(t,-t.slot-8));
+    }
+  });
+  assert.deepEqual(seen,new Set(Object.keys(expected)));
+});
+test('map alignment checks the third landmark, every initial position is repairable and only the dated layer fits',()=>{
+  check('map-beneath',maps,(l,index)=>{
+    if(index<3){
+      assert.notEqual(misaligned(l.start),-1);
+      const axes=[[0,1],[2],[2,3]][index],solutions=[];
+      for(let a=-5;a<=5;a++)for(let b=axes.length===1?5:-5;b<=5;b++){
+        const pose=l.start.slice();pose[axes[0]]+=a;
+        if(axes.length===2)pose[axes[1]]+=b;
+        if(misaligned(pose)===-1)solutions.push(pose);
+      }
+      assert.deepEqual(solutions,[[0,0,0,0]]);
+      assert.deepEqual(project(landmarks[2],solutions[0]),landmarks[2]);
+    }
+    if(index===4){
+      assert.deepEqual([...l.stamps].sort(),[0,1,2]);
+      const years=[1857,1860,1879];
+      l.stamps.forEach((k,i)=>assert.deepEqual(years.filter(y=>canStamp(l,i,y)),[years[k]]));
+      assert.ok(!canStamp(l,3,1879));
+    }
+  });
+});
+test('both directions of the lost road work and a skipped pin preserves the existing line',()=>{
+  assert.deepEqual(tracePin([],2),[]);
+  for(const dir of [1,-1]){
+    const order=road.map((_,i)=>dir===1?i:road.length-1-i);
+    let path=[];
+    for(const i of order){
+      path=tracePin(path,i);
+      assert.equal(tracePin(path,i+dir*2),path);
+      assert.equal(tracePin(path,i),path);
+    }
+    assert.deepEqual(path,order);
+  }
+});
+
+import {round as mail,inspect as routeCheck,routeLabel} from '../../dist/courier-game.mjs';
+import {round as tours,exhibits,place} from '../../dist/footsteps-game.mjs';
+test('the case labels uniquely determine every route, including locked levers and reversed word order',()=>{
+  check('courier-cases',mail,(l,i)=>{
+    assert.equal(l.jobs.length,i===4?2:1);
+    for(const p of l.jobs){
+      const label=routeLabel(p);
+      assert.ok(label.includes(['Mārcī','Titī','Quīntī'][p.owner]+' '));
+      assert.ok(label.includes(['Mārcō','Titō','Quīntō'][p.to]+' '));
+      assert.equal(label.split(' ')[0].endsWith('ō'),p.reverse);
+      assert.notEqual(p.owner,p.to);
+      assert.notEqual(routeCheck(p,p.settings),'sent');
+      const ok=[];
+      for(let a=0;a<3;a++)for(let b=0;b<3;b++){
+        const setting=[a,b];
+        if(p.lock>=0&&setting[p.lock]!==p.settings[p.lock])continue;
+        if(routeCheck(p,setting)==='sent')ok.push(setting);
+      }
+      assert.deepEqual(ok,[[p.owner,p.to]]);
+      if(i===3)assert.equal(p.settings.filter((s,j)=>s===ok[0][j]).length,1);
+    }
+  });
+});
+test('the exhibit can be assembled without repeating an object or excluding a return visit',()=>{
+  assert.deepEqual(exhibits.map(e=>[e.year,e.site]),[[1900,1],[1901,0],[1902,1],[1903,1],[1905,2]]);
+  check('whose-footsteps',tours,(l,index)=>{
+    assert.equal(l.order.length,index+1);
+    const ordered=l.tray.slice().sort((a,b)=>(index===3?-1:1)*(exhibits[a].year-exhibits[b].year));
+    assert.deepEqual(l.order,ordered);
+    const trail=[];
+    for(const next of ordered){
+      for(const id of l.tray)for(let site=0;site<3;site++){
+        assert.equal(place(l,trail,id,site)==='fit',id===next&&exhibits[id].site===site);
+      }
+      trail.push(next);
+      assert.equal(place(l,trail,next,exhibits[next].site),'used');
+    }
+  });
 });

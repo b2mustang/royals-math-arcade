@@ -15,7 +15,7 @@ Every game needs graphics and animation during play. A painted background, an an
 
 ## Coverage
 
-| Subject | Live | New mini | New full | Planned total |
+| Subject | Baseline | New mini | New full | Planned total |
 |---|---:|---:|---:|---:|
 | Latin | 0 | 8 | 2 | 10 |
 | History | 0 | 8 | 2 | 10 |
@@ -29,9 +29,11 @@ Every game needs graphics and animation during play. A painted background, an an
 
 ## Production queue
 
-See the [cover gallery and production records](expansion/ART.md) for the first 20 games. Play 01–06 in [Latin](https://b2mustang.github.io/royals-math-arcade/#library/latin) and [History](https://b2mustang.github.io/royals-math-arcade/#library/history) after the [Pages deployment](https://github.com/b2mustang/royals-math-arcade/actions/workflows/pages.yml) succeeds. Entries marked cover only have no arcade listing.
+**Current build** · 39 playable games, including five in Latin and five in History. Games 07–10 use the arcade theme, recorded English instructions, new illustrated rooms and the existing crown system. Latin words remain printed pending pronunciation review.
 
-**Next action** · Build 07 The Mosaic of Many Colors, then 08 The Map Beneath the Map. Continue in production order through 20 before starting Geography. Use [scene plans and acceptance checks](expansion/SCENES.md).
+See the [cover gallery and production records](expansion/ART.md) for the first 20 games. The first six shipped in [release aceb8d0](https://github.com/b2mustang/royals-math-arcade/actions/runs/52439801191). Play 01–10 in [Latin](https://b2mustang.github.io/royals-math-arcade/#library/latin) and [History](https://b2mustang.github.io/royals-math-arcade/#library/history) on the published arcade. Entries marked cover only have no arcade listing.
+
+**Next action** · Build 11 Echoes in the Forum, then 12 Same Day, Different Diaries. Continue through 20 before Geography. Read the [scene plans and checks](expansion/SCENES.md) and use the [art ledger](expansion/ART.md).
 
 The [first reading queue](reading/BUILD-PLAN.md) shipped at the baseline revision. Preserve those games. These proposed routes use `#play/` plus the ID and are only active after library integration. Counts above describe the release baseline. Keep the previous arcade scores intact.
 
@@ -43,10 +45,10 @@ The [first reading queue](reading/BUILD-PLAN.md) shipped at the baseline revisio
 | 04 | History | Mystery at the Museum | Mini | 2–5 | `museum-mystery` | Playable · 5/5 in browser |
 | 05 | Latin | The Gate of One and Many | Mini | 3–5 | `one-and-many` | Playable · 5/5 in browser |
 | 06 | History | The Invention Relay | Mini | 3–6 | `invention-relay` | Playable · 5/5 in browser |
-| 07 | Latin | The Mosaic of Many Colors | Mini | 3–6 | `mosaic-colors` | Cover only |
-| 08 | History | The Map Beneath the Map | Mini | 4–8 | `map-beneath` | Cover only |
-| 09 | Latin | The Courier’s Cases | Mini | 4–7 | `courier-cases` | Cover only |
-| 10 | History | Whose Footsteps? | Mini | 3–6 | `whose-footsteps` | Cover only |
+| 07 | Latin | The Mosaic of Many Colors | Mini | 3–6 | `mosaic-colors` | Playable · 5/5 in browser |
+| 08 | History | The Map Beneath the Map | Mini | 4–8 | `map-beneath` | Playable · 5/5 in browser |
+| 09 | Latin | The Courier’s Cases | Mini | 4–7 | `courier-cases` | Playable · 5/5 in browser |
+| 10 | History | Whose Footsteps? | Mini | 3–6 | `whose-footsteps` | Playable · 5/5 in browser |
 | 11 | Latin | Echoes in the Forum | Mini | 4–7 | `forum-echoes` | Cover only |
 | 12 | History | Same Day, Different Diaries | Mini | 4–7 | `two-diaries` | Cover only |
 | 13 | Latin | The Timekeeper’s Sundial | Mini | 5–8 | `timekeeper-sundial` | Cover only |
@@ -580,3 +582,5 @@ The ten-game target counts distinct games. Animation upgrades to existing titles
 - Playtest · Completed all 30 challenges in the browser at 360 × 740, earning 5 crowns and 50 XP in each game. Checked a desktop market drag, mixed-up cargo recovery, word order, the alternative archive date and both subject listings. Corrected a shared style that shrank the gears. Later refinements include a level-specific market instruction and mixed initial gate labels.
 - Still open · Teacher and historical content review, Latin speech, classroom device checks, reduced-motion and screen-reader playthroughs, 60 fps measurement. See [scene notes](expansion/SCENES.md) for remaining animation and content work. Check the Pages run for the release revision. Keep the 14 cover-only entries out of the playable count.
 - Final check for 01–06 · 24 automated tests passed across expansion, reading and audio. Replayed all five revised gate puzzles on the narrow layout and verified the saved best.
+- 07–08 · Added the rotating mosaic, two-part repair, map registration, reversible road tracing and Boston evidence stamps with 12 English recordings. Checked every panel and chart in the browser, including the 360 × 740 layout, a drag across three road pins, undo and the five-crown results. Reference the [Dickinson Latin adjective paradigm](https://dcc.dickinson.edu/paradigms/latin/adjectives-1st-2nd-decl) and the [Leventhal Center’s Boston maps](https://www.leventhalmap.org/digital-exhibitions/boston-in-the-gilded-age/). The harbor is fictional. The Back Bay layers are original diagrams, not reproductions of the historical maps.
+- 09–10 · Added the post office and flight exhibit with twelve recorded English cues. The [second-declension reference](https://dcc.dickinson.edu/grammar/latin/2nd-declension-case-forms) supports the three stage names. The event map draws on [the Wright papers](https://www.loc.gov/collections/wilbur-and-orville-wright-papers/articles-and-essays/the-wilbur-and-orville-wright-timeline-1846-to-1948/1901-to-1910/) and [NPS places](https://www.nps.gov/daav/learn/kidsyouth/wilburandorville.htm). The aircraft and map are schematic exhibit symbols. Players retrace events, not a flight path. All ten challenges passed in the browser. Checked the 360 × 740 layout, preserving a correct chute after a wrong seal, reverse chronology, undo and the manual exhibit review.
