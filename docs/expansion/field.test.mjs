@@ -114,7 +114,13 @@ test('each field activity has a launch module, cover, welcome and local audio',a
     'salve-market':'market','archive-midnight':'archive','who-chased-whom':'chase-latin',
     'museum-mystery':'museum','one-and-many':'gate','invention-relay':'invention',
     'mosaic-colors':'mosaic','map-beneath':'map-beneath',
-    'courier-cases':'courier','whose-footsteps':'footsteps'
+    'courier-cases':'courier','whose-footsteps':'footsteps',
+    'forum-echoes':'forum','two-diaries':'diaries',
+    'timekeeper-sundial':'sundial','before-headlines':'headlines',
+    'root-raiders':'roots','one-year':'gallery',
+    'ninth-banner':'banner','great-exhibition':'exhibition',
+    'living-latin':'living','lost-front-page':'front',
+    'coastline-carousel':'coast','sand-table':'sand'
   })){
     const path='./'+file+'-game.mjs';
     assert.ok(arcade.includes("id:'"+id+"'"));
@@ -221,4 +227,349 @@ test('the exhibit can be assembled without repeating an object or excluding a re
       assert.equal(place(l,trail,next,exhibits[next].site),'used');
     }
   });
+});
+
+import {round as chorus,person,evaluate} from '../../dist/forum-game.mjs';
+import {round as diaries,compare,view} from '../../dist/diaries-game.mjs';
+test('each chorus line has one complete staging and the final reply changes person without changing singers',()=>{
+  check('forum-echoes',chorus,(l,i)=>{
+    assert.deepEqual(l.lines.map(person),[[0],[1],[2],[3],[4,3,5]][i]);
+    if(i===4)for(const q of l.lines)assert.deepEqual(q.singers,[1,2]);
+    for(const line of l.lines){
+      let count=0;
+      for(let mask=0;mask<16;mask++)for(let d=0;d<6;d++){
+        const lit=new Set([0,1,2,3].filter(k=>mask&(1<<k)));
+        if(evaluate(line,lit,d).ok)count++;
+      }
+      assert.equal(count,1);
+    }
+  });
+});
+test('both diaries require matched times and frames and preserve the unknown cargo',()=>{
+  check('two-diaries',diaries,(l,i)=>{
+    assert.ok(compare(l,l.bells,l.slots));
+    const good=[];
+    for(let t=1;t<=5;t++){
+      const bells=l.bells.map(()=>t),slots=bells.map((b,w)=>view(w,b).slot);
+      if(!compare(l,bells,slots))good.push(t);
+      assert.ok(compare(l,bells,slots.map(k=>k%5+1)));
+      if(i)assert.ok(compare(l,[t,t%5+1],slots));
+      for(let w=0;w<2;w++)if(view(w,t).blocked)assert.equal(view(w,t).item,null);
+    }
+    assert.deepEqual(good,[[1],[2],[3],[1,4],[5]][i]);
+    assert.ok(view(0,5).blocked&&view(1,5).blocked);
+  });
+});
+
+import {round as theatre,fits as fitsAct} from '../../dist/sundial-game.mjs';
+import {round as press,inspect as inspectStory,records} from '../../dist/headlines-game.mjs';
+
+test('theatre checks day and interval independently and accepts every span across the arrival',()=>{
+  check('timekeeper-sundial',theatre,(l,i)=>{
+    assert.equal(l.tasks.length,i===4?2:1);
+    for(const q of l.tasks){
+      assert.ok(fitsAct(q,q));
+      assert.ok(!fitsAct(q,{...q,day:(q.day+1)%3}));
+      let count=0;
+      for(let a=1;a<6;a++)for(let b=a+1;b<=6;b++){
+        if(fitsAct(q,{day:q.day,start:a,end:b})){
+          count++;
+          if(i===3)assert.ok(a<3&&b>3);
+        }
+      }
+      assert.equal(count,i===3?6:1);
+    }
+  });
+});
+test('press requires supported directions and certainty, independent of cord order',()=>{
+  check('before-headlines',press,(l,i)=>{
+    assert.equal(inspectStory(l,l.start).ok,false);
+    if(i===3)assert.equal(inspectStory(l,l.start).bad.id,'homes-spread');
+    const solution=l.links.map(id=>{
+      assert.match(records[id][0],/^https:/);
+      assert.ok(records[id][1]);
+      assert.ok(id.split('-').every(k=>l.nodes.includes(k)));
+      return {id,dotted:id==='spark-oven'};
+    });
+    assert.ok(inspectStory(l,solution.reverse()).ok);
+    for(const e of solution){
+      const others=solution.filter(x=>x!==e);
+      assert.equal(inspectStory(l,others).missing,e.id);
+      assert.ok(inspectStory(l,[...others,{...e,dotted:!e.dotted}]).bad);
+      assert.ok(inspectStory(l,[...others,{...e,id:e.id.split('-').reverse().join('-')}]).bad);
+    }
+  });
+});
+
+import {round as garden,examine,branches} from '../../dist/roots-game.mjs';
+import {round as gallery,exposure} from '../../dist/gallery-game.mjs';
+
+test('roots require excavation, a real seam, and the unique arrangement that excludes look-alikes',()=>{
+  check('root-raiders',garden,(l,i)=>{
+    assert.equal(l.welcomeOnly,true);
+    const solutions=[];
+    function tryGrafts(n,g){
+      if(n===l.words.length){
+        if(examine(l,g,0,4).ok)solutions.push(g);
+        return;
+      }
+      for(const k of [null,...l.trees])tryGrafts(n+1,{...g,[l.words[n]]:k});
+    }
+    tryGrafts(0,{});
+    assert.equal(solutions.length,1);
+    const [answer]=solutions;
+    if(i===0)assert.ok(!examine(l,answer,1,4).ok);
+    if(i===2){
+      for(const seam of [2,3,5,6])assert.ok(!examine(l,answer,0,seam).ok);
+      assert.deepEqual(answer,{aque:'water',duct:'lead'});
+    }
+    if(i===3){
+      assert.deepEqual(answer,{solo:null,solar:'sun',solstice:'sun'});
+      assert.equal(examine(l,{...answer,solo:'sun'},0,4).bad,'solo');
+    }
+    if(i===4){
+      for(const w of l.words)assert.equal(answer[w],branches[w][0]);
+      assert.equal(Object.values(answer).filter(k=>k==='water').length,2);
+    }
+  });
+});
+test('gallery accepts all shared years, respects gaps and faded copies and rejects a duplicate exposure',()=>{
+  const legal=[[1889],[1878,1879,1880,1881,1882,1883],[1884,1885,1886],[1887],[1887,1888,1889]];
+  check('one-year',gallery,(l,i)=>{
+    assert.equal(new Set(l.places.map(p=>p.url)).size,2);
+    const spans=l.places.map(p=>[p.from,p.to]);
+    const years=[];
+    for(let y=l.low;y<=l.high;y++)if(exposure(l,spans,y).ok)years.push(y);
+    assert.deepEqual(years,legal[i]);
+    if(l.editable){
+      for(const index of [0,1])for(const edge of [0,1]){
+        const trial=spans.map(s=>s.slice());trial[index][edge]--;
+        assert.equal(exposure(l,trial,years[0]).wrong,index);
+      }
+    }
+    if(i===3)for(const y of [1886,1888])assert.match(exposure(l,spans,y).message,/faded/);
+    if(i===4)for(const first of years)for(const next of years){
+      assert.equal(!!exposure(l,spans,next,[first]).ok,first!==next);
+    }
+  });
+});
+
+import {round as banner,litRoute,firstError} from '../../dist/banner-game.mjs';
+import {round as museumTour,inspect as visit,walk,neighbors,collection} from '../../dist/exhibition-game.mjs';
+import {canFinish} from '../../dist/adventure.mjs';
+
+test('full games have five complete stops, speech cues and independently locked finales',()=>{
+  for(const [id,make] of [['ninth-banner',banner],['great-exhibition',museumTour],['living-latin',book],['lost-front-page',folioPress]]){
+    assert.ok(recordings[id].ending);
+    const progress=[null,null,null,null,null];
+    for(const c of [3,1,0,2,4]){
+      assert.equal(canFinish(progress),c===4);
+      const group=make(c,rng(41));
+      assert.equal(group.length,5);
+      for(const scene of group){
+        assert.equal(scene.cue,'chapter'+c);
+        assert.ok(recordings[id][scene.cue]);
+      }
+      progress[c]=c;
+    }
+  }
+});
+test('banner routes require every witness, allow a local rewind and vary district order',()=>{
+  const orders=new Set(),deliveries=new Set();
+  for(let seed=1;seed<=180;seed++){
+    const random=rng(seed);
+    for(let c=0;c<5;c++)for(const l of banner(c,random)){
+      const states=l.steps.map(s=>({values:s.goal.slice(),checked:true}));
+      assert.ok(litRoute(l.steps,states).every(Boolean));
+      if(l.final){
+        const kinds=l.steps.map(s=>s.kind);
+        assert.deepEqual([...kinds].sort(),[0,1,2,3]);orders.add(kinds.join(''));
+      }
+      for(const [i,s] of l.steps.entries()){
+        assert.ok(firstError(s,s.start)>=0);
+        assert.equal(firstError(s,s.goal),-1);
+        assert.equal(s.start.length,s.goal.length);
+        assert.equal(s.ids.length,new Set(s.ids).size);
+        const changed=states.map((v,j)=>i===j?{values:s.start.slice(),checked:false}:v);
+        assert.deepEqual(litRoute(l.steps,changed),l.steps.map((_,j)=>j!==i));
+        if(s.kind===2){
+          const [f,t]=s.goal.map(j=>['Rosa','Stella','Lūna'][j]);
+          assert.ok(s.note.split(' ').includes(f)&&s.note.includes(t+'m'));
+        }
+        if(s.kind===3)for(const [k,j] of s.goal.entries()){
+          const line=s.note.split(' dō.')[k];
+          assert.ok(line.includes(['Mārcō','Titō','Quīntō'][j]));
+          assert.ok(line.includes(['arcam','lucernam','librum'][s.ids[k]]));
+          if(s.ids.length>1)deliveries.add(s.ids[k]+'-'+j);
+        }
+      }
+    }
+  }
+  assert.ok(orders.size>=4);
+  assert.equal(deliveries.size,9);
+});
+test('exhibition tours accept alternate positions, preserve order rules and require every sourced record',()=>{
+  assert.equal(collection.length,12);
+  for(const item of collection)assert.match(item.url,/^https:/);
+  for(let seed=1;seed<=40;seed++){
+    const random=rng(seed);
+    for(let c=0;c<5;c++)for(const l of museumTour(c,random)){
+      if(l.repair)assert.equal(walk(l.initial,l.pillars).blocked,true);
+      const sorted=[...l.wanted].sort((a,b)=>collection[a].year-collection[b].year);
+      for(const cells of [[0,2,4,13],[10,12,14,3]]){
+        const cases=sorted.map((id,i)=>({id,at:cells[i],tag:id}));
+        assert.ok(visit(l,cases).ok);
+        const reverse=visit(l,cases.slice().reverse());
+        assert.equal(!!reverse.ok,!l.ordered);
+        assert.ok(!visit(l,cases.slice(1)).ok);
+        for(const item of cases){
+          const changed=cases.map(k=>k===item?{...k,tag:null}:k);
+          assert.ok(!visit(l,changed).ok);
+        }
+      }
+    }
+  }
+});
+test('every gallery floor layout has a walk exactly when all exhibits and the exit are reachable',()=>{
+  const open=[0,1,2,3,4,6,7,8,10,11,12,13,14];
+  for(let mask=1;mask<8192;mask++){
+    const cases=open.filter((_,i)=>mask&(1<<i)).map(at=>({at}));
+    if(cases.length>4)continue;
+    const used=new Set(cases.map(c=>c.at)),seen=new Set([5]);
+    for(const n of seen)for(const m of neighbors(n))if(!used.has(m))seen.add(m);
+    const possible=seen.has(9)&&cases.every(c=>neighbors(c.at).some(p=>seen.has(p)));
+    const {blocked,path,stops}=walk(cases,[]);
+    assert.equal(!blocked,possible);
+    assert.ok(path.every((v,i)=>!used.has(v)&&(!i||neighbors(path[i-1]).includes(v))));
+    if(possible){
+      assert.equal(path.at(-1),9);
+      assert.equal(stops.length,cases.length);
+      stops.forEach((t,i)=>assert.ok(neighbors(cases[i].at).includes(path[t])));
+    }
+  }
+});
+
+import {round as book,beginPage,problem as folioProblem,ready as folioReady} from '../../dist/living-game.mjs';
+import {snapFeet,round as folioPress,issue as folioIssue,proof as folioProof,setup as folioSetup,sources as folioSources} from '../../dist/front-game.mjs';
+
+test('book accepts both word orders and only reopens pages that depend on a change',()=>{
+  for(let seed=1;seed<=60;seed++)for(let c=0;c<5;c++)for(const {pages} of book(c,rng(seed))){
+    const states=pages.map(beginPage);
+    assert.ok(states.every((s,i)=>folioProblem(pages[i],s)));
+    for(const [i,p] of pages.entries()){
+      assert.equal(p.ids[0]%2,1-p.ids[1]%2);
+      Object.assign(states[i],{links:[0,1],ends:[p.who,1-p.who],time:p.time});
+      assert.equal(folioProblem(p,states[i]),'');
+      states[i].order.reverse();
+      assert.equal(folioProblem(p,states[i]),'');
+      if(p.kind===2)assert.equal(folioProblem(p,{...states[i],ends:[0,0]}),'ending');
+    }
+    assert.ok(folioReady(pages,states).every(Boolean));
+    if(c===4){
+      const saved=structuredClone(states.slice(1));
+      states[0].links.reverse();
+      assert.ok(!folioReady(pages,states).some(Boolean));
+      states[0].links.reverse();
+      assert.deepEqual(states.slice(1),saved);
+      states[1].time=(pages[1].time+1)%3;
+      assert.deepEqual(folioReady(pages,states),pages.map((_,i)=>i!==1));
+    }
+  }
+});
+test('every press block can be sourced, has an illustration and leaves an isolated gap if unlinked',()=>{
+  for(let seed=1;seed<=80;seed++)for(let c=0;c<5;c++)for(const {jobs,pics,pool} of folioPress(c,rng(seed))){
+    const states=jobs.map(j=>{
+      assert.ok(pics.includes(j.pic));
+      assert.equal(folioIssue(j,folioSetup(j,c)),'block');
+      for(const id of j.accept){
+        assert.ok(pool.includes(id));
+        assert.match(folioSources[id].url,/^https:/);
+        assert.equal(folioIssue(j,{pic:j.pic,source:id,value:j.value,report:true}),'');
+      }
+      return {pic:j.pic,source:j.accept[0],value:j.value,report:j.report};
+    });
+    const valid=folioProof(jobs,states);
+    assert.ok(valid.every(Boolean));
+    for(const [i,j] of jobs.entries()){
+      const missing=states.map((s,k)=>i===k?{...s,source:null}:s);
+      assert.deepEqual(folioProof(jobs,missing),valid.map((line,k)=>k===i?'':line));
+      if(j.kind!=='c')assert.ok(folioIssue(j,{...states[i],value:j.value+1}));
+    }
+  }
+});
+test('a reported telegram time must be qualified, and the measured time accepts two records',()=>{
+  const [wire,measured]=folioPress(3,rng(2)).map(l=>l.jobs[0]);
+  assert.match(wire.text,/57/);assert.match(measured.text,/59/);
+  assert.equal(folioIssue(wire,{pic:wire.pic,source:2,report:false}),'claim');
+  assert.equal(folioIssue(measured,{pic:measured.pic,source:2,report:true}),'source');
+  assert.equal(folioIssue(measured,{pic:measured.pic,source:1}),'');
+  assert.equal(folioIssue(measured,{pic:measured.pic,source:5}),'');
+});
+
+test('the distance map snaps near each marker, with distinct stops and bounded travel',()=>{
+  for(const n of [120,175,200,852]){
+    for(let d=-11;d<=11;d++)assert.equal(snapFeet(n+d),n);
+  }
+  assert.equal(snapFeet(-5),0);
+  assert.equal(snapFeet(970),900);
+  assert.equal(snapFeet(187),187);
+});
+
+import {round as voyages,course,sail,land} from '../../dist/coast-game.mjs';
+import {round as sandTables,flood,survey,example} from '../../dist/sand-game.mjs';
+
+test('every voyage starts turned away and reaches the ocean without crossing land or skipping markers',()=>{
+  for(let seed=1;seed<=80;seed++)for(const l of voyages(0,rng(seed))){
+    assert.ok(recordings['coastline-carousel'][l.cue]);
+    assert.notEqual(l.stop,l.start);
+  }
+  for(const l of voyages(0,rng(26))){
+    const path=course(l);
+    assert.deepEqual(path.filter(n=>l.marks.includes(n)),l.marks);
+    assert.ok(sail(l,[path[0]],path.at(-1)));
+    for(const [i,n] of path.entries()){
+      assert.ok(n>=0&&n<25&&!land(l,n));
+      if(i)assert.equal(sail(l,path.slice(0,i),n),'');
+    }
+  }
+});
+test('surveys accept alternate builds and require a clear path for the tide',()=>{
+  for(const l of sandTables()){
+    assert.ok(recordings['sand-table'][l.cue]);
+    assert.ok(!survey(l,l.start).ok);
+    const h=example(l);
+    assert.ok(survey(l,h).ok);
+    if(l.k===0){h[16]=0;h[10]=2}
+    if(l.k===1)h[16]=2;
+    if(l.k===2){h[16]=1;h[15]=0}
+    if(l.k===3){h[17]=2;h[9]=h[16]=h[23]=0}
+    if(l.k===4){h[16]=0;h[8]=2}
+    assert.ok(survey(l,h).ok);
+  }
+  const basin=Array(35).fill(0);
+  for(const n of [10,16,18,24])basin[n]=1;
+  assert.equal(flood(basin,0)[17],-1);
+  assert.equal(flood(basin,1)[17],2);
+  basin[10]=0;
+  assert.equal(flood(basin,0)[17],2);
+});
+
+test('the ship stays inside the chart and cannot jump to a later buoy',()=>{
+  const [trip]=voyages(0,rng(8));
+  assert.match(sail(trip,[2],-3),/chart/);
+  assert.match(sail(trip,[20],25),/chart/);
+  assert.match(sail(trip,[2,7,6,11,16],17),/order/);
+  assert.match(sail(trip,[2],3),/Land/);
+});
+
+test('high tide needs two separate elevated flag sites, with high sand next to each',()=>{
+  const l=sandTables()[4];
+  for(const n of [15,16,18,19]){
+    const h=example(l);h[n]=1;
+    assert.ok(!survey(l,h).ok);
+  }
+  const h=example(l);h[17]=2;
+  assert.match(survey(l,h).why,/Separate/);
+  h[17]=1;h[9]=2;
+  assert.ok(survey(l,h).ok);
 });

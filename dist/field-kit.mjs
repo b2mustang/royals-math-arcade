@@ -40,14 +40,14 @@ export function field(host,l,api,create){
     api.win({note:text,praise:text,again:text,title:l.title||'Well done!',crown:!help&&!api.tries(),delay:api.reduced?250:1050});
   }
   function controls(label,extra=''){
-    return '<div class="fk-actions">'+extra+'<button data-fk="replay">Hear</button><button data-fk="demo">Demo</button><button data-fk="hint">Hint</button><button data-fk="check">'+label+'</button></div>';
+    return '<div class="fk-actions">'+extra+'<button data-fk="replay">'+(l.welcomeOnly?'Welcome':'Hear')+'</button><button data-fk="demo">Demo</button><button data-fk="hint">Hint</button><button data-fk="check">'+label+'</button></div>';
   }
   const ctx={host,l,api,$,all,later,animate,pause,finish,controls,active};
   const ui=create(ctx);
   const replay=()=>promptLine(l.cue||'step'+l.index);
   function begin(){
     if(!begun){
-      begun=true;replay();ui.begin?.();
+      begun=true;if(!l.welcomeOnly&&!l.chapterGuide)replay();ui.begin?.();
       if(l.index===0)ui.demo?.(true);
     }
   }

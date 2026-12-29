@@ -424,5 +424,95 @@ export const recordings = {
     "return": [17.98, 6.35],
     "reverse": [24.54, 6.455],
     "show": [31.205, 5.415]
+  },
+  "forum-echoes": {
+    "forum-echoes": [0.18, 4.915],
+    "solo": [5.305, 7.735],
+    "you": [13.25, 5.035],
+    "other": [18.495, 6.01],
+    "group": [24.715, 5.825],
+    "reply": [30.75, 6.715]
+  },
+  "two-diaries": {
+    "two-diaries": [0.18, 5.685],
+    "look": [6.075, 4.215],
+    "block": [10.5, 5.67],
+    "sync": [16.38, 6.95],
+    "both": [23.54, 4.67],
+    "unknown": [28.42, 6.885]
+  },
+  "timekeeper-sundial": {
+    "timekeeper-sundial": [0.18, 5.01],
+    "now": [5.4, 5.67],
+    "past": [11.28, 6.215],
+    "later": [17.705, 4.57],
+    "overlap": [22.485, 7.325],
+    "pair": [30.02, 6.185]
+  },
+  "root-raiders": {
+    "root-raiders": [0.1, 2.55]
+  },
+  "one-year": {
+    "one-year": [0.06, 3.43]
+  },
+  "before-headlines": {
+    "before-headlines": [0.18, 6.86],
+    "link": [7.25, 5.54],
+    "cause": [13.0, 5.015],
+    "fork": [18.225, 6.365],
+    "repair": [24.8, 5.9],
+    "unknown": [30.91, 6.915]
+  },
+  "ninth-banner": {
+    "ninth-banner": [0.18, 4.95],
+    "chapter0": [5.34, 6.64],
+    "chapter1": [12.19, 7.135],
+    "chapter2": [19.535, 6.27],
+    "chapter3": [26.015, 6.5],
+    "chapter4": [32.725, 6.56],
+    "ending": [39.495, 4.6]
+  },
+  "great-exhibition": {
+    "great-exhibition": [0.18, 4.56],
+    "chapter0": [4.95, 6.645],
+    "chapter1": [11.805, 5.665],
+    "chapter2": [17.68, 6.52],
+    "chapter3": [24.41, 6.05],
+    "chapter4": [30.67, 7.235],
+    "ending": [38.115, 6.305]
+  },
+  "living-latin": {
+    "living-latin": [0.18, 4.705],
+    "chapter0": [5.095, 5.345],
+    "chapter1": [10.65, 5.995],
+    "chapter2": [16.855, 6.0],
+    "chapter3": [23.065, 5.635],
+    "chapter4": [28.91, 6.34],
+    "ending": [35.46, 5.205]
+  },
+  "lost-front-page": {
+    "lost-front-page": [0.18, 5.25],
+    "chapter0": [5.64, 5.685],
+    "chapter1": [11.535, 6.045],
+    "chapter2": [17.79, 5.685],
+    "chapter3": [23.685, 5.525],
+    "chapter4": [29.42, 6.41],
+    "ending": [36.04, 6.55]
+  },
+  "coastline-carousel": {
+    "coastline-carousel": [0.18, 3.495],
+    "step0": [3.885, 6.445],
+    "step1": [10.54, 5.68],
+    "step2": [16.43, 6.12],
+    "step3": [22.76, 5.705],
+    "step4": [28.675, 5.76]
+  },
+  "sand-table": {
+    "sand-table": [0.18, 4.92],
+    "step0": [5.31, 6.175],
+    "step1": [11.695, 6.16],
+    "step2": [18.065, 7.41],
+    "step3": [25.685, 7.425],
+    "step4": [33.32, 6.135]
   }
 };

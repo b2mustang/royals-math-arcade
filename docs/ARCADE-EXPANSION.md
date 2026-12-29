@@ -29,11 +29,11 @@ Every game needs graphics and animation during play. A painted background, an an
 
 ## Production queue
 
-**Current build** · 39 playable games, including five in Latin and five in History. Games 07–10 use the arcade theme, recorded English instructions, new illustrated rooms and the existing crown system. Latin words remain printed pending pronunciation review.
+**Current build** · 51 playable games, including ten in Latin, ten in History and three in Geography. Games 11–22 expand the 39-game release at `3237e4f`. Games 11–14 have recorded level instructions. Games 15–16 have welcome audio, written instructions and animated demos. Games 17–20 are full adventures with 25 scenes each and spoken English chapter guides. Games 21–22 each have five narrated challenges. Latin words remain printed pending pronunciation review.
 
-See the [cover gallery and production records](expansion/ART.md) for the first 20 games. The first six shipped in [release aceb8d0](https://github.com/b2mustang/royals-math-arcade/actions/runs/52439801191). Play 01–10 in [Latin](https://b2mustang.github.io/royals-math-arcade/#library/latin) and [History](https://b2mustang.github.io/royals-math-arcade/#library/history) on the published arcade. Entries marked cover only have no arcade listing.
+See the [cover gallery and production records](expansion/ART.md) for the first 20 games and [Geography art and playtests](expansion/GEOGRAPHY.md) for games 21–22. The first six shipped in [release aceb8d0](https://github.com/b2mustang/royals-math-arcade/actions/runs/52439801191). Play 01–22 in [Latin](https://b2mustang.github.io/royals-math-arcade/#library/latin), [History](https://b2mustang.github.io/royals-math-arcade/#library/history) and [Geography](https://b2mustang.github.io/royals-math-arcade/#library/geography).
 
-**Next action** · Build 11 Echoes in the Forum, then 12 Same Day, Different Diaries. Continue through 20 before Geography. Read the [scene plans and checks](expansion/SCENES.md) and use the [art ledger](expansion/ART.md).
+**Next action** · Build 23 Capital Express, then 24 The Grid Glider. Both are Geography mini games. See [Geography notes](expansion/GEOGRAPHY.md).
 
 The [first reading queue](reading/BUILD-PLAN.md) shipped at the baseline revision. Preserve those games. These proposed routes use `#play/` plus the ID and are only active after library integration. Counts above describe the release baseline. Keep the previous arcade scores intact.
 
@@ -49,18 +49,18 @@ The [first reading queue](reading/BUILD-PLAN.md) shipped at the baseline revisio
 | 08 | History | The Map Beneath the Map | Mini | 4–8 | `map-beneath` | Playable · 5/5 in browser |
 | 09 | Latin | The Courier’s Cases | Mini | 4–7 | `courier-cases` | Playable · 5/5 in browser |
 | 10 | History | Whose Footsteps? | Mini | 3–6 | `whose-footsteps` | Playable · 5/5 in browser |
-| 11 | Latin | Echoes in the Forum | Mini | 4–7 | `forum-echoes` | Cover only |
-| 12 | History | Same Day, Different Diaries | Mini | 4–7 | `two-diaries` | Cover only |
-| 13 | Latin | The Timekeeper’s Sundial | Mini | 5–8 | `timekeeper-sundial` | Cover only |
-| 14 | History | Before the Headlines | Mini | 4–7 | `before-headlines` | Cover only |
-| 15 | Latin | Root Raiders | Mini | 4–8 | `root-raiders` | Cover only |
-| 16 | History | Two Places, One Year | Mini | 4–8 | `one-year` | Cover only |
-| 17 | Latin | The Missing Ninth Banner | Full | 4–7 | `ninth-banner` | Cover only |
-| 18 | History | The Great Exhibition | Full | 3–6 | `great-exhibition` | Cover only |
-| 19 | Latin | The Library of Living Latin | Full | 5–8 | `living-latin` | Cover only |
-| 20 | History | The Lost Front Page | Full | 5–8 | `lost-front-page` | Cover only |
-| 21 | Geography | Coastline Carousel | Mini | 1–4 | — | Queued |
-| 22 | Geography | Sand Table Kingdoms | Mini | 2–5 | — | Queued |
+| 11 | Latin | Echoes in the Forum | Mini | 4–7 | `forum-echoes` | Playable · 5/5 in browser |
+| 12 | History | Same Day, Different Diaries | Mini | 4–7 | `two-diaries` | Playable · 5/5 in browser |
+| 13 | Latin | The Timekeeper’s Sundial | Mini | 5–8 | `timekeeper-sundial` | Playable · 5/5 in browser |
+| 14 | History | Before the Headlines | Mini | 4–7 | `before-headlines` | Playable · 5/5 in browser |
+| 15 | Latin | Root Raiders | Mini | 4–8 | `root-raiders` | Playable · 5/5 in browser |
+| 16 | History | Two Places, One Year | Mini | 4–8 | `one-year` | Playable · 5/5 in browser |
+| 17 | Latin | The Missing Ninth Banner | Full | 4–7 | `ninth-banner` | Playable · 25/25 scenes in browser |
+| 18 | History | The Great Exhibition | Full | 3–6 | `great-exhibition` | Playable · 25/25 scenes in browser |
+| 19 | Latin | The Library of Living Latin | Full | 5–8 | `living-latin` | Playable · 25/25 scenes in browser |
+| 20 | History | The Lost Front Page | Full | 5–8 | `lost-front-page` | Playable · 25/25 scenes in browser |
+| 21 | Geography | Coastline Carousel | Mini | 1–4 | `coastline-carousel` | Playable · 5/5 in browser |
+| 22 | Geography | Sand Table Kingdoms | Mini | 2–5 | `sand-table` | Playable · 5/5 in browser |
 | 23 | Geography | Capital Express | Mini | 3–6 | — | Queued |
 | 24 | Geography | The Grid Glider | Mini | 3–6 | — | Queued |
 | 25 | Geography | The River That Chose Its Road | Mini | 3–6 | — | Queued |
@@ -584,3 +584,9 @@ The ten-game target counts distinct games. Animation upgrades to existing titles
 - Final check for 01–06 · 24 automated tests passed across expansion, reading and audio. Replayed all five revised gate puzzles on the narrow layout and verified the saved best.
 - 07–08 · Added the rotating mosaic, two-part repair, map registration, reversible road tracing and Boston evidence stamps with 12 English recordings. Checked every panel and chart in the browser, including the 360 × 740 layout, a drag across three road pins, undo and the five-crown results. Reference the [Dickinson Latin adjective paradigm](https://dcc.dickinson.edu/paradigms/latin/adjectives-1st-2nd-decl) and the [Leventhal Center’s Boston maps](https://www.leventhalmap.org/digital-exhibitions/boston-in-the-gilded-age/). The harbor is fictional. The Back Bay layers are original diagrams, not reproductions of the historical maps.
 - 09–10 · Added the post office and flight exhibit with twelve recorded English cues. The [second-declension reference](https://dcc.dickinson.edu/grammar/latin/2nd-declension-case-forms) supports the three stage names. The event map draws on [the Wright papers](https://www.loc.gov/collections/wilbur-and-orville-wright-papers/articles-and-essays/the-wilbur-and-orville-wright-timeline-1846-to-1948/1901-to-1910/) and [NPS places](https://www.nps.gov/daav/learn/kidsyouth/wilburandorville.htm). The aircraft and map are schematic exhibit symbols. Players retrace events, not a flight path. All ten challenges passed in the browser. Checked the 360 × 740 layout, preserving a correct chute after a wrong seal, reverse chronology, undo and the manual exhibit review.
+- 11–12 · Echoes in the Forum and Same Day, Different Diaries played through for 5/5 and 50 XP each at 360 × 740. Swept across two singers and changed speakers, dragged the viewfinder and used keyboard sliders to match the fourth bell. Both blocked views omit the cargo at bell five. The parade diaries are fiction. [Latin forms](https://latin.cactus2000.de/showverb.en.php?verb=cantare).
+- 13–14 · The Timekeeper’s Sundial and Before the Headlines each finished with 5/5 and 50 XP. Replayed missed cues, preserved a saved best and repaired a reversed arrow. Checked both seven-game library sections. The four new games include 24 English clips. All 33 expansion, reading and audio tests passed. Sources and playtest notes are in [SCENES.md](expansion/SCENES.md). Classroom review, screen reader and reduced-motion playthroughs and frame-rate measurement remain open.
+- 15–16 · Completed all ten challenges with desktop and 360 × 740 checks and verified a best of 5/5 and 50 XP in each game. Replayed a wrong graft, an incomplete date range, a faded year and a duplicate photograph. Repairs preserve correct work. Both libraries list eight games. All 35 tests passed. See [scene notes](expansion/SCENES.md) for sources. Both use existing welcome lines and shared feedback. Dedicated level narration remains open. The new scenes still need teacher, screen reader, reduced-motion and device frame-rate checks.
+- 17–18 · Completed all 50 scenes in the browser. Checked a phone layout at 360 × 740 and a desktop gallery. Replayed the postal routes and the banner finale. Tested incorrect tags, a blocked aisle, a reversed tour, saved scores and both finale locks. Finishing Travel with two crowns still unlocked the Grand tour after the other three galleries. Each subject now lists nine games. Both adventures include seven English clips each. All 39 expansion, reading and audio tests passed. See [scene notes](expansion/SCENES.md) for evidence and follow-up checks.
+- 19–20 · Completed all 50 stages in the browser, verified the locks and saved best scores, swapped word order, dragged ribbons, checked mute and help, and replayed the revised clock lesson. Checked landing flags and fine adjustments, a mislinked correction, a qualified wire report and two unlockable readings. Both subjects show ten games including two Full Games. Four new painted rooms, fourteen English cues and test coverage for alternate solutions. See [scene notes](expansion/SCENES.md). Teacher review, school-device performance, screen-reader and reduced-motion playthroughs remain open.
+- 21–22 · Played all five voyages and all five surveys at phone width. Confirmed five crowns in each, sailing recovery, single-stroke undo, a repaired flood, a winding channel and high tide. Added two covers, two settings and twelve English recordings. See [Geography notes](expansion/GEOGRAPHY.md) for map data, art and remaining checks.

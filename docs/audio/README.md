@@ -8,7 +8,13 @@ The collection in `dist/assets/audio/` contains 17 music tracks (one per game an
 
 ## Narration
 
-The first ten [expansion games](../ARCADE-EXPANSION.md) use English welcomes and replayable instruction clips indexed in `dist/narration-lines.mjs`. They share the arcade theme. Latin vocabulary is printed. Have a teacher review the language and pronunciation before adding spoken Latin.
+The first fourteen [expansion games](../ARCADE-EXPANSION.md) use English welcomes and replayable instruction clips indexed in `dist/narration-lines.mjs`. They share the arcade theme. Latin vocabulary is printed. Have a teacher review the language and pronunciation before adding spoken Latin.
+
+Root Raiders and Two Places, One Year have welcome audio and shared feedback. The garden opening uses the first sentence of Sound Garden. The gallery uses the clock line from The Archive After Midnight. Sound blocked the two new guide recordings. Written prompts and the Demo button cover the ten levels. The `welcomeOnly` setting in `field-kit.mjs` labels the replay control and avoids repeating the opening automatically. Dedicated level narration remains open.
+
+The Missing Ninth Banner, The Great Exhibition, The Library of Living Latin and The Lost Front Page each include a welcome, five chapter guides and a finale in the same voice. Use Hear for the current chapter and Demo to repeat the moving example. The `chapterGuide` flag keeps the chapter line from repeating on each new scene. The written clues vary by scene.
+
+Coastline Carousel and Sand Table Kingdoms each have one welcome and five English instructions in the same voice. The game ID selects the welcome and `step0` through `step4` select the challenge guides. The map and tray remain playable with the sound off. The ocean naming prompt invites children to speak aloud. The game does not record or score speech.
 
 The playable games use the female narrator chosen for Word Winch, recorded with OpenAI Sound. The arcade loads MP3s from [voices](../../dist/assets/audio/voices) as needed. No browser text-to-speech service, microphone or account is needed to play them.
 

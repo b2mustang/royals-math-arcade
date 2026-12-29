@@ -80,6 +80,18 @@ const quests = [
   {id:'map-beneath',area:'Historical maps',theme:'royals-arcade',subject:'history',title:'The Map Beneath the Map',topic:'Change over time',grades:'4–8',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9870',hero:'Match old surveys, trace a lost road and see Boston’s Back Bay change.'},
   {id:'courier-cases',area:'Latin cases',theme:'royals-arcade',subject:'latin',title:'The Courier’s Cases',topic:'Possession and recipients',grades:'4–7',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#c8a4ff',hero:'Route parcels by reading the owner and recipient on a Latin tag.'},
   {id:'whose-footsteps',area:'Biography',theme:'royals-arcade',subject:'history',title:'Whose Footsteps?',topic:'Historical biography',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9870',hero:'Unpack a traveling trunk and follow the Wright brothers from gliders to powered flight.'},
+  {id:'forum-echoes',area:'Verb endings',theme:'royals-arcade',subject:'latin',title:'Echoes in the Forum',topic:'Verb person and number',grades:'4–7',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#c8a4ff',hero:'Sweep a baton across the cast and change the Latin verb as the speaker changes.'},
+  {id:'two-diaries',area:'Historical evidence',theme:'royals-arcade',subject:'history',title:'Same Day, Different Diaries',topic:'Perspective and sources',grades:'4–7',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9870',hero:'Turn two parade clocks and discover what each diary writer could see.'},
+  {id:'timekeeper-sundial',area:'Verb tenses',theme:'royals-arcade',subject:'latin',title:'The Timekeeper’s Sundial',topic:'Present, imperfect and future',grades:'5–8',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#c8a4ff',hero:'Turn the sundial and stretch ribbons of light to stage a Latin shadow play.'},
+  {id:'before-headlines',area:'Cause and effect',theme:'royals-arcade',subject:'history',title:'Before the Headlines',topic:'Causes and consequences',grades:'4–7',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9870',hero:'Trace the Great Fire of London through a moving wall of evidence.'},
+  {id:'root-raiders',area:'Word origins',theme:'royals-arcade',subject:'latin',title:'Root Raiders',topic:'Latin roots in English',grades:'4–8',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#c8a4ff',hero:'Help the bees reopen a garden vault by tracing English words back to Latin roots.'},
+  {id:'one-year',area:'World history',theme:'royals-arcade',subject:'history',title:'Two Places, One Year',topic:'World history and simultaneity',grades:'4–8',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9870',hero:'Wind a shared clock to photograph famous landmarks under construction across the world.'},
+  {id:'ninth-banner',full:true,area:'Latin messages',theme:'royals-arcade',subject:'latin',title:'The Missing Ninth Banner',topic:'Reading short Latin messages',grades:'4–7',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#c8a4ff',hero:'Restage the witnesses’ notes and lead Leo through four districts to recover the ninth festival banner.'},
+  {id:'great-exhibition',full:true,area:'Museum history',theme:'royals-arcade',subject:'history',title:'The Great Exhibition',topic:'People, events and historical context',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9870',hero:'Build a walkable museum, match working models to records, and guide a visitor through the galleries.'},
+  {id:'living-latin',full:true,area:'Latin stories',theme:'royals-arcade',subject:'latin',title:'The Library of Living Latin',topic:'Connected reading and translation',grades:'5–8',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#c8a4ff',hero:'Tie ribbons to actors, turn the Latin endings and set a pop-up story in motion.'},
+  {id:'lost-front-page',full:true,area:'History newsroom',theme:'royals-arcade',subject:'history',title:'The Lost Front Page',topic:'Historical investigation',grades:'5–8',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ff9870',hero:'Run the letterpress and uncover a reporting error in the story of the first Wright flights.'},
+  {id:'coastline-carousel',area:'World geography',theme:'royals-arcade',subject:'geography',title:'Coastline Carousel',topic:'Continents and oceans',grades:'1–4',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#71dbff',hero:'Turn a globe beneath the lighthouse beam and navigate five coastlines by sailboat.'},
+  {id:'sand-table',area:'Physical geography',theme:'royals-arcade',subject:'geography',title:'Sand Table Kingdoms',topic:'Landforms and bodies of water',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#71dbff',hero:'Raise islands, carve valleys and flood a miniature world to test your landforms.'},
   {id:'function-summit',area:'Algebra',subject:'math',title:'Function Summit',topic:'Functions & quadratics',grades:'9–12',level:'High school',mascot:'assets/leo-champion.jpg',color:'#c8a4ff'}
 ];
 const fullGame = {id:'full-games', name:'Full Game', icon:'crown'};
@@ -284,6 +296,18 @@ function progressView() {
   main.innerHTML='<section class="progress-view"><div class="heading-group"><i class="gold-slash"></i><h1>My progress</h1></div><p class="progress-note">Your quest scores on this device.</p><div class="stats">'+stats.map(([i,label,v])=>'<div class="stat">'+icon(i)+'<strong>'+v+'</strong><span>'+label+'</span></div>').join('')+'</div><h2>Quest records</h2><div class="records">'+quests.map(q=>{const r=progress[q.id];return '<div class="record"><div class="record-art">'+coverArt(q)+'</div><div class="record-name"><h3>'+q.title+'</h3><small>'+q.area+' · Grades '+q.grades+'</small></div><span class="record-score">'+(r?'Best <b>'+r.best+' / 5</b>':'Unplayed')+'</span><a class="record-play" href="#play/'+q.id+'" aria-label="Play '+q.title+'">'+icon('play')+'</a></div>';}).join('')+'</div></section>';
 }
 const gameModules = {
+  'coastline-carousel':()=>import('./coast-game.mjs'),
+  'sand-table':()=>import('./sand-game.mjs'),
+  'living-latin':()=>import('./living-game.mjs'),
+  'lost-front-page':()=>import('./front-game.mjs'),
+  'ninth-banner':()=>import('./banner-game.mjs'),
+  'great-exhibition':()=>import('./exhibition-game.mjs'),
+  'root-raiders':()=>import('./roots-game.mjs'),
+  'one-year':()=>import('./gallery-game.mjs'),
+  'timekeeper-sundial':()=>import('./sundial-game.mjs'),
+  'before-headlines':()=>import('./headlines-game.mjs'),
+  'forum-echoes':()=>import('./forum-game.mjs'),
+  'two-diaries':()=>import('./diaries-game.mjs'),
   'courier-cases':()=>import('./courier-game.mjs'),
   'whose-footsteps':()=>import('./footsteps-game.mjs'),
   'mosaic-colors':()=>import('./mosaic-game.mjs'),
@@ -577,6 +601,18 @@ const winchHelp = [
   'Earn a crown and 10 XP for each stop you solve on your own. Finish all five to save your score.'
 ];
 const questHelp = {
+  'coastline-carousel':["Match the globe to the gold chart and launch from the coast.","Move one square at a time. Follow the buoys in order, then dock in the ocean."],
+  'sand-table':["Raise or dig one layer with a tap. Drag to rake a path.","Flood the tray to see where the tide reaches. Use Undo to change your last stroke."],
+  'living-latin':["Move each word to the actor it names. Use the endings and the time wheel to stage the action.","Preview the story, then play all the pages. You can reopen a page and repair one link."],
+  'lost-front-page':["Mount a picture and read the dated records. Use the flag, date wheel or evidence reel for each block.","Pull a proof, then repair the blank blocks. The printed lines keep their source links."],
+  'ninth-banner':["Visit all four districts. Use the words on each note to stage the scene.","Select a route marker to revisit a witness. Send Leo when the whole trail is ready."],
+  'great-exhibition':["Move a replica onto an open tile. Attach the dated record that explains it.","Plan a walk with room to pass every case. Start the tour to see the models work."],
+  'root-raiders':["Clear the soil, then drag a branch to a trunk or tap each in turn.","Tap a graft to prune it. Pump water through the tree to test your work."],
+  'one-year':["Adjust the two construction timelines using the dates on each exhibit.","Turn the year drum and take a picture. Look for a gap when the dates do not overlap."],
+  'timekeeper-sundial':["Turn the shadow or use the arrows to change the Latin tense.","Drag the ends of the ribbon across the numbered beats. Rehearse the scene, then play it."],
+  'before-headlines':["Drag a cord from a cause to its effect or tap the two pictures in order.","Lift a cord to change it. Mark uncertain evidence with a dotted cord, then pull the press handle."],
+  'forum-echoes':["Tap or sweep across the singers.","Set the verb from the speaker’s point of view, then conduct."],
+  'two-diaries':["Match clocks on both sides of the square.","Frame the cart in both windows, even when an obstacle hides its cargo."],
   'courier-cases':["Slide the wax seal to the owner and the chute to the recipient.","Read the endings even when the names switch places."],
   'whose-footsteps':["Drag exhibits to the event map in date order.","One trail runs backward. Play the tour to see events in order."],
   'mosaic-colors':["Line the marked gap up with the top arrow.","Carve a matching adjective ending and slide in the tile."],

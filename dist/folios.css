@@ -1,0 +1,126 @@
+/* The pop-up books and the press share paper, brass and binding colors. */
+.field .folio-error{outline:3px dashed #ff9474;outline-offset:2px}
+.ll-room{background-image:linear-gradient(#15153830,#130b2188),url(assets/field/living-stacks.webp)}
+.ll-volume{max-width:720px;margin:auto;perspective:900px}
+.ll-tabs,.fp-tabs{display:flex;justify-content:center;align-items:end;gap:4px}
+.field :is(.ll-tabs,.fp-tabs) button{padding:5px 12px;border-radius:12px 12px 0 0;background:#342744;border:1px solid #e7ac53}
+.field :is(.ll-tabs,.fp-tabs) [aria-pressed=true]{background:#ffda83;color:#42203a}
+.ll-sheet{background:linear-gradient(90deg,#efcf8c,#fff2cb 10%,#fff4d8 46%,#daba86 50%,#ffefc9 54%,#fff2ce 92%,#edc883);color:#392138;border:4px ridge #a97234;border-radius:15px;box-shadow:0 5px #fff2ce,0 10px #814630,0 17px 25px #17102388;transform-origin:left center;padding:9px}
+.ll-clue{display:grid;gap:4px;justify-items:center;margin:0 auto 9px}
+.ll-clue b,.ll-binding b{font:bold clamp(1rem,2.2vw,1.3rem)/1.2 Georgia}
+.ll-clue small,.ll-key{font:600 .94rem/1.35 system-ui}
+.ll-stage{position:relative;height:clamp(205px,27vw,292px);border-radius:10px;background:linear-gradient(#ffffff11,#17163422),url(assets/field/paper-grove.webp) center/cover;isolation:isolate;box-shadow:inset 0 0 20px #612b2244}
+.ll-stage:before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;transition:background .3s;background:linear-gradient(90deg,transparent 47%,#3d191732,transparent 53%)}
+.ll-sun0:before{background:linear-gradient(#7f305a95,#e0b46438)}
+.ll-sun2:before{background:linear-gradient(#234380aa,#6177ac44)}
+.ll-players,.ll-words{position:absolute;left:0;right:0;display:grid;grid-template-columns:1fr 1fr;justify-items:center}
+.ll-players{bottom:6px}
+.ll-words{top:7px;z-index:3}
+.field .ll-words button{font:bold 1.19rem Georgia;background:#165993;border:2px solid #fff2a2;touch-action:none;user-select:none;box-shadow:0 4px #27233d}
+.field .ll-words button:nth-child(2){background:#9f284d}
+.field .ll-words [aria-pressed=true]{outline:3px solid white;outline-offset:1px}
+.ll-stage button:disabled{opacity:1;cursor:default}
+.field .ll-players button{display:grid;justify-items:center;padding:0;border:none;background:transparent;transform-origin:bottom center}
+.ll-players canvas{width:clamp(92px,14vw,159px);height:auto;transform-origin:center bottom;filter:drop-shadow(2px 5px 3px #28142688)}
+.ll-players button:last-child canvas{transform:scaleX(-1)}
+.ll-players span,.ll-bubble,.ll-verb,.ll-ghost{color:#fff6ce;background:#291c3eec;border-radius:8px;padding:4px 8px;font-weight:bold;line-height:1.12}
+.ll-bubble,.ll-verb{position:absolute;top:34%;left:50%;translate:-50% -50%;pointer-events:none}
+.ll-bubble{top:44%;background:white;color:#32224a}
+.field svg.ll-cords{position:absolute;left:0;top:46px;width:100%;height:44%;fill:none;stroke-width:1.6;filter:drop-shadow(0 2px 1px #fff3c7);transform-origin:center top}
+.ll-ghost{position:fixed;z-index:30;pointer-events:none;translate:-50% -50%}
+.ll-binding{display:flex;align-items:center;justify-content:space-evenly;gap:6px;margin:8px 0 1px}
+.field .ll-binding button{font-size:.91rem;padding:4px 9px;background:#553355}
+.ll-wheel i,.fp-reel i{width:28px;height:28px;border-radius:50%;position:relative;display:block;margin:0 auto 3px;background:#fee5ab;border:3px solid #d49244}
+.ll-wheel i:before{content:"";position:absolute;bottom:50%;left:45%;width:3px;background:#46214c;height:10px;transform-origin:bottom;rotate:var(--hand)}
+.ll-key{display:block;margin:7px auto 1px}
+@media(max-width:560px){
+.ll-room{padding:10px 4px 16px}
+.ll-sheet{padding:6px}
+.ll-clue small,.ll-key{font-size:.79rem}
+.field .ll-tabs button,.field .fp-tabs button{padding:3px 6px;font-size:.82rem}
+.field .ll-binding button{font-size:.77rem;padding:4px}
+.ll-players span{font-size:.8rem;padding:5px}
+.ll-verb{font-size:.88rem}
+.ll-binding b{font-size:.96rem}
+}
+.fp-room{background-image:linear-gradient(#21153428,#10122980),url(assets/field/press-room.webp)}
+.fp-room.fp-sea{background-image:linear-gradient(#21153422,#10122966),url(assets/field/dune-wire.webp)}
+.fp-panel{max-width:885px;margin:auto}
+.fp-bench{padding:12px;background:#211b33ed;display:grid;grid-template-columns:1fr 1.08fr;gap:12px;border:2px solid #e3b775;border-radius:14px;box-shadow:0 8px 30px #16102299}
+.fp-machine,.fp-desk{display:flex;min-width:0;flex-direction:column;justify-content:center;align-items:stretch;gap:8px}
+.fp-machine{background:repeating-linear-gradient(93deg,#572e21,#6e3623 8%,#743d27 12%);border:5px ridge #9c5f40;border-radius:7px;padding:10px;box-shadow:inset 0 0 22px #351522}
+.fp-bar{position:relative;z-index:2;height:29px;border-radius:10px;box-shadow:0 8px 6px #180f1f88;background:linear-gradient(0deg,#502417,#dfa653 55%,#fff1a5 80%,#985128);border:2px solid #5b3428}
+.fp-bar:before,.fp-bar:after{content:"";position:absolute;top:25%;width:12px;aspect-ratio:1;background:#4e393c;border-radius:50%;left:4%}
+.fp-bar:after{left:auto;right:4%}
+.fp-sheet{display:flex;align-items:center;justify-content:center;gap:14px;border:4px double #99602c;min-height:125px;color:#422334;padding:8px;background:linear-gradient(130deg,#fff6d9,#f8dc9d);border-radius:3px;box-shadow:1px 4px #482333}
+.fp-sheet b{font:bold 1.15rem/1.12 Georgia}
+.fp-sheet small,.fp-record small,.fp-set small{display:block;margin-top:4px;font-size:.89rem;line-height:1.25}
+.fp-block{width:30%;flex-shrink:0;display:grid;place-items:center;aspect-ratio:1.26;border:4px ridge #e3b875;border-radius:8px;background:#ffefc7;box-shadow:0 4px #844b31}
+.fp-block span{font:bold 2rem Georgia}
+.field .fp-panel svg{width:100%;height:auto;max-height:69px;display:block;filter:drop-shadow(0 2px 1px #56292530)}
+.fp-panel a{color:#62305b;text-decoration:underline}
+.fp-drawer,.fp-marks{display:flex;align-items:stretch;justify-content:center;gap:5px}
+.field .fp-drawer button{min-width:0;flex:1;max-width:110px;background:#ffe7b0;border:3px ridge #daa052;color:#4a232d;padding:3px 1px;font-size:.86rem}
+.fp-drawer button[aria-pressed=true]{outline:3px solid #6ff0e0;background:#e0fff2}
+.field .fp-drawer svg{height:47px;margin:auto}
+.fp-reel{display:flex;align-items:center;gap:8px}
+.fp-reel i{width:38px;height:38px;background:repeating-conic-gradient(#ffd478 0deg 30deg,#713831 30deg 60deg)}
+.fp-record{flex:1;padding:12px 8px;border-radius:5px;background:#fff1c9;color:#3f2431;font-size:.95rem;line-height:1.26;box-shadow:inset 0 4px #da9a48,inset 0 -4px #d59850}
+.fp-record small{margin:3px 0;font-weight:700}
+.field .fp-desk button{padding:5px 8px}
+.field .fp-desk button[aria-pressed=true]{background:#216254;border-color:#89f4c1}
+.fp-set{color:#ffe4b4}
+.fp-set b{display:inline-block;color:#ffe293}
+.fp-scale label{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;padding:3px 0;font-size:.85rem}
+.fp-scale output{font-size:1rem;font-weight:bold;color:#fff}
+.fp-scale input{width:100%;height:30px;accent-color:#ffcf6d}
+.fp-dunes{background:url(assets/field/dune-wire.webp) center 55%/cover;border:2px solid #ac8048;border-radius:6px;padding:56px 25px 10px}
+.fp-marks span{display:grid;place-items:center;flex:1;font-size:.82rem;line-height:1.2}
+.fp-dunes{touch-action:none;cursor:grab;user-select:none}
+.fp-dunes:active{cursor:grabbing}
+.fp-route b{position:absolute;bottom:-5px;width:4px;height:12px;background:#321737;box-shadow:0 0 0 1px #ffedaa;translate:-50%}
+.fp-route{position:relative;border-bottom:3px dashed #622435}
+.fp-flag{position:absolute;bottom:0;width:4px;height:24px;background:#b72729}
+.fp-flag:after{position:absolute;content:"";top:0;left:0;border-left:16px solid #af1926;border-bottom:9px solid transparent}
+.fp-plane{position:absolute;width:52px;bottom:19px;translate:-50% 0;filter:drop-shadow(0 1px white)}
+.fp-proof{margin:8px auto 0;display:flex;align-items:stretch;gap:5px;border-radius:5px;background:#ffeabb;color:#5e4235;padding:6px}
+.fp-proof div{flex:1;display:flex;justify-content:center;align-items:center;border:1px dashed #b6754e;padding:4px 2px;font:600 .91rem/1.18 Georgia}
+.field .fp-proof svg{width:46px;filter:sepia(.85)}
+.fp-proof .fp-ink{border-style:solid;color:#282236}
+@media(prefers-reduced-motion:no-preference){.fp-plane{transition:left .48s ease-out}}
+@media(max-width:730px){
+.fp-room{padding:7px 4px}
+.fp-bench{grid-template-columns:1fr;gap:7px;padding:6px;max-width:440px;margin:auto}
+.fp-machine{padding:4px;gap:5px;border-width:3px}
+.fp-bar{height:14px}
+.fp-sheet{min-height:68px;padding:4px;gap:6px}
+.fp-sheet b{font-size:1rem}
+.fp-sheet small,.fp-set small,.fp-record small{font-size:.77rem}
+.fp-block{width:59px}
+.fp-record{font-size:.82rem;padding:8px 4px}
+.field .fp-drawer svg{height:28px}
+.field .fp-drawer button,.field .fp-desk button{font-size:.8rem;padding:3px}
+.fp-proof{flex-direction:column;gap:1px}
+.fp-proof div{font-size:.81rem}
+.field .fp-proof svg{width:28px}
+.fp-desk{gap:5px}
+}
+
+.folio-copy{margin:12px auto 0;padding:5px 13px;color:#422130;background:#ffedc3;border:3px double #cf9149;border-radius:9px}
+.folio-copy summary{cursor:pointer;font-weight:800;padding:9px;color:#542950}
+.folio-copy summary:focus-visible{outline:3px solid #4c64aa}
+.folio-copy article{padding:8px 2px;border-top:2px solid #704326}
+.folio-copy header{font:bold clamp(1.2rem,3vw,1.75rem)/1.15 Georgia;border-bottom:3px double #704326;padding-bottom:6px}
+.folio-copy h3,.folio-copy h4{margin:10px 0 3px;font:bold 1.21rem Georgia}
+.qs .folio-copy p{font:1rem/1.44 Georgia;color:#422130;margin:5px auto 15px;text-align:left}
+.folio-copy a{color:#4d206b;text-decoration:underline;font-weight:700}
+.fp-banner,.ll-scene{display:flex;align-items:center;justify-content:space-evenly;height:103px;overflow:hidden;border:1px solid #906037;margin:9px auto;border-radius:6px}
+.fp-banner{background:url(assets/field/dune-wire.webp) center 50%/cover;filter:sepia(.65)}
+.qs .fp-banner svg{width:104px;height:auto;filter:drop-shadow(2px 2px 1px #fff2cf)}
+.ll-scene{background:url(assets/field/paper-grove.webp) center/cover}
+.ll-scene canvas{width:103px;height:auto}
+.ll-scene canvas:last-child{transform:scaleX(-1)}
+@media(prefers-reduced-motion:no-preference){
+.fp-edition[open] svg{animation:folio-fly 2.4s ease-in-out both}
+@keyframes folio-fly{from{translate:-110% 26%}50%{translate:-22% -29%}to{translate:50% 12%}}
+}

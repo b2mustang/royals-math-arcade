@@ -1,0 +1,61 @@
+/* Beacon Bay */
+.cc-world{background-image:linear-gradient(#060e2e30,#08163188),url(assets/field/beacon-bay.webp)}
+.geo-task,.cc-nextmark,.st-key{background:#ffefc9;color:#412438;font:700 clamp(.94rem,2vw,1.18rem)/1.24 Georgia;border:2px solid #eaae54;border-radius:13px;padding:8px 14px;margin:auto;width:fit-content;max-width:min(100%,660px);box-shadow:0 3px 7px #11173766}
+.cc-orbit{position:relative;max-width:655px;margin:18px auto}
+.cc-globe,.cc-mini canvas{display:block;margin:auto;aspect-ratio:1;border-radius:50%;border:3px solid #ffc76a;box-shadow:0 0 0 5px #392e48,0 0 0 7px #d29547,0 12px 22px #151736cc}
+.cc-globe{position:relative;width:clamp(195px,31vw,320px);touch-action:none;cursor:grab}
+.cc-globe:active{cursor:grabbing}
+.cc-mini{position:absolute;right:1%;top:0;background:#231c3ee6;border-radius:12px;border:1px solid #ffc566;padding:12px;color:#fff4d3;font-weight:bold}
+.cc-mini canvas{width:clamp(64px,11vw,105px);margin-bottom:11px;filter:sepia(.85)}
+.cc-beam{position:absolute;width:68%;height:57%;top:15%;right:50%;clip-path:polygon(0 28%,100% 0,100% 100%);background:linear-gradient(90deg,#ffe698cd,#ffe58537)}
+.cc-turn,.st-kit{display:flex;align-items:center;justify-content:center;gap:6px}
+.cc-turn output,.st-key{color:#ffe7a8;background:#1d1835eb;border-radius:12px;font-size:1rem;font-weight:bold;padding:9px 14px}
+.cc-turn output{min-width:170px}
+.cc-chart{position:relative;margin:12px auto;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);width:min(100%,370px);aspect-ratio:1;border:5px ridge #ffbd58;border-radius:10px;isolation:isolate;touch-action:none;user-select:none}
+.cc-chart canvas,.field .cc-chart>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:5px;z-index:-1}
+.cc-track{stroke:#fff6df;stroke-width:1.1;stroke-linecap:round;stroke-dasharray:2 2;fill:none}
+.field .cc-chart button{border:1px solid #cff4fb57;background:#16366312;color:#fff;border-radius:0;padding:0;font-size:.83rem;text-shadow:0 1px 3px #06254a;min-height:0}
+.cc-chart [aria-label$=" Land"]::after{content:"";display:block;width:21px;height:10px;margin:1px auto 0;background:#1a4e3a;clip-path:polygon(0 100%,35% 0,55% 55%,74% 15%,100% 100%)}
+.cc-chart button b{display:inline-block;background:#50243a;color:#ffefbf;min-width:28px;padding:6px 4px;border-radius:20px;border:2px solid #fff6b2;box-shadow:0 3px #191731;font-size:.85rem}
+.cc-chart .cc-next b{background:#ffce50;color:#30152d;text-shadow:none}
+.cc-chart .cc-lit b{background:#074f52}
+.cc-boat{position:absolute;z-index:2;pointer-events:none;width:18%;translate:-50% -61%;filter:drop-shadow(0 3px 2px #15223b9c)}
+.field .cc-boat svg{width:100%;height:auto;display:block}
+.field button.geo-miss{outline:3px dashed #ff7659;outline-offset:-5px;background:#7f3136}
+.cc-nextmark{font:700 .96rem system-ui}
+/* Shell Cove */
+.st-world{background-image:linear-gradient(#0e514529,#111a3c77),url(assets/field/sand-cove.webp)}
+.st-world .geo-task{display:flex;align-items:center;text-align:left;gap:8px;padding:4px 12px}
+.st-world .ad-actor{width:66px;flex:none}
+.st-box{max-width:548px;margin:13px auto 16px;border-radius:12px;border:8px ridge #d98b43;background:#94612e;box-shadow:0 6px #592e1e,0 10px 20px #311c2299;overflow:visible;padding:9px 3px 3px}
+.st-rake{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:6}
+.field .st-rake svg{position:absolute;display:block;width:19%;height:auto;translate:-35% -82%;filter:drop-shadow(1px 3px 2px #5d320674)}
+.st-board{position:relative;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(5,1fr);aspect-ratio:1.68;touch-action:none;user-select:none;gap:2px}
+.field .st-board button{position:relative;padding:0;min-height:0;min-width:0;border:1px solid #ffd991;border-radius:4px;color:#69391b;background:radial-gradient(ellipse at 25% 3%,#e6b96f,#c58848);font-size:1rem;box-shadow:inset 0 0 7px #87461e60;isolation:isolate}
+.st-board button i{font:bold 1.32rem Georgia}
+.st-board button span{position:absolute;bottom:0;left:2px;font:700 .68rem system-ui;opacity:.85}
+.field .st-board [data-h="1"]{background:linear-gradient(145deg,#fff4ac,#e6ad51);box-shadow:0 4px #ac5a24;translate:0 -3px}
+.field .st-board [data-h="2"]{background:linear-gradient(145deg,#d9ed76,#72bb5d);color:#173a23;box-shadow:0 4px #597738,0 8px #944a21;translate:0 -7px}
+.field .st-board button:disabled{opacity:1;background:repeating-linear-gradient(50deg,#97a862 0 8px,#bac373 8px 13px);border-color:#5c7736}
+.st-board b{position:absolute;height:66%;top:-6px;left:72%;width:3px;background:#612733;box-shadow:1px 0 white;z-index:3}
+.st-board b:before{content:"";position:absolute;width:17px;height:14px;top:0;left:-16px;background:#cb213b;clip-path:polygon(100% 0,100% 100%,0 85%,21% 40%,0 0)}
+.field .st-board .st-wet{background:linear-gradient(155deg,#53e1ec,#1176aa 86%);color:white;translate:none;box-shadow:inset 0 3px #c2fafa75;border-color:#3aa1b5}
+.field .st-board .geo-miss{outline:3px dashed #b7122f;outline-offset:-3px}
+.field .st-kit [aria-pressed=true]{background:#ffe2a5;color:#411d38;border:2px solid #ffbb55}
+.st-key{margin-top:10px;font:600 .89rem system-ui;border:0}
+@media(prefers-reduced-motion:no-preference){.cc-boat{transition:left .24s,top .24s}.st-board button{transition:translate .15s}}
+@media(max-width:620px){
+.cc-world,.st-world{padding:10px 5px}
+.cc-orbit{padding:8px 2% 8px 0}
+.cc-globe{width:65%;margin-left:4%}
+.cc-mini{right:0;padding:8px;font-size:.77rem}
+.cc-mini canvas{width:clamp(44px,15vw,72px)}
+.cc-turn output{font-size:.86rem;min-width:0;flex:1;padding:10px 3px}
+.field .cc-turn button,.field .st-kit button{padding:4px 7px;font-size:.82rem}
+.st-box{border-width:4px;padding:11px 0 1px}
+.st-board{aspect-ratio:1.29;gap:1px}
+.st-board button span{font-size:.58rem;left:1px}
+.st-board button i{font-size:1rem}
+.st-world .ad-actor{width:48px}
+.st-key{font-size:.8rem}
+}
