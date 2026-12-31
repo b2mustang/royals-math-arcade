@@ -20,7 +20,7 @@ The playable games use the female narrator chosen for Word Winch, recorded with 
 
 The **Narrator** book button stores the player's preference independently of Music. On compact layouts it moves next to the game controls. The game sound button mutes speech too. Word Winch and Keys of the Kingdom keep their dedicated controls.
 
-- Mini games have a short spoken guide and feedback. Text instructions and visual hints remain available. The narrator does not read every menu, correction or randomly generated quiz.
+- Mini games have a short spoken guide and feedback. Text instructions and visual hints remain available. The narrator does not read every menu, correction or randomized challenge.
 - The illustrated adventures play each page in sequence as the player advances. Keys of the Kingdom uses the words displayed above the keys for every playable story beat.
 - The Great Goose Chase reads place and level introductions. The balloon, beanstalk, clock and chase questions combine recordings of numbers and phrases. The mill leaves the changing stones visual. **Read to me** repeats the current cue.
 - Sound Garden reuses Word Winch picture names. Use the listening controls to hear all three for a crown. Dot has a separate word bank. The bell mystery offers both witnesses as text and speech.
@@ -31,6 +31,10 @@ The **Narrator** book button stores the player's preference independently of Mus
 
 The six Grammar mini games in [the expansion](../expansion/GRAMMAR.md) each have a recorded welcome and five stage cues. In The Comma Café, the five cues are the actual orders. Use Hear to replay a stage. The visible script and controls also work with narration off.
 
+The Royal Rewrite and The Quill and the Crown each have a welcome, five chapter guides and a closing line. The latter uses `quill-lines` for all 25 spoken lines and the unlocked play.
+
+[Reading](../expansion/READING.md), [Typing](../expansion/TYPING.md) and [Coding](../expansion/CODING.md) add 99 welcome, stage, chapter and closing cues plus ten spoken syllable parts in `spring-parts`. Rhyme Harbor also uses the Word Winch bank. The Echo Telegraph plays the five recorded messages and reuses parts of those tracks for word replay. Check the cuts in `dist/type-scenes-game.mjs` if any messages are rerecorded. The transcript is available during play.
+
 ## In the games
 
 The games play smaller copies: an AAC `.m4a` beside each WAV, trimmed of silence at both ends and set to a shared loudness. [make-game-audio.py](make-game-audio.py) makes them from the WAVs (on a Mac, with numpy); run it again whenever a WAV changes. A browser that can't play AAC gets the WAV instead.
@@ -40,4 +44,4 @@ The games play smaller copies: an AAC `.m4a` beside each WAV, trimmed of silence
 - **Music.** The library and progress pages play *Through the Crown Gate*; each game plays its own theme on a loop, crossfading as you move between them. The music button in the top bar turns every theme on or off and is remembered on the device. A game's own sound button also silences its theme. Fanfares lower the music while they play, and narration lowers it for the duration of each line.
 - **Effects.** Each game keeps its drawn sounds for small things (clicks, ticks, steps) and uses a recording for the big moments: a right answer (`correct`), a wrong one (`try-again`), a finished level (`floor-clear`) and a finished chapter (`victory`), plus each game's own cues: Leo's jumps, swings, shields, armor and cheers in Castle Climb; swings and clanks in Number Slasher; doors, jumps, bumps and the lamb's rescue in Royal Orders and The Jester’s Mix-up; Tally's hoot in Royal Architect and Tally’s Treasury; the brass key in Keys of the Kingdom; and the hammer, crate and armor in Equation Forge. Until a recording has loaded, the game plays its drawn sound instead.
 
-Crown Count and the three quiz games (Treasure Trail, Ratio Rush, Function Summit) play music and narration. They have no sound effects of their own yet. `land`, `run` and `menu-select` aren't used yet.
+Treasure Trail, Ratio Rush and Function Summit keep the original narrated welcomes and music. Their playable scenes add movement effects from the shared sound library. Crown Count has music and narration. `land`, `run` and `menu-select` aren't used yet.

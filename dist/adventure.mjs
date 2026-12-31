@@ -13,9 +13,9 @@ function atlas(quest,spec) {
       <div class="ad-route">${chapters.map((c,i)=>`<button data-pick="${i}" class="${best[i]===null?'':'lit'}" ${i===4&&!open?'disabled':''}>
         <b>${best[i]===null?i+1:'✓'}</b><span>${c.name}</span><small>${best[i]!==null?best[i]+' / 5 crowns':i===4&&!open?'Finish four stops':c.skill}</small></button>`).join('')}</div></div>`;
     if(finished&&spec.log)panel.insertAdjacentHTML('beforeend',spec.log);
-    spec.rehearsal?.(panel,matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const rehearsal=spec.rehearsal?.(panel,matchMedia('(prefers-reduced-motion: reduce)').matches);
     if(finished && arrived===4) promptLine('ending');
-    return {};
+    return rehearsal||{};
   }};
 }
 export function launchAdventure(container,quest,callbacks,spec) {

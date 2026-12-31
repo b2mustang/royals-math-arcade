@@ -1,0 +1,72 @@
+.kw-garden{background-image:url(assets/field/glow-grove.webp)}
+.kw-lift{background-image:url(assets/field/lift-towers.webp)}
+.kw-spacebar-skaters{background-image:url(assets/field/winter-pond.webp)}
+.kw-backspace-smith{background-image:url(assets/field/repair-forge.webp)}
+.kw-storm-signal{background-image:url(assets/field/beacon-cliff.webp)}
+.kw-ribbon-loom{background-image:url(assets/field/weaver-room.webp)}
+.kw-echo-telegraph{background-image:url(assets/field/echo-valley.webp)}
+.ph-world{background-image:url(assets/field/print-hall.webp)}
+.kw-world .fk-sign,.kw-rail{font:bold clamp(16px,3vw,23px)/1.5 monospace;letter-spacing:.04em;gap:5px;padding:4px 10px}
+.kw-world .gm-note{min-height:2.5em;padding:6px;margin:6px auto;font-size:.93rem}
+.kw-ok{color:#08604a;text-decoration:underline}
+.kw-now{background:#542d66;color:white;border-radius:5px;padding:0 4px}
+.kw-board{background:#181331e8;border-radius:14px;max-width:616px;margin:auto;padding:5px}
+.kw-board>div{display:flex;justify-content:center;gap:4px;margin:4px auto}
+.kw-board button{min-width:0;flex:1;max-width:108px;padding:0;font:700 1.05rem monospace;border-radius:7px;box-shadow:inset 0 -4px #090e254a}
+.kw-board [data-key^=Shift],.kw-board [data-key=" "]{flex:2.5;font-size:.88rem}
+.kw-board [aria-pressed=true],.kw-board .kf-here,.kf-row .kf-home{background:#ffdd68;color:#432a1e;box-shadow:0 0 12px #ffe667}
+.kw-board .kw-hit{background:#a52248;text-decoration:line-through}
+.kw-board .kf-bloom:after{content:"✿";position:absolute;color:#ffc8f8;translate:-3px -11px;font-size:14px}
+.kf-row{display:flex;margin:46px auto 18px;justify-content:center;gap:4px}
+.kf-row b{width:11%;max-width:54px;padding:15px 0 4px;font:bold 18px monospace;background:#22604b;border:2px solid #9dd97e;border-radius:100% 18% 85% 33%;color:white}
+.kf-row b:nth-child(4){margin-right:4%}
+.kf-bug{position:absolute;width:38px;pointer-events:none;translate:-50% -112%;filter:drop-shadow(0 0 6px #ff9);z-index:2}
+.kl-shaft,.kw-scene{position:relative;max-width:566px;height:130px;margin:10px auto}
+.kl-shaft{height:112px;border-block:6px ridge #edbc75;background:#32203691;text-align:left}
+.kl-shaft>b,.kl-shaft strong,.kl-deck,.kl-stack{position:absolute;padding:4px;border-radius:6px}
+.kl-shaft>b{top:6%;background:#342443;color:white}
+.kl-shaft>b+b{top:60%}
+.kl-deck{left:19%;width:18%;bottom:4%;text-align:center;border-bottom:7px ridge #db9849;transition:bottom .18s;background:#482c44}
+.kl-stack{right:0;top:30%;display:flex;background:#3e2431}
+.kl-good,.kl-deck i,.kl-stack i,.kl-slip{font:bold 18px monospace;background:#ffcb71;color:#412325;padding:4px;border:2px outset #dc9f62}
+.kl-slip{background:#b02a43;color:white}
+.kw-rail{position:absolute;inset:auto 0 0;background:#261a32ed;color:#fff;overflow-wrap:anywhere;border:2px inset #e5a451;border-radius:10px;letter-spacing:0}
+.kw-text{white-space:pre-wrap}
+.kw-caret{box-shadow:-3px 0 #ffca44}
+.kw-wrong{background:#9e2148;text-decoration:underline wavy}
+.ks-pair,.ks-lanes,.kb-hammer,.kb-shine,.ks-compass,.ks-flags,.kr-shuttle{position:absolute}
+.ks-pair{bottom:57px;display:flex;width:27%;z-index:1;transition:left .3s}
+.ks-pair .ad-actor{width:50%;max-width:64px}
+.ks-lanes,.ks-flags,.kr-web,.ke-reels{display:flex;justify-content:center}
+.ks-lanes{inset:auto 0 37px;gap:3px}
+.ks-lanes span{background:#d3fcff;box-shadow:inset 0 -6px #69ccff;flex:auto;color:#223353;border-radius:5px;font-weight:bold;padding:4px 0;overflow-wrap:anywhere;min-width:0}
+.ks-lanes .ks-gap{background:#372433;color:white;box-shadow:none}
+.kb-hammer{width:78px;bottom:31px;translate:-44%;rotate:-22deg;transform-origin:50% 92%;transition:left .22s}
+.kb-shine{height:45%;bottom:0;left:-30%;width:25%;background:linear-gradient(105deg,transparent,#fff6b7,transparent);z-index:2}
+.ks-compass{left:5%;top:4%;border:5px ridge #ffce76;border-radius:50%;width:78px;height:78px;background:#22223d;color:white;display:grid;place-items:center}
+.ks-compass i{position:absolute;bottom:50%;height:64px;width:45px;transform-origin:50% 100%;clip-path:polygon(0 0,100% 0,54% 100%,46% 100%);background:linear-gradient(transparent,#ffd191 70%);transition:rotate .45s}
+.ks-compass b{z-index:1}
+.ks-flags{inset:14px 2% auto max(33%,98px);flex-wrap:wrap}
+.ks-flags i{font:bold 17px monospace;padding:3px 4px 9px;color:#26162d;background:hsl(var(--flag) 92% 75%);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
+.kr-web{height:74px;margin:auto;width:94%;border-block:8px ridge #cb874e;background:#2318379c}
+.kr-web b{padding:10px 0;flex:1;max-width:42px;color:#221225;background:repeating-linear-gradient(#ffffff35 0 2px,#16052726 2px 4px),hsl(var(--h) 87% 74%)}
+.kr-web .kr-loop{border-radius:0 0 50% 50%;translate:0 14px;outline:3px dashed #b63249}
+.kr-shuttle{top:52px;width:16%;height:22px;background:#74371d;border:6px ridge #ffcf90;border-radius:100%;transition:left .3s}
+.ke-reels{align-items:center;gap:6px;color:white;background:#301731db;padding:6px;max-width:320px;margin:auto;border-radius:14px}
+.ke-reels i{width:66px;height:66px;border:7px ridge #ffca75;border-radius:50%;background:radial-gradient(circle,#4a2841 15%,transparent 16%),repeating-conic-gradient(#d89750 0 20deg,#3c2448 20deg 60deg)}
+.ph-desk{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin:auto auto 8px}
+.ph-desk section{min-width:min(100%,278px);padding:8px;background:#ffedc3;color:#321e25;font:700 16px/1.4 monospace;box-shadow:0 4px #88512d;border-radius:6px}
+.ph-sheet svg{width:47px;height:42px}
+.ph-sheet button{display:block;width:100%;text-align:left;white-space:pre-wrap;font:700 16px/1.3 monospace;overflow-wrap:anywhere;padding:6px;color:#392136;background:#f2d69f;border-radius:3px}
+.ph-sheet [aria-pressed=true]{background:#253354;color:white}
+.ph-sheet button.ph-cut{background-image:linear-gradient(90deg,transparent var(--fold),#f76857 var(--fold) calc(var(--fold) + 2px),#fe424a55 0);background-origin:content-box}
+.ph-reader{position:absolute;top:12%;left:15%;width:84px;pointer-events:none}
+@media(max-width:560px){
+.kw-board button{min-height:36px;font-size:.92rem}
+.kw-board>div{gap:2px}
+.kw-board [data-key^=Shift],.kw-board [data-key=" "]{font-size:.75rem}
+.kw-rail,.ph-sheet button,.ph-desk section{font-size:14px}
+.kw-world .bk-kit button{font-size:.8rem;padding:4px 5px}
+.kw-scene{height:122px}
+}
+@media(prefers-reduced-motion:reduce){.kw-world *{transition:none!important}}

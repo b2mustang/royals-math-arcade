@@ -1,0 +1,53 @@
+.rw-world{background-image:linear-gradient(#3123392e,#291c32ad),url(assets/field/festival-lanes.webp)}
+.rw-map{position:relative;height:clamp(180px,23vw,225px);max-width:620px;margin:auto}
+.rw-road{width:100%;height:100%;overflow:visible;display:block}
+.rw-road polyline{fill:none;stroke:#63381e;stroke-width:11;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.rw-road polyline+polyline{stroke:#ffe899;stroke-width:6;stroke-dasharray:2 10}
+.rw-dot,.rw-sign{position:absolute;translate:-50% -50%}
+.rw-sign{display:grid;justify-items:center;gap:2px}
+.rw-sign svg{background:#ffefca;border:3px ridge #e1a344;border-radius:16px;width:clamp(34px,6vw,49px)}
+.rw-sign b,.qc-stage b{color:#fff7cf;padding:4px 7px;background:#422438;border-radius:8px;font-size:clamp(.78rem,1.7vw,1rem);white-space:nowrap}
+.rw-dim{filter:saturate(.35);opacity:.68}
+.rw-dot{width:clamp(59px,9vw,88px);translate:-44% -95%;pointer-events:none}
+.rw-dot canvas{display:block;width:100%;height:auto;filter:drop-shadow(1px 3px 3px #41243a)}
+.rw-strips{padding:5px;border-radius:12px;background:#282441ee;width:min(100%,560px);margin:auto}
+.rw-strip,.rw-rack,.qc-tools,.qc-line,.qc-stage{display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap}
+.rw-strip{flex-wrap:nowrap;gap:2px}
+.rw-strip+.rw-strip{margin-top:4px}
+.field .rw-strip button{min-width:0;font:bold clamp(.91rem,2vw,1.12rem) Georgia;padding:4px 3px;border-radius:8px}
+.field .rw-strip [data-fk=patch]{flex:1;background:#225881;color:white}
+.field .rw-strip button:disabled{background:#fff0ce;border:0;color:#472139;opacity:1;cursor:default}
+.field .rw-strip [data-fk=move]{width:16%;background:#633951;border-color:#f6bc6d;touch-action:none}
+.rw-rack,.qc-tools{margin-top:8px}
+.rw-rack:empty{display:none}
+.field .rw-rack button,.field .qc-tools button,.field .qc-line button{padding:4px 9px}
+.field .rw-rack button{touch-action:none;background:#7a3343;border:2px solid #edb96b}
+.field .rw-rack [aria-pressed=true],.field .qc-tools [aria-pressed=true]{background:#ffd467;color:#351634}
+.rw-done{outline:2px solid #70ebbe;border-radius:9px}
+.rw-bad,.qc-fault{outline:3px dashed #ff8455;outline-offset:1px}
+.rw-picked{outline:3px solid #ffd563}
+.rw-world .gm-proof,.qc-world .gm-proof{font-size:clamp(1rem,2vw,1.3rem)}
+/* Witness theatre */
+.qc-world{background-image:linear-gradient(#190d241c,#1f142b89),url(assets/field/witness-theatre.webp)}
+.qc-stage{position:relative;margin:0 auto 5px;padding-top:39px;max-width:640px;flex-wrap:nowrap;border-bottom:7px ridge #9d5139}
+.field .qc-stage button{position:relative;width:31%;border:0;background:none;display:grid;justify-items:center;min-width:0;padding:0;touch-action:none;opacity:1}
+.qc-stage button:before{content:"";position:absolute;top:-37px;bottom:45%;width:38%;border-inline:2px solid #ffdd91;pointer-events:none}
+.qc-stage canvas{position:relative;display:block;width:min(100%,138px);height:auto;filter:drop-shadow(1px 3px 3px #120d25)}
+.qc-stage b{padding-inline:4px}
+.qc-stage button[aria-pressed=true] b{color:#391938;background:#ffd057}
+.qc-live canvas{filter:drop-shadow(0 0 8px #ffd065)}
+.qc-live b:before{content:'★ '}
+.qc-bubble{position:absolute;top:0;left:50%;translate:-50% 0;width:max-content;max-width:100%;padding:6px 11px;background:white;color:#432034;font-weight:bold;border-radius:12px}
+.qc-note{background:#20132cd9;border-radius:11px;margin:auto;max-width:600px;font-weight:bold;color:#ffdf9f;padding:7px 10px}
+.qc-line{margin-top:8px;gap:3px}
+.field .qc-line button{font:bold 1.02rem Georgia;background:#fff0cf;color:#432238;border-color:#694433}
+.field .qc-line .qc-framed{background:#80dfd0}
+.qc-tools [data-token]{touch-action:none}
+.field .qc-tools [data-fk=string]{background:#733149;border-color:#ffb45d}
+.qc-page{display:block;text-align:left}
+.qc-page span+span:before{content:" "}
+.qc-page .qc-new{display:block;text-indent:1em;border-top:1px dashed #c17c46;margin-top:.25em}
+.qc-review{padding:1em;background:#271938 url(assets/field/witness-theatre.webp) center/cover;border-radius:18px;color:#fff0cc}
+.qc-screen{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;border-radius:14px;background:#120a20be;font:700 1.16rem Georgia;margin-bottom:10px}
+.qc-screen canvas{width:min(22vw,130px);height:auto;flex:none}
+@media(max-width:480px){.rw-world,.qc-world{padding:9px 5px}.field .rw-strip button{font-size:.86rem}.rw-sign b{padding:3px 5px}.field .qc-tools button{font-size:.87rem}.qc-stage{padding-top:46px}}

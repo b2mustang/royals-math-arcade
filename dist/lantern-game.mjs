@@ -1,4 +1,6 @@
-import {board,launchAdventure,picture} from './adventure.mjs';
+import {field} from './field-kit.mjs';
+import {rack} from './piece-rack.mjs';
+import {launchAdventure,picture} from './adventure.mjs';
 import {scene} from './winch-scene.mjs';
 import {promptLine,stopNarration,narrationEnabled} from './narration.mjs';
 const chapters=[
@@ -40,27 +42,63 @@ export function round(ch,rng) {
       intro:sequence?'Choose both pictures in order.':'Read the clue or listen. Then send the parcel.'};
   });
 }
-function mount(host,l,api) {
-  const hear=()=>{if(!l.sequence&&api.sound.on)promptLine(l.word);};
-  let ride;
-  const cargo=l.word;
-  const log=round(l.chapter,{shuffle:x=>x}).slice(0,l.index).map(t=>t.word);
-  const controls=board(host,l,api,{
-    scene:'<div class="ww-world"><canvas aria-hidden="true"></canvas></div><div class="ad-log">Dot’s log · '+(log.join(' · ')||'First parcel')+'</div>',
-    tile:l.sequence?picture:null,
-    preview:values=>l.sequence?values.join(' → ')||'1 → 2':l.whole?values[0]||'…':l.base.replace('___',values[0]||'___'),
-    tools:l.sequence?'':'<button data-do="listen">Listen</button>',
-    confirm:'Send',title:'Lantern lit!',delay:300,
-    action:name=>{if(name==='listen')hear();},
-    lock:on=>{ride?.lock(on);if(on)stopNarration();},
-    begin:()=>{if(narrationEnabled())hear();},
-    miss:()=>{ride.miss();return l.miss;},
-    win:done=>{api.sound.play('gear-snap');ride.move(3,cargo,done,!l.sequence&&l.chapter>=2&&l.word!=='pen');},
-    destroy:()=>ride.destroy()
+export function cargoPlan(l){
+  if(l.sequence)return {items:l.options,answer:l.answer};
+  const middle=l.options[l.answer[0]],right=l.whole?[...middle]:l.base.split('___').flatMap((word,i)=>i?[middle,...word]:[...word]);
+  const decoy=l.options[1-l.answer[0]];
+  const items=right.slice().reverse();
+  items.splice((l.word.charCodeAt(0)+right.length)%(right.length+1),0,l.whole?decoy[1]:decoy);
+  const used=new Set();
+  const answer=right.map(v=>{const i=items.findIndex((s,j)=>!used.has(j)&&s===v);used.add(i);return i});
+  return {items,answer};
+}
+function mount(host,l,api){
+  return field(host,{...l,chapterGuide:true,title:'Lantern lit!'},api,ctx=>{
+    const {controls,$,finish}=ctx;
+    const {items,answer}=cargoPlan(l),right=answer.map(i=>items[i]);
+    const log=round(l.chapter,{shuffle:x=>x}).slice(0,l.index).map(t=>t.word);
+    host.innerHTML='<div class="ln-valley"><div class="ww-world"><canvas aria-hidden="true"></canvas></div>'+
+      '<div class="mt-goal">'+l.ask+'<b>'+(l.sequence?'Load two cars in order.':l.whole?'Build the label.':l.base)+'</b></div>'+
+      '<div class="rk-slots"></div><div class="rk-pool"></div><div class="gm-note" role="status"></div>'+
+      '<div class="ad-log">Dot’s log · '+(log.join(' · ')||'First parcel')+'</div></div>'+
+      controls('Send','<button data-fk="undo">Undo</button>');
+    const ride=scene($('canvas'),api,l.index);
+    ride.lock(true);
+    let sent=false;
+    const cargo=rack(ctx,{items,size:answer.length,tile:l.sequence?picture:v=>'<b>'+v+'</b>',
+      changed(v){$('.gm-note').textContent=v.map(s=>s||'＿').join(l.sequence?' → ':' ')}});
+    function hear(){
+      if(!l.sequence&&api.sound.on&&narrationEnabled())promptLine(l.word);
+      else api.say(l.ask);
+    }
+    return {
+      begin(){ride.lock(false);hear()},
+      resume(){ride.lock(false)},
+      stop(){ride.lock(true);cargo.stop();stopNarration()},
+      destroy(){ride.destroy()},
+      replay:hear,
+      action(a,b){if(!sent)cargo.action(a,b)},
+      check(){
+        if(sent)return;
+        const i=cargo.values().findIndex((v,j)=>v!==right[j]);
+        if(i!==-1){
+          ride.miss();cargo.error(i,'Check slot '+(i+1)+'. '+l.miss,l.hint);return;
+        }
+        sent=true;
+        api.sound.play('gear-snap');
+        const leg=(stop,word,ms,next,labelOnly=false)=>{
+          ride.lock(false);
+          ride.move(stop,word,null,labelOnly);
+          ctx.pause(ms,()=>{ride.settle?.();next()});
+        };
+        const done=()=>finish(l.reward);
+        if(l.sequence)leg(1,right[0],910,()=>leg(3,right[1],1890,done));
+        else leg(3,l.word,1890,done,l.chapter>=2&&l.word!=='pen');
+      },
+      hint(show){if(!sent&&show)cargo.show(answer);api.say(l.hint)},
+      demo(auto){cargo.demo();if(!auto)api.say('Drag a tile to a slot. Tap it again to unload. Send when the order is ready.')}
+    };
   });
-  ride=scene(host.querySelector('canvas'),api,l.index);
-  ride.lock(api.busy());
-  return controls;
 }
 export function launchQuest(container,quest,callbacks) {
   return launchAdventure(container,quest,callbacks,{
@@ -70,6 +108,6 @@ export function launchQuest(container,quest,callbacks) {
       ['map','We read the map.'],['bag','I got my bag.'],['hat','I put on my hat.'],['pen','I wrote with my pen.']
     ].map(([word,text])=>'<span>'+picture(word)+text+'</span>').join('')+'</div>',
     ending:'Dot’s log is full. A line of lanterns lights the way home!',
-    rules:n=>[[0,2].includes(n)?'Fit the missing sound into the label.':'Read Dot’s note and choose the right cargo.', 'Press Send to wind the cable. Undo changes your last choice.']
+    rules:n=>[[0,2].includes(n)?'Build the whole label. Keep letter pairs together on their tile.':'Read Dot’s note. Load letters or pictures into the car from left to right.', 'Drag or tap a tile. Tap a filled slot to remove it. Send winds the cable.']
   });
 }

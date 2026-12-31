@@ -219,6 +219,13 @@ export function scene(canvas,api,index) {
       step = to; cargo = word; labelOnly=textOnly; if(!textOnly) loadPainting('winch/'+word+'.webp').then(()=>{if(!gone) paint();});
       wake();
     },
+    // A timed delivery can finish while a hidden tab is skipping frames.
+    settle() {
+      if(gone||!motion)return;
+      motion=null;
+      if(step===3)lights=index+1;
+      paint();
+    },
     destroy() {gone = true; cancelAnimationFrame(raf); resize.disconnect();}
   };
 }

@@ -1,3 +1,4 @@
+import {grades,schoolLevels} from './school-levels.mjs';
 import {openNarration, welcome, feedback, narrationEnabled, setNarration} from './narration.mjs';
 import {setTheme, setGameSound, musicEnabled, setMusic} from './sound.mjs';
 const paths = {
@@ -57,8 +58,8 @@ const quests = [
   {id:'goose-chase',full:true,area:'Early math',theme:'royals-arcade',subject:'math',title:'The Great Goose Chase',topic:'Place value, equations, comparing & time',grades:'1–4',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffb84a',hero:'It’s the morning before the Harvest Fair, and Marigold, who runs it, is missing! Pop balloons, mill flour, climb the beanstalk and shoot the clock bridges to find four clues. Then it’s after that fox!'},
   {id:'cloud-isles',full:true,area:'Number sense',theme:'royals-arcade',subject:'math',title:'The Cloud Isles',topic:'Negatives, fractions, estimating & order',grades:'4–7',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#8fd8ff',hero:'A great storm blew out the Beacon of Kingdom Heights. Fly the royal airship to four floating isles, win back the colored flames, then face the storm itself.'},
   {id:'sleeping-city',full:true,area:'Pre-algebra',theme:'royals-arcade',subject:'math',title:'The Sleeping City',topic:'Missing numbers, factors, ratios & patterns',grades:'4–7',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#f2c879',hero:'A golden city vanished one night and left four enormous holes behind. Cross the desert, wake its four sleeping machines, and find out where it has been all along.'},
-  {id:'treasure-trail',area:'Fractions',subject:'math',title:'Treasure Trail',topic:'Equivalent fractions, sums & differences',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af'},
-  {id:'ratio-rush',area:'Ratios',subject:'math',title:'Ratio Rush',topic:'Unit rates, proportions & map scales',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#7bb7ff'},
+  {id:'treasure-trail',area:'Fractions',subject:'math',title:'Treasure Trail',hero:'Restore fraction wheels and use a golden key to unlock the hidden caches.',topic:'Equivalent fractions, sums & differences',grades:'3–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#81e6af'},
+  {id:'ratio-rush',area:'Ratios',subject:'math',title:'Ratio Rush',hero:'Adjust the river markers and launch a raft across five measured courses.',topic:'Unit rates, proportions & map scales',grades:'6–8',level:'Middle school',mascot:'assets/leo-champion.jpg',color:'#7bb7ff'},
   {id:'word-winch',area:'Word building',theme:'royals-arcade',subject:'reading',title:'Word Winch',topic:'Phonics & short sentences',grades:'K–2',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#6ae5d1',hero:'One letter can turn a mat into a map! Help Leo wind the cable, send Dot across the valley and light all five lanterns.'},
   {id:'sound-garden',area:'Listening',theme:'royals-arcade',subject:'reading',title:'Sound Garden',topic:'Beginning sounds',grades:'Pre-K–K',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#6ae5d1',hero:'Listen for two words that start alike. Water the pair and watch your meadow fill with flowers!'},
   {id:'lantern-line',full:true,area:'Phonics',theme:'royals-arcade',subject:'reading',title:'Dot and the Lantern Line',topic:'Short vowels, digraphs & directions',grades:'K–1',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#6ae5d1',hero:'Help Dot bring the Harvest Fair lanterns home. Read parcel labels, repair words and send the cable car across the mountains.'},
@@ -105,19 +106,37 @@ const quests = [
   {id:'tense-tracks',area:'Grammar',theme:'royals-arcade',subject:'grammar',title:'Tense Tracks',topic:'Verb tense and irregular forms',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#84e7bd',hero:'Drive a diary train through time and repair the verbs on its cars.'},
   {id:'comma-cafe',area:'Grammar',theme:'royals-arcade',subject:'grammar',title:'The Comma Café',topic:'Lists and direct address',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffba67',hero:'Place pauses in a spoken order and send the right plates to the right table.'},
   {id:'conjunction-crossing',area:'Grammar',theme:'royals-arcade',subject:'grammar',title:'The Conjunction Crossing',topic:'Causes, results and contrasts',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#9db3ff',hero:'Swing two islands into place and build a bridge for the apple cart.'},
-  {id:'function-summit',area:'Algebra',subject:'math',title:'Function Summit',topic:'Functions & quadratics',grades:'9–12',level:'High school',mascot:'assets/leo-champion.jpg',color:'#c8a4ff'}
+  {id:'royal-rewrite',full:true,area:'Grammar',theme:'royals-arcade',subject:'grammar',title:'The Royal Rewrite',topic:'Sentence revision',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#84e7bd',hero:'Repair the festival guide and lead Dot through a maze of fairground stalls.'},
+  {id:'quill-crown',full:true,area:'Grammar',theme:'royals-arcade',subject:'grammar',title:'The Quill and the Crown',topic:'Dialogue, paragraphs and voice',grades:'5–8',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffba67',hero:'Direct a puppet mystery, interview four witnesses and stage the finished play.'},
+  {id:'rhyme-harbor',area:'Reading',theme:'royals-arcade',subject:'reading',title:'Rhyme Harbor',topic:'Rhyming and word endings',grades:'Pre-K–1',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#84e7bd',hero:'Listen to the harbor calls and reel each boat to its rhyming dock.'},
+  {id:'syllable-springs',area:'Reading',theme:'royals-arcade',subject:'reading',title:'Syllable Springs',topic:'Syllable segmentation',grades:'K–3',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffba67',hero:'Raise one stepping-stone for each syllable and help Dot cross the spring.'},
+  {id:'meaning-mirror',area:'Reading',theme:'royals-arcade',subject:'reading',title:'The Many-Meaning Mirror',topic:'Vocabulary in context',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#9db3ff',hero:'Find both meanings of a word and use the story to turn the mirror.'},
+  {id:'headline-hunt',area:'Reading',theme:'royals-arcade',subject:'reading',title:'Headline Hunt',topic:'Main idea and details',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#84e7bd',hero:'Frame the news, capture two supporting details and print a festival front page.'},
+  {id:'unfinished-guide',full:true,area:'Reading',theme:'royals-arcade',subject:'reading',title:'The Unfinished Field Guide',topic:'Nonfiction and synthesis',grades:'4–7',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffba67',hero:'Layer maps, letters and readings to finish a field guide for the next expedition.'},
+  {id:'firefly-fingers',area:'Typing',theme:'royals-arcade',subject:'typing',title:'Firefly Fingers',topic:'Home keys and finger positions',grades:'K–2',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#84e7bd',hero:'Light the lantern garden by guiding each firefly home.'},
+  {id:'shift-lift',area:'Typing',theme:'royals-arcade',subject:'typing',title:'The Shift Lift',topic:'Opposite-hand Shift',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffba67',hero:'Operate the freight lift with both hands to stamp the royal parcels.'},
+  {id:'spacebar-skaters',area:'Typing',theme:'royals-arcade',subject:'typing',title:'Spacebar Skaters',topic:'Spaces and word boundaries',grades:'1–4',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#9db3ff',hero:'Cut lanes across a frozen pond for Leo and Dot.'},
+  {id:'backspace-smith',area:'Typing',theme:'royals-arcade',subject:'typing',title:'Backspace Blacksmith',topic:'Deletion and insertion',grades:'2–5',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#84e7bd',hero:'Move a hammer along metal type to mend the royal signs.'},
+  {id:'storm-signal',area:'Typing',theme:'royals-arcade',subject:'typing',title:'Storm Signal Station',topic:'Numbers and symbols',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffba67',hero:'Steer a beam of light through the storm and hoist signal flags.'},
+  {id:'ribbon-loom',area:'Typing',theme:'royals-arcade',subject:'typing',title:'The Ribbon Loom',topic:'Typing rhythm and accuracy',grades:'2–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#9db3ff',hero:'Weave a festival ribbon with a steady hand.'},
+  {id:'echo-telegraph',area:'Typing',theme:'royals-arcade',subject:'typing',title:'The Echo Telegraph',topic:'Listening and transcription',grades:'3–7',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#84e7bd',hero:'Turn a spoken message into a tape for the royal telegraph.'},
+  {id:'printing-house',full:true,area:'Typing',theme:'royals-arcade',subject:'typing',title:'The Royal Printing House',topic:'Document editing and keyboard fluency',grades:'4–8',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffba67',hero:'Take the festival edition from the first headline to the hands of a reader.'},
+  {id:'cropling-conveyor',area:'Coding',theme:'royals-arcade',subject:'coding',title:'The Cropling Conveyor',topic:'Lists and indexing',grades:'3–6',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#84e7bd',hero:'Program a mechanical grabber to pack the royal greenhouse orders.'},
+  {id:'wind-tunnel',area:'Coding',theme:'royals-arcade',subject:'coding',title:'Toby’s Wind Tunnel',topic:'Simulation and testing',grades:'4–7',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#ffba67',hero:'Program the glider to clear every gate in changing winds.'},
+  {id:'automaton-apprentice',full:true,area:'Coding',theme:'royals-arcade',subject:'coding',title:'The Automaton’s Apprentice',topic:'States and transitions',grades:'4–8',level:'Elementary',mascot:'assets/leo-knight.jpg',color:'#9db3ff',hero:'Wire a clockwork helper and bring the festival delivery workshop to life.'},
+  {id:'function-summit',area:'Algebra',subject:'math',title:'Function Summit',hero:'Move the climbing anchor along lines and parabolas to guide Leo up the mountain.',topic:'Functions & quadratics',grades:'9–12',level:'High school',mascot:'assets/leo-champion.jpg',color:'#c8a4ff'}
 ];
 const fullGame = {id:'full-games', name:'Full Game', icon:'crown'};
 const miniGame = {id:'mini-games', name:'Mini Game', icon:'bolt'};
 const gameType = q => q.full ? fullGame : miniGame;
 const gameTypes = [fullGame, miniGame];
-const grades = ['Elementary','Middle school','High school'];
+
 // Keep each subject's choices while the player switches tabs or plays a game.
 const filters = new Map(subjects.map(s=>[s.id,{type:'all', grade:'all'}]));
 function matchingGames() {
   const {type,grade}=filters.get(subject.id);
   return quests.filter(q=>q.subject===subject.id &&
-    (type==='all'||gameType(q).id===type) && (grade==='all'||q.level===grade));
+    (type==='all'||gameType(q).id===type) && (grade==='all'||schoolLevels(q).includes(grade)));
 }
 const main = document.querySelector('main');
 const modal = document.querySelector('#help');
@@ -285,7 +304,7 @@ function filterGroup(key,label,options) {
 }
 function libraryFilters() {
   if (subject.soon) return '';
-  const levels=new Set(quests.filter(q=>q.subject===subject.id).map(q=>q.level));
+  const levels=new Set(quests.filter(q=>q.subject===subject.id).flatMap(schoolLevels));
   const types=filterGroup('type','Game type',[
     ['all','All Games','grid'], ...gameTypes.map(t=>[t.id,t.name+'s',t.icon])
   ]);
@@ -323,6 +342,24 @@ const gameModules = {
   'tense-tracks':()=>import('./tense-game.mjs'),
   'comma-cafe':()=>import('./cafe-game.mjs'),
   'conjunction-crossing':()=>import('./hinge-game.mjs'),
+  'royal-rewrite':()=>import('./rewrite-game.mjs'),
+  'quill-crown':()=>import('./quill-game.mjs'),
+  'rhyme-harbor':()=>import('./rhyme-game.mjs'),
+  'syllable-springs':()=>import('./syllable-game.mjs'),
+  'meaning-mirror':()=>import('./meaning-game.mjs'),
+  'headline-hunt':()=>import('./reporter-game.mjs'),
+  'unfinished-guide':()=>import('./field-guide-game.mjs'),
+  'firefly-fingers':()=>import('./perch-game.mjs'),
+  'shift-lift':()=>import('./perch-game.mjs'),
+  'spacebar-skaters':()=>import('./type-scenes-game.mjs'),
+  'backspace-smith':()=>import('./type-scenes-game.mjs'),
+  'storm-signal':()=>import('./type-scenes-game.mjs'),
+  'ribbon-loom':()=>import('./type-scenes-game.mjs'),
+  'echo-telegraph':()=>import('./type-scenes-game.mjs'),
+  'printing-house':()=>import('./printing-game.mjs'),
+  'cropling-conveyor':()=>import('./conveyor-game.mjs'),
+  'wind-tunnel':()=>import('./tunnel-game.mjs'),
+  'automaton-apprentice':()=>import('./automaton-game.mjs'),
   'sand-table':()=>import('./sand-game.mjs'),
   'living-latin':()=>import('./living-game.mjs'),
   'lost-front-page':()=>import('./front-game.mjs'),
@@ -344,6 +381,9 @@ const gameModules = {
   'museum-mystery':()=>import('./museum-game.mjs'),
   'salve-market':()=>import('./market-game.mjs'),
   'archive-midnight':()=>import('./archive-game.mjs'),
+  'treasure-trail':()=>import('./math-trips-game.mjs'),
+  'ratio-rush':()=>import('./math-trips-game.mjs'),
+  'function-summit':()=>import('./math-trips-game.mjs'),
   'royal-atlas':()=>import('./atlas-game.mjs'),
   'cropling-crates':()=>import('./crates-game.mjs'),
   'runaway-stage':()=>import('./stage-game.mjs'),
@@ -405,8 +445,7 @@ async function route() {
       onExit:()=>{location.hash='library/'+q.subject;},
       onComplete:score=>{saveScore(q.id,score); feedback('victory');}
     });
-    // Custom game headings share a back button followed by the title. The quiz games
-    // redraw their own captions on each question.
+    // Game headings share a back button followed by the title.
     if (gameModules[q.id]) {
       const label=document.createElement('span');
       label.className='game-area';
@@ -641,6 +680,24 @@ const questHelp = {
   'tense-tracks':["Drag the engine to a day or tap a station. Tap a car to repair its verb.","Turn the wheel or change the helping word. Read the diary before departing."],
   'comma-cafe':["Drag a pause onto a word or tap it to mark the gap after it.","Separate the list items and set off a name when you speak to someone."],
   'conjunction-crossing':["Swap the banks to change which event comes first.","Turn the hinge to connect the events and send the cart across."],
+  'royal-rewrite':["Tap a word patch and the gap it belongs in. Swap lines with the numbered handles.","Send Dot on her way. Keep the working directions and repair the line where she stops."],
+  'quill-crown':["Frame spoken words with quotation marks and attach the script to its speakers.","Start a new paragraph when the speaker changes. Listen, punctuate and perform."],
+  'rhyme-harbor':["Tap the boat and docks to hear their words. Drag the boat or steer with arrows.","Cast a line, listen to the endings, and reel in the boat."],
+  'syllable-springs':["Listen to the word. Raise one stone with each beat.","Hear the word in parts or remove the last stone. Test the path with Dot."],
+  'meaning-mirror':["Move both pictures to their frames and turn the mirror toward the story.","Mark the clue by tapping its first and last words."],
+  'headline-hunt':["Pan the camera and capture the main story.","Place two details and give the unrelated picture its own sidebar."],
+  'unfinished-guide':["Pin the sources that support this journey. Check when each one was made.","Trace the route from Dot to the flag. Revisit a square to repair the trail."],
+  'firefly-fingers':["Follow the letter trail on the glowing keys.","Return each finger to the home perch shown above the keyboard."],
+  'shift-lift':["Hold the opposite Shift to stamp a capital. On screen, tap L Shift or R Shift first.","Release Shift before stamping a lowercase letter."],
+  'spacebar-skaters':["Use spaces to divide the words into lanes.","Move the cursor to repair cracks in the ice, then glide."],
+  'backspace-smith':["Move with the arrows. Delete lifts the next tile.","Use Backspace to lift the previous tile. Type the replacement."],
+  'storm-signal':["Match every digit and symbol in the signal.","Move the cursor to redirect the beam with one correction."],
+  'ribbon-loom':["Type each pattern at a comfortable pace.","Look for loose loops and return to the first tangled stitch."],
+  'echo-telegraph':["Type in lowercase. Use the reels to hear individual words.","Tap Transcript to read the message. Fix any slips before sending."],
+  'printing-house':["Compare each proof with the copy. Find slip moves to the first error.","Reorder lines at the layout desk and widen the final edition to fit."],
+  'cropling-conveyor':["Start counting at zero. Choose an operation and tap a tray to program it.","Step through the commands to see how the tray numbers change."],
+  'wind-tunnel':["Adjust the wing and thrust rules for each gust.","Follow the ghost trail to fix a missed gate. Reuse your program in a new wind."],
+  'automaton-apprentice':["Select a sensor, then connect it to a station on the diagram.","Step through your connections and repair any loops. Run to resume."],
   'sand-table':["Raise or dig one layer with a tap. Drag to rake a path.","Flood the tray to see where the tide reaches. Use Undo to change your last stroke."],
   'living-latin':["Move each word to the actor it names. Use the endings and the time wheel to stage the action.","Preview the story, then play all the pages. You can reopen a page and repair one link."],
   'lost-front-page':["Mount a picture and read the dated records. Use the flag, date wheel or evidence reel for each block.","Pull a proof, then repair the blank blocks. The printed lines keep their source links."],
@@ -662,20 +719,23 @@ const questHelp = {
   'museum-mystery':["Turn the cylinder and set the height of the stamp.","Roll it across the clay. Match every surviving mark."],
   'salve-market':["Drag or tap a stall to load the cart.","Read each order and count baskets. Tap a different cart to change customers."],
   'archive-midnight':["Move the markers to put each event in its year.","Use View to rewind. Play the timeline and restore the records."],
-  'royal-atlas':["Turn north toward the top, then read the map key.","Move the boat one square per direction."],
+  'treasure-trail':["Study the inner ring. Split it if the map calls for smaller pieces.","Light or erase outer slices and unlock the cache."],
+  'ratio-rush':["Drag the handle to change your measurement. Watch the groups change.","Launch the raft. If you miss the flag, adjust your setting and try again."],
+  'function-summit':["Drag the gold anchor or move it with the arrows.","Set both coordinates and climb. The green dot marks the function at your x."],
+  'royal-atlas':["Rotate north to the top and place the four dock symbols.","Draw the course from port or use the arrow keys. Undo retraces one leg."],
 
-  'cropling-crates':["Pick the matching creatures and press Pack.","Look at the shapes to find what comes next."],
+  'cropling-crates':["Drag or tap each matching friend into a crate. Tap a packed friend to return it.","Look at the shapes to find what comes next."],
 
-  'runaway-stage':["Try Free rehearsal to experiment.","Set each cue to match the direction and watch the show."],
+  'runaway-stage':["Try Free rehearsal to experiment.","Load the actor, action and motion into the marked slots. Rehearse and set each cue."],
 
-  'pause-for-applause':["Pick a mark and listen to the line.","Choose Perform when the actor matches the direction."],
+  'pause-for-applause':["Swap words to match the script. Tap or drag a mark and hear the line.","Set the last beat to level, rising or strong. Perform when it matches."],
 
-  'bell-mystery':["Read both accounts.","Order events, then try an echo and pin your evidence."],
+  'bell-mystery':["Pin a phrase from the witness or workshop notes.","Move the slider to the event. Arrange cards and test the echo on the last night."],
 
-  'two-true-clues':["Pin two different clues.","Choose a neighbor and press Solve. Unpin a clue to see who else is possible."],
+  'two-true-clues':["Pin each useful note to both matching neighbors.","Leave the general note blank. Repeat a link to remove it, then press Solve."],
 
-  'lantern-line':["Choose a station. Light all four to open Last Light.","Listen for the word or read Dot’s note. Choose the cargo and press Send.","Complete five deliveries at each stop. Help still lights a station."],
-  'sound-garden':["Listen to all three picture names. Tap an ear to hear just one.","Choose the two words with the same beginning sound, then tap Water.","Grow five flowers. Use Hint or turn off sound to practice with pictures."],
+  'lantern-line':["Choose a station. Light all four to open Last Light.","Build the whole label or load the pictures in order. Tap a tile to unload it.","Complete five deliveries at each stop. Help still lights a station."],
+  'sound-garden':["Listen to all three picture names. Tap an ear to hear just one.","Drag the matching pictures into the pots or tap them to plant. Tap Water.","Grow five flowers. Use Hint or turn off sound to practice with pictures."],
   'word-winch':winchHelp,'goose-chase':gooseHelp,'letter-run':letterHelp,'sleeping-city':cityHelp,'cloud-isles':islesHelp,'crown-count':crownHelp,'number-slasher':slasherHelp,'keys-of-the-kingdom':keysHelp,'castle-climb':climbHelp,'royal-architect':architectHelp,'royal-orders':ordersHelp,'jesters-mixup':jesterHelp,'royal-codebreaker':codebreakerHelp,'tallys-treasury':treasuryHelp,'drawbridge-logic':drawbridgeHelp,'royal-parade':paradeHelp,'clockwork-workshop':workshopHelp,'equation-forge':forgeHelp};
 document.querySelectorAll('.help-icon,.help-link').forEach(button=>button.addEventListener('click',()=>{
   const lines = questHelp[activeQuest?.id];

@@ -56,7 +56,7 @@ export function field(host,l,api,create){
   }
   function action(name,button){
     if(!active())return;
-    if(name==='replay'){replay();return}
+    if(name==='replay'){(ui.replay||replay)();return}
     if(name==='demo'){ui.demo(false);return}
     if(name==='hint'){guide(false);return}
     api.touch();
@@ -82,10 +82,12 @@ export function field(host,l,api,create){
       if(on)ui.stop?.();
       else if(active()){
         const resume=deferred;deferred=null;
-        if(resume)resume();else begin();
+        if(begun)ui.resume?.();else begin();
+        if(resume)resume();
       }
     },
     show(){if(active())guide(true);},
+    soundChanged(){ui.soundChanged?.()},
     destroy(){dead=true;timers.forEach(clearTimeout);ui.stop?.();ui.destroy?.();}
   };
 }

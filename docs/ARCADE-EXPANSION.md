@@ -29,13 +29,13 @@ Every game needs graphics and animation during play. A painted background, an an
 
 ## Production queue
 
-**Current build** · 64 playable games locally, including ten in Latin, ten in History, ten in Geography and eight in Grammar. The [51-game release](https://github.com/b2mustang/royals-math-arcade/actions/runs/52629061212) at `a64044b` covers games 01–22. Games 23–35 are on `feature/geography-flights`. Games 11–14 have recorded level instructions. Games 15–16 have welcome audio, written instructions and animated demos. Games 17–20 are full adventures with 25 scenes each and spoken English chapter guides. Games 21–27 and 30–35 each have five narrated challenges. Games 28 and 29 each have four five-stage chapters, a five-stage finale and recorded chapter guides. Latin words remain printed pending pronunciation review.
+**Current build** · 82 playable games locally. Math has 12 and every other subject has 10. The [64-game release](https://github.com/b2mustang/royals-math-arcade/actions/runs/52887096876) at `fbe35c9` covers games 01–35. Games 36–53 are playable locally on `feature/grammar-adventures`. Games 11–14 have recorded level instructions. Games 15–16 have welcome audio, written instructions and animated demos. Games 17–20 are full adventures with 25 scenes each and spoken English chapter guides. Games 21–27 and 30–35 each have five narrated challenges. Games 28–29 and 36–37 each have four five-stage chapters, a five-stage finale and recorded chapter guides. Games 38–53 include 13 mini games with five challenges each and three full games with 25 stages each. Latin words remain printed pending pronunciation review.
 
-See the [cover gallery and production records](expansion/ART.md) for the first 20 games and [Geography art and playtests](expansion/GEOGRAPHY.md) for games 21–29. See [Grammar art and playtests](expansion/GRAMMAR.md) for games 30–35. The first six shipped in [release aceb8d0](https://github.com/b2mustang/royals-math-arcade/actions/runs/52439801191). Play 01–22 in [Latin](https://b2mustang.github.io/royals-math-arcade/#library/latin), [History](https://b2mustang.github.io/royals-math-arcade/#library/history) and [Geography](https://b2mustang.github.io/royals-math-arcade/#library/geography).
+See the [cover gallery and production records](expansion/ART.md) for the first 20 games and [Geography art and playtests](expansion/GEOGRAPHY.md) for games 21–29. See [Grammar art and playtests](expansion/GRAMMAR.md) for games 30–37. The last three sets have separate notes for [Reading](expansion/READING.md), [Typing](expansion/TYPING.md) and [Coding](expansion/CODING.md). The first six shipped in [release aceb8d0](https://github.com/b2mustang/royals-math-arcade/actions/runs/52439801191). Play 01–35 in [Latin](https://b2mustang.github.io/royals-math-arcade/#library/latin), [History](https://b2mustang.github.io/royals-math-arcade/#library/history), [Geography](https://b2mustang.github.io/royals-math-arcade/#library/geography) and [Grammar](https://b2mustang.github.io/royals-math-arcade/#library/grammar).
 
-**Next action** · Build 36 The Royal Rewrite and 37 The Quill and the Crown. Each needs four five-stage chapters and a five-stage finale. Then begin Reading with 38 Rhyme Harbor.
+**Next action** · Playtest the local 82-game build on classroom devices. Check touch, keyboard, screen readers, reduced motion, frame timing and educator feedback in the subject notes and [original game review](expansion/ORIGINALS.md). Games 36–53 and the returning game updates are separate from the last public release.
 
-The [first reading queue](reading/BUILD-PLAN.md) shipped at the baseline revision. Preserve those games. These proposed routes use `#play/` plus the ID and are only active after library integration. Counts above describe the release baseline. Keep the previous arcade scores intact.
+The [first reading queue](reading/BUILD-PLAN.md) shipped at the baseline revision. Preserve those games. Use `#play/` plus the ID in the local build. Only 01–35 are on the published site. Keep the previous arcade scores intact.
 
 | # | Subject | Game | Type | Grades | Route ID | Status |
 |---|---|---|---|---|---|---|
@@ -61,37 +61,37 @@ The [first reading queue](reading/BUILD-PLAN.md) shipped at the baseline revisio
 | 20 | History | The Lost Front Page | Full | 5–8 | `lost-front-page` | Playable · 25/25 scenes in browser |
 | 21 | Geography | Coastline Carousel | Mini | 1–4 | `coastline-carousel` | Playable · 5/5 in browser |
 | 22 | Geography | Sand Table Kingdoms | Mini | 2–5 | `sand-table` | Playable · 5/5 in browser |
-| 23 | Geography | Capital Express | Mini | 3–6 | `capital-express` | Local · 5/5 in browser |
-| 24 | Geography | The Grid Glider | Mini | 3–6 | `grid-glider` | Local · 5/5 in browser |
-| 25 | Geography | The River That Chose Its Road | Mini | 3–6 | `river-road` | Local · 5/5 in browser |
-| 26 | Geography | Pack for the Planet | Mini | 3–6 | `pack-planet` | Local · 5/5 in browser |
-| 27 | Geography | The Midnight Mailboat | Mini | 5–8 | `midnight-mailboat` | Local · 5/5 in browser |
-| 28 | Geography | Beyond the Atlas | Full | 3–6 | `beyond-atlas` | Local · 25/25 in browser |
-| 29 | Geography | Where Should We Build? | Full | 5–8 | `where-build` | Local · 25/25 in browser |
-| 30 | Grammar | The Apostrophe Heist | Mini | 2–5 | `apostrophe-heist` | Local · 5/5 in browser |
-| 31 | Grammar | One Crown, Many Crowns | Mini | 1–4 | `many-crowns` | Local · 5/5 in browser |
-| 32 | Grammar | Pronoun Hide-and-Seek | Mini | 2–5 | `pronoun-hide` | Local · 5/5 in browser |
-| 33 | Grammar | Tense Tracks | Mini | 2–5 | `tense-tracks` | Local · 5/5 in browser |
-| 34 | Grammar | The Comma Café | Mini | 2–5 | `comma-cafe` | Local · 5/5 in browser |
-| 35 | Grammar | The Conjunction Crossing | Mini | 3–6 | `conjunction-crossing` | Local · 5/5 in browser |
-| 36 | Grammar | The Royal Rewrite | Full | 3–6 | — | Queued |
-| 37 | Grammar | The Quill and the Crown | Full | 5–8 | — | Queued |
-| 38 | Reading | Rhyme Harbor | Mini | Pre-K–1 | — | Queued |
-| 39 | Reading | Syllable Springs | Mini | K–3 | — | Queued |
-| 40 | Reading | The Many-Meaning Mirror | Mini | 2–5 | — | Queued |
-| 41 | Reading | Headline Hunt | Mini | 3–6 | — | Queued |
-| 42 | Reading | The Unfinished Field Guide | Full | 4–7 | — | Queued |
-| 43 | Typing | Firefly Fingers | Mini | K–2 | — | Queued |
-| 44 | Typing | The Shift Lift | Mini | 2–5 | — | Queued |
-| 45 | Typing | Spacebar Skaters | Mini | 1–4 | — | Queued |
-| 46 | Typing | Backspace Blacksmith | Mini | 2–5 | — | Queued |
-| 47 | Typing | Storm Signal Station | Mini | 3–6 | — | Queued |
-| 48 | Typing | The Ribbon Loom | Mini | 2–6 | — | Queued |
-| 49 | Typing | The Echo Telegraph | Mini | 3–7 | — | Queued |
-| 50 | Typing | The Royal Printing House | Full | 4–8 | — | Queued |
-| 51 | Coding | The Cropling Conveyor | Mini | 3–6 | — | Queued |
-| 52 | Coding | Toby’s Wind Tunnel | Mini | 4–7 | — | Queued |
-| 53 | Coding | The Automaton’s Apprentice | Full | 4–8 | — | Queued |
+| 23 | Geography | Capital Express | Mini | 3–6 | `capital-express` | Playable · 5/5 in browser |
+| 24 | Geography | The Grid Glider | Mini | 3–6 | `grid-glider` | Playable · 5/5 in browser |
+| 25 | Geography | The River That Chose Its Road | Mini | 3–6 | `river-road` | Playable · 5/5 in browser |
+| 26 | Geography | Pack for the Planet | Mini | 3–6 | `pack-planet` | Playable · 5/5 in browser |
+| 27 | Geography | The Midnight Mailboat | Mini | 5–8 | `midnight-mailboat` | Playable · 5/5 in browser |
+| 28 | Geography | Beyond the Atlas | Full | 3–6 | `beyond-atlas` | Playable · 25/25 in browser |
+| 29 | Geography | Where Should We Build? | Full | 5–8 | `where-build` | Playable · 25/25 in browser |
+| 30 | Grammar | The Apostrophe Heist | Mini | 2–5 | `apostrophe-heist` | Playable · 5/5 in browser |
+| 31 | Grammar | One Crown, Many Crowns | Mini | 1–4 | `many-crowns` | Playable · 5/5 in browser |
+| 32 | Grammar | Pronoun Hide-and-Seek | Mini | 2–5 | `pronoun-hide` | Playable · 5/5 in browser |
+| 33 | Grammar | Tense Tracks | Mini | 2–5 | `tense-tracks` | Playable · 5/5 in browser |
+| 34 | Grammar | The Comma Café | Mini | 2–5 | `comma-cafe` | Playable · 5/5 in browser |
+| 35 | Grammar | The Conjunction Crossing | Mini | 3–6 | `conjunction-crossing` | Playable · 5/5 in browser |
+| 36 | Grammar | The Royal Rewrite | Full | 3–6 | `royal-rewrite` | Local · 25/25 in browser |
+| 37 | Grammar | The Quill and the Crown | Full | 5–8 | `quill-crown` | Local · 25/25 in browser |
+| 38 | Reading | Rhyme Harbor | Mini | Pre-K–1 | `rhyme-harbor` | Local · 5/5 in browser |
+| 39 | Reading | Syllable Springs | Mini | K–3 | `syllable-springs` | Local · 5/5 in browser |
+| 40 | Reading | The Many-Meaning Mirror | Mini | 2–5 | `meaning-mirror` | Local · 5/5 in browser |
+| 41 | Reading | Headline Hunt | Mini | 3–6 | `headline-hunt` | Local · 5/5 in browser |
+| 42 | Reading | The Unfinished Field Guide | Full | 4–7 | `unfinished-guide` | Local · 25/25 in browser |
+| 43 | Typing | Firefly Fingers | Mini | K–2 | `firefly-fingers` | Local · 5/5 in browser |
+| 44 | Typing | The Shift Lift | Mini | 2–5 | `shift-lift` | Local · 5/5 in browser |
+| 45 | Typing | Spacebar Skaters | Mini | 1–4 | `spacebar-skaters` | Local · 5/5 in browser |
+| 46 | Typing | Backspace Blacksmith | Mini | 2–5 | `backspace-smith` | Local · 5/5 in browser |
+| 47 | Typing | Storm Signal Station | Mini | 3–6 | `storm-signal` | Local · 5/5 in browser |
+| 48 | Typing | The Ribbon Loom | Mini | 2–6 | `ribbon-loom` | Local · 5/5 in browser |
+| 49 | Typing | The Echo Telegraph | Mini | 3–7 | `echo-telegraph` | Local · 5/5 in browser |
+| 50 | Typing | The Royal Printing House | Full | 4–8 | `printing-house` | Local · 25/25 in browser |
+| 51 | Coding | The Cropling Conveyor | Mini | 3–6 | `cropling-conveyor` | Local · 5/5 in browser |
+| 52 | Coding | Toby’s Wind Tunnel | Mini | 4–7 | `wind-tunnel` | Local · 5/5 in browser |
+| 53 | Coding | The Automaton’s Apprentice | Full | 4–8 | `automaton-apprentice` | Local · 25/25 in browser |
 
 ### How another agent can resume
 
@@ -571,6 +571,8 @@ Already playable · Crown Count, Number Slasher, Castle Climb, Royal Architect, 
 
 ## Existing game review
 
+The [original game review](expansion/ORIGINALS.md) covers all 29 titles. Eleven received new interactions locally, including the three math games that used the quiz screen. The other 18 retain dedicated play scenes.
+
 The ten-game target counts distinct games. Animation upgrades to existing titles are a separate task. Review the 29 current games against the same interaction standard. Start with clue, punctuation and map activities where an answer button may do too much of the work. For example, let the player physically pin evidence to senders, conduct a line with punctuation on a performance strip, and sail the boat by dragging a route over the map. Preserve scores and the existing URLs.
 
 ## Work log
@@ -595,3 +597,12 @@ The ten-game target counts distinct games. Animation upgrades to existing titles
 - 28–29 · Played both adventures at phone width with hints for most routes. Checked the field guide after reload, a slope warning, an incomplete pipe and a flooded plot. A different dry town with five pipe sections and a three-step walk earned a crown. Each finale has at least two feasible home sites. See [Geography notes](expansion/GEOGRAPHY.md).
 - 30–32 · Added three illustrated Grammar games, 18 narrator cues and checks for all reachable print jobs, cast counts and spotlight combinations. Each game earned 40 XP with a mistake and 50 XP on a clean run. Varied the initial crank and cast to remove the one-turn shortcut. See [Grammar playtests and art](expansion/GRAMMAR.md).
 - 33–35 · Completed all 15 trips, orders and crossings at phone and desktop widths. Verified 40 XP after each repair and 50 XP after each clean run. Added six paintings, 18 recorded cues and [Grammar playtest notes](expansion/GRAMMAR.md). All 64 automated tests passed. Games 23–35 remain local.
+- 23–35 · Merged `fbe35c9` into main. [Pages succeeded](https://github.com/b2mustang/royals-math-arcade/actions/runs/52887096876). Verified all 64 changed website files byte for byte on the live site.
+- 36–37 · Completed all 50 stages at 360 × 740. Dot resumed after repairing line two. Reloaded before the festival finale. Tested quotation placement, dialogue, paragraph changes and the play’s start, pause and resume. 67 tests passed. See [Grammar notes](expansion/GRAMMAR.md).
+- 38–42 · Four 50 XP reading runs and 25 assisted field trips at 360 × 740. The field guide awarded no crowns when hints were used. See [Reading](expansion/READING.md).
+- 43–50 · Completed 60 typing stages with 50 XP per mini game and printing chapter. Added a shared physical and on-screen keyboard. See [Typing](expansion/TYPING.md).
+- 51–53 · Tested 35 coding stages, including a missed gate, two self-loops, a repaired route and saved workshop crowns. See [Coding](expansion/CODING.md).
+- 36–53 · The local batch includes 13 mini games and five full games, 190 stages, 36 paintings and 148 recorded cues. The school filters now include games in each band their printed grade range overlaps. Check the [catalog tests](expansion/catalog.test.mjs) alongside the game tests. The 64-game release remains live.
+- Final checks · Combined Middle school with Full Games and Mini Games in Typing and checked the Coding full game at desktop width. Rechecked the printing controls and the harbor hull at phone width. Printed all five updated illustrated pages. Muting the telegraph revealed the transcript in a fresh preview. The garden’s Show me action allowed advancement without a crown. The second wind trial caught a previously untested sink rule at gate four. After correcting that rule the same controller cleared both tests. Screen capture was unavailable. Visual review on physical devices remains open.
+- Original games · Updated eleven existing games and finished their 115 stages in the browser. All 82 cards have direct game routes. See the [review and validation record](expansion/ORIGINALS.md) for exact scores, assisted runs, retained games and remaining checks.
+- Handoff · All 90 automated tests passed. Replayed Ratio Rush with an overshoot, then corrected the course for a 40 XP round. Checked that the Sound Garden feedback now changes after replacing a mismatched plant. No browser errors on the fresh preview. The local 36–53 handoff includes the returning games and requires baseline `fbe35c9`.

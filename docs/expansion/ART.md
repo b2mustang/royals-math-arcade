@@ -73,6 +73,14 @@ The illustrated maps and objects are fictional scenery. Use separately reviewed 
 
 The [Geography art ledger](GEOGRAPHY.md#art-ledger) links nine covers, nine painted locations and the original SimpliGen job IDs.
 
-### Grammar games 30–35
+### Grammar games 30–37
 
-The [Grammar ledger](GRAMMAR.md#art-ledger) lists the six covers and six painted settings. See the game entries for animated props and actors.
+The [Grammar ledger](GRAMMAR.md#art-ledger) lists the eight covers and eight painted settings. See the game entries for animated props and actors.
+
+### Returning games
+
+The [original game review](ORIGINALS.md) records the new playable foregrounds, instruments and animation work for 11 returning titles. They use existing illustrations.
+
+### Reading, Typing and Coding · Games 38–53
+
+The [Reading](READING.md#art-ledger), [Typing](TYPING.md#art-ledger) and [Coding](CODING.md#art-ledger) ledgers list 16 covers and 16 painted settings with the original SimpliGen jobs. See each subject page for playable objects and verification notes.

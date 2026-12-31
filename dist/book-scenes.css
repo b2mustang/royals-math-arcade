@@ -1,0 +1,55 @@
+.bk-kit,.rh-docks,.mm-text,.mm-pair,.hh-frame div{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.field .bk-kit button,.field .fg-camp .trail-tools button{padding:5px 9px}
+.field .bk-kit [aria-pressed=true],.field .mm-text [aria-pressed=true],.field .hh-paper [aria-pressed=true]{background:#ffce58;color:#301734}
+.rh-sea{background-image:linear-gradient(#20204812,#0e27575c),url(assets/field/rhyme-quay.webp)}
+.rh-bay{height:clamp(245px,37vw,340px);position:relative;margin:10px auto 18px;max-width:670px;background:repeating-radial-gradient(ellipse at 50% 90%,#3abbcd45 0 11px,#a2f9ff60 12px 15px,#088fbc6e 16px 24px);border-radius:19px}
+.rh-docks{position:absolute;inset:0 0 auto;justify-content:space-between;z-index:1}
+.field .rh-docks button,.field .rh-boat{width:34%;padding:5px;display:grid;justify-items:center;background:linear-gradient(#4f24374d,#674039);border:3px ridge #f1ae6d;font-size:1.2rem}
+.rh-bay img{width:clamp(48px,10vw,78px);height:clamp(48px,10vw,78px);object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 3px #311b3dbb)}
+.field .rh-docks [aria-pressed=true]{outline:4px solid #ffe061}
+.field .rh-boat{background:#153357aa;border:0;position:absolute;top:76%;translate:-50% -50%;width:29%;touch-action:none;transition:left .24s}
+.rh-boat i{width:100%;left:0;height:22px;position:absolute;top:98%;background:linear-gradient(#ffce53 23%,#dc5134 25% 72%,#ffe39e 73%);clip-path:polygon(0 0,100% 0,83% 95%,17% 95%)}
+.rh-rope{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke:#ffdb67;stroke-width:1.6;stroke-dasharray:110;filter:drop-shadow(1px 1px #49213e)}
+.sp-valley{background-image:linear-gradient(#15333219,#16253b74),url(assets/field/stepping-creek.webp)}
+.sp-valley .fk-sign{font-size:1.72rem}
+.sp-water{position:relative;max-width:720px;margin:10px auto;height:clamp(190px,34vw,298px);background:linear-gradient(transparent 62%,#1cbdda5c 63%);border-radius:13px}
+.sp-water:before,.sp-water:after{content:"";position:absolute;width:13%;height:26%;background:linear-gradient(#90da51 0 19%,#92714a 20% 49%,#584356 51%);bottom:0;border-radius:10px;left:0}
+.sp-water:after{left:auto;right:0}
+.sp-stones span{position:absolute;translate:-50% 0;width:15%;height:12%;border-radius:45%;background:#ffefbe;box-shadow:0 7px #775062,0 11px #206281;border:2px solid #ecbb75;font-weight:850;display:grid;place-items:center;color:#251e36}
+.sp-stones span.sp-gap{background:#482443bb;border:2px dashed white;color:#fff;bottom:16%}
+.sp-dot{width:clamp(62px,14vw,118px);position:absolute;translate:-50% 0;bottom:26%;z-index:1}
+.sp-dot canvas{display:block;width:100%;height:auto}
+.field [data-fk=beat]{min-height:62px;background:#99394b;border:3px ridge #ffc164;font-size:1.1rem}
+.mm-gallery{background-image:linear-gradient(#180e2525,#3017357a),url(assets/field/twin-gallery.webp)}
+.mm-text,.mm-pair{margin:12px auto;max-width:675px}
+.field .mm-text button{padding:4px 7px;font:bold 1.08rem Georgia}
+.mm-pair{flex-wrap:nowrap}
+.field .mm-pair button{border:6px ridge #f8bc55;width:47%;max-width:228px;background:radial-gradient(#f2ffff,#82c9d4 70%,#6489b5);color:#1a2842;display:grid;justify-items:center;align-content:space-between;height:clamp(180px,28vw,230px);padding:14px 2px;border-radius:45% 45% 30px 30px;font-weight:bold}
+.mm-pair svg,.mm-pair i{width:clamp(74px,14vw,115px);font:700 3rem Georgia}
+.field .mm-pair [aria-pressed=true]{outline:3px solid #fff797;box-shadow:0 0 18px #ffdb51}
+.mm-gallery [data-fk=hold]{touch-action:none;display:grid;justify-items:center}
+.mm-gallery .bk-kit svg{width:46px;height:46px;background:#fff4c3;border-radius:50%}
+.hh-world{background-image:linear-gradient(#36223846,#3524448f),url(assets/field/news-tower.webp)}
+.hh-article,.hh-paper,.fg-panel{max-width:640px;background:#fff1cf;color:#382135;font:bold 1.08rem/1.35 Georgia;border:2px solid #f8c171;border-radius:12px;padding:9px;margin:0 auto}
+.hh-frame{position:relative;width:min(90%,410px);background:#211e444d;border:5px solid #302139;outline:2px solid #ffdc8c;border-radius:12px;padding:9px 0 0;margin:12px auto}
+.hh-frame div{height:clamp(106px,18vw,145px);flex-wrap:nowrap}
+.hh-frame canvas{width:auto;height:100%;max-width:48%;object-fit:contain}
+.hh-frame b{display:block;background:#121529dd;color:white;padding:7px}
+.hh-frame i{width:27%;filter:drop-shadow(0 4px 3px #3717349c)}
+.hh-frame i svg{display:block;width:100%}
+.hh-paper span svg{display:inline-block;vertical-align:middle;width:32px;margin-right:5px}
+.hh-frame:before{position:absolute;inset:6px 8px 25%;content:"";border:2px dashed #fff8;pointer-events:none}
+.field .hh-world [data-fk=snap]{background:#a92e45;touch-action:none}
+.hh-paper{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.field .hh-paper button{padding:5px;background:#fbeac6;color:#422331;border:1px solid #9c6650;border-radius:5px;font:700 .96rem Georgia}
+.hh-paper b{display:block;font:800 .78rem system-ui;text-transform:uppercase;letter-spacing:.07em}
+.hh-paper button:first-child,.hh-paper button:last-child{grid-column:1/-1}
+.fg-camp{background-image:linear-gradient(#230e2333,#24193466),url(assets/field/map-camp.webp)}
+.fg-panel{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font-size:1rem}
+.fg-panel table{border-collapse:collapse;margin:4px auto 0;font:700 .81rem system-ui}
+.fg-panel th,.fg-panel td{border:1px solid #915234;padding:1px 4px}
+.fg-tag{background:#19192dea;color:#ffe59f;padding:6px;margin:6px auto 9px;max-width:560px;border-radius:9px}
+.field .fg-camp .trail-board button b{font-size:clamp(.63rem,2vw,.89rem)}
+.fg-camp .trail-tools{gap:3px}
+@media(max-width:470px){.field .fg-camp .trail-tools button{font-size:.84rem;padding:4px 7px}.field .fg-panel button{padding:5px}.fg-panel{padding:5px;font-size:.9rem}.mm-gallery [data-fk=flip]{max-width:87px}}
+@media(prefers-reduced-motion:reduce){.field .rh-boat{transition:none}}

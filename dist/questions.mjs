@@ -46,7 +46,7 @@ function treasure(i) {
       numbers(2*a),{kind:'trail',op:'split',a,d});
   }
   if(i%3===1) return question('What fraction of the treasure map is shaded?', '',a+'/'+d,
-    'The map has '+d+' equal parts. The '+a+' shaded parts represent '+a+'/'+d+'.',
+    'The map has '+d+' equal parts. '+(a===1?'One shaded part represents ':a+' shaded parts represent ')+a+'/'+d+'.',
     Array.from({length:d+1},(_,n)=>n+'/'+d),{kind:'fraction',left:a,right:d});
   const subtract=i===2, n=subtract?a+b:a, result=subtract?a:a+b;
   return question(subtract?'Remove part of the marked trail. What fraction remains?':'Join the two marked sections. What fraction of the trail do they cover?',
