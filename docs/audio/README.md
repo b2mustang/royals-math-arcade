@@ -14,7 +14,7 @@ Root Raiders and Two Places, One Year have welcome audio and shared feedback. Th
 
 The Missing Ninth Banner, The Great Exhibition, The Library of Living Latin and The Lost Front Page each include a welcome, five chapter guides and a finale in the same voice. Use Hear for the current chapter and Demo to repeat the moving example. The `chapterGuide` flag keeps the chapter line from repeating on each new scene. The written clues vary by scene.
 
-Coastline Carousel and Sand Table Kingdoms each have one welcome and five English instructions in the same voice. The game ID selects the welcome and `step0` through `step4` select the challenge guides. The map and tray remain playable with the sound off. The ocean naming prompt invites children to speak aloud. The game does not record or score speech.
+Coastline Carousel, Sand Table Kingdoms, Capital Express, The Grid Glider, The River That Chose Its Road, Pack for the Planet and The Midnight Mailboat each have one welcome and five English instructions in the same voice. The game ID selects the welcome and `step0` through `step4` select the challenge guides. Beyond the Atlas and Where Should We Build? each use a welcome, five chapter cues and an ending. All nine games remain playable with the sound off. The ocean naming prompt invites children to speak aloud. The game does not record or score speech.
 
 The playable games use the female narrator chosen for Word Winch, recorded with OpenAI Sound. The arcade loads MP3s from [voices](../../dist/assets/audio/voices) as needed. No browser text-to-speech service, microphone or account is needed to play them.
 
@@ -28,6 +28,8 @@ The **Narrator** book button stores the player's preference independently of Mus
 - Word Winch keeps its spelling prompts and optional ticket reading. Hearing a ticket counts as help.
 
 [Recording boundaries](../../dist/narration-lines.mjs) and [Word Winch cues](../../dist/winch-lines.mjs) give start and duration in seconds. Record new text before changing a narrated page or beat. Run `node --test docs/audio/*.test.mjs docs/reading/*.test.mjs` and listen to edited cues in the game. Keep the gapless MP3 metadata to preserve the offsets.
+
+The six Grammar mini games in [the expansion](../expansion/GRAMMAR.md) each have a recorded welcome and five stage cues. In The Comma Café, the five cues are the actual orders. Use Hear to replay a stage. The visible script and controls also work with narration off.
 
 ## In the games
 

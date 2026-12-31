@@ -1,0 +1,119 @@
+.trail-world{padding:12px 8px}
+.trail-card,.trail-read{background:#fff1ce;color:#3b2734;font:bold 1rem/1.3 Georgia;border:2px solid #ffbf5f;border-radius:12px;box-shadow:0 3px 8px #21123080;max-width:550px;margin:0 auto 10px;padding:8px 10px}
+.trail-read{display:block;margin:9px auto 0;color:#ffe8ad;border:1px solid #dfa650;background:#151d35f5;font:650 .92rem/1.4 system-ui}
+.trail-board{position:relative;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(5,1fr);isolation:isolate;max-width:520px;aspect-ratio:1.4;margin:auto;touch-action:none;user-select:none;outline:4px ridge #efb76c;border-radius:7px;background:#583c32}
+.field .trail-board button{position:relative;min-height:0;min-width:0;border-radius:5px;border:1px solid #fff7bd72;padding:0;background:var(--ground,#88b86d);color:#202338;box-shadow:inset 0 -4px #351f2a39,inset 1px 2px 2px #fff4d986;font-size:1.08rem}
+.field .trail-board button:focus-visible{z-index:4;outline:3px dashed white;outline-offset:-3px}
+.field .trail-board button small{position:absolute;left:2px;top:1px;font:700 .66rem system-ui}
+.field .trail-board button i{position:absolute;right:2px;top:0;color:#a92729;text-shadow:0 1px 1px white}
+.field .trail-board .trail-ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.trail-pencil{stroke:#ffdf67;stroke-width:1.12;stroke-dasharray:.6 1.6;filter:drop-shadow(0 1px 1px #271428)}
+.trail-flow{stroke:#0668a7;stroke-width:1.24;filter:drop-shadow(0 1px 1px white)}
+.trail-pawn{position:absolute;width:11%;pointer-events:none;translate:-50% -50%;filter:drop-shadow(1px 3px 2px #27172d66)}
+.field .trail-pawn svg,.field .trail-pawn .ad-actor{display:block;width:100%;height:auto}
+.trail-tools,.pp-rack{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:11px auto 0}
+.trail-tools button[aria-pressed=true],.pp-rack button[aria-pressed=true]{background:#ffe4a1;color:#322237;border-color:#ffc353}
+.field .trail-error{outline:4px dashed #bf1638!important;outline-offset:-5px}
+.rr-world{background-image:linear-gradient(#122b4333,#10213299),url(assets/field/spring-ridge.webp)}
+.rr-h9{--ground:linear-gradient(155deg,#fff4da 10%,#b89c7c 52%,#867565)}
+.rr-h8,.rr-h7{--ground:linear-gradient(155deg,#f5d37f,#c19356)}
+.rr-h6,.rr-h5{--ground:linear-gradient(155deg,#fcde88,#aab750)}
+.rr-h4,.rr-h3{--ground:linear-gradient(155deg,#d1ee81,#78aa61)}
+.rr-h2{--ground:linear-gradient(155deg,#88d197,#57b3a5)}
+.rr-h0{--ground:linear-gradient(155deg,#a5ffec,#24b5de)}
+.rr-world .trail-board button[aria-pressed=true]{outline:2px solid #ffdb44;outline-offset:-4px}
+.rr-world button.rr-bank{border:3px dashed #832844}
+.rr-shores{display:flex;justify-content:space-between;max-width:520px;margin:5px auto 0}
+.rr-shores b{color:#fff;background:#144569;padding:4px 10px;border-radius:0 0 9px 9px;font-size:.88rem}
+.pp-world{background-image:linear-gradient(#401f3a25,#151c34a6),url(assets/field/weather-lodge.webp)}
+.pp-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:550px;margin:auto}
+.pp-teams section{background:linear-gradient(#fff5d8 46%,#a3e3ef 78%,#e5efbb 79%);color:#352332;position:relative;isolation:isolate;overflow:hidden;padding:6px 3px;border:2px solid #ffce70;border-radius:12px}
+.field .pp-teams section>svg{width:100%;max-width:215px;height:auto;display:block;margin:auto}
+.pp-data{background:#17314a;color:white;font-weight:bold;border-radius:6px;padding:3px 0}
+.pp-ride{display:flex;justify-content:center;align-items:end;position:relative;height:98px}
+.pp-ride .ad-actor{width:75px;max-width:36%;height:auto}
+.pp-sled{display:flex;gap:3px;border-bottom:7px solid #b04527;border-radius:7px;box-shadow:0 3px #5e2521;max-width:64%;margin-bottom:6px}
+.field .pp-sled button{padding:0;aspect-ratio:1;width:clamp(38px,11vw,58px);background:#773e31;border:2px dashed #ffe9a8;font-size:.8rem;border-radius:8px}
+.field .pp-sled .pp-fit{background:#fff2ab;color:#30243c;border:2px solid #862635}
+.field .pp-rack button,.field .pp-ghost{padding:4px;min-width:66px;touch-action:none;font-size:.87rem}
+.field .pp-ghost{position:fixed;translate:-50% -50%;z-index:12;pointer-events:none}
+.field .pp-rack svg,.field .pp-ghost svg,.field .pp-sled svg{display:block;width:100%;max-width:49px;height:auto;margin:auto}
+.pp-sky{position:absolute;bottom:0;width:100%;height:100px;pointer-events:none;z-index:-1}
+.pp-storm .pp-sky{background:repeating-linear-gradient(116deg,transparent 0 10px,#3384cfaa 11px 13px,transparent 14px 26px),#55779255}
+.pp-sunny .pp-sky{background:radial-gradient(circle at 18% 28%,#ffdd43 0 13px,#fcac1066 14px,transparent 33px);background-size:100% 120px}
+@media(max-width:560px){
+.trail-world{padding:10px 6px}
+.trail-card{font-size:.92rem}
+.trail-read{font-size:.81rem;padding:6px}
+.trail-board{aspect-ratio:1.22}
+.field .trail-board button small{font-size:.56rem}
+.field .trail-board button{font-size:.94rem}
+.field .trail-tools button{font-size:.8rem;padding:3px 7px}
+.pp-teams{gap:4px;font-size:.86rem}
+.pp-ride{height:76px}
+.field .pp-rack{gap:3px}
+.field .pp-rack button{min-width:0;flex:1;font-size:.75rem;padding:4px 1px}
+.pp-rack button:last-child{flex:1.24}
+.field .pp-sled button{font-size:.67rem;min-height:39px}
+}
+
+.mb-world{background-image:linear-gradient(#15203e28,#140b31ad),url(assets/field/starlit-wharf.webp)}
+.mb-dial{position:relative;aspect-ratio:1;width:clamp(218px,32vw,274px);margin:12px auto;background:#132043;border-radius:50%;box-shadow:0 0 0 4px #e8ad54,0 3px 12px 5px #181433b5;touch-action:none;cursor:grab;user-select:none}
+.mb-dial:focus-visible{outline:4px solid #bcfff4}
+.mb-dial canvas,.mb-night{position:absolute;inset:11%;width:78%;height:78%;border-radius:50%}
+.mb-night{background:linear-gradient(90deg,#010428be 0%,transparent 27%,#ffdb7440 50%,transparent 73%,#010428be 100%)}
+.mb-dial span{position:absolute;translate:-50% -50%;color:#fff4c9;font:bold .83rem system-ui}
+.mb-dial b{position:absolute;width:6px;height:40%;bottom:50%;left:calc(50% - 3px);background:#ffcb47;box-shadow:0 0 0 2px #813320;border-radius:5px;transform-origin:50% 100%}
+.mb-dial b:after{content:'';position:absolute;bottom:-8px;left:-5px;border:2px solid #77391c;width:13px;height:13px;border-radius:50%;background:#fff3b5}
+.mb-turn{display:flex;gap:6px;justify-content:center;align-items:center}
+.mb-turn output,.mb-ports>div{background:#131a38ec;color:#ffefbc;padding:7px;border-radius:10px;font-weight:bold}
+.mb-ports,.mb-sea{display:grid;grid-template-columns:repeat(3,1fr);max-width:530px;margin:8px auto 0;gap:5px}
+.mb-ports>div{display:grid;gap:3px;font-size:.92rem}
+.mb-ports b{color:#ffb7a0}.mb-ports .mb-open b{color:#98ffb9}
+.mb-ports span,.mb-ports small{font:650 .78rem system-ui;color:#fff}
+.mb-house{width:46px;height:29px;position:relative;border:3px solid #eab66b;background:radial-gradient(#fffcca,#ea8520);box-shadow:0 0 12px #ffe36c;display:flex;justify-content:space-between;margin:5px auto 0}
+.mb-house:before{content:'';position:absolute;left:-7px;right:-7px;top:-10px;height:9px;background:#d24f3c;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.mb-house i{width:50%;background:repeating-linear-gradient(#583425 0 4px,#994c37 5px 7px);border:1px solid #eaba72}
+.mb-open i:first-child{translate:-100%}.mb-open i:last-child{translate:100%}
+.mb-sea{display:block;position:relative;height:33px;border-bottom:3px solid #8cd6e7;background:linear-gradient(transparent,#3181a988);margin-top:0}
+.field .mb-sea svg{display:block;position:absolute;bottom:0;width:14%;max-height:40px}
+@media(prefers-reduced-motion:no-preference){.mb-house i{transition:translate .32s}}
+@media(max-width:560px){.mb-ports{gap:3px}.mb-ports>div{padding:5px 1px;font-size:.76rem}.mb-ports small,.mb-ports span{font-size:.68rem}.mb-dial span{font-size:.73rem}}
+
+.ba-world{background-image:linear-gradient(#22264e5e,#160e2999),url(assets/field/field-station.webp)}
+.ba-order{font:700 .88rem system-ui;margin-top:4px}
+.ba-info,.wt-key{margin:8px auto 12px;padding:6px 10px;max-width:520px;border-radius:9px;color:#fff0ce;background:#142039ed;font:650 .9rem/1.3 system-ui}
+.ba-land{--ground:radial-gradient(ellipse at 22% 26%,#d7e291,#95af6d)}
+.ba-1 .ba-land{--ground:radial-gradient(#b2d980,#5caa65)}
+.ba-2 .ba-land{--ground:linear-gradient(150deg,#fde7a0,#d09553)}
+.ba-3 .ba-land{--ground:linear-gradient(120deg,#faffda,#70ba8b)}
+.ba-water{--ground:linear-gradient(140deg,#b5ffee,#27a5d1)}
+.ba-crag{--ground:linear-gradient(145deg,#fffbde 25%,#a99170 26%,#797582)}
+.field .trail-board .ba-one{background:#ffcf7d}
+.field .trail-board .ba-two{background:#8ad4c0}
+.field .trail-board .ba-flood{background:#eb9581}
+.field .trail-board .ba-badge{background:#ffe995;color:#73233a}
+.ba-world .trail-board button b{font-size:1.14rem}
+.ba-world .trail-board button[aria-pressed=true]{border:2px solid #ffffaf}
+.ba-world .trail-flow{stroke:#77342b}
+.ba-world .trail-pawn,.wt-world .trail-pawn{width:17%}
+.ba-journal{font-size:.93rem;background:#172243;border-radius:10px;padding:9px;margin:10px;text-align:left;cursor:pointer}
+.ba-journal p{font-size:.9rem;line-height:1.4}
+.wt-world{background-image:linear-gradient(#18412a52,#15224188),url(assets/field/survey-hill.webp)}
+.wt-key{margin:0 auto 12px}
+.wt-h0,.field .trail-board .wt-wet{background:repeating-linear-gradient(165deg,#6ce4ef 0 8px,#47c0de 9px 17px)}
+.wt-h1{--ground:linear-gradient(150deg,#fff1af,#d8a16a)}
+.wt-h2{--ground:linear-gradient(150deg,#cdec83,#74b966)}
+.wt-h3{--ground:linear-gradient(150deg,#e1d3b1,#af936b)}
+.wt-world .trail-board button svg{display:block;width:72%;height:auto;margin:4px auto 0;filter:drop-shadow(1px 3px 1px #30233865)}
+.field .trail-board .wt-plot{outline:2px dashed #7e4925;outline-offset:-3px}
+.field .trail-board .wt-plot i{font:800 .83rem/1.45 system-ui;border-radius:50%;width:1.45em;text-shadow:none;color:white;background:#752940}
+.wt-road{stroke:#754628;stroke-width:1.45}
+.wt-pipe{stroke:#1759bd;stroke-width:.87;stroke-dasharray:1.8 .7;filter:drop-shadow(0 1px 1px white)}
+@media(max-width:560px){
+.ba-info,.wt-key{font-size:.8rem}
+.ba-order{font-size:.81rem}
+.ba-world .trail-tools,.wt-world .trail-tools{gap:3px}
+.field .ba-world .trail-tools button,.field .wt-world .trail-tools button{padding:4px 6px;font-size:.76rem}
+.field .trail-board .wt-plot i{font-size:.72rem}
+}

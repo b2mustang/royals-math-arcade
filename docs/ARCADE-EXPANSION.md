@@ -29,11 +29,11 @@ Every game needs graphics and animation during play. A painted background, an an
 
 ## Production queue
 
-**Current build** · 51 playable games, including ten in Latin, ten in History and three in Geography. Games 11–22 expand the 39-game release at `3237e4f`. Games 11–14 have recorded level instructions. Games 15–16 have welcome audio, written instructions and animated demos. Games 17–20 are full adventures with 25 scenes each and spoken English chapter guides. Games 21–22 each have five narrated challenges. Latin words remain printed pending pronunciation review.
+**Current build** · 64 playable games locally, including ten in Latin, ten in History, ten in Geography and eight in Grammar. The [51-game release](https://github.com/b2mustang/royals-math-arcade/actions/runs/52629061212) at `a64044b` covers games 01–22. Games 23–35 are on `feature/geography-flights`. Games 11–14 have recorded level instructions. Games 15–16 have welcome audio, written instructions and animated demos. Games 17–20 are full adventures with 25 scenes each and spoken English chapter guides. Games 21–27 and 30–35 each have five narrated challenges. Games 28 and 29 each have four five-stage chapters, a five-stage finale and recorded chapter guides. Latin words remain printed pending pronunciation review.
 
-See the [cover gallery and production records](expansion/ART.md) for the first 20 games and [Geography art and playtests](expansion/GEOGRAPHY.md) for games 21–22. The first six shipped in [release aceb8d0](https://github.com/b2mustang/royals-math-arcade/actions/runs/52439801191). Play 01–22 in [Latin](https://b2mustang.github.io/royals-math-arcade/#library/latin), [History](https://b2mustang.github.io/royals-math-arcade/#library/history) and [Geography](https://b2mustang.github.io/royals-math-arcade/#library/geography).
+See the [cover gallery and production records](expansion/ART.md) for the first 20 games and [Geography art and playtests](expansion/GEOGRAPHY.md) for games 21–29. See [Grammar art and playtests](expansion/GRAMMAR.md) for games 30–35. The first six shipped in [release aceb8d0](https://github.com/b2mustang/royals-math-arcade/actions/runs/52439801191). Play 01–22 in [Latin](https://b2mustang.github.io/royals-math-arcade/#library/latin), [History](https://b2mustang.github.io/royals-math-arcade/#library/history) and [Geography](https://b2mustang.github.io/royals-math-arcade/#library/geography).
 
-**Next action** · Build 23 Capital Express, then 24 The Grid Glider. Both are Geography mini games. See [Geography notes](expansion/GEOGRAPHY.md).
+**Next action** · Build 36 The Royal Rewrite and 37 The Quill and the Crown. Each needs four five-stage chapters and a five-stage finale. Then begin Reading with 38 Rhyme Harbor.
 
 The [first reading queue](reading/BUILD-PLAN.md) shipped at the baseline revision. Preserve those games. These proposed routes use `#play/` plus the ID and are only active after library integration. Counts above describe the release baseline. Keep the previous arcade scores intact.
 
@@ -61,19 +61,19 @@ The [first reading queue](reading/BUILD-PLAN.md) shipped at the baseline revisio
 | 20 | History | The Lost Front Page | Full | 5–8 | `lost-front-page` | Playable · 25/25 scenes in browser |
 | 21 | Geography | Coastline Carousel | Mini | 1–4 | `coastline-carousel` | Playable · 5/5 in browser |
 | 22 | Geography | Sand Table Kingdoms | Mini | 2–5 | `sand-table` | Playable · 5/5 in browser |
-| 23 | Geography | Capital Express | Mini | 3–6 | — | Queued |
-| 24 | Geography | The Grid Glider | Mini | 3–6 | — | Queued |
-| 25 | Geography | The River That Chose Its Road | Mini | 3–6 | — | Queued |
-| 26 | Geography | Pack for the Planet | Mini | 3–6 | — | Queued |
-| 27 | Geography | The Midnight Mailboat | Mini | 5–8 | — | Queued |
-| 28 | Geography | Beyond the Atlas | Full | 3–6 | — | Queued |
-| 29 | Geography | Where Should We Build? | Full | 5–8 | — | Queued |
-| 30 | Grammar | The Apostrophe Heist | Mini | 2–5 | — | Queued |
-| 31 | Grammar | One Crown, Many Crowns | Mini | 1–4 | — | Queued |
-| 32 | Grammar | Pronoun Hide-and-Seek | Mini | 2–5 | — | Queued |
-| 33 | Grammar | Tense Tracks | Mini | 2–5 | — | Queued |
-| 34 | Grammar | The Comma Café | Mini | 2–5 | — | Queued |
-| 35 | Grammar | The Conjunction Crossing | Mini | 3–6 | — | Queued |
+| 23 | Geography | Capital Express | Mini | 3–6 | `capital-express` | Local · 5/5 in browser |
+| 24 | Geography | The Grid Glider | Mini | 3–6 | `grid-glider` | Local · 5/5 in browser |
+| 25 | Geography | The River That Chose Its Road | Mini | 3–6 | `river-road` | Local · 5/5 in browser |
+| 26 | Geography | Pack for the Planet | Mini | 3–6 | `pack-planet` | Local · 5/5 in browser |
+| 27 | Geography | The Midnight Mailboat | Mini | 5–8 | `midnight-mailboat` | Local · 5/5 in browser |
+| 28 | Geography | Beyond the Atlas | Full | 3–6 | `beyond-atlas` | Local · 25/25 in browser |
+| 29 | Geography | Where Should We Build? | Full | 5–8 | `where-build` | Local · 25/25 in browser |
+| 30 | Grammar | The Apostrophe Heist | Mini | 2–5 | `apostrophe-heist` | Local · 5/5 in browser |
+| 31 | Grammar | One Crown, Many Crowns | Mini | 1–4 | `many-crowns` | Local · 5/5 in browser |
+| 32 | Grammar | Pronoun Hide-and-Seek | Mini | 2–5 | `pronoun-hide` | Local · 5/5 in browser |
+| 33 | Grammar | Tense Tracks | Mini | 2–5 | `tense-tracks` | Local · 5/5 in browser |
+| 34 | Grammar | The Comma Café | Mini | 2–5 | `comma-cafe` | Local · 5/5 in browser |
+| 35 | Grammar | The Conjunction Crossing | Mini | 3–6 | `conjunction-crossing` | Local · 5/5 in browser |
 | 36 | Grammar | The Royal Rewrite | Full | 3–6 | — | Queued |
 | 37 | Grammar | The Quill and the Crown | Full | 5–8 | — | Queued |
 | 38 | Reading | Rhyme Harbor | Mini | Pre-K–1 | — | Queued |
@@ -590,3 +590,8 @@ The ten-game target counts distinct games. Animation upgrades to existing titles
 - 17–18 · Completed all 50 scenes in the browser. Checked a phone layout at 360 × 740 and a desktop gallery. Replayed the postal routes and the banner finale. Tested incorrect tags, a blocked aisle, a reversed tour, saved scores and both finale locks. Finishing Travel with two crowns still unlocked the Grand tour after the other three galleries. Each subject now lists nine games. Both adventures include seven English clips each. All 39 expansion, reading and audio tests passed. See [scene notes](expansion/SCENES.md) for evidence and follow-up checks.
 - 19–20 · Completed all 50 stages in the browser, verified the locks and saved best scores, swapped word order, dragged ribbons, checked mute and help, and replayed the revised clock lesson. Checked landing flags and fine adjustments, a mislinked correction, a qualified wire report and two unlockable readings. Both subjects show ten games including two Full Games. Four new painted rooms, fourteen English cues and test coverage for alternate solutions. See [scene notes](expansion/SCENES.md). Teacher review, school-device performance, screen-reader and reduced-motion playthroughs remain open.
 - 21–22 · Played all five voyages and all five surveys at phone width. Confirmed five crowns in each, sailing recovery, single-stroke undo, a repaired flood, a winding channel and high tide. Added two covers, two settings and twelve English recordings. See [Geography notes](expansion/GEOGRAPHY.md) for map data, art and remaining checks.
+- 23–24 · Built and tested five cross-border deliveries and five glider landings. Both earned 50 XP on clean runs and 40 XP with one repaired mistake. Checked the two new Geography cards, keyboard steering, pointer drags and the twelve recorded cues. See [Geography playtests and art](expansion/GEOGRAPHY.md).
+- 25–27 · Tested all 15 stages at 360 × 740. Traced both forks and corrected a trapped leaf, packed sleds for five months and two weather changes, and sailed to ports using Monday, Tuesday and Wednesday arrivals. Finished with 40, 50 and 50 XP respectively. No production deployment.
+- 28–29 · Played both adventures at phone width with hints for most routes. Checked the field guide after reload, a slope warning, an incomplete pipe and a flooded plot. A different dry town with five pipe sections and a three-step walk earned a crown. Each finale has at least two feasible home sites. See [Geography notes](expansion/GEOGRAPHY.md).
+- 30–32 · Added three illustrated Grammar games, 18 narrator cues and checks for all reachable print jobs, cast counts and spotlight combinations. Each game earned 40 XP with a mistake and 50 XP on a clean run. Varied the initial crank and cast to remove the one-turn shortcut. See [Grammar playtests and art](expansion/GRAMMAR.md).
+- 33–35 · Completed all 15 trips, orders and crossings at phone and desktop widths. Verified 40 XP after each repair and 50 XP after each clean run. Added six paintings, 18 recorded cues and [Grammar playtest notes](expansion/GRAMMAR.md). All 64 automated tests passed. Games 23–35 remain local.

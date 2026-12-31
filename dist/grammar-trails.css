@@ -1,0 +1,55 @@
+/* Clock Tower Station */
+.tt-world{background-image:linear-gradient(#16243816,#22193378),url(assets/field/golden-rail.webp)}
+.tt-route,.tt-cars,.cf-counter,.cf-words,.bc-scenes{display:flex;justify-content:center;align-items:center;margin:auto;gap:5px;max-width:680px}
+.tt-route{position:relative;margin:12px auto 6px;padding-bottom:clamp(72px,15vw,115px);background:repeating-linear-gradient(90deg,#65351f 0 10px,transparent 10px 24px) bottom/100% 11px no-repeat;border-bottom:5px solid #d3ced1}
+.field .tt-route button[data-fk=stop]{width:33%;font-size:clamp(.79rem,2.3vw,1.1rem);padding:5px 1px;border:2px solid #ffca89;background:#572b29}
+.field .tt-route [data-fk=stop][aria-pressed=true],.field .tt-cars [aria-pressed=true]{background:#ffdc73;color:#3f2131;box-shadow:0 0 0 2px #633325,0 0 14px #ffca64}
+.field .tt-route [data-fk=engine]{position:absolute;bottom:2px;width:33%;border:0;background:none;padding:0;transition:left .58s ease;touch-action:none}
+.tt-route svg{width:min(100%,158px);display:block;margin:auto;pointer-events:none}
+.tt-cars{padding:6px 0 14px;background:linear-gradient(transparent 56%,#f6cf74 56% 63%,transparent 63%)}
+.field .tt-cars button{display:grid;justify-items:center;position:relative;width:32%;max-width:148px;background:#135e70;border:3px ridge #ffc273;padding:3px 0;border-radius:8px}
+.tt-cars b{font:bold clamp(.91rem,2.6vw,1.24rem) Georgia}
+.tt-cars button:before,.tt-cars button:after{content:'';position:absolute;bottom:-15px;left:13%;background:#422737;border-radius:50%;border:3px solid #da9144;width:17px;height:17px}
+.tt-cars button:after{left:auto;right:13%}
+.field button.gm-warn{outline:3px dashed #ff8565;outline-offset:1px}
+.field button.gm-warn:after{content:'!';font-weight:bold;color:white;background:#982447;border-radius:50%;padding:0 4px}
+/* The Comma Café */
+.cf-world{background-image:linear-gradient(#3313321a,#201a3477),url(assets/field/pastry-hall.webp)}
+.cf-counter{margin:14px auto 0;align-items:flex-end;border-bottom:10px ridge #985426;background:linear-gradient(transparent 54%,#48212ba6 77%)}
+.cf-counter>div{width:24%;position:relative}
+.cf-counter canvas{width:100%;height:auto;display:block;transition:transform .42s}
+.cf-counter>div:first-child canvas{transform:scaleX(-1)}
+.cf-counter.cf-call>div:first-child canvas{transform:translateX(14%)}
+.cf-counter>div:last-child canvas{transform:scaleX(-1)}
+.cf-counter b{position:absolute;bottom:0;left:50%;translate:-50%;color:white;background:#281544;border-radius:8px;padding:2px 9px}
+.cf-call b{color:#27132d;background:#ffd562}
+.cf-counter section{display:flex;align-items:end;justify-content:center;width:52%;gap:3px;padding-bottom:5px}
+.cf-counter section div{display:flex;min-width:0;position:relative;justify-content:center;border-bottom:7px solid #f8f6dd;box-shadow:0 3px #69adc9;border-radius:25%;background:linear-gradient(transparent 78%,#bddeec 78%)}
+.cf-counter svg{width:clamp(28px,11vw,58px);min-width:0}
+.cf-order{margin:9px auto 0;border:2px solid #bd996f;border-radius:13px;max-width:680px;background:#19192bed;padding:5px}
+.cf-wave{display:flex;height:40px;align-items:center;gap:1px;justify-content:center}
+.cf-wave i{background:#7eead0;flex:1;border-radius:5px}
+.cf-words{flex-wrap:wrap;color:#fff2da;font:bold 1.15rem Georgia}
+.field .cf-words button{background:#483450;font:inherit;border-radius:9px;padding:3px 7px;touch-action:none;position:relative}
+.field .cf-words button[aria-pressed=true]{background:#9c2f4a;border-color:#ffdd8f}
+.cf-words b{color:#ffdb85;font-size:1.45rem;padding-left:3px}
+.cf-words button.gm-warn:after{position:absolute;top:-10px;right:-6px}
+.cf-world [data-fk=pause]{touch-action:none;background:#9c2f4a;border-color:#ffdd8f}
+/* The Conjunction Crossing */
+.bc-world{background-image:linear-gradient(#123e561f,#28183fa6),url(assets/field/suspended-gardens.webp)}
+.bc-valley{position:relative;max-width:685px;margin:16px auto 0;padding-bottom:4px}
+.bc-scenes{justify-content:space-between;align-items:stretch}
+.field .bc-scenes button{display:grid;align-content:start;justify-items:center;width:39%;padding:3px;background:linear-gradient(#112b5682,#1d173bec);font-size:clamp(.9rem,2vw,1.14rem);touch-action:none;border-color:#fbd07d}
+.bc-scenes svg{width:min(100%,104px);transform-origin:center bottom}
+.bc-pass{height:108px;position:relative;background:linear-gradient(90deg,#563239 22%,transparent 22% 78%,#563239 78%) bottom/100% 47px no-repeat}
+.bc-pass:before,.bc-pass:after{content:'';position:absolute;top:54px;width:23%;height:13px;background:#9dc860;border-bottom:5px solid #6a753d;border-radius:7px;left:0}
+.bc-pass:after{left:auto;right:0}
+.bc-wagon{width:13%;position:absolute;left:3%;bottom:49px;z-index:2}
+.bc-wagon svg{display:block;width:100%}
+.bc-half{position:absolute;top:56px;width:28.2%;height:13px;left:22%;background:repeating-linear-gradient(90deg,#ffcd74 0 11px,#8f4a31 11px 14px);border-block:2px solid #7c3528;transform-origin:0 50%;rotate:-32deg;transition:rotate .44s}
+.bc-half+.bc-half{left:auto;right:22%;transform-origin:100% 50%;rotate:32deg}
+.bc-ready .bc-half,.bc-broken .bc-half:first-child,.bc-reverse .bc-half+.bc-half{rotate:0deg}
+.field .bc-valley [data-fk=wheel]{position:absolute;bottom:0;left:50%;translate:-50% 0;background:#3c243c;color:#ffda85;font:bold 1.08rem Georgia;border:3px solid #e8a747;box-shadow:0 4px #70341e;min-width:106px}
+.bc-valley i{position:absolute;top:-23px;left:calc(50% - 13px);width:26px;height:26px;border:4px dashed #ffdf71;transition:rotate .36s;border-radius:50%;background:#823f2d}
+@media(max-width:500px){.bc-scenes button{min-height:106px}.field .bc-valley [data-fk=wheel]{bottom:-8px}}
+@media(prefers-reduced-motion:reduce){.tt-route [data-fk=engine],.cf-counter canvas,.bc-half,.bc-valley i{transition:none!important}}

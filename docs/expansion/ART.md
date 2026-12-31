@@ -69,6 +69,10 @@ The illustrated maps and objects are fictional scenery. Use separately reviewed 
 - [paper-grove](../../dist/assets/field/paper-grove.webp) · `living-latin` · SimpliGen `de232e59-da88-4ddf-814f-ee6729bb3b57`
 - [dune-wire](../../dist/assets/field/dune-wire.webp) · `lost-front-page` · SimpliGen `ef86cb0b-4b9a-412f-919f-4916c390763a`
 
-### Geography games 21 and 22
+### Geography games 21–29
 
-The [Geography art ledger](GEOGRAPHY.md#art-ledger) links both covers, both painted locations and the original SimpliGen job IDs.
+The [Geography art ledger](GEOGRAPHY.md#art-ledger) links nine covers, nine painted locations and the original SimpliGen job IDs.
+
+### Grammar games 30–35
+
+The [Grammar ledger](GRAMMAR.md#art-ledger) lists the six covers and six painted settings. See the game entries for animated props and actors.

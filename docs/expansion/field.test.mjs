@@ -573,3 +573,56 @@ test('high tide needs two separate elevated flag sites, with high sand next to e
   h[17]=1;h[9]=2;
   assert.ok(survey(l,h).ok);
 });
+
+import {round as postFlights,project as chartPoint,locate,point,country,airfield,arc} from '../../dist/capital-game.mjs';
+import {round as flights,track,correction,readout,bearing} from '../../dist/glider-game.mjs';
+
+test('mail flights follow a continuous five-capital route with accurate approach points',()=>{
+  const legs=postFlights();
+  assert.deepEqual(legs.map(l=>[l.name,l.capital]),[
+    ['Ecuador','Quito'],['Colombia','Bogotá'],['Brazil','Brasília'],['Argentina','Buenos Aires'],['Chile','Santiago']
+  ]);
+  for(const [i,l] of legs.entries()){
+    assert.ok(recordings['capital-express'][l.cue]);
+    assert.equal(l.origin,i?legs[i-1].capital:'Lima');
+    assert.equal(country(l.entry),l.name);
+    const from=chartPoint(l.wide,point(l.origin)),to=chartPoint(l.wide,l.entry);
+    for(const [x,y] of arc(from,to))assert.ok(x>0&&x<600&&y>0&&y<450);
+    const [x,y]=to.map((v,i)=>from[i]+20*Math.round((v-from[i])/20));
+    assert.equal(country(locate(l.wide,[x,y])),l.name);
+    assert.equal(airfield(l,chartPoint(l.near,l.entry)),null);
+    assert.equal(l.stops.length,3);
+    for(const name of l.stops){
+      const c=point(name),p=chartPoint(l.near,c);
+      assert.ok(p[0]>60&&p[0]<540&&p[1]>60&&p[1]<390);
+      assert.equal(airfield(l,p),name);
+      assert.ok(locate(l.near,p).every((v,i)=>Math.abs(v-c[i])<1e-6));
+      for(const other of l.stops.filter(n=>n!==name)){
+        const q=chartPoint(l.near,point(other));
+        assert.ok(Math.hypot(q[0]-p[0],q[1]-p[1])>86);
+      }
+    }
+  }
+  assert.equal(country([-85,-10]),'Open water');
+});
+test('all glider pairs have one landing and reversed rails are repairable',()=>{
+  check('grid-glider',flights,(l,k)=>{
+    assert.ok(correction(l,l.start));
+    if(k===2)assert.deepEqual([...l.start].reverse(),l.goal);
+    const names=new Set();
+    for(let x=0;x<5;x++)for(let y=0;y<5;y++){
+      names.add(readout(l,[x,y]));
+      assert.equal(!correction(l,[x,y]),x===l.goal[0]&&y===l.goal[1]);
+    }
+    assert.equal(names.size,25);
+  });
+});
+test('north is up, west is left and each flight meets its projected shadow',()=>{
+  assert.deepEqual([0,1,2,3,4].map(n=>bearing(n,'y')),['20°N','10°N','0°','10°S','20°S']);
+  assert.deepEqual([0,1,2,3,4].map(n=>bearing(n,'x')),['20°W','10°W','0°','10°E','20°E']);
+  for(let x=0;x<5;x++)for(let y=0;y<5;y++){
+    const path=track([x,y]);
+    assert.ok(path.flat().every(v=>v>0&&v<100));
+    assert.deepEqual(path.at(-1).map(Math.round),[10+x*20,10+y*20]);
+  }
+});
